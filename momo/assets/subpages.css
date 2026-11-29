@@ -613,3 +613,38 @@ button .ic,.sb-pill .ic{pointer-events:none}
 #s-greet .greet-stage{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:16px}
 #s-greet #cat-chips{flex-wrap:wrap}
 #s-greet .cta-footer{position:sticky;bottom:0}
+
+/* ============================================================
+   CTA_PIN_V2 — mobile 100dvh: mọi CTA ghim đáy, safe-area,
+   .qrtabs thành flex-item (không absolute), .ph-cta 2 cột,
+   .scroll chừa chỗ cho footer. TOÀN BỘ scoped <=540px nên
+   desktop 1440x960 giữ nguyên hành vi cũ.
+   ============================================================ */
+@media (max-width: 540px){
+  /* 1. .qrtabs: absolute -> flex-item để không trôi theo safe-area */
+  #s-qr .qrtabs{
+    position:sticky;left:auto;right:auto;bottom:0;z-index:30;
+    flex:0 0 auto;height:auto;min-height:60px;
+    padding-bottom:calc(6px + env(safe-area-inset-bottom));
+  }
+  #s-qr .qr-body{padding-bottom:16px}
+
+  /* 2. .ph-cta: tổng tiền + nút, không tràn ngang */
+  #s-phone .ph-cta{padding-left:14px;padding-right:14px}
+  #s-phone .ph-cta .btn{flex:0 0 44%;margin:0;min-height:48px}
+  #s-phone .ph-cta>div{min-width:0}
+
+  /* 3. #s-name: nút trong .cta-footer, card không dính đáy */
+  #s-name .cta-footer .btn{margin:0;min-height:48px}
+  #s-name .scroll{padding-bottom:20px}
+
+  /* 4. #s-onboard: nút trong card cuộn, chừa khoảng thở đáy */
+  #s-onboard .scroll{padding-bottom:28px}
+
+  /* 5. .scroll/.ph-panel chừa chỗ, footer không đè nội dung cuối */
+  .screen > .scroll,.screen > .ph-panel{padding-bottom:28px}
+
+  /* 6. .bottom2 / .sticky-cta: 2 nút không tràn */
+  #s-receipt .bottom2{gap:10px;padding-left:14px;padding-right:14px}
+  #s-receipt .bottom2 .btn{min-height:48px}
+}
