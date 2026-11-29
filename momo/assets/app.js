@@ -76,6 +76,15 @@ function show(id) {
 
 /* ---------------- onboarding ---------------- */
 $("#ob-go").onclick = () => { show("s-persona"); renderPersonas(); };
+/* one-tap demo: skip the forms, land straight on the greet screen */
+$("#ob-demo").onclick = () => {
+  const p = document.querySelector("#persona-grid .p[data-id='girlfriend']");
+  start({
+    name: "Thiện Nhân", age: 20, gender: "male", phone: "0900000000",
+    persona: "girlfriend", persona_name: "Ngọc",
+    daily_cap: 200000, month_fund: 1700000,
+  });
+};
 
 function renderPersonas() {
   api("/api/personas", null, "GET").then((d) => {
@@ -398,7 +407,7 @@ $$("[data-tab]").forEach((b) => (b.onclick = () => {
   if (b.dataset.tab === "history") { show("s-history"); renderHistory(); setT2("tx"); }
 }));
 $("#tab-qr").onclick = () => openQR("scan");
-$("#btn-bell").onclick = () => showTeaser("Bạn có 1 cảnh báo mới từ " + S.persona_name);
+$("#btn-bell").onclick = () => { openSub("s-notif"); renderNotifs(); };
 $("#btn-prev-day").onclick = () => showTeaser("Chế độ xem ngày trước sẽ có ở bản sau nhé.");
 
 function renderHistory() {
@@ -1289,6 +1298,111 @@ function hideChatHead() {
   const ch = $("#chathead");
   if (ch) { ch.classList.add("hide"); const t = $("#ch-teaser"); if (t) t.classList.add("hide"); }
 }
+
+/* =========================================================
+   INFORMATION CENTER — notifications (#s-notif)
+   ========================================================= */
+const NOTIFS = [
+  { id: "n1", kind: "alert", group: 0, icon: "alert-triangle",
+    title: "Vượt hạn mức hằng ngày",
+    body: "215.000 VND vượt 15.000 VND so với hạn mức hôm nay.",
+    time: "10 phút trước", amount: 215000, read: false },
+  { id: "n2", kind: "transaction", group: 0, icon: "send",
+    title: "Chuyển tiền thành công",
+    body: "500.000 VND đến Mẹ · Vietcombank.",
+    time: "35 phút trước", amount: 500000, read: false,
+    receipt: { title: "Chuyển tiền ngân hàng", amount: 500000, payee: "Mẹ", bank: "vietcombank", category: "move" } },
+  { id: "n3", kind: "alert", group: 0, icon: "lock",
+    title: "Keeper mở khóa két 100.000 VND",
+    body: "Người giữ két đã duyệt mở két cho khoản chi hôm nay.",
+    time: "1 giờ trước", amount: 100000, read: false },
+  { id: "n4", kind: "system", group: 0, icon: "wallet",
+    title: "Két sắt cập nhật 1.500.000 VND",
+    body: "Số dư két sắt của bạn vừa được cập nhật.",
+    time: "2 giờ trước", amount: 1500000, read: true },
+  { id: "n5", kind: "transaction", group: 1, icon: "qr-code",
+    title: "QR Quán cơm Bình Minh 35.000 VND",
+    body: "Thanh toán bằng MoMo QR tại Quán cơm Bình Minh.",
+    time: "Hôm qua, 12:10", amount: 35000, read: true,
+    receipt: { title: "Thanh toán QR", amount: 35000, payee: "Quán cơm Bình Minh", category: "food" } },
+  { id: "n6", kind: "promo", group: 1, icon: "gift",
+    title: "Nạp thẻ MobiFone hoàn 10%",
+    body: "Ưu đãi nạp thẻ MobiFone trong khung giờ 20:00 - 22:00.",
+    time: "Hôm qua, 09:00", read: true },
+  { id: "n7", kind: "system", group: 2, icon: "trending-up",
+    title: "Báo cáo chi tiêu 785.000 VND",
+    body: "Tổng chi tiêu tháng này của bạn đã được tổng hợp.",
+    time: "12/11, 20:30", amount: 785000, read: true },
+  { id: "n8", kind: "transaction", group: 2, icon: "banknote",
+    title: "Nhận 120.000 VND qua VietQR",
+    body: "120.000 VND từ Shop Uy Tín qua VietQR.",
+    time: "10/11, 15:42", amount: 120000, read: true,
+    receipt: { title: "Nhận tiền VietQR", amount: 120000, payee: "Shop Uy Tín", category: "shopping" } },
+];
+const NT_GROUPS = ["Hôm nay", "Hôm qua", "Trước đó"];
+let ntTab = "all";
+
+function ntUnread() { return NOTIFS.filter((n) => !n.read).length; }
+
+function ntSyncDot() {
+  const dot = $(".bell .reddot");
+  if (dot) dot.style.visibility = ntUnread() > 0 ? "visible" : "hidden";
+}
+
+function renderNotifs() {
+  const list = $("#notif-list");
+  if (!list) return;
+  ntSyncDot();
+  $$("#nt-tabs .nt-tab").forEach((b) => b.classList.toggle("on", b.dataset.nttab === ntTab));
+
+  const items = NOTIFS.filter((n) =>
+    ntTab === "all" ? true : ntTab === "unread" ? !n.read : n.kind === ntTab);
+
+  if (!items.length) {
+    list.innerHTML = `<div class="nt-empty">
+      <div class="nt-empty-ic">${ico("inbox")}</div>
+      <b>Không có thông báo nào</b>
+      <p>Bạn đã xem hết thông báo trong mục này. Thông báo mới sẽ xuất hiện ở đây.</p>
+    </div>`;
+    return;
+  }
+
+  let html = "";
+  NT_GROUPS.forEach((g, gi) => {
+    const rows = items.filter((n) => (n.group || 0) === gi);
+    if (!rows.length) return;
+    html += `<div class="nt-group"><div class="nt-group-h">${g}<span>${rows.length}</span></div>`;
+    rows.forEach((n) => {
+      html += `<div class="nt-row${n.read ? "" : " unread"}" data-ntid="${n.id}">
+        <div class="nt-ic ${n.kind}">${ico(n.icon)}</div>
+        <div class="nt-main">
+          <div class="nt-top"><span class="nt-title">${n.title}</span><span class="nt-time">${n.time}</span></div>
+          <div class="nt-body">${n.body}</div>
+          ${n.amount ? `<div class="nt-amt">${n.amount.toLocaleString("vi-VN")} VND</div>` : ""}
+        </div>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+  list.innerHTML = html;
+
+  $$("#notif-list .nt-row").forEach((el) => {
+    el.onclick = () => {
+      const n = NOTIFS.find((x) => x.id === el.dataset.ntid);
+      if (!n) return;
+      n.read = true;
+      renderNotifs();
+      if (n.receipt) showReceipt(n.receipt);
+    };
+  });
+}
+
+$$("#nt-tabs .nt-tab").forEach((b) => (b.onclick = () => { ntTab = b.dataset.nttab; renderNotifs(); }));
+$("#nt-markall").onclick = () => {
+  NOTIFS.forEach((n) => (n.read = true));
+  renderNotifs();
+  toast("Đã đánh dấu tất cả là đã đọc");
+};
 
 /* ---------------- boot ---------------- */
 function tickClock() {
