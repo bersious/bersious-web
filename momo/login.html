@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MoMo VaultMate — Đăng nhập hệ thống</title>
+
+  <!-- Google Fonts: Be Vietnam Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- GSAP 3 for 60fps Rubber-Hose Kinematics & Micro-interactions -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            momo: {
+              DEFAULT: '#D82D8B',
+              dark: '#A50064',
+              plum: '#5B1058',
+              indigo: '#4F46E5',
+              rose: '#F472B6',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ===================================================================== */
+    /* === 1. SHOWCASE FRAME CSS (Desktop 9:16 Stage / Mobile Fullscreen) === */
+    /* ===================================================================== */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(216, 45, 139, 0.24) 0%, transparent 46%),
+        radial-gradient(circle at 82% 84%, rgba(79, 70, 229, 0.28) 0%, transparent 50%),
+        #0b0514;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-x: hidden;
+    }
+
+    .vm-phone-frame {
+      position: relative;
+      width: 390px;
+      height: 824px;
+      max-height: 94vh;
+      border-radius: 48px;
+      overflow: hidden;
+      background: #140724;
+      box-shadow:
+        0 38px 96px -14px rgba(0, 0, 0, 0.78),
+        0 0 0 11px #18181b,
+        0 0 0 13px #3f3f46,
+        0 0 90px rgba(216, 45, 139, 0.2);
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (max-width: 460px) {
+      body {
+        padding: 0;
+        background: #140724;
+      }
+      .vm-phone-frame {
+        width: 100vw;
+        height: 100dvh;
+        max-height: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .vm-status-bar {
+        display: none !important;
+      }
+    }
+
+    /* ===================================================================== */
+    /* === 2. LOGIN MODULE CSS (Copy-Paste Ready for Existing Project)    === */
+    /* ===================================================================== */
+    .vm-login-root {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden;
+      background: linear-gradient(162deg, #1d082d 0%, #3b0d47 36%, #5B1058 68%, #22104a 100%);
+      user-select: none;
+    }
+
+    /* Multi-layered Organic Aurora Mesh Blobs */
+    .vm-aurora-blob {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(58px);
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+    .vm-blob-magenta {
+      width: 290px;
+      height: 290px;
+      top: -70px;
+      left: -65px;
+      background: radial-gradient(circle, rgba(216, 45, 139, 0.78) 0%, rgba(216, 45, 139, 0) 70%);
+    }
+    .vm-blob-indigo {
+      width: 310px;
+      height: 310px;
+      bottom: -85px;
+      right: -75px;
+      background: radial-gradient(circle, rgba(79, 70, 229, 0.76) 0%, rgba(79, 70, 229, 0) 72%);
+    }
+    .vm-blob-rose {
+      width: 230px;
+      height: 230px;
+      top: 32%;
+      right: -60px;
+      background: radial-gradient(circle, rgba(244, 114, 182, 0.48) 0%, rgba(244, 114, 182, 0) 70%);
+    }
+    .vm-blob-plum {
+      width: 240px;
+      height: 240px;
+      bottom: 18%;
+      left: -70px;
+      background: radial-gradient(circle, rgba(165, 0, 100, 0.52) 0%, rgba(165, 0, 100, 0) 70%);
+    }
+
+    /* Frosted Glass Card with Luminous 1px Border */
+    .vm-glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      box-shadow:
+        0 26px 60px -14px rgba(15, 3, 30, 0.48),
+        0 8px 22px -6px rgba(165, 0, 100, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.98);
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .vm-glass-card.is-card-error {
+      border-color: rgba(244, 63, 94, 0.55);
+      box-shadow:
+        0 26px 60px -14px rgba(15, 3, 30, 0.48),
+        0 0 0 3px rgba(244, 63, 94, 0.18),
+        0 10px 30px -4px rgba(244, 63, 94, 0.28);
+    }
+
+    /* Floating-Label Input Container with Animated Gradient Glow Ring */
+    .vm-field-shell {
+      position: relative;
+      border-radius: 18px;
+      padding: 1.5px;
+      background: rgba(148, 163, 184, 0.3);
+      transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.18s ease;
+    }
+
+    .vm-field-shell.is-focused {
+      background: linear-gradient(120deg, #A50064 0%, #D82D8B 50%, #4F46E5 100%);
+      box-shadow: 0 0 0 4px rgba(216, 45, 139, 0.14), 0 8px 20px -6px rgba(216, 45, 139, 0.2);
+    }
+
+    .vm-field-shell.is-error {
+      background: linear-gradient(120deg, #F43F5E 0%, #FB7185 100%);
+      box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.16);
+    }
+
+    .vm-field-inner {
+      position: relative;
+      border-radius: 16.5px;
+      background: #F8F7FC;
+      transition: background-color 0.22s ease;
+    }
+
+    .vm-field-shell.is-focused .vm-field-inner {
+      background: #FFFFFF;
+    }
+
+    .vm-field-shell.is-error .vm-field-inner {
+      background: #FFF6F7;
+    }
+
+    .vm-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 23px 46px 9px 44px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1E1B4B;
+      caret-color: #D82D8B;
+    }
+
+    .vm-input::placeholder {
+      color: transparent;
+      font-weight: 500;
+      font-size: 13px;
+      transition: color 0.2s ease;
+    }
+
+    .vm-field-shell.is-focused .vm-input::placeholder {
+      color: #94A3B8;
+    }
+
+    .vm-floating-label {
+      position: absolute;
+      left: 44px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #64748B;
+      pointer-events: none;
+      transform-origin: left center;
+      transition: top 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  color 0.2s ease;
+    }
+
+    .vm-field-shell.is-focused .vm-floating-label,
+    .vm-field-shell.has-value .vm-floating-label {
+      top: 13px;
+      transform: translateY(-50%) scale(0.76);
+      color: #A50064;
+      font-weight: 700;
+    }
+
+    .vm-field-shell.is-error .vm-floating-label {
+      color: #E11D48;
+    }
+
+    .vm-field-icon {
+      color: #94A3B8;
+      transition: color 0.22s ease, transform 0.22s ease;
+    }
+
+    .vm-field-shell.is-focused .vm-field-icon {
+      color: #D82D8B;
+      transform: translateY(-50%) scale(1.06);
+    }
+
+    .vm-field-shell.is-error .vm-field-icon {
+      color: #F43F5E;
+    }
+
+    /* Animated Eye Slash Stroke Draw/Erase */
+    .vm-eye-slash {
+      stroke-dasharray: 28;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .vm-eye-visible .vm-eye-slash {
+      stroke-dashoffset: 28;
+    }
+
+    /* Primary Morphing CTA Button */
+    .vm-cta-btn {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(112deg, #A50064 0%, #D82D8B 52%, #4F46E5 100%);
+      box-shadow: 0 12px 28px -6px rgba(216, 45, 139, 0.48);
+      transition: transform 0.14s ease, box-shadow 0.25s ease, background 0.35s ease;
+    }
+
+    .vm-cta-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .vm-cta-btn::after {
+      content: "";
+      position: absolute;
+      top: -30%;
+      left: -65%;
+      width: 42%;
+      height: 160%;
+      background: linear-gradient(
+        105deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.32) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: skewX(-20deg);
+      animation: vmCtaShimmer 3.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .vm-cta-btn.is-busy::after {
+      display: none;
+    }
+
+    @keyframes vmCtaShimmer {
+      0% { left: -65%; }
+      42% { left: 138%; }
+      100% { left: 138%; }
+    }
+
+    /* Stroke-drawn Checkmark inside Button */
+    .vm-check-path {
+      stroke-dasharray: 32;
+      stroke-dashoffset: 32;
+    }
+
+    /* Button Spinner */
+    @keyframes vmSpin {
+      to { transform: rotate(360deg); }
+    }
+    .vm-spinner {
+      animation: vmSpin 0.72s linear infinite;
+    }
+
+    /* Click Ripple */
+    .vm-ripple {
+      position: absolute;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.38);
+      transform: scale(0);
+      pointer-events: none;
+      animation: vmRippleExpand 0.52s ease-out forwards;
+    }
+    @keyframes vmRippleExpand {
+      to {
+        transform: scale(4.2);
+        opacity: 0;
+      }
+    }
+
+    /* Shockwave Ring on Auth Success */
+    .vm-shockwave {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      width: 44px;
+      height: 44px;
+      margin-left: -22px;
+      margin-top: -22px;
+      border-radius: 9999px;
+      border: 3px solid rgba(52, 211, 153, 0.85);
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    /* Success Overlay Glass */
+    .vm-success-overlay {
+      background: rgba(18, 6, 34, 0.76);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile 9:16 Showcase Frame -->
+  <div class="vm-phone-frame">
+
+    <!-- iOS Status Bar & Dynamic Island -->
+    <div class="vm-status-bar absolute top-0 left-0 right-0 z-40 flex items-center justify-between px-6 pt-3.5 pb-1 text-white text-[12px] font-bold pointer-events-none">
+      <span id="vm-clock" class="tracking-tight">20:22</span>
+      <div class="w-[100px] h-[26px] bg-zinc-950 rounded-full flex items-center justify-end pr-2.5 shadow-inner">
+        <div class="w-2.5 h-2.5 rounded-full bg-zinc-800 border border-zinc-700"></div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 17 11" fill="currentColor">
+          <rect x="0" y="7" width="3" height="4" rx="1"/>
+          <rect x="4.5" y="5" width="3" height="6" rx="1"/>
+          <rect x="9" y="2.5" width="3" height="8.5" rx="1"/>
+          <rect x="13.5" y="0" width="3" height="11" rx="1" opacity="0.4"/>
+        </svg>
+        <span class="text-[10.5px]">5G</span>
+        <div class="w-5 h-2.5 rounded-[3px] border border-white/70 p-[1.5px] flex items-center">
+          <div class="w-3.5 h-full bg-white rounded-[1px]"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- === 3. LOGIN MODULE HTML (Copy-Paste Ready for Existing Project)  === -->
+    <!-- ===================================================================== -->
+    <section id="s-login" class="vm-login-root px-5 pt-11 pb-7">
+
+      <!-- Dynamic Animated Aurora Mesh Backdrop -->
+      <div id="vm-aurora-layer" class="absolute inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="vm-aurora-blob vm-blob-magenta" id="vm-blob-1"></div>
+        <div class="vm-aurora-blob vm-blob-indigo" id="vm-blob-2"></div>
+        <div class="vm-aurora-blob vm-blob-rose" id="vm-blob-3"></div>
+        <div class="vm-aurora-blob vm-blob-plum" id="vm-blob-4"></div>
+      </div>
+
+      <!-- Floating Translucent Glass Particles Layer -->
+      <div id="vm-glass-particles" class="absolute inset-0 pointer-events-none overflow-hidden z-[1]"></div>
+
+      <!-- Shockwave & Confetti Burst Layer (Behind/Around Card) -->
+      <div id="vm-shockwave" class="vm-shockwave z-30"></div>
+      <div id="vm-confetti-layer" class="absolute inset-0 pointer-events-none overflow-hidden z-30"></div>
+
+      <!-- Main Centered Content -->
+      <div class="relative z-10 w-full flex flex-col items-center">
+
+        <!-- Executive Brand Header -->
+        <header id="vm-brand-header" class="text-center mb-1">
+          <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 shadow-sm mb-2">
+            <!-- MoMo-Inspired Magenta Monogram Badge -->
+            <span class="w-6 h-6 rounded-lg bg-gradient-to-br from-[#A50064] via-[#D82D8B] to-[#F472B6] text-white font-black text-[12px] flex items-center justify-center shadow-sm ring-1 ring-white/30">
+              M
+            </span>
+            <span class="text-[14px] font-extrabold text-white tracking-tight">MoMo VaultMate</span>
+          </div>
+          <p class="text-[12px] font-medium text-pink-100/85 tracking-tight">
+            Quản lý hạn mức &amp; Bảo vệ tài chính thông minh
+          </p>
+        </header>
+
+        <!-- Rigged Character + Frosted Glass Card Assembly -->
+        <div class="relative w-full mt-1">
+
+          <!-- RIGGED 2D VECTOR MASCOT WITH DYNAMIC QUADRATIC BEZIER RUBBER-HOSE ARMS -->
+          <div id="vm-char-stage" class="relative z-20 w-[224px] h-[168px] mx-auto -mb-[24px] pointer-events-none">
+            <svg id="vm-login-char" viewBox="0 0 320 230" class="w-full h-full overflow-visible" xmlns="http://www.w3.org/2000/svg" aria-label="Trợ lý bảo mật MoMo VaultMate">
+              <defs>
+                <!-- Eye Sclera Clips -->
+                <clipPath id="vm-clip-eye-l">
+                  <circle cx="133" cy="144" r="19.5" />
+                </clipPath>
+                <clipPath id="vm-clip-eye-r">
+                  <circle cx="187" cy="144" r="19.5" />
+                </clipPath>
+                <!-- Vibrant Pink Hair Gradient -->
+                <linearGradient id="vm-hair-grad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#F472B6" />
+                  <stop offset="58%" stop-color="#EC4899" />
+                  <stop offset="100%" stop-color="#BE185D" />
+                </linearGradient>
+                <!-- Purple Overalls Gradient -->
+                <linearGradient id="vm-overalls-grad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#8B5CF6" />
+                  <stop offset="100%" stop-color="#6D28D9" />
+                </linearGradient>
+              </defs>
+
+              <!-- ==================== CHARACTER ROOT ==================== -->
+              <g id="vm-rig-body">
+
+                <!-- TORSO (White Shirt + Purple Overalls) -->
+                <g id="vm-rig-torso">
+                  <path d="M 118 190 C 118 184 124 180 132 180 L 188 180 C 196 180 202 184 202 190 L 202 215 L 118 215 Z" fill="#FFFFFF" />
+                  <rect x="135" y="180" width="13" height="25" fill="url(#vm-overalls-grad)" />
+                  <rect x="172" y="180" width="13" height="25" fill="url(#vm-overalls-grad)" />
+                  <rect x="122" y="200" width="76" height="16" rx="4" fill="url(#vm-overalls-grad)" />
+                  <circle cx="141.5" cy="205.5" r="4.2" fill="#DDD6FE" />
+                  <circle cx="178.5" cy="205.5" r="4.2" fill="#DDD6FE" />
+                </g>
+
+                <!-- ==================== HEAD GROUP (Pivot: 160, 186) ==================== -->
+                <g id="vm-rig-head">
+
+                  <!-- Cyan Bow/Ribbon on Top (Secondary Spring Motion, Pivot: 160, 50) -->
+                  <g id="vm-hair-bow">
+                    <path d="M 160 51 C 142 51 132 39 132 24 C 146 24 157 29 160 40 Z" fill="#38BDF8" />
+                    <path d="M 160 51 C 178 51 188 39 188 24 C 174 24 163 29 160 40 Z" fill="#0EA5E9" />
+                    <ellipse cx="160" cy="44" rx="8" ry="5.5" fill="#7DD3FC" />
+                  </g>
+
+                  <!-- Playful Ahoge Strand -->
+                  <path id="vm-hair-strand" d="M 205 51 L 205 43 C 205 36 215 36 215 43" fill="none" stroke="#EC4899" stroke-width="3" stroke-linecap="round" />
+
+                  <!-- Side Hair Curls (Secondary Spring Lag!) -->
+                  <circle id="vm-curl-l" cx="80" cy="172" r="25" fill="#BE185D" />
+                  <circle id="vm-curl-r" cx="240" cy="172" r="25" fill="#BE185D" />
+
+                  <!-- Hair Back Dome -->
+                  <path d="M 75 96 C 75 62 97 48 130 48 L 190 48 C 223 48 245 62 245 96 L 245 176 C 245 189 233 196 220 196 L 100 196 C 87 196 75 189 75 176 Z" fill="url(#vm-hair-grad)" />
+
+                  <!-- Ears -->
+                  <circle cx="95" cy="164" r="13.5" fill="#F9A8A8" />
+                  <circle cx="96" cy="164" r="5.8" fill="#EB7B89" />
+                  <circle cx="225" cy="164" r="13.5" fill="#F9A8A8" />
+                  <circle cx="224" cy="164" r="5.8" fill="#EB7B89" />
+
+                  <!-- Face Base -->
+                  <rect x="97" y="88" width="126" height="104" rx="22" fill="#F9A8A8" />
+
+                  <!-- Rosy Cheeks -->
+                  <g id="vm-blush" opacity="0.34">
+                    <ellipse cx="116" cy="163" rx="12" ry="6.8" fill="#EC4899" />
+                    <ellipse cx="204" cy="163" rx="12" ry="6.8" fill="#EC4899" />
+                  </g>
+
+                  <!-- Hair Bangs -->
+                  <path d="M 95 100 L 95 76 C 95 57 111 48 130 48 L 190 48 C 209 48 225 57 225 76 L 225 100 L 209 100 L 201 86 L 192 100 Z" fill="url(#vm-hair-grad)" />
+                  <path d="M 104 93 L 104 79 C 104 68 112 63 122 63" fill="none" stroke="#FCE7F3" stroke-width="3" stroke-linecap="round" opacity="0.58" />
+
+                  <!-- ==================== EYES LAYER ==================== -->
+                  <g id="vm-eyes-normal">
+                    <!-- Lashes -->
+                    <line x1="115" y1="134" x2="108" y2="129" stroke="#4C1D95" stroke-width="3.2" stroke-linecap="round" />
+                    <line x1="123" y1="127" x2="119" y2="120" stroke="#4C1D95" stroke-width="3.2" stroke-linecap="round" />
+                    <line x1="205" y1="134" x2="212" y2="129" stroke="#4C1D95" stroke-width="3.2" stroke-linecap="round" />
+                    <line x1="197" y1="127" x2="201" y2="120" stroke="#4C1D95" stroke-width="3.2" stroke-linecap="round" />
+
+                    <!-- White Sclera -->
+                    <circle cx="133" cy="144" r="19.5" fill="#FFFFFF" />
+                    <circle cx="187" cy="144" r="19.5" fill="#FFFFFF" />
+
+                    <!-- Trackable Left Pupil + Blinking Eyelid -->
+                    <g clip-path="url(#vm-clip-eye-l)">
+                      <g id="vm-pupil-l">
+                        <circle cx="133" cy="144" r="10.5" fill="#3B0764" />
+                        <circle cx="136.5" cy="140.5" r="3.2" fill="#FFFFFF" />
+                      </g>
+                      <rect id="vm-eyelid-l" x="110" y="122" width="46" height="44" fill="#F9A8A8" />
+                    </g>
+
+                    <!-- Trackable Right Pupil + Blinking Eyelid -->
+                    <g clip-path="url(#vm-clip-eye-r)">
+                      <g id="vm-pupil-r">
+                        <circle cx="187" cy="144" r="10.5" fill="#3B0764" />
+                        <circle cx="190.5" cy="140.5" r="3.2" fill="#FFFFFF" />
+                      </g>
+                      <rect id="vm-eyelid-r" x="164" y="122" width="46" height="44" fill="#F9A8A8" />
+                    </g>
+                  </g>
+
+                  <!-- Happy Curved Eyes (^ ^) for Login Success -->
+                  <g id="vm-eyes-happy" opacity="0">
+                    <path d="M 115 148 C 119 128 147 128 151 148" fill="none" stroke="#3B0764" stroke-width="4.2" stroke-linecap="round" />
+                    <path d="M 169 148 C 173 128 201 128 205 148" fill="none" stroke="#3B0764" stroke-width="4.2" stroke-linecap="round" />
+                    <line x1="114" y1="138" x2="107" y2="133" stroke="#3B0764" stroke-width="3" stroke-linecap="round" />
+                    <line x1="206" y1="138" x2="213" y2="133" stroke="#3B0764" stroke-width="3" stroke-linecap="round" />
+                  </g>
+
+                  <!-- Playful Raised Right Eyebrow (Peeking Pose) -->
+                  <path id="vm-brow-peek-r" d="M 173 116 Q 187 107 202 115" fill="none" stroke="#4C1D95" stroke-width="3.6" stroke-linecap="round" opacity="0" />
+
+                  <!-- Furrowed Error Eyebrows -->
+                  <g id="vm-brows-error" opacity="0">
+                    <path d="M 116 116 L 147 124" fill="none" stroke="#4C1D95" stroke-width="4" stroke-linecap="round" />
+                    <path d="M 204 116 L 173 124" fill="none" stroke="#4C1D95" stroke-width="4" stroke-linecap="round" />
+                  </g>
+
+                  <!-- ==================== MOUTH LAYER ==================== -->
+                  <path id="vm-mouth-smile" d="M 152 165 Q 160 174 168 165" fill="none" stroke="#3B0764" stroke-width="3.6" stroke-linecap="round" />
+                  <path id="vm-mouth-shy" d="M 152 167 Q 156 172 160 167 Q 164 172 168 167" fill="none" stroke="#3B0764" stroke-width="3.4" stroke-linecap="round" opacity="0" />
+                  <g id="vm-mouth-gasp" opacity="0">
+                    <ellipse cx="160" cy="171" rx="8.8" ry="10.8" fill="#3B0764" />
+                    <ellipse cx="160" cy="177" rx="5.2" ry="3.2" fill="#F43F5E" />
+                  </g>
+                  <g id="vm-mouth-laugh" opacity="0">
+                    <path d="M 139 158 L 181 158 C 181 185 171 189 160 189 C 149 189 139 185 139 158 Z" fill="#3B0764" />
+                    <path d="M 154 158 L 166 158 L 166 162 C 166 164 164 165 160 165 C 156 165 154 164 154 162 Z" fill="#FFFFFF" />
+                    <ellipse cx="160" cy="183" rx="13" ry="5.8" fill="#F43F5E" />
+                  </g>
+
+                  <!-- Cartoon Blue Sweat Drop (Validation Error) -->
+                  <g id="vm-fx-sweat" opacity="0">
+                    <path d="M 227 94 C 227 94 238 106 238 113 C 238 119.5 233 124 227 124 C 221 124 216 119.5 216 113 C 216 106 227 94 227 94 Z" fill="#38BDF8" />
+                    <ellipse cx="223" cy="112" rx="2" ry="4" fill="#FFFFFF" opacity="0.65" transform="rotate(-15 223 112)" />
+                  </g>
+
+                  <!-- Celebration Vector Sparkles (Login Success) -->
+                  <g id="vm-fx-sparkles" opacity="0">
+                    <path class="vm-char-spark" d="M 60 66 Q 60 76 70 76 Q 60 76 60 86 Q 60 76 50 76 Q 60 76 60 66 Z" fill="#FDE047" />
+                    <path class="vm-char-spark" d="M 262 66 Q 262 76 272 76 Q 262 76 262 86 Q 262 76 252 76 Q 262 76 262 66 Z" fill="#34D399" />
+                    <path class="vm-char-spark" d="M 88 26 Q 88 33 95 33 Q 88 33 88 40 Q 88 33 81 33 Q 88 33 88 26 Z" fill="#F472B6" />
+                    <path class="vm-char-spark" d="M 232 26 Q 232 33 239 33 Q 232 33 232 40 Q 232 33 225 33 Q 232 33 232 26 Z" fill="#38BDF8" />
+                  </g>
+                </g> <!-- /#vm-rig-head -->
+
+                <!-- ==================== DYNAMIC RUBBER-HOSE ARMS (BEZIER) ==================== -->
+                <!-- Updated every frame via gsap.ticker to stay 100% anchored to shoulders & hands -->
+                <g id="vm-arms-layer">
+                  <!-- Soft Outline Layer for Depth -->
+                  <path id="arm-outline-left"  d="M 122 194 Q 96 212 102 208" fill="none" stroke="rgba(76, 29, 149, 0.14)" stroke-width="22" stroke-linecap="round" />
+                  <path id="arm-outline-right" d="M 198 194 Q 224 212 218 208" fill="none" stroke="rgba(76, 29, 149, 0.14)" stroke-width="22" stroke-linecap="round" />
+                  <!-- Crisp White Sleeve Bezier Paths -->
+                  <path id="arm-path-left"  d="M 122 194 Q 96 212 102 208" fill="none" stroke="#FFFFFF" stroke-width="18.5" stroke-linecap="round" />
+                  <path id="arm-path-right" d="M 198 194 Q 224 212 218 208" fill="none" stroke="#FFFFFF" stroke-width="18.5" stroke-linecap="round" />
+                </g>
+
+                <!-- ==================== ARTICULATED HANDS (LOCAL ORIGIN 0,0) ==================== -->
+                <!-- Centered at (0,0) so GSAP x/y coordinates map 1:1 to exact eye/rim targets -->
+                <g id="hand-left">
+                  <!-- Soft palm + expressive thumb & curved fingers -->
+                  <circle cx="15" cy="2" r="7.5" fill="#F9A8A8" stroke="#E06E7E" stroke-width="1.2" stroke-opacity="0.45" />
+                  <ellipse cx="0" cy="0" rx="19.5" ry="15.5" fill="#F9A8A8" stroke="#E06E7E" stroke-width="1.3" stroke-opacity="0.42" />
+                  <!-- Curved finger grooves -->
+                  <path d="M -9 -8 Q -9 0 -6 4" fill="none" stroke="#E06E7E" stroke-width="1.7" stroke-linecap="round" opacity="0.58" />
+                  <path d="M 0 -10 Q 0 -1 0 4" fill="none" stroke="#E06E7E" stroke-width="1.7" stroke-linecap="round" opacity="0.58" />
+                  <path d="M 9 -8 Q 9 0 6 4" fill="none" stroke="#E06E7E" stroke-width="1.7" stroke-linecap="round" opacity="0.58" />
+                </g>
+
+                <g id="hand-right">
+                  <!-- Mirrored thumb on inner left side -->
+                  <circle cx="-15" cy="2" r="7.5" fill="#F9A8A8" stroke="#E06E7E" stroke-width="1.2" stroke-opacity="0.45" />
+                  <ellipse cx="0" cy="0" rx="19.5" ry="15.5" fill="#F9A8A8" stroke="#E06E7E" stroke-width="1.3" stroke-opacity="0.42" />
+                  <!-- Curved finger grooves -->
+                  <path d="M -9 -8 Q -9 0 -6 4" fill="none" stroke="#E06E7E" stroke-width="1.7" stroke-linecap="round" opacity="0.58" />
+                  <path d="M 0 -10 Q 0 -1 0 4" fill="none" stroke="#E06E7E" stroke-width="1.7" stroke-linecap="round" opacity="0.58" />
+                  <path d="M 9 -8 Q 9 0 6 4" fill="none" stroke="#E06E7E" stroke-width="1.7" stroke-linecap="round" opacity="0.58" />
+                </g>
+
+              </g> <!-- /#vm-rig-body -->
+            </svg>
+          </div>
+
+          <!-- FROSTED-GLASS LOGIN CARD -->
+          <div id="vm-login-card" class="vm-glass-card relative z-10 w-full rounded-[28px] px-5 pt-7 pb-6">
+
+            <!-- Dynamic Cross-Fading Security Status Pill (Directly Below Character) -->
+            <div class="flex justify-center mb-4">
+              <div id="vm-status-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-50/90 border border-purple-200/70 text-[11px] font-semibold text-purple-900 text-center transition-colors duration-300">
+                <span id="vm-status-dot" class="w-1.5 h-1.5 rounded-full bg-momo shrink-0"></span>
+                <span id="vm-status-text">Xác thực tài khoản để truy cập két thông minh</span>
+              </div>
+            </div>
+
+            <!-- Strictly TWO Form Fields -->
+            <form id="vm-login-form" novalidate class="space-y-3.5">
+
+              <!-- Field 1: Tên đăng nhập -->
+              <div class="vm-stagger-item">
+                <div id="vm-shell-user" class="vm-field-shell">
+                  <div class="vm-field-inner">
+                    <span class="vm-field-icon absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                      <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="8" r="4"/>
+                        <path d="M4 20c0-3.8 3.6-6.5 8-6.5s8 2.7 8 6.5"/>
+                      </svg>
+                    </span>
+                    <input
+                      id="vm-username"
+                      name="username"
+                      type="text"
+                      autocomplete="username"
+                      placeholder="Nhập tên đăng nhập hoặc số điện thoại"
+                      class="vm-input"
+                    />
+                    <label for="vm-username" class="vm-floating-label">Tên đăng nhập</label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Field 2: Mật khẩu -->
+              <div class="vm-stagger-item">
+                <div id="vm-shell-pass" class="vm-field-shell">
+                  <div class="vm-field-inner">
+                    <span class="vm-field-icon absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                      <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="4" y="11" width="16" height="10" rx="3"/>
+                        <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                      </svg>
+                    </span>
+                    <input
+                      id="vm-password"
+                      name="password"
+                      type="password"
+                      autocomplete="current-password"
+                      placeholder="Nhập mật khẩu"
+                      class="vm-input"
+                    />
+                    <label for="vm-password" class="vm-floating-label">Mật khẩu</label>
+
+                    <!-- Animated SVG Eye Toggle Button -->
+                    <button
+                      id="vm-toggle-pass"
+                      type="button"
+                      aria-label="Hiện hoặc ẩn mật khẩu"
+                      class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-momo hover:bg-pink-50 active:scale-90 transition-all"
+                    >
+                      <svg id="vm-eye-svg" class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                        <line class="vm-eye-slash" x1="3" y1="3" x2="21" y2="21"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Primary Morphing CTA Button ("Đăng nhập") -->
+              <div class="vm-stagger-item pt-1.5">
+                <button
+                  id="vm-submit-btn"
+                  type="submit"
+                  class="vm-cta-btn w-full h-[52px] rounded-[18px] text-white font-extrabold text-[14.5px] tracking-wide flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <!-- State 1: Idle -->
+                  <span id="vm-cta-idle" class="flex items-center gap-2">
+                    <span>Đăng nhập</span>
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M5 12h14"/>
+                      <path d="m12 5 7 7-7 7"/>
+                    </svg>
+                  </span>
+
+                  <!-- State 2: Authenticating -->
+                  <span id="vm-cta-loading" class="hidden flex items-center gap-2.5">
+                    <svg class="vm-spinner w-5 h-5 text-white" viewBox="0 0 24 24" fill="none">
+                      <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="3" stroke-opacity="0.28"/>
+                      <path d="M21.5 12a9.5 9.5 0 0 0-9.5-9.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                    </svg>
+                    <span>Đang xác thực...</span>
+                  </span>
+
+                  <!-- State 3: Success with Animated Stroke-Drawn Checkmark -->
+                  <span id="vm-cta-success" class="hidden flex items-center gap-2">
+                    <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                      <path id="vm-cta-check-path" class="vm-check-path" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    <span>Xác thực thành công</span>
+                  </span>
+                </button>
+              </div>
+
+            </form>
+          </div> <!-- /#vm-login-card -->
+
+          <!-- Understated Sleek Ghost Pill Button ("Trải nghiệm tự động" + Demo badge) -->
+          <div id="vm-demo-footer" class="mt-4 flex justify-center">
+            <button
+              id="vm-auto-demo-btn"
+              type="button"
+              class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/18 backdrop-blur-md border border-white/20 text-pink-100/95 text-[12px] font-semibold active:scale-95 transition-all"
+            >
+              <svg class="w-3.5 h-3.5 text-pink-300" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="6 4 20 12 6 20 6 4"/>
+              </svg>
+              <span>Trải nghiệm tự động</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-white/15 text-[9.5px] font-bold uppercase tracking-wider text-white/90">Demo</span>
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Vault Unlock Glassmorphic Success Overlay -->
+      <div id="vm-success-overlay" class="vm-success-overlay hidden absolute inset-0 z-50 flex flex-col items-center justify-center px-6 text-center">
+        <div id="vm-success-card" class="w-full max-w-[316px] rounded-[30px] bg-white/12 border border-white/25 p-6 shadow-2xl">
+          <!-- Glowing Animated Vault Unlock SVG Icon -->
+          <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-emerald-400/25 to-teal-500/20 border border-emerald-300/40 flex items-center justify-center shadow-[0_0_40px_rgba(16,185,129,0.45)] mb-4">
+            <svg id="vm-vault-svg" class="w-12 h-12" viewBox="0 0 48 48" fill="none">
+              <!-- Animated Unlocking Shackle -->
+              <path id="vm-vault-shackle" d="M 16 21 V 15 C 16 10.6 19.6 7 24 7 C 28.4 7 32 10.6 32 15 V 21" stroke="#6EE7B7" stroke-width="3.6" stroke-linecap="round"/>
+              <!-- Vault Body -->
+              <rect x="10" y="20" width="28" height="22" rx="6" fill="url(#vm-vault-grad)" stroke="#A7F3D0" stroke-width="1.8"/>
+              <!-- Spinning Vault Dial -->
+              <g id="vm-vault-dial">
+                <circle cx="24" cy="31" r="6" fill="#064E3B" stroke="#6EE7B7" stroke-width="2"/>
+                <line x1="24" y1="25" x2="24" y2="28" stroke="#A7F3D0" stroke-width="2" stroke-linecap="round"/>
+                <line x1="24" y1="34" x2="24" y2="37" stroke="#A7F3D0" stroke-width="2" stroke-linecap="round"/>
+                <line x1="18" y1="31" x2="21" y2="31" stroke="#A7F3D0" stroke-width="2" stroke-linecap="round"/>
+                <line x1="27" y1="31" x2="30" y2="31" stroke="#A7F3D0" stroke-width="2" stroke-linecap="round"/>
+              </g>
+              <defs>
+                <linearGradient id="vm-vault-grad" x1="10" y1="20" x2="38" y2="42" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#10B981"/>
+                  <stop offset="1" stop-color="#047857"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+
+          <p class="text-[11px] font-bold uppercase tracking-widest text-emerald-300 mb-1">Két thông minh đã mở khóa</p>
+          <h2 id="vm-welcome-name" class="text-[20px] font-extrabold text-white leading-snug">
+            Xin chào, Thiện Nhân
+          </h2>
+          <p class="text-[12.5px] text-pink-100/80 mt-2 leading-relaxed">
+            Hệ thống bảo vệ hạn mức và trợ lý tài chính đã sẵn sàng phục vụ bạn.
+          </p>
+          <button
+            id="vm-replay-btn"
+            type="button"
+            class="mt-5 w-full py-3 rounded-2xl bg-white text-momo-dark font-bold text-[13px] shadow-lg hover:bg-pink-50 active:scale-95 transition-all"
+          >
+            Quay lại màn hình đăng nhập
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Home Indicator -->
+      <div class="absolute bottom-2 left-1/2 -translate-x-1/2 w-[114px] h-[4px] rounded-full bg-white/25 z-40 pointer-events-none"></div>
+    </section>
+    <!-- === END LOGIN MODULE HTML === -->
+
+  </div>
+
+  <script>
+    /* ===================================================================== */
+    /* === 4. LOGIN MODULE JS (Copy-Paste Ready for Existing Project)    === */
+    /* ===================================================================== */
+    (() => {
+      /**
+       * =====================================================================
+       * VaultMascotKinematics — Mathematically Exact Rubber-Hose Arm Rig
+       * Uses gsap.ticker to recompute quadratic Bezier arm paths every frame
+       * from exact shoulder anchors to live hand (x, y) coordinates.
+       * =====================================================================
+       */
+      class VaultMascotKinematics {
+        constructor() {
+          this.state = 'idle'; // idle | typing | cover | peek | error | success
+          this.blinkTimer = null;
+          this.idleLoops = [];
+
+          // Fixed anatomical shoulder anchor coordinates in SVG viewBox (0 0 320 230)
+          this.shoulders = {
+            l: { x: 122, y: 194 },
+            r: { x: 198, y: 194 }
+          };
+
+          // Live animated hand state objects (local origin 0,0 -> maps 1:1 to SVG coords)
+          this.hands = {
+            l: { x: 102, y: 208, rot: -6, scale: 1 },
+            r: { x: 218, y: 208, rot: 6, scale: 1 }
+          };
+
+          // Exact verified target poses for all 5+ states
+          this.POSES = {
+            // Resting symmetrically on top rim of frosted glass card
+            rest: {
+              l: { x: 102, y: 208, rot: -6, scale: 1 },
+              r: { x: 218, y: 208, rot: 6, scale: 1 }
+            },
+            // Centered squarely over Left Eye (133, 144) & Right Eye (187, 144)
+            cover: {
+              l: { x: 133, y: 144, rot: 14, scale: 1.16 },
+              r: { x: 187, y: 144, rot: -14, scale: 1.16 }
+            },
+            // Left hand FIRMLY on left eye; Right hand drops smoothly 26px down with 10deg outward wrist
+            peek: {
+              l: { x: 133, y: 144, rot: 14, scale: 1.16 },
+              r: { x: 193, y: 170, rot: 10, scale: 1.12 }
+            },
+            // Startled jump outward on validation error
+            error: {
+              l: { x: 84, y: 176, rot: -26, scale: 1.05 },
+              r: { x: 236, y: 176, rot: 26, scale: 1.05 }
+            },
+            // Both arms shooting up in celebration
+            success: {
+              l: { x: 82, y: 112, rot: -24, scale: 1.12 },
+              r: { x: 238, y: 112, rot: 24, scale: 1.12 }
+            }
+          };
+
+          this.el = {
+            svg: document.getElementById('vm-login-char'),
+            body: document.getElementById('vm-rig-body'),
+            head: document.getElementById('vm-rig-head'),
+            bow: document.getElementById('vm-hair-bow'),
+            curlL: document.getElementById('vm-curl-l'),
+            curlR: document.getElementById('vm-curl-r'),
+            blush: document.getElementById('vm-blush'),
+            eyesNormal: document.getElementById('vm-eyes-normal'),
+            eyesHappy: document.getElementById('vm-eyes-happy'),
+            pupilL: document.getElementById('vm-pupil-l'),
+            pupilR: document.getElementById('vm-pupil-r'),
+            eyelidL: document.getElementById('vm-eyelid-l'),
+            eyelidR: document.getElementById('vm-eyelid-r'),
+            browPeekR: document.getElementById('vm-brow-peek-r'),
+            browsError: document.getElementById('vm-brows-error'),
+            armPathL: document.getElementById('arm-path-left'),
+            armPathR: document.getElementById('arm-path-right'),
+            armOutL: document.getElementById('arm-outline-left'),
+            armOutR: document.getElementById('arm-outline-right'),
+            handL: document.getElementById('hand-left'),
+            handR: document.getElementById('hand-right'),
+            mouths: {
+              smile: document.getElementById('vm-mouth-smile'),
+              shy: document.getElementById('vm-mouth-shy'),
+              gasp: document.getElementById('vm-mouth-gasp'),
+              laugh: document.getElementById('vm-mouth-laugh'),
+            },
+            fxSweat: document.getElementById('vm-fx-sweat'),
+            fxSparkles: document.getElementById('vm-fx-sparkles'),
+            statusPill: document.getElementById('vm-status-pill'),
+            statusDot: document.getElementById('vm-status-dot'),
+            statusText: document.getElementById('vm-status-text'),
+          };
+
+          // Retract eyelids initially
+          gsap.set([this.el.eyelidL, this.el.eyelidR], { scaleY: 0, transformOrigin: 'top center' });
+
+          // Bind 60fps rubber-hose kinematics ticker
+          this.updateArmsAndHands = this.updateArmsAndHands.bind(this);
+          gsap.ticker.add(this.updateArmsAndHands);
+          this.updateArmsAndHands();
+
+          this.startIdleMicroLife();
+          this.scheduleBlink();
+        }
+
+        /**
+         * Recomputes exact quadratic Bezier SVG arm curves & syncs hand transforms every frame.
+         * Guarantees 100% shoulder-to-hand attachment with zero detachment or skew!
+         */
+        updateArmsAndHands() {
+          // Left Arm Bezier
+          const sl = this.shoulders.l;
+          const hl = this.hands.l;
+          const mxl = (sl.x + hl.x) * 0.5;
+          const myl = (sl.y + hl.y) * 0.5;
+          const bowOutL = hl.y < 165 ? 24 : 18;
+          const cxl = mxl - bowOutL;
+          const cyl = myl + 14;
+          const dL = `M ${sl.x} ${sl.y} Q ${cxl.toFixed(1)} ${cyl.toFixed(1)} ${hl.x.toFixed(1)} ${hl.y.toFixed(1)}`;
+          this.el.armPathL.setAttribute('d', dL);
+          this.el.armOutL.setAttribute('d', dL);
+
+          // Right Arm Bezier
+          const sr = this.shoulders.r;
+          const hr = this.hands.r;
+          const mxr = (sr.x + hr.x) * 0.5;
+          const myr = (sr.y + hr.y) * 0.5;
+          const bowOutR = hr.y < 165 ? 24 : 18;
+          const cxr = mxr + bowOutR;
+          const cyr = myr + 14;
+          const dR = `M ${sr.x} ${sr.y} Q ${cxr.toFixed(1)} ${cyr.toFixed(1)} ${hr.x.toFixed(1)} ${hr.y.toFixed(1)}`;
+          this.el.armPathR.setAttribute('d', dR);
+          this.el.armOutR.setAttribute('d', dR);
+
+          // Sync hand groups
+          gsap.set(this.el.handL, { x: hl.x, y: hl.y, rotation: hl.rot, scale: hl.scale, transformOrigin: '0px 0px' });
+          gsap.set(this.el.handR, { x: hr.x, y: hr.y, rotation: hr.rot, scale: hr.scale, transformOrigin: '0px 0px' });
+        }
+
+        /**
+         * Smoothly animate both hands to a named pose
+         */
+        animateHandsTo(poseKey, duration = 0.44, ease = 'back.out(1.45)') {
+          const target = this.POSES[poseKey];
+          if (!target) return;
+          gsap.killTweensOf([this.hands.l, this.hands.r]);
+          gsap.to(this.hands.l, { ...target.l, duration, ease });
+          gsap.to(this.hands.r, { ...target.r, duration, ease });
+        }
+
+        /**
+         * Cross-fade the professional status pill below the character
+         */
+        setStatus(text, tone = 'default') {
+          if (!this.el.statusText || this.el.statusText.textContent === text) return;
+
+          const tones = {
+            default: { pill: 'bg-purple-50/90 border-purple-200/70 text-purple-900', dot: 'bg-momo' },
+            active:  { pill: 'bg-pink-50/95 border-pink-200 text-momo-dark', dot: 'bg-momo' },
+            warn:    { pill: 'bg-amber-50/95 border-amber-200 text-amber-900', dot: 'bg-amber-500' },
+            error:   { pill: 'bg-rose-50/95 border-rose-200 text-rose-700', dot: 'bg-rose-500' },
+            success: { pill: 'bg-emerald-50/95 border-emerald-200 text-emerald-800', dot: 'bg-emerald-500' }
+          };
+          const cfg = tones[tone] || tones.default;
+
+          this.el.statusPill.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-semibold text-center transition-colors duration-300 ${cfg.pill}`;
+          this.el.statusDot.className = `w-1.5 h-1.5 rounded-full shrink-0 ${cfg.dot}`;
+
+          gsap.to(this.el.statusText, {
+            opacity: 0,
+            y: -3,
+            duration: 0.14,
+            onComplete: () => {
+              this.el.statusText.textContent = text;
+              gsap.fromTo(this.el.statusText, { opacity: 0, y: 3 }, { opacity: 1, y: 0, duration: 0.22, ease: 'power2.out' });
+            }
+          });
+        }
+
+        setMouth(key) {
+          Object.entries(this.el.mouths).forEach(([k, node]) => {
+            gsap.set(node, { opacity: k === key ? 1 : 0 });
+          });
+        }
+
+        /**
+         * Continuous 60fps micro-life: subtle breathing + secondary spring lag on bow & side hair curls
+         */
+        startIdleMicroLife() {
+          this.idleLoops.forEach(t => t.kill());
+          this.idleLoops = [
+            gsap.to(this.el.body, { y: -2.8, duration: 1.9, repeat: -1, yoyo: true, ease: 'sine.inOut' }),
+            gsap.to(this.el.bow, { rotation: 5.5, svgOrigin: '160 50', duration: 1.9, delay: 0.24, repeat: -1, yoyo: true, ease: 'sine.inOut' }),
+            gsap.to(this.el.curlL, { y: -2, rotation: -3, svgOrigin: '80 172', duration: 1.9, delay: 0.18, repeat: -1, yoyo: true, ease: 'sine.inOut' }),
+            gsap.to(this.el.curlR, { y: -2, rotation: 3, svgOrigin: '240 172', duration: 1.9, delay: 0.18, repeat: -1, yoyo: true, ease: 'sine.inOut' })
+          ];
+        }
+
+        /**
+         * Randomized natural blinking (automatically paused when eyes are covered or happy)
+         */
+        scheduleBlink() {
+          clearTimeout(this.blinkTimer);
+          const delay = 2800 + Math.random() * 1900;
+          this.blinkTimer = setTimeout(() => {
+            if (['idle', 'typing', 'peek', 'error'].includes(this.state)) {
+              const tl = gsap.timeline();
+              tl.to([this.el.eyelidL, this.el.eyelidR], { scaleY: 1, duration: 0.06, ease: 'power2.in' })
+                .to([this.el.eyelidL, this.el.eyelidR], { scaleY: 0, duration: 0.09, ease: 'power2.out' });
+            }
+            this.scheduleBlink();
+          }, delay);
+        }
+
+        /**
+         * Entrance Friendly Wave Choreography
+         */
+        playEntranceWave() {
+          const tl = gsap.timeline();
+          tl.to(this.hands.r, { x: 242, y: 128, rot: 22, scale: 1.08, duration: 0.36, ease: 'back.out(1.6)' })
+            .to(this.hands.r, { x: 250, y: 124, rot: 42, duration: 0.14, ease: 'sine.inOut' })
+            .to(this.hands.r, { x: 236, y: 130, rot: 14, duration: 0.14, ease: 'sine.inOut' })
+            .to(this.hands.r, { x: 248, y: 125, rot: 38, duration: 0.14, ease: 'sine.inOut' })
+            .to(this.hands.r, { ...this.POSES.rest.r, duration: 0.42, ease: 'back.out(1.3)' });
+        }
+
+        /**
+         * Pointer Eye Tracking (when idle)
+         */
+        lookAtPointer(dx, dy) {
+          if (this.state !== 'idle') return;
+          const cx = Math.max(-5, Math.min(5, dx));
+          const cy = Math.max(-4, Math.min(4, dy));
+          gsap.to([this.el.pupilL, this.el.pupilR], { x: cx, y: cy, duration: 0.24, ease: 'power2.out', overwrite: 'auto' });
+        }
+
+        /* ---------------- STATE 1: IDLE ---------------- */
+        toIdle() {
+          this.state = 'idle';
+          gsap.set(this.el.eyesNormal, { opacity: 1 });
+          gsap.set(this.el.eyesHappy, { opacity: 0 });
+          gsap.to([this.el.browPeekR, this.el.browsError, this.el.fxSweat, this.el.fxSparkles], { opacity: 0, duration: 0.2 });
+          gsap.to(this.el.blush, { opacity: 0.34, duration: 0.25 });
+          gsap.to(this.el.head, { x: 0, y: 0, rotation: 0, svgOrigin: '160 186', duration: 0.36, ease: 'power2.out' });
+          gsap.to([this.el.pupilL, this.el.pupilR], { x: 0, y: 0, scale: 1, duration: 0.3 });
+          this.setMouth('smile');
+          this.animateHandsTo('rest', 0.42);
+          this.setStatus('Xác thực tài khoản để truy cập két thông minh', 'default');
+        }
+
+        /* ---------------- STATE 2: TYPING USERNAME ---------------- */
+        trackUsername(length = 0) {
+          if (this.state !== 'typing') {
+            this.state = 'typing';
+            gsap.set(this.el.eyesNormal, { opacity: 1 });
+            gsap.set(this.el.eyesHappy, { opacity: 0 });
+            gsap.to([this.el.browPeekR, this.el.browsError, this.el.fxSweat, this.el.fxSparkles], { opacity: 0, duration: 0.18 });
+            gsap.to(this.el.blush, { opacity: 0.42, duration: 0.25 });
+            this.setMouth('smile');
+            this.animateHandsTo('rest', 0.34);
+            this.setStatus('Đang nhập thông tin định danh...', 'active');
+          }
+
+          const progress = Math.min(length, 22) / 22;
+          const gazeX = -5.5 + progress * 11;
+          const tiltDeg = -4.5 + progress * 9;
+
+          gsap.to(this.el.head, { y: 4.5, rotation: tiltDeg, svgOrigin: '160 186', duration: 0.26, ease: 'power2.out' });
+          gsap.to([this.el.pupilL, this.el.pupilR], { x: gazeX, y: 5.5, scale: 1, duration: 0.15, ease: 'power2.out', overwrite: 'auto' });
+        }
+
+        /* ---------------- STATE 3: COVERING BOTH EYES (PASSWORD HIDDEN) ---------------- */
+        coverEyes() {
+          this.state = 'cover';
+          gsap.set(this.el.eyesNormal, { opacity: 1 });
+          gsap.set(this.el.eyesHappy, { opacity: 0 });
+          gsap.to([this.el.browPeekR, this.el.browsError, this.el.fxSweat, this.el.fxSparkles], { opacity: 0, duration: 0.16 });
+          gsap.to(this.el.blush, { opacity: 0.72, duration: 0.3 });
+          gsap.to(this.el.head, { x: 0, y: 2, rotation: 0, svgOrigin: '160 186', duration: 0.34, ease: 'power2.out' });
+          gsap.to([this.el.pupilL, this.el.pupilR], { x: 0, y: 0, scale: 1, duration: 0.2 });
+          this.setMouth('shy');
+          this.animateHandsTo('cover', 0.44, 'back.out(1.45)');
+          this.setStatus('Mật khẩu được bảo vệ an toàn', 'active');
+        }
+
+        /* ---------------- STATE 4: ZERO-GLITCH ONE-EYE PEEK (PASSWORD VISIBLE) ---------------- */
+        peekPassword() {
+          this.state = 'peek';
+          gsap.set(this.el.eyesNormal, { opacity: 1 });
+          gsap.set(this.el.eyesHappy, { opacity: 0 });
+          gsap.to([this.el.browsError, this.el.fxSweat, this.el.fxSparkles], { opacity: 0, duration: 0.16 });
+          gsap.to(this.el.blush, { opacity: 0.56, duration: 0.25 });
+          this.setMouth('shy');
+
+          // Left hand stays squarely on left eye; right hand drops 26px cleanly with 10deg wrist angle
+          this.animateHandsTo('peek', 0.4, 'back.out(1.55)');
+
+          // Uncovered right eye tracks down toward password + playful raised right eyebrow!
+          gsap.to(this.el.browPeekR, { opacity: 1, y: -2, duration: 0.26, ease: 'back.out(2)' });
+          gsap.to(this.el.head, { rotation: -3.5, y: 3, svgOrigin: '160 186', duration: 0.32, ease: 'power2.out' });
+          gsap.to(this.el.pupilR, { x: -1.2, y: 4.8, scale: 1.04, duration: 0.22, ease: 'power2.out' });
+          gsap.to(this.el.pupilL, { x: 0, y: 0, scale: 1, duration: 0.2 });
+
+          this.setStatus('Đang hiển thị mật khẩu — vui lòng quan sát xung quanh', 'warn');
+        }
+
+        /* ---------------- STATE 5: VALIDATION ERROR ---------------- */
+        showError() {
+          this.state = 'error';
+          gsap.set(this.el.eyesNormal, { opacity: 1 });
+          gsap.set(this.el.eyesHappy, { opacity: 0 });
+          gsap.to([this.el.browPeekR, this.el.fxSparkles], { opacity: 0, duration: 0.15 });
+          gsap.to(this.el.browsError, { opacity: 1, duration: 0.2 });
+          gsap.to(this.el.blush, { opacity: 0.24, duration: 0.2 });
+          this.setMouth('gasp');
+
+          // Hands jump outward in startle
+          this.animateHandsTo('error', 0.32, 'back.out(2)');
+
+          // Widened startled pupils & gentle head shake
+          gsap.to([this.el.pupilL, this.el.pupilR], { x: 0, y: 1, scale: 0.78, svgOrigin: 'center', duration: 0.2 });
+          gsap.fromTo(this.el.head,
+            { x: -7, rotation: -4, svgOrigin: '160 186' },
+            { x: 0, rotation: 0, svgOrigin: '160 186', duration: 0.5, ease: 'elastic.out(1.2, 0.35)' }
+          );
+
+          // Sliding blue sweat drop
+          gsap.killTweensOf(this.el.fxSweat);
+          gsap.fromTo(this.el.fxSweat,
+            { y: -10, opacity: 0, scale: 0.7, svgOrigin: '227 110' },
+            { y: 7, opacity: 1, scale: 1, duration: 0.38, ease: 'back.out(2)' }
+          );
+
+          this.setStatus('Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu', 'error');
+        }
+
+        /* ---------------- STATE 6: LOGIN SUCCESS CELEBRATION ---------------- */
+        celebrateSuccess() {
+          this.state = 'success';
+          gsap.set(this.el.eyesNormal, { opacity: 0 });
+          gsap.set(this.el.eyesHappy, { opacity: 1 });
+          gsap.to([this.el.browPeekR, this.el.browsError, this.el.fxSweat], { opacity: 0, duration: 0.15 });
+          gsap.to(this.el.blush, { opacity: 0.72, duration: 0.25 });
+          this.setMouth('laugh');
+
+          // Both arms shoot upward in celebration
+          this.animateHandsTo('success', 0.45, 'back.out(1.8)');
+
+          // Joyful head bounce + secondary bow spring jiggle
+          gsap.fromTo(this.el.head,
+            { y: 0, rotation: 0, svgOrigin: '160 186' },
+            { y: -12, rotation: 4, duration: 0.3, yoyo: true, repeat: 3, ease: 'power2.out' }
+          );
+          gsap.fromTo(this.el.bow,
+            { rotation: -22, svgOrigin: '160 50' },
+            { rotation: 0, svgOrigin: '160 50', duration: 0.75, ease: 'elastic.out(1.3, 0.32)' }
+          );
+
+          // Vector sparkles burst around character
+          gsap.set(this.el.fxSparkles, { opacity: 1 });
+          gsap.fromTo('.vm-char-spark',
+            { scale: 0, rotation: -30, transformOrigin: 'center center' },
+            { scale: 1.15, rotation: 12, duration: 0.45, stagger: 0.06, ease: 'back.out(2.4)' }
+          );
+
+          this.setStatus('Xác thực thành công • Đang mở khóa két của bạn', 'success');
+        }
+      }
+
+      /**
+       * Ambient Aurora Morphing + Floating Translucent Glass Particles
+       */
+      function initAmbientBackdrop() {
+        gsap.to('#vm-blob-1', { x: 46, y: 36, scale: 1.14, duration: 7.2, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+        gsap.to('#vm-blob-2', { x: -42, y: -38, scale: 1.16, duration: 8.4, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+        gsap.to('#vm-blob-3', { x: -28, y: 42, scale: 0.92, duration: 6.4, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+        gsap.to('#vm-blob-4', { x: 34, y: -26, scale: 1.1, duration: 7.8, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+
+        const container = document.getElementById('vm-glass-particles');
+        for (let i = 0; i < 12; i++) {
+          const orb = document.createElement('div');
+          const size = 8 + Math.random() * 16;
+          orb.className = 'absolute rounded-full pointer-events-none';
+          orb.style.width = `${size}px`;
+          orb.style.height = `${size}px`;
+          orb.style.left = `${5 + Math.random() * 90}%`;
+          orb.style.top = `${10 + Math.random() * 82}%`;
+          orb.style.background = 'linear-gradient(135deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.04) 100%)';
+          orb.style.border = '1px solid rgba(255,255,255,0.18)';
+          container.appendChild(orb);
+
+          gsap.fromTo(orb,
+            { y: 14, opacity: 0.15, scale: 0.75 },
+            {
+              y: -26,
+              opacity: 0.55,
+              scale: 1.08,
+              duration: 3.4 + Math.random() * 2.8,
+              delay: Math.random() * 2.5,
+              repeat: -1,
+              yoyo: true,
+              ease: 'sine.inOut'
+            }
+          );
+        }
+      }
+
+      /**
+       * Shockwave Ripple + 24 Colorful Vector Confetti Particles
+       */
+      function playSuccessFireworks() {
+        // Shockwave Ring
+        gsap.fromTo('#vm-shockwave',
+          { scale: 0.4, opacity: 0.9 },
+          { scale: 9.5, opacity: 0, duration: 0.8, ease: 'power2.out' }
+        );
+
+        // 24 Vector Confetti Pieces
+        const layer = document.getElementById('vm-confetti-layer');
+        layer.innerHTML = '';
+        const colors = ['#D82D8B', '#F472B6', '#34D399', '#FDE047', '#38BDF8', '#A78BFA', '#FFFFFF'];
+
+        for (let i = 0; i < 24; i++) {
+          const el = document.createElement('div');
+          const color = colors[i % colors.length];
+          el.className = 'absolute pointer-events-none';
+          el.style.left = '50%';
+          el.style.top = '48%';
+
+          if (i % 3 === 0) {
+            el.innerHTML = `<svg width="13" height="13" viewBox="0 0 20 20" fill="${color}"><path d="M10 0 Q10 10 20 10 Q10 10 10 20 Q10 10 0 10 Q10 10 10 0Z"/></svg>`;
+          } else {
+            el.style.width = `${6 + Math.random() * 5}px`;
+            el.style.height = `${10 + Math.random() * 6}px`;
+            el.style.borderRadius = '3px';
+            el.style.background = color;
+          }
+          layer.appendChild(el);
+
+          const angle = (i / 24) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+          const radius = 85 + Math.random() * 125;
+          gsap.fromTo(el,
+            { x: 0, y: 0, scale: 0, rotation: 0, opacity: 1 },
+            {
+              x: Math.cos(angle) * radius,
+              y: Math.sin(angle) * radius - 35 + 85,
+              scale: 1,
+              rotation: (Math.random() - 0.5) * 480,
+              opacity: 0,
+              duration: 1.05 + Math.random() * 0.45,
+              ease: 'power2.out',
+              onComplete: () => el.remove()
+            }
+          );
+        }
+      }
+
+      /**
+       * Animate Vault Unlock SVG inside Success Overlay
+       */
+      function playVaultUnlockAnim() {
+        gsap.set('#vm-vault-shackle', { y: 0, rotation: 0, svgOrigin: '16 21' });
+        gsap.set('#vm-vault-dial', { rotation: 0, svgOrigin: '24 31' });
+
+        const tl = gsap.timeline({ delay: 0.15 });
+        tl.to('#vm-vault-dial', { rotation: 180, duration: 0.5, ease: 'back.out(1.6)' })
+          .to('#vm-vault-shackle', { y: -5, rotation: -16, duration: 0.36, ease: 'back.out(2)' }, '-=0.15');
+      }
+
+      /**
+       * Main Form Controller, Entrance Choreography & Auto-Demo
+       */
+      window.addEventListener('DOMContentLoaded', () => {
+        const clockEl = document.getElementById('vm-clock');
+        if (clockEl) clockEl.textContent = new Date().toTimeString().slice(0, 5);
+
+        initAmbientBackdrop();
+        const mascot = new VaultMascotKinematics();
+
+        const form = document.getElementById('vm-login-form');
+        const loginCard = document.getElementById('vm-login-card');
+        const userInput = document.getElementById('vm-username');
+        const passInput = document.getElementById('vm-password');
+        const shellUser = document.getElementById('vm-shell-user');
+        const shellPass = document.getElementById('vm-shell-pass');
+        const togglePassBtn = document.getElementById('vm-toggle-pass');
+        const eyeSvg = document.getElementById('vm-eye-svg');
+        const submitBtn = document.getElementById('vm-submit-btn');
+        const ctaIdle = document.getElementById('vm-cta-idle');
+        const ctaLoading = document.getElementById('vm-cta-loading');
+        const ctaSuccess = document.getElementById('vm-cta-success');
+        const ctaCheckPath = document.getElementById('vm-cta-check-path');
+        const successOverlay = document.getElementById('vm-success-overlay');
+        const successCard = document.getElementById('vm-success-card');
+        const welcomeName = document.getElementById('vm-welcome-name');
+        const replayBtn = document.getElementById('vm-replay-btn');
+        const autoDemoBtn = document.getElementById('vm-auto-demo-btn');
+
+        let isPasswordVisible = false;
+        let isSubmitting = false;
+        let demoTimers = [];
+
+        // --- Smooth Entrance Choreography ---
+        const entranceTl = gsap.timeline();
+        entranceTl
+          .from('#vm-aurora-layer', { opacity: 0, duration: 0.65, ease: 'power2.out' })
+          .from('#vm-brand-header', { y: -16, opacity: 0, duration: 0.5, ease: 'power3.out' }, '-=0.4')
+          .from('#vm-login-card', { y: 36, opacity: 0, duration: 0.62, ease: 'back.out(1.25)' }, '-=0.35')
+          .from('#vm-char-stage', { y: 42, opacity: 0, duration: 0.56, ease: 'back.out(1.4)' }, '-=0.36')
+          .from('.vm-stagger-item', { y: 14, opacity: 0, stagger: 0.08, duration: 0.4, ease: 'power2.out' }, '-=0.32')
+          .from('#vm-demo-footer', { y: 10, opacity: 0, duration: 0.35, ease: 'power2.out' }, '-=0.2')
+          .add(() => mascot.playEntranceWave(), '-=0.25');
+
+        // --- Viewport Pointer Eye Tracking ---
+        const phone = document.querySelector('.vm-phone-frame');
+        const onPointerTrack = (clientX, clientY) => {
+          const rect = mascot.el.svg.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height * 0.62;
+          mascot.lookAtPointer(((clientX - cx) / 140) * 5, ((clientY - cy) / 160) * 4);
+        };
+        phone.addEventListener('mousemove', (e) => onPointerTrack(e.clientX, e.clientY));
+
+        function clearDemoTimers() {
+          demoTimers.forEach(id => clearTimeout(id));
+          demoTimers = [];
+        }
+
+        function syncFieldClasses() {
+          shellUser.classList.toggle('has-value', userInput.value.length > 0);
+          shellPass.classList.toggle('has-value', passInput.value.length > 0);
+        }
+
+        function clearErrors() {
+          shellUser.classList.remove('is-error');
+          shellPass.classList.remove('is-error');
+          loginCard.classList.remove('is-card-error');
+        }
+
+        function pulseField(shellEl) {
+          gsap.fromTo(shellEl, { scale: 1 }, { scale: 1.008, duration: 0.08, yoyo: true, repeat: 1, ease: 'power1.out' });
+        }
+
+        // --- Username Field Interactions ---
+        userInput.addEventListener('focus', () => {
+          if (isSubmitting) return;
+          clearErrors();
+          shellUser.classList.add('is-focused');
+          mascot.trackUsername(userInput.value.length);
+        });
+
+        userInput.addEventListener('input', () => {
+          if (isSubmitting) return;
+          clearErrors();
+          syncFieldClasses();
+          pulseField(shellUser);
+          mascot.trackUsername(userInput.value.length);
+        });
+
+        userInput.addEventListener('blur', () => {
+          shellUser.classList.remove('is-focused');
+          syncFieldClasses();
+          setTimeout(() => {
+            if (!isSubmitting && document.activeElement !== passInput && document.activeElement !== togglePassBtn) {
+              mascot.toIdle();
+            }
+          }, 120);
+        });
+
+        // --- Password Field Interactions ---
+        passInput.addEventListener('focus', () => {
+          if (isSubmitting) return;
+          clearErrors();
+          shellPass.classList.add('is-focused');
+          if (isPasswordVisible) {
+            mascot.peekPassword();
+          } else {
+            mascot.coverEyes();
+          }
+        });
+
+        passInput.addEventListener('input', () => {
+          if (isSubmitting) return;
+          clearErrors();
+          syncFieldClasses();
+          pulseField(shellPass);
+        });
+
+        passInput.addEventListener('blur', () => {
+          shellPass.classList.remove('is-focused');
+          syncFieldClasses();
+          setTimeout(() => {
+            if (!isSubmitting && document.activeElement !== userInput && document.activeElement !== togglePassBtn) {
+              mascot.toIdle();
+            }
+          }, 140);
+        });
+
+        // --- Eye Visibility Toggle (Triggers Seamless One-Eye Peek) ---
+        function setPasswordVisibility(visible, triggerMascot = true) {
+          isPasswordVisible = visible;
+          passInput.type = visible ? 'text' : 'password';
+          eyeSvg.classList.toggle('vm-eye-visible', visible);
+
+          if (triggerMascot && !isSubmitting) {
+            if (visible) {
+              mascot.peekPassword();
+            } else {
+              mascot.coverEyes();
+            }
+          }
+        }
+
+        togglePassBtn.addEventListener('mousedown', (e) => e.preventDefault());
+        togglePassBtn.addEventListener('click', () => {
+          if (isSubmitting) return;
+          setPasswordVisibility(!isPasswordVisible, true);
+          passInput.focus();
+        });
+
+        // --- Button Ripple Feedback ---
+        submitBtn.addEventListener('pointerdown', (e) => {
+          if (isSubmitting) return;
+          const rect = submitBtn.getBoundingClientRect();
+          const ripple = document.createElement('span');
+          const size = Math.max(rect.width, rect.height) * 0.55;
+          ripple.className = 'vm-ripple';
+          ripple.style.width = `${size}px`;
+          ripple.style.height = `${size}px`;
+          ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+          ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+          submitBtn.appendChild(ripple);
+          setTimeout(() => ripple.remove(), 540);
+        });
+
+        // --- Form Submit & Morphing Verification Flow ---
+        function handleLoginSubmit(e) {
+          if (e) e.preventDefault();
+          if (isSubmitting) return;
+
+          clearErrors();
+          const username = userInput.value.trim();
+          const password = passInput.value.trim();
+
+          let hasError = false;
+          if (!username) {
+            shellUser.classList.add('is-error');
+            hasError = true;
+          }
+          if (!password) {
+            shellPass.classList.add('is-error');
+            hasError = true;
+          }
+
+          if (hasError) {
+            loginCard.classList.add('is-card-error');
+            mascot.showError();
+            gsap.fromTo(loginCard, { x: -9 }, { x: 0, duration: 0.48, ease: 'elastic.out(1.6, 0.24)' });
+            return;
+          }
+
+          // Begin Authentication Sequence
+          isSubmitting = true;
+          userInput.blur();
+          passInput.blur();
+          submitBtn.disabled = true;
+          submitBtn.classList.add('is-busy');
+
+          // Step 1: Loading State ("Đang xác thực...")
+          ctaIdle.classList.add('hidden');
+          ctaLoading.classList.remove('hidden');
+
+          // Step 2: Emerald Success + Stroke-Drawn Checkmark + Confetti + Shockwave
+          const t1 = setTimeout(() => {
+            ctaLoading.classList.add('hidden');
+            ctaSuccess.classList.remove('hidden');
+            window.parent.postMessage({
+              type: 'VAULTMATE_LOGIN_SUCCESS',
+              username: document.getElementById('vm-username')?.value?.trim() || 'Thiện Nhân'
+            }, '*');
+
+            gsap.to(submitBtn, {
+              background: 'linear-gradient(112deg, #059669 0%, #10B981 100%)',
+              boxShadow: '0 14px 30px -4px rgba(16, 185, 129, 0.5)',
+              duration: 0.35
+            });
+            gsap.fromTo(ctaCheckPath, { strokeDashoffset: 32 }, { strokeDashoffset: 0, duration: 0.42, ease: 'power2.out' });
+
+            mascot.celebrateSuccess();
+            playSuccessFireworks();
+
+            // Step 3: Reveal Frosted Vault Unlock Overlay
+            const t2 = setTimeout(() => {
+              welcomeName.textContent = `Xin chào, ${username}`;
+              successOverlay.classList.remove('hidden');
+              gsap.fromTo(successOverlay, { opacity: 0 }, { opacity: 1, duration: 0.35 });
+              gsap.fromTo(successCard, { scale: 0.88, y: 20, opacity: 0 }, { scale: 1, y: 0, opacity: 1, duration: 0.46, ease: 'back.out(1.5)' });
+              playVaultUnlockAnim();
+            }, 860);
+            demoTimers.push(t2);
+          }, 760);
+          demoTimers.push(t1);
+        }
+
+        form.addEventListener('submit', handleLoginSubmit);
+
+        // --- Reset & Replay ---
+        function resetLoginScreen() {
+          clearDemoTimers();
+          isSubmitting = false;
+          submitBtn.disabled = false;
+          submitBtn.classList.remove('is-busy');
+
+          userInput.value = '';
+          passInput.value = '';
+          shellUser.classList.remove('is-focused', 'has-value', 'is-error');
+          shellPass.classList.remove('is-focused', 'has-value', 'is-error');
+          loginCard.classList.remove('is-card-error');
+          setPasswordVisibility(false, false);
+
+          gsap.to(successOverlay, {
+            opacity: 0,
+            duration: 0.22,
+            onComplete: () => successOverlay.classList.add('hidden')
+          });
+
+          ctaLoading.classList.add('hidden');
+          ctaSuccess.classList.add('hidden');
+          ctaIdle.classList.remove('hidden');
+          gsap.set(ctaCheckPath, { strokeDashoffset: 32 });
+          gsap.set(submitBtn, { clearProps: 'background,boxShadow' });
+
+          mascot.toIdle();
+        }
+
+        replayBtn.addEventListener('click', resetLoginScreen);
+
+        // --- One-Click Automated Demo Sequence ---
+        autoDemoBtn.addEventListener('click', () => {
+          resetLoginScreen();
+
+          const demoUser = 'thiennhan.momo';
+          const demoPass = 'VaultMate@26';
+          const schedule = (fn, ms) => demoTimers.push(setTimeout(fn, ms));
+
+          let t = 240;
+          schedule(() => {
+            userInput.focus();
+            shellUser.classList.add('is-focused');
+            mascot.trackUsername(0);
+          }, t);
+
+          for (let i = 1; i <= demoUser.length; i++) {
+            t += 68;
+            const len = i;
+            schedule(() => {
+              userInput.value = demoUser.slice(0, len);
+              syncFieldClasses();
+              mascot.trackUsername(len);
+            }, t);
+          }
+
+          // Focus password -> Cover both eyes cleanly
+          t += 440;
+          schedule(() => {
+            shellUser.classList.remove('is-focused');
+            passInput.focus();
+            shellPass.classList.add('is-focused');
+            mascot.coverEyes();
+          }, t);
+
+          for (let i = 1; i <= demoPass.length; i++) {
+            t += 78;
+            const len = i;
+            schedule(() => {
+              passInput.value = demoPass.slice(0, len);
+              syncFieldClasses();
+            }, t);
+          }
+
+          // Toggle peek -> Left hand stays squarely on left eye, right hand slides smoothly down
+          t += 480;
+          schedule(() => setPasswordVisibility(true, true), t);
+
+          // Hide password -> Right hand glides back symmetrically over right eye
+          t += 1250;
+          schedule(() => setPasswordVisibility(false, true), t);
+
+          // Submit -> Authenticate & Unlock Vault
+          t += 480;
+          schedule(() => handleLoginSubmit(), t);
+        });
+
+        [userInput, passInput].forEach(inp => inp.addEventListener('pointerdown', clearDemoTimers));
+      });
+    })();
+    /* === END LOGIN MODULE JS === */
+  </script>
+</body>
+</html>

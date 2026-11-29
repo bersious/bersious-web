@@ -1984,3 +1984,16 @@ api("/api/session", {}).then((s) => {
     };
   });
 })();
+
+/* ---- login iframe bridge ---- */
+window.addEventListener("message", (ev) => {
+  if (!ev || ev.data?.type !== "VAULTMATE_LOGIN_SUCCESS") return;
+  const name = (ev.data.username || "").trim() || "Thiện Nhân";
+  try { localStorage.setItem("vm_display_name", name); } catch (e) {}
+  const hn = $("#h-name"); if (hn) hn.textContent = name;
+  const login = $("#s-login");
+  if (login) login.classList.add("hide");
+  const fresh = !S || !S.persona;
+  show(fresh ? "s-onboard" : "s-home");
+  if (!fresh) renderHome();
+});
