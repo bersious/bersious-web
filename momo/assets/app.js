@@ -3,7 +3,6 @@
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const API = "";
-const ASSET_BASE = new URL('.', document.currentScript.src).href;
 let S = null;
 let persona = null;
 let chatOpen = false;
@@ -117,7 +116,7 @@ function renderHome() {
   $("#ch-emoji").textContent = em;
   $("#m-emoji").textContent = em;
   $("#ask-name").textContent = S.persona_name;
-  $("#m-name").textContent = S.persona_name;
+  $("#m-name").textContent = S.persona_name || "Ngọc";
   $("#v-pname").textContent = S.persona_name;
   $("#v-my").textContent = fmt(S.wallet_allowance);
   $("#v-vault").textContent = fmt(S.vault_locked);
