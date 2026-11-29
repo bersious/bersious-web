@@ -648,3 +648,36 @@ button .ic,.sb-pill .ic{pointer-events:none}
   #s-receipt .bottom2{gap:10px;padding-left:14px;padding-right:14px}
   #s-receipt .bottom2 .btn{min-height:48px}
 }
+
+/* ---- Arc menu: nút Phá két đỏ rực ---- */
+.arc-carousel button.arc-break .arc-ico,
+.arc-carousel button.arc-break > div:first-child{
+  background:linear-gradient(135deg,#EF4444 0%,#B91C1C 100%) !important;
+  border:1.5px solid rgba(254,202,202,.7) !important;
+  box-shadow:0 6px 16px rgba(239,68,68,.45) !important;
+  color:#fff !important;
+}
+.arc-carousel button.arc-break > span{
+  color:#FCA5A5 !important;font-weight:800;
+}
+/* ---- Sheet Phá két khẩn cấp ---- */
+.brk-sheet{display:flex;flex-direction:column;gap:10px}
+.brk-head{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:#B91C1C}
+.brk-head .ic{width:19px;height:19px}
+.brk-warn{display:flex;gap:8px;background:#FEF2F2;border:1px solid #FECACA;border-radius:14px;padding:10px 12px}
+.brk-warn .ic{width:16px;height:16px;color:#DC2626;flex:0 0 auto;margin-top:1px}
+.brk-warn span{font-size:11.5px;line-height:1.5;color:#7F1D1D;font-weight:600}
+.brk-opt{display:flex;gap:9px;align-items:flex-start;background:#fff;border:1px solid rgba(15,23,42,.08);border-radius:14px;padding:10px 12px}
+.brk-opt input{accent-color:#DC2626;margin-top:3px}
+.brk-opt b{display:block;font-size:12.5px;font-weight:800}
+.brk-opt small{display:block;font-size:10.5px;color:var(--ink3);margin-top:2px;line-height:1.4}
+.brk-amt{display:flex;align-items:center;gap:6px;background:#F8F5FC;border-radius:14px;padding:10px 14px}
+.brk-amt input{flex:1;border:0;outline:none;background:none;font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;min-width:0}
+.brk-amt span{font-size:11.5px;font-weight:800;color:var(--accent)}
+.brk-avail{font-size:11px;color:var(--ink3);font-weight:600}
+.brk-avail b{color:var(--ink);font-variant-numeric:tabular-nums}
+.brk-cooldown{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:2px}
+.brk-cooldown #brk-clock{font-size:20px;font-weight:800;color:#DC2626;font-variant-numeric:tabular-nums;letter-spacing:.05em}
+.brk-fast{background:#FEF3C7;color:#92400E;border-radius:999px;padding:7px 12px;font-size:11px;font-weight:800}
+.btn.danger-brk{background:linear-gradient(135deg,#EF4444,#B91C1C);color:#fff;box-shadow:0 8px 20px rgba(239,68,68,.35)}
+.btn.danger-brk.disabled{background:#E4E7EC;color:#98A2B3;box-shadow:none}

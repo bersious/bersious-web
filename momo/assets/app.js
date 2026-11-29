@@ -1951,9 +1951,9 @@ api("/api/session", {}).then((s) => {
     b.onclick = () => {
       const k = b.dataset.nav5;
       if (k === "home") return show("s-home");
-      if (k === "stats") { show("s-history"); setT2("sp"); return; }
-      if (k === "history") { show("s-history"); return; }
-      if (k === "me") { show("s-vault"); return; }
+      if (k === "stats") { show("s-history"); renderHistory(); setT2("sp"); return; }
+      if (k === "history") { show("s-history"); renderHistory(); setT2("tx"); return; }
+      if (k === "me") { show("s-vault"); renderVault(); return; }
     };
   });
   // eye toggle
@@ -1978,10 +1978,10 @@ api("/api/session", {}).then((s) => {
       if (b.classList.contains("nav-tab")) b.classList.add("active");
       const k = b.dataset.nav5;
       if (k === "home") return show("s-home");
-      if (k === "stats") { show("s-history"); setT2("sp"); return; }
-      if (k === "qr") return show("s-qr");
-      if (k === "history") { show("s-history"); return; }
-      if (k === "me") { show("s-vault"); return; }
+      if (k === "stats") { show("s-history"); renderHistory(); setT2("sp"); return; }
+      if (k === "qr") return openQR("scan");
+      if (k === "history") { show("s-history"); renderHistory(); setT2("tx"); return; }
+      if (k === "me") { show("s-vault"); renderVault(); return; }
     };
   });
 })();
@@ -1998,3 +1998,56 @@ window.addEventListener("message", (ev) => {
   show(fresh ? "s-onboard" : "s-home");
   if (!fresh) renderHome();
 });
+
+/* ---------------- Phá két khẩn cấp ---------------- */
+let breakCooldown = null;
+function openBreakVaultSheet() {
+  const vaultBal = () => Math.max((S.vault_locked != null ? S.vault_locked : (S.total_balance - S.wallet_allowance)), 0);
+  if (window.VaultMateFX) VaultMateFX.alertShake();
+  const html = `
+    <div class="brk-sheet">
+      <div class="brk-head">${ico("unlock")}<b>Mở khóa két khẩn cấp</b></div>
+      <div class="brk-warn">${ico("shield-check")}<span>Tuyệt đối không phá két nếu có người lạ tự xưng Công an, Ngân hàng hoặc Shipper hối thúc chuyển tiền gấp.</span></div>
+      <label class="brk-opt"><input type="radio" name="brk-mode" value="part" checked><span><b>Rút khẩn cấp một phần</b><small>Nhập số tiền cần rút gấp, phần còn lại giữ trong két.</small></span></label>
+      <div class="brk-amt"><input id="brk-amount" inputmode="numeric" placeholder="0"><span>VND</span></div>
+      <div class="brk-avail">Khả dụng trong két: <b id="brk-avail">${fmt(vaultBal())}</b></div>
+      <label class="brk-opt"><input type="radio" name="brk-mode" value="all"><span><b>Phá toàn bộ két</b><small>Chuyển toàn bộ số dư két sang ví chi tiêu.</small></span></label>
+      <div class="brk-cooldown"><span id="brk-clock">03:00</span><button id="brk-fast" class="brk-fast">⚡ Tua nhanh (Demo 5s)</button></div>
+      <button class="btn danger-brk disabled" id="brk-confirm">Xác nhận phá két</button>
+    </div>`;
+  openSheetHTML(html);
+  const amtEl = $("#brk-amount");
+  if (amtEl) amtEl.value = String(vaultBal());
+  $$('input[name="brk-mode"]').forEach((r) => (r.onchange = () => {
+    const all = document.querySelector('input[name="brk-mode"]:checked').value === "all";
+    if (amtEl) { amtEl.disabled = all; if (all) amtEl.value = String(vaultBal()); }
+  }));
+  // cooldown 3 phút
+  let left = 180;
+  clearInterval(breakCooldown);
+  const clock = $("#brk-clock"), conf = $("#brk-confirm");
+  const paint = () => {
+    if (!clock) return;
+    clock.textContent = String(Math.floor(left / 60)).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0");
+    if (conf) conf.classList.toggle("disabled", left > 0);
+  };
+  paint();
+  breakCooldown = setInterval(() => { left = Math.max(0, left - 1); paint(); if (!left) clearInterval(breakCooldown); }, 1000);
+  if ($("#brk-fast")) $("#brk-fast").onclick = () => { left = 0; paint(); clearInterval(breakCooldown); toast("Đã bỏ qua chờ (Demo)"); };
+  if (conf) conf.onclick = () => {
+    if (left > 0) return;
+    const all = document.querySelector('input[name="brk-mode"]:checked').value === "all";
+    const amt = all ? vaultBal() : Math.min(Number(digitsOnly(amtEl.value)) || 0, vaultBal());
+    if (amt <= 0) return toast("Số tiền không hợp lệ");
+    api("/api/transfer", { payee: "Phá két khẩn cấp", amount: amt, category: "other", text: "Mở khóa két khẩn cấp" })
+      .then((r) => {
+        S = r.state;
+        closeSheet();
+        renderHome(); renderVault();
+        if (window.VaultMateFX) { VaultMateFX.alertShake(); VaultMateFX.toast("Đã chuyển " + fmt(amt) + " sang ví", "danger"); }
+        if (homeRig) homeRig.setMood("crying");
+        toast("Đã mở khóa két khẩn cấp");
+      })
+      .catch(() => toast("Không thực hiện được — thử lại"));
+  };
+}

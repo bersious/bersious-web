@@ -514,6 +514,11 @@ const MoodThemeConfig = {
         bg: 'from-sky-400 to-blue-600'
       },
       {
+        id: 'break', label: 'Phá két',
+        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2.5"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/><path d="M12 15v3"/></svg>`,
+        bg: 'break-danger'
+      },
+      {
         id: 'ask', label: 'Xin thêm tiền',
         icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 8v4m0 2h.01"/></svg>`,
         bg: 'from-emerald-400 to-teal-600'
@@ -548,7 +553,7 @@ const MoodThemeConfig = {
         ARC_MENU_ITEMS.forEach((item, idx) => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'absolute top-0 left-0 flex flex-col items-center justify-center w-[74px] select-none focus:outline-none group';
+          btn.className = 'absolute top-0 left-0 flex flex-col items-center justify-center w-[74px] select-none focus:outline-none group' + (item.id === 'break' ? ' arc-break' : '');
           btn.innerHTML = `
             <div class="w-[46px] h-[46px] rounded-full bg-gradient-to-br ${item.bg} text-white flex items-center justify-center shadow-[0_6px_16px_rgba(15,23,42,0.38)] ring-2 ring-white/30 group-active:scale-90 transition-transform">
               ${item.icon}
@@ -855,6 +860,7 @@ const MoodThemeConfig = {
         else if (a === "savings") show("s-vault");
         else if (a === "data") openPhone("data");
         else if (a === "ask") openChat();
+        else if (a === "break") openBreakVaultSheet();
         arcMenu.toggle(false);
       });
       $id("character-hit-area").addEventListener("click", () => { arcMenu.toggle(); charRig.tapPop(); });
