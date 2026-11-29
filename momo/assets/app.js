@@ -1171,18 +1171,16 @@ function chOpenPopover() {
   const pop = $("#msgr-popover"), head = $("#chathead"), ph = $("#phone").getBoundingClientRect();
   pop.classList.remove("hide", "closing");
   // bay lên đỉnh
-  head.style.transition = "transform .42s cubic-bezier(.34,1.45,.64,1)";
-  const w = 52;
-  chPlace(CH.side === "left" ? 14 : ph.width - w - 14, 14, false);
   head.style.width = head.style.height = "52px";
   // beak chỉa vào tâm bong bóng
   const popW = Math.min(ph.width * 0.84, 347);
-  // panel căn giữa (left:50%, translateX(-50%)) -> beak tính theo clientX thật của bong bóng
-  const headClientX = ph.left + CH.x + 26;
-  const panelLeft = ph.left + (ph.width - popW) / 2;
-  const beakX = Math.max(24, Math.min(popW - 24, headClientX - panelLeft));
-  pop.style.setProperty("--beak-x", beakX + "px");
   pop.style.width = popW + "px";
+  // panel left:50% translateX(-50%) -> panelLeft local = (ph.width-popW)/2.
+  // Bong bóng bay vào mép panel gần nó nhất (đúng Messenger: head neo trên panel).
+  const panelLeftLocal = (ph.width - popW) / 2;
+  const headLocalX = CH.side === "left" ? panelLeftLocal + 26 : panelLeftLocal + popW - 26;
+  chPlace(headLocalX - 26, 14, true);
+  pop.style.setProperty("--beak-x", (CH.side === "left" ? 26 : popW - 26) + "px");
   pop.classList.add("open");
   $("#m-emoji").src = pAv(S.persona);
   $("#m-name").textContent = S.persona_name || "Ngọc";
