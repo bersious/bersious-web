@@ -1,0 +1,31 @@
+{
+  "generated_at": "2026-11-29",
+  "note": "Image-generation API (grok-imagine-image / gemini image) returned HTTP 503 SERVICE_UNAVAILABLE from the provider during this build. Assets are hand-authored SVG in the same 3D-glossy MoMo palette so the UI has no broken images. Regenerate with scripts/gen_assets.py once the image endpoint recovers.",
+  "palette": {
+    "primary": "#A50064",
+    "vibrant": "#D82D8B",
+    "canvas": "#F4F5F7"
+  },
+  "avatars": {
+    "wife": "avatar_wife.svg",
+    "mom": "avatar_mom.png",
+    "husband": "avatar_husband.svg",
+    "girlfriend": "avatar_girlfriend.svg",
+    "boyfriend": "avatar_boyfriend.svg",
+    "secretary": "avatar_secretary.svg",
+    "duck": "avatar_duck.svg"
+  },
+  "hero": {
+    "vault_safe": "vault_safe.svg"
+  },
+  "icons": {
+    "nap": "icon_nap.svg",
+    "rut": "icon_rut.svg",
+    "chuyen": "icon_chuyen.svg",
+    "data": "icon_data.svg",
+    "tietkiem": "icon_tietkiem.svg",
+    "quanly": "icon_quanly.svg"
+  },
+  "generator": "gemini-3.1-flash-lite-image via https://api.vilao.ai/v1",
+  "style": "3D cute glossy fintech illustration, soft studio lighting, clean white background, soft contact shadow, centred composition, rounded friendly shapes, MoMo magenta #D82D8B and pink #FF7AB8 accents, high detail, app icon quality"
+}

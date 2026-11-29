@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#FFE3F1"/></linearGradient></defs>
+  <rect x="4" y="4" width="56" height="56" rx="18" fill="url(#s)"/>
+  <rect x="4" y="4" width="56" height="56" rx="18" fill="none" stroke="#F2689E" stroke-width="1.6" opacity=".35"/>
+  <text x="32" y="41" font-size="26" text-anchor="middle" font-family="Segoe UI Emoji, Apple Color Emoji, sans-serif">🔁</text>
+</svg>

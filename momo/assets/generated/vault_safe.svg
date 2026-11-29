@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" width="240" height="200">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F3F4F6"/>
+      <stop offset="45%" stop-color="#C9CDD4"/>
+      <stop offset="100%" stop-color="#9AA0AA"/>
+    </linearGradient>
+    <linearGradient id="door" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#D8DCE2"/>
+    </linearGradient>
+    <radialGradient id="pink" cx="30%" cy="25%" r="80%">
+      <stop offset="0%" stop-color="#FFD9EA"/>
+      <stop offset="100%" stop-color="#D82D8B"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="120" cy="184" rx="86" ry="10" fill="#A50064" opacity=".10"/>
+  <rect x="34" y="46" width="172" height="132" rx="16" fill="url(#body)"/>
+  <rect x="48" y="60" width="144" height="104" rx="12" fill="url(#door)"/>
+  <circle cx="120" cy="112" r="30" fill="url(#pink)"/>
+  <circle cx="120" cy="112" r="19" fill="#FFF0F6"/>
+  <rect x="116" y="98" width="8" height="28" rx="4" fill="#A50064"/>
+  <rect x="98" y="108" width="44" height="8" rx="4" fill="#A50064"/>
+  <rect x="60" y="72" width="26" height="6" rx="3" fill="#A50064" opacity=".35"/>
+  <rect x="60" y="84" width="16" height="5" rx="2.5" fill="#A50064" opacity=".22"/>
+  <rect x="150" y="150" width="30" height="6" rx="3" fill="#A50064" opacity=".30"/>
+  <rect x="34" y="168" width="172" height="10" rx="5" fill="#8A9099"/>
+</svg>

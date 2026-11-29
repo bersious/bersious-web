@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MoMo VaultMate — Chế độ Tiêu tiền Thụ động</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<div class="stage">
+  <div class="phone" id="phone">
+    <div class="island"></div>
+    <div class="statusbar">
+      <span class="sb-time" id="sb-time">15:49</span>
+      <span class="sb-right">
+        <svg width="17" height="11" viewBox="0 0 17 11" aria-hidden="true"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="currentColor"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="currentColor" opacity=".35"/></svg>
+        <span class="sb-5g">5G</span>
+        <svg width="25" height="12" viewBox="0 0 25 12" aria-hidden="true"><rect x="0.5" y="0.5" width="20" height="11" rx="3" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="14" height="8" rx="2" fill="currentColor"/><rect x="22" y="4" width="2.5" height="4" rx="1" fill="currentColor" opacity=".45"/></svg>
+      </span>
+    </div>
+
+    <!-- ONBOARD -->
+    <div class="screen" id="s-onboard">
+      <div class="ob-head">
+        <div class="ob-logo">M</div>
+        <h1>VaultMate</h1>
+        <p>Chế độ Tiêu tiền Thụ động</p>
+      </div>
+      <div class="scroll">
+        <div class="card pad">
+          <label class="fld">Tên của bạn<input id="ob-name" value="Thiện Nhân" autocomplete="off"></label>
+          <div class="row2">
+            <label class="fld">Tuổi<input id="ob-age" type="number" value="20"></label>
+            <label class="fld">Số điện thoại<input id="ob-phone" value="0900 000 000"></label>
+          </div>
+          <label class="fld">Hạn mức hằng ngày (đ)<input id="ob-cap" type="number" value="200000" step="10000"></label>
+          <label class="fld">Tổng quỹ tháng (đ)<input id="ob-fund" type="number" value="1700000" step="100000"></label>
+          <button class="btn primary" id="ob-go">Tiếp tục</button>
+          <button class="btn ghost" id="ob-demo">⚡ Vào nhanh Demo 1 chạm (Hồ sơ mẫu: Thiện Nhân &amp; Bạn gái Ngọc)</button>
+        </div>
+        <p class="footnote">Sản phẩm dùng dữ liệu mô phỏng, không kết nối tài khoản thật.</p>
+      </div>
+    </div>
+
+    <!-- PERSONA -->
+    <div class="screen hide" id="s-persona">
+      <div class="hdr"><button class="back" data-back="s-onboard">←</button><h2>Chọn người giữ két</h2></div>
+      <div class="scroll"><div class="grid7" id="persona-grid"></div></div>
+    </div>
+
+    <!-- NAME -->
+    <div class="screen hide" id="s-name">
+      <div class="hdr"><button class="back" data-back="s-persona">←</button><h2>Đặt tên</h2></div>
+      <div class="scroll">
+        <div class="card pad">
+          <p class="muted">Bạn muốn gọi người này là gì?</p>
+          <input id="ps-name" class="fld" placeholder="VD: Ngọc, Mẹ yêu, Vịt Đại Ca">
+          <button class="btn primary" id="ps-go">Xác nhận</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GREET -->
+    <div class="screen hide" id="s-greet">
+      <div class="chat-head">
+        <button class="back" data-back="s-name">←</button>
+        <span class="av-wrap"><span class="av-emoji" id="greet-emoji">🎀</span></span>
+        <div class="who"><b id="greet-name">Ngọc</b><small>Đang hoạt động</small></div>
+        <div class="ch-icons"><span>📞</span><span>📹</span><span>ⓘ</span></div>
+      </div>
+      <div class="chat-body" id="greet-body"></div>
+      <div class="card pad">
+        <p class="muted">Chọn danh mục bạn hay chi:</p>
+        <div class="chips" id="cat-chips"></div>
+        <button class="btn primary" id="gr-go">Đồng ý</button>
+      </div>
+    </div>
+
+    <!-- HOME -->
+    <div class="screen hide" id="s-home">
+      <div class="app-head">
+        <div class="ah-top">
+          <div class="hi">Chào <b id="h-name">Thiện Nhân</b> 👋</div>
+          <button class="bell" id="btn-bell">🔔<i class="reddot"></i></button>
+        </div>
+        <div class="search">
+          <span>🔍</span>
+          <span class="s-txt">MoMo VaultMate — Chế độ Tiêu tiền Thụ động</span>
+        </div>
+      </div>
+
+      <div class="scroll" id="home-scroll">
+        <div class="card today">
+          <div class="today-top">
+            <span class="t-label">Hôm nay</span>
+            <button class="swipe" id="btn-prev-day">‹ Xem ngày trước</button>
+          </div>
+          <div class="bar" id="bar">
+            <div class="bar-seg bar-left" id="bar-left">Còn lại: 200.000đ</div>
+          </div>
+          <div class="legend" id="legend"></div>
+        </div>
+
+        <div class="card bal">
+          <div class="bal-l">
+            <span class="muted">Ví của tôi</span>
+            <b class="num" id="v-my">200.000đ</b>
+          </div>
+          <div class="bal-r">
+            <span class="muted">🔒 Két của <b id="v-pname">Ngọc</b></span>
+            <b class="num sm" id="v-vault">1.500.000đ</b>
+          </div>
+          <div class="bal-foot">Tổng số dư thực (khớp ngân hàng): <b id="v-total">1.700.000đ</b></div>
+        </div>
+
+        <div class="card grid-icons" id="icon-grid"></div>
+
+        <div class="card ask">
+          <div class="ask-row">
+            <span class="av-wrap sm"><span class="av-emoji" id="ask-emoji">🎀</span></span>
+            <div class="ask-in">
+              <b id="ask-name">Ngọc</b>
+              <span>Nhắn để xin thêm hạn mức…</span>
+            </div>
+            <button class="mini" id="ask-open">Nhắn</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabbar">
+        <button class="tab active" data-tab="home">🏠<span>Trang chủ</span></button>
+        <button class="tab qr" id="tab-qr"><i>▣</i><span>Quét QR</span></button>
+        <button class="tab" data-tab="history">🕘<span>Lịch sử GD</span></button>
+      </div>
+    </div>
+
+    <!-- VAULT -->
+    <div class="screen hide" id="s-vault">
+      <div class="hdr"><button class="back" data-back="s-home">←</button><h2 id="vt-name">Két sắt</h2></div>
+      <div class="scroll">
+        <div class="vault-stage">
+          <img class="hero" id="vt-img" src="assets/generated/vault_safe.svg" alt="Két sắt">
+          <div class="think">💰 <b id="vt-left">1.500.000đ</b><span id="vt-days">còn 17 ngày</span></div>
+        </div>
+        <div class="card pad center">
+          <div class="quote" id="vt-quote">“Tốt! Cứ phát huy!”</div>
+          <div class="mini-row"><span>Tiền hằng ngày</span><b id="vt-cap">200.000đ</b></div>
+        </div>
+        <div class="card two-col">
+          <div><span class="muted">Ví của tôi</span><b class="num sm" id="vt-my">200.000đ</b></div>
+          <div class="right"><span class="muted">Tổng chi tháng</span><b class="num sm" id="vt-spent">0đ</b></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="screen hide" id="s-history">
+      <div class="hdr"><button class="back" data-back="s-home">←</button><h2>Lịch sử &amp; chi tiêu</h2></div>
+      <div class="tabs2">
+        <button class="t2 active" data-t2="tx">Lịch sử giao dịch</button>
+        <button class="t2" data-t2="sp">Quản lý chi tiêu</button>
+      </div>
+      <div class="scroll">
+        <div class="card list" id="tx-list"></div>
+        <div class="card hide" id="donut-card">
+          <canvas id="donut" width="320" height="320"></canvas>
+          <div class="legend" id="donut-legend"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- floating round chat head -->
+    <div class="chathead hide" id="chathead">
+      <span class="av-emoji" id="ch-emoji">🎀</span>
+      <i class="dot"></i>
+      <span class="badge hide" id="ch-badge">1</span>
+      <span class="teaser hide" id="ch-teaser"></span>
+    </div>
+
+    <!-- messenger -->
+    <div class="msgr hide" id="msgr">
+      <div class="chat-head">
+        <button class="back" id="msgr-close">←</button>
+        <span class="av-wrap"><span class="av-emoji" id="m-emoji">🎀</span></span>
+        <div class="who"><b id="m-name">Ngọc</b><small>Đang hoạt động</small></div>
+        <div class="ch-icons"><span>📞</span><span>📹</span><span>ⓘ</span></div>
+      </div>
+      <div class="chat-body" id="m-body"></div>
+      <div class="quick" id="m-quick"></div>
+      <div class="composer">
+        <span class="c-ico">＋</span>
+        <input id="m-input" placeholder="Nhắn tin">
+        <span class="c-ico">😊</span>
+        <button class="like" id="m-send">➤</button>
+      </div>
+    </div>
+
+    <div class="scrim hide" id="scrim"></div>
+    <div class="sheet hide" id="sheet"><div class="grabber"></div><div id="sheet-body"></div></div>
+
+    <div class="home-indicator"></div>
+  </div>
+</div>
+
+<script src="assets/web-adapter.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
