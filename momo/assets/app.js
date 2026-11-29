@@ -441,7 +441,8 @@ $("#chat-input").onkeydown = (e) => {
 $("#gr-go").onclick = () => {
   show("s-home");
   renderHome();
-  positionHead("right", 548);
+  if (typeof positionHead === "function") positionHead("right", 548);
+  else { const ph = $("#phone").getBoundingClientRect(); chPlace(ph.width - 56 - 10, Math.min(548, ph.height - 76), false); }
   setChatHeadVisible(true);
   showTeaser("Anh cần thêm hạn mức thì nhắn em nhé!");
 };
@@ -1065,7 +1066,7 @@ function chPlace(x, y, animate) {
   const ph = $("#phone").getBoundingClientRect();
   const w = el.getBoundingClientRect().width || 56;
   x = Math.min(Math.max(x, 10), ph.width - w - 10);
-  y = Math.min(Math.max(y, 60), ph.height - w - 20);
+  y = Math.min(Math.max(y, CH.open ? 14 : 60), ph.height - w - 20);
   if (animate === false) el.style.transition = "none";
   el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
   if (animate === false) { void el.offsetWidth; el.style.transition = ""; }
@@ -1175,8 +1176,8 @@ function chOpenPopover() {
   chPlace(CH.side === "left" ? 14 : ph.width - w - 14, 14, false);
   head.style.width = head.style.height = "52px";
   // beak chỉa vào tâm bong bóng
-  const popW = ph.width * 0.84;
-  const beakX = Math.max(30, Math.min(popW - 30, CH.x + 26));
+  const popW = Math.min(ph.width * 0.84, 347);
+  const beakX = Math.max(26, Math.min(popW - 26, CH.x + 26 - (ph.width - popW) / 2));
   pop.style.setProperty("--beak-x", beakX + "px");
   pop.style.width = popW + "px";
   pop.classList.add("open");
