@@ -919,10 +919,13 @@ function openBank(bank, stk) {
 }
 function paintBankHero() {
   const b = bkState.bank;
-  $("#bk-top").style.background = b.color;
-  $("#bk-top").style.setProperty("--bk-c", b.color);
-  $("#bk-logo").parentNode.innerHTML = logoImg(b.file, b.name, "bklogo", b.color);
-  $("#bk-name").textContent = b.name;
+  const top = $("#bk-top");
+  top.style.background = b.color;
+  top.style.setProperty("--bk-c", b.color);
+  top.innerHTML = `<span class="bklogo">${logoImg(b.file, b.name, "", b.color)}</span>
+    <b id="bk-name">${b.name}</b>
+    <button id="bk-change">Đổi ngân hàng ›</button>`;
+  $("#bk-change").onclick = () => { navStack.push("s-bank"); show("s-transfer"); renderTransfer(); };
 }
 function openBankFromQR(q) {
   openBank(bankById(q.bank), q.stk);
