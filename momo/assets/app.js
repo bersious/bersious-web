@@ -41,7 +41,12 @@ function sayType(el, text) {
   step();
 }
 
-const fmt = (n) => (n || 0).toLocaleString("vi-VN") + "đ";
+const fmt = (n) => (Number(n) || 0).toLocaleString("vi-VN") + " VND";
+const daysLeftInMonth = () => {
+  const now = new Date();
+  const lastDayOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  return Math.max(1, lastDayOfMonth - now.getDate() + 1);
+};
 const P_AVATAR = { wife:"wife", mom:"mom", husband:"husband", girlfriend:"girlfriend",
   boyfriend:"boyfriend", secretary:"secretary", duck:"duck" };
 const PD = "/momo/assets/generated/personas/";
@@ -208,8 +213,12 @@ function renderIcons() {
 
 function renderVault() {
   $("#vt-name").textContent = `Két sắt của ${S.persona_name}`;
-  $("#vt-left").textContent = fmt(S.vault_locked);
-  $("#vt-days").textContent = `còn ${S.days_left} ngày`;
+  const vaultBalance = Number(S.vault_locked != null
+    ? S.vault_locked
+    : (Number(S.total_balance) || 0) - (Number(S.wallet_allowance) || 0));
+  $("#vt-left").textContent = fmt(vaultBalance);
+  const dl = Number(S.days_left) > 0 ? Number(S.days_left) : daysLeftInMonth();
+  $("#vt-days").textContent = `còn ${dl} ngày trong tháng`;
   $("#vt-cap").textContent = fmt(S.daily_cap);
   $("#vt-my").textContent = fmt(S.wallet_allowance);
   $("#vt-spent").textContent = fmt(S.spent_month);
