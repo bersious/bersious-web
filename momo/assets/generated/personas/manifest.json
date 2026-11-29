@@ -1,0 +1,58 @@
+[
+  {
+    "file": "wife.png",
+    "bytes": 181623,
+    "w": 512,
+    "h": 512,
+    "alpha": true
+  },
+  {
+    "file": "mom.png",
+    "bytes": 151824,
+    "w": 512,
+    "h": 512,
+    "alpha": true
+  },
+  {
+    "file": "husband.png",
+    "bytes": 172384,
+    "w": 512,
+    "h": 512,
+    "alpha": true
+  },
+  {
+    "file": "girlfriend.png",
+    "bytes": 159986,
+    "w": 512,
+    "h": 512,
+    "alpha": true
+  },
+  {
+    "file": "boyfriend.png",
+    "bytes": 129334,
+    "w": 512,
+    "h": 512,
+    "alpha": true
+  },
+  {
+    "file": "secretary.png",
+    "bytes": 147503,
+    "w": 512,
+    "h": 512,
+    "alpha": true
+  },
+  {
+    "file": "duck.png",
+    "bytes": 149648,
+    "w": 512,
+    "h": 512,
+    "alpha": true
+  },
+  {
+    "file": "vault_safe.png",
+    "bytes": 247958,
+    "w": 512,
+    "h": 512,
+    "alpha": true
+  }
+]

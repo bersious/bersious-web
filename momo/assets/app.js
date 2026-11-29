@@ -1,30 +1,54 @@
-/* VaultMate controller — single phone, no split screen.
-   Talks to FastAPI and renders the wallet + Messenger-style chat. */
+/* VaultMate 3.0 — super-app controller.
+   AI-generated transparent PNG icons, spring-physics chat head with
+   edge snap + inertia, clip-path morph-open Messenger, typing indicator.
+   Keeps every id/data-* contract of the original build. */
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const API = "";
+const IC = "/momo/assets/generated/icons/";
+const AV = "/momo/assets/generated/";
 let S = null;
 let persona = null;
 let chatOpen = false;
 let teaserTimer = null;
+let balanceHidden = false;
+let lastQuote = "";
+let quoteCtx = "good";
+
+function walletCtx() {
+  const ratio = S.daily_cap ? S.wallet_allowance / S.daily_cap : 1;
+  if (S.spent_today > S.daily_cap) return "overspent";
+  if (ratio < 0.3) return "warning";
+  return "good";
+}
+function say(ctx) {
+  const fn = window.personaQuote;
+  if (!fn || !S) return "";
+  const q = fn(S.persona || "girlfriend", ctx || walletCtx(), lastQuote);
+  lastQuote = q;
+  return q;
+}
+function sayType(el, text) {
+  if (!el) return;
+  el.textContent = "";
+  el.classList.add("tw-caret");
+  let i = 0;
+  const step = () => {
+    el.textContent = text.slice(0, ++i);
+    if (i < text.length) setTimeout(step, 22);
+    else setTimeout(() => el.classList.remove("tw-caret"), 900);
+  };
+  step();
+}
 
 const fmt = (n) => (n || 0).toLocaleString("vi-VN") + "đ";
+const P_AVATAR = { wife:"wife", mom:"mom", husband:"husband", girlfriend:"girlfriend",
+  boyfriend:"boyfriend", secretary:"secretary", duck:"duck" };
+const PD = "/momo/assets/generated/personas/";
+const pAv = (id) => PD + (P_AVATAR[id] || "girlfriend") + "_128.png";
+const pFull = (id) => PD + (P_AVATAR[id] || "girlfriend") + ".png";
 
-// persona -> emoji avatar (no image files, nothing can break)
-const P_EMOJI = {
-  wife: "💍", mom: "🌷", husband: "👔", girlfriend: "🎀",
-  boyfriend: "🧢", secretary: "📋", duck: "🦆",
-};
-// feature tiles: CSS gradient + glyph, never <img>
-const TILES = {
-  nap:    { bg: "linear-gradient(140deg,#FF8FC0,#D82D8B)", g: "＋" },
-  rut:    { bg: "linear-gradient(140deg,#7FB2FF,#2563EB)", g: "－" },
-  chuyen: { bg: "linear-gradient(140deg,#FFB27A,#F97316)", g: "⇄" },
-  data:   { bg: "linear-gradient(140deg,#5EEAD4,#0D9488)", g: "📶" },
-  save:   { bg: "linear-gradient(140deg,#FDE68A,#EAB308)", g: "🐷" },
-  sp:     { bg: "linear-gradient(140deg,#C4B5FD,#7C3AED)", g: "◔" },
-  off:    { bg: "linear-gradient(140deg,#FCA5A5,#EF4444)", g: "⏻" },
-};
+const SVG_EYE = '<svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 5C5 5 2 12 2 12s3 7 10 7 10-7 10-7-3-7-10-7Zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg>';
 
 async function api(path, body, method = "POST") {
   const res = await fetch(API + path, {
@@ -38,7 +62,9 @@ async function api(path, body, method = "POST") {
 
 function show(id) {
   $$(".screen").forEach((s) => s.classList.add("hide"));
-  $("#" + id).classList.remove("hide");
+  const el = $("#" + id);
+  el.classList.remove("hide");
+  el.style.animation = "none"; void el.offsetWidth; el.style.animation = "";
 }
 
 /* ---------------- onboarding ---------------- */
@@ -52,7 +78,7 @@ function renderPersonas() {
   api("/api/personas", null, "GET").then((d) => {
     $("#persona-grid").innerHTML = d.items.map((p) => `
       <div class="p" data-id="${p.id}">
-        <span class="av-wrap"><span class="av-emoji">${P_EMOJI[p.id] || "🙂"}</span></span>
+        <img src="${pAv(p.id)}" alt="">
         <b>${p.label}</b>
       </div>`).join("");
     $$("#persona-grid .p").forEach((el) => {
@@ -71,7 +97,7 @@ function renderPersonas() {
 $("#ps-go").onclick = () => {
   const nm = $("#ps-name").value.trim() || "Ngọc";
   start({
-    name: $("#ob-name").value.trim() || "Thiện Nhân",
+    name: $("#ob-name").value.trim() || "Thện Nhân",
     age: Number($("#ob-age").value) || 20,
     gender: "male",
     phone: $("#ob-phone").value.trim(),
@@ -85,10 +111,11 @@ $$("[data-back]").forEach((b) => (b.onclick = () => show(b.dataset.back)));
 async function start(payload) {
   S = await api("/api/onboard", payload);
   renderHome();
-  const em = P_EMOJI[S.persona] || "🙂";
-  $("#greet-emoji").textContent = em;
+  $("#greet-emoji").src = pAv(S.persona);
   $("#greet-name").textContent = S.persona_name;
-  $("#greet-body").className = "chat-body " + (S.persona_meta?.theme || "");
+  quoteCtx = "greeting";
+  sayType($("#greet-quote"), say("greeting"));
+  $("#greet-body").className = "chat-body";
   $("#greet-body").innerHTML = S.chat.filter((m) => m.from === "ai")
     .map((m) => `<div class="bub ai">${m.text}</div>`).join("");
   $("#cat-chips").innerHTML = S.categories
@@ -101,63 +128,72 @@ $("#gr-go").onclick = () => {
   renderHome();
   const el = $("#chathead");
   el.classList.remove("hide");
-  el.style.right = "14px";
-  el.style.left = "auto";
-  el.style.top = "560px";
+  positionHead("right", 548);
   showTeaser("Anh cần thêm hạn mức thì nhắn em nhé!");
 };
 
 /* ---------------- home ---------------- */
 function renderHome() {
   if (!S) return;
-  const em = P_EMOJI[S.persona] || "🙂";
   $("#h-name").textContent = S.user.name;
-  $("#ask-emoji").textContent = em;
-  $("#ch-emoji").textContent = em;
-  $("#m-emoji").textContent = em;
+  $("#ask-emoji").src = pAv(S.persona);
+  $("#m-emoji").src = pAv(S.persona);
   $("#ask-name").textContent = S.persona_name;
   $("#m-name").textContent = S.persona_name || "Ngọc";
   $("#v-pname").textContent = S.persona_name;
-  $("#v-my").textContent = fmt(S.wallet_allowance);
-  $("#v-vault").textContent = fmt(S.vault_locked);
-  $("#v-total").textContent = fmt(S.total_balance);
+  renderBalance();
+  renderToday();
+  renderIcons();
+  renderVault();
+}
 
-  // today bar — yellow never overflows its segment
+function renderBalance() {
+  const h = balanceHidden;
+  $("#v-my").textContent = h ? "••••••đ" : fmt(S.wallet_allowance);
+  $("#v-vault").textContent = h ? "••••••đ" : fmt(S.vault_locked);
+  $("#v-total").textContent = h ? "••••••đ" : fmt(S.total_balance);
+  const eye = $("#v-eye");
+  eye.innerHTML = SVG_EYE;
+  eye.style.opacity = h ? .4 : .9;
+}
+
+function renderToday() {
   const total = S.daily_cap || 1;
   const left = Math.max(S.wallet_allowance, 0);
-  const pctLeft = Math.max(Math.min((left / total) * 100, 100), 0);
+  const ratio = left / total;
+  const cls = ratio > 0.5 ? "" : ratio > 0.2 ? "warn" : "crit";
   const cats = Object.entries(S.cat_spend || {});
-  let html = `<div class="bar-seg bar-left" style="width:${pctLeft}%">Còn lại: ${fmt(left)}</div>`;
+  let html = `<div class="bar-seg bar-left ${cls}" style="width:${Math.max(Math.min(ratio * 100, 100), 0)}%"></div>`;
   cats.forEach(([k, v]) => {
-    const m = S.categories.find((c) => c.id === k) || { color: "#999" };
-    const w = Math.max(Math.min((v / total) * 100, 100 - pctLeft), 0);
-    if (w > 0) html += `<div class="bar-seg" style="width:${w}%;background:${m.color}"></div>`;
+    const m = S.categories.find((c) => c.id === k) || { color: "#98A2B3" };
+    const w = Math.max(Math.min((v / total) * 100, 100), 0);
+    if (w > 0) html += `<div class="bar-seg" style="width:${w}%;background:${m.color};opacity:.85"></div>`;
   });
   $("#bar").innerHTML = html;
+  $("#t-amt").textContent = `Còn lại: ${fmt(left)}`;
   $("#legend").innerHTML = cats.map(([k, v]) => {
-      const m = S.categories.find((c) => c.id === k) || { color: "#999", name: k };
+      const m = S.categories.find((c) => c.id === k) || { color: "#98A2B3", name: k };
       return `<span><i style="background:${m.color}"></i>${m.name} ${fmt(v)}</span>`;
     }).join("");
+}
 
-  // icon grid
+function renderIcons() {
+  const pn = S.persona_name || "Ngọc";
   const items = [
-    ["nap", "nap", `Nạp (cho ${S.persona_name})`, ""],
-    ["rut", "rut", "Rút (từ ví tôi)", ""],
-    ["chuyen", "chuyen", "Chuyển tiền", ""],
-    ["vault", "", S.persona_name, "hot"],
-    ["data", "data", "Nạp Data", ""],
-    ["save", "save", "Tiết kiệm", ""],
-    ["sp", "sp", "Quản lý chi tiêu", ""],
-    ["off", "off", S.mode_on ? "Tắt chế độ" : "Bật chế độ", "off"],
+    ["nap", `Nạp (cho ${pn})`, ""],
+    ["rut", "Rút (từ ví tôi)", "alt"],
+    ["chuyen", "Chuyển tiền", ""],
+    ["vault", pn, "hot"],
+    ["data", "Nạp Data", "alt"],
+    ["save", "Tiết kiệm", ""],
+    ["sp", "Quản lý chi tiêu", "alt"],
+    ["off", S.mode_on ? "Tắt chế độ" : "Bật chế độ", "off"],
   ];
-  $("#icon-grid").innerHTML = items.map(([k, tile, label, cls]) => {
-    const t = TILES[tile];
-    const inner = k === "vault"
-      ? `<span class="av-emoji" style="font-size:22px">${em}</span>`
-      : t ? t.g : "";
-    const bg = k === "vault" ? "linear-gradient(140deg,#FFE3F0,#FFC2DE)" : (t ? t.bg : "#eee");
+  $("#icon-grid").innerHTML = items.map(([k, label, cls]) => {
+    const src = k === "vault" ? pAv(S.persona) : IC + k + ".png";
+    const tile = k === "vault" ? "gi-sq hot" : `gi-sq ${cls || ""}`;
     return `<div class="gi ${cls}" data-k="${k}">
-      <div class="sq" style="background:${bg}">${inner}</div><span>${label}</span></div>`;
+      <img class="${tile}" src="${src}" alt=""><span>${label}</span></div>`;
   }).join("");
   $$("#icon-grid .gi").forEach((el) => {
     el.onclick = () => {
@@ -165,11 +201,12 @@ function renderHome() {
       if (k === "vault") return show("s-vault");
       if (k === "sp") { show("s-history"); setT2("sp"); return; }
       if (k === "off") return toggleMode();
+      if (k === "chuyen") return openTransfer();
+      if (k === "data") return openPhone("data");
+      if (k === "nap" || k === "rut" || k === "save") return openMoneySheet(k);
       openSheet(k);
     };
   });
-
-  renderVault();
 }
 
 function renderVault() {
@@ -179,9 +216,10 @@ function renderVault() {
   $("#vt-cap").textContent = fmt(S.daily_cap);
   $("#vt-my").textContent = fmt(S.wallet_allowance);
   $("#vt-spent").textContent = fmt(S.spent_month);
-  const pct = S.month_fund ? S.spent_month / S.month_fund : 0;
-  $("#vt-quote").textContent = pct < 0.3 ? "“Tốt! Cứ phát huy!”"
-    : pct < 0.7 ? "“Ổn đó, nhưng đừng lố nha.”" : "“Ví sắp cạn rồi đó anh.”";
+  const kp = $("#vt-keeper");
+  if (kp && kp.getAttribute("src") !== pFull(S.persona)) kp.src = pFull(S.persona);
+  quoteCtx = walletCtx();
+  sayType($("#vt-quote"), say(quoteCtx));
 }
 
 async function toggleMode() {
@@ -189,29 +227,54 @@ async function toggleMode() {
   renderHome();
 }
 
-/* ---------------- chat ---------------- */
+$("#v-eye").onclick = () => { balanceHidden = !balanceHidden; renderBalance(); };
+
+/* ---------------- chat: morph open/close ---------------- */
+function headCenter() {
+  const ph = $("#phone").getBoundingClientRect();
+  const r = $("#chathead").getBoundingClientRect();
+  return { x: r.left - ph.left + r.width / 2, y: r.top - ph.top + r.height / 2 };
+}
+
 function openChat() {
   chatOpen = true;
-  $("#msgr").classList.remove("hide");
+  const { x, y } = headCenter();
+  const m = $("#msgr");
+  m.style.setProperty("--cx", x + "px");
+  m.style.setProperty("--cy", y + "px");
+  m.classList.remove("hide", "closing");
+  void m.offsetWidth;
+  m.classList.add("opening");
+  m.addEventListener("animationend", () => m.classList.remove("opening"), { once: true });
   $("#chathead").classList.add("hide");
   $("#m-quick").innerHTML = ["🍜 Ăn uống", "🍼 Tạp hóa/Đồ bé", "🛍️ Đơn Shopee", "🛵 Di chuyển"]
     .map((q) => `<button data-q="${q}">${q}</button>`).join("");
   $$("#m-quick button").forEach((b) => (b.onclick = () => send(b.dataset.q)));
   renderChat();
 }
+
 function closeChat() {
   chatOpen = false;
-  $("#msgr").classList.add("hide");
-  $("#chathead").classList.remove("hide");
+  const { x, y } = headCenter();
+  const m = $("#msgr");
+  m.style.setProperty("--cx", x + "px");
+  m.style.setProperty("--cy", y + "px");
+  m.classList.remove("opening");
+  m.classList.add("closing");
+  m.addEventListener("animationend", () => {
+    m.classList.add("hide");
+    m.classList.remove("closing");
+    const ch = $("#chathead");
+    ch.classList.remove("hide");
+    ch.classList.add("pop");
+    ch.addEventListener("animationend", () => ch.classList.remove("pop"), { once: true });
+  }, { once: true });
 }
 $("#msgr-close").onclick = closeChat;
 $("#ask-open").onclick = openChat;
-$("#chathead").onclick = openChat;
 
 function renderChat() {
-  const theme = S.persona_meta?.theme || "";
-  const em = P_EMOJI[S.persona] || "🙂";
-  $("#m-body").className = "chat-body " + theme;
+  $("#m-body").className = "chat-body";
   $("#m-body").innerHTML = S.chat.map((m) => {
     if (m.kind === "scam_block") {
       return `<div class="bub card-b danger">
@@ -249,21 +312,34 @@ function renderChat() {
 
 async function send(text) {
   if (!text.trim()) return;
-  const r = await api("/api/chat", { text });
-  S = r.state;
-  renderChat(); renderHome();
+  const body = $("#m-body");
+  body.insertAdjacentHTML("beforeend",
+    `<div class="bub me">${text.replace(/</g, "&lt;")}</div><div class="bub typing"><i></i><i></i><i></i></div>`);
+  body.scrollTop = body.scrollHeight;
   $("#m-input").value = "";
+  try {
+    const r = await api("/api/chat", { text });
+    S = r.state;
+  } finally {
+    const t = body.querySelector(".typing"); if (t) t.remove();
+  }
+  renderChat(); renderHome();
 }
 $("#m-send").onclick = () => send($("#m-input").value);
 $("#m-input").onkeydown = (e) => { if (e.key === "Enter") send($("#m-input").value); };
 
-/* ---------------- teaser bubble ---------------- */
+/* ---------------- teaser (direction aware) ---------------- */
 function showTeaser(text) {
   const t = $("#ch-teaser");
+  const el = $("#chathead");
+  const ph = $("#phone").getBoundingClientRect();
+  const r = el.getBoundingClientRect();
+  const onLeft = (r.left - ph.left) < ph.width / 2;
+  t.className = onLeft ? "teaser left" : "teaser right";
   t.textContent = text;
   t.classList.remove("hide");
   clearTimeout(teaserTimer);
-  teaserTimer = setTimeout(() => t.classList.add("hide"), 4000);
+  teaserTimer = setTimeout(() => t.classList.add("hide"), 4200);
 }
 
 /* ---------------- sheet ---------------- */
@@ -274,18 +350,15 @@ function openSheet(kind) {
   };
   $("#sheet-body").innerHTML = `
     <h3 style="margin:0 0 4px;font-size:16px">${titles[kind] || "Chi tiết"}</h3>
-    <p class="muted" style="margin:0 0 14px">${
-      kind === "risk"
-        ? "Các tín hiệu bất thường được đối chiếu từ MCP Context Hub."
-        : "Thao tác chạy trên Single Core Ledger — số dư thực chỉ trừ một lần."
-    }</p>
+    <p class="muted" style="margin:0 0 14px">${kind === "risk"
+      ? "Các tín hiệu bất thường được đối chiếu từ MCP Context Hub."
+      : "Thao tác chạy trên Single Core Ledger — số dư thực chỉ trừ một lần."}</p>
     ${kind === "risk"
       ? `<div class="card" style="box-shadow:none;background:#FAFBFC">
            <b style="font-size:13px">Tín hiệu đã đối chiếu</b>
            <ul class="muted" style="line-height:1.6;padding-left:18px">${
              (S.history.find((t) => t.status === "blocked_scam")?.reasons || ["Chưa có giao dịch bị chặn"])
-               .map((r) => `<li>${r}</li>`).join("")
-           }</ul></div>`
+               .map((r) => `<li>${r}</li>`).join("")}</ul></div>`
       : `<label class="fld">Số tiền (đ)<input id="sh-amt" type="number" value="50000" step="10000"></label>
          <button class="btn primary" id="sh-go">Xác nhận</button>`}
     <button class="btn ghost" id="sh-close" style="margin-top:8px">Đóng</button>`;
@@ -310,23 +383,20 @@ function setT2(which) {
   $$(".t2").forEach((b) => b.classList.toggle("active", b.dataset.t2 === which));
   $("#tx-list").classList.toggle("hide", which !== "tx");
   $("#donut-card").classList.toggle("hide", which !== "sp");
+  $("#s-history").classList.toggle("sp-mode", which === "sp");
   if (which === "sp") drawDonut();
 }
 $$(".t2").forEach((b) => (b.onclick = () => setT2(b.dataset.t2)));
 $$("[data-tab]").forEach((b) => (b.onclick = () => {
   if (b.dataset.tab === "history") { show("s-history"); renderHistory(); setT2("tx"); }
 }));
-$("#tab-qr").onclick = () => openSheet("chuyen");
+$("#tab-qr").onclick = () => openQR("scan");
 $("#btn-bell").onclick = () => showTeaser("Bạn có 1 cảnh báo mới từ " + S.persona_name);
 $("#btn-prev-day").onclick = () => showTeaser("Chế độ xem ngày trước sẽ có ở bản sau nhé.");
 
 function renderHistory() {
-  const meta = (id) => S.categories.find((c) => c.id === id) || { icon: "💸", color: "#999", name: "Khác" };
-  const st = {
-    auto_approved: ["ok", "Tự động duyệt"],
-    persona_approved: ["hold", "Đã giải trình"],
-    blocked_scam: ["bad", "Bị chặn lừa đảo"],
-  };
+  const meta = (id) => S.categories.find((c) => c.id === id) || { icon: "💸", color: "#98A2B3", name: "Khác" };
+  const st = { auto_approved: ["ok", "Tự động duyệt"], persona_approved: ["hold", "Đã giải trình"], blocked_scam: ["bad", "Bị chặn lừa đảo"] };
   $("#tx-list").innerHTML = S.history.length
     ? S.history.map((t) => {
         const m = meta(t.category);
@@ -341,73 +411,863 @@ function renderHistory() {
   drawDonut();
 }
 
-function drawDonut() {
-  const cv = $("#donut"); if (!cv) return;
-  const ctx = cv.getContext("2d");
-  const data = Object.entries(S.cat_spend || {});
-  const total = data.reduce((a, [, v]) => a + v, 0);
-  ctx.clearRect(0, 0, 320, 320);
-  if (!total) {
-    ctx.fillStyle = "#667085"; ctx.font = "13px sans-serif"; ctx.textAlign = "center";
-    ctx.fillText("Chưa có chi tiêu", 160, 164); return;
+/* SPENDING tab state */
+let spOffset = 0; // 0 = this month, -1 = last month
+let spCashEntries = []; // locally recorded cash expenses {cat, amount, ts, label}
+function spData() {
+  const cats = (S && S.categories) || [];
+  const base = Object.entries((S && S.cat_spend) || {})
+    .filter(([, v]) => v > 0)
+    .map(([k, v]) => {
+      const m = cats.find((c) => c.id === k) || { color: "#98A2B3", name: k, icon: "💸" };
+      return { id: k, name: m.name, color: m.color, icon: m.icon, value: v };
+    });
+  if (spOffset === 0) {
+    spCashEntries.forEach((e) => {
+      const found = base.find((b) => b.id === e.cat);
+      if (found) found.value += e.amount;
+      else {
+        const m = cats.find((c) => c.id === e.cat) || { color: "#98A2B3", name: "Khác", icon: "💸" };
+        base.push({ id: e.cat, name: m.name, color: m.color, icon: m.icon, value: e.amount });
+      }
+    });
+  } else {
+    // previous month demo: deterministic slight variation of this month's data
+    base.forEach((b, i) => { b.value = Math.round(b.value * (1.08 + (i % 3) * 0.07) / 1000) * 1000; });
   }
-  let a0 = -Math.PI / 2;
-  data.forEach(([k, v]) => {
-    const m = S.categories.find((c) => c.id === k) || { color: "#999" };
-    const a1 = a0 + (v / total) * Math.PI * 2;
-    ctx.beginPath(); ctx.moveTo(160, 160); ctx.arc(160, 160, 130, a0, a1);
-    ctx.closePath(); ctx.fillStyle = m.color; ctx.fill(); a0 = a1;
-  });
-  ctx.beginPath(); ctx.arc(160, 160, 78, 0, Math.PI * 2);
-  ctx.fillStyle = "#fff"; ctx.fill();
-  ctx.fillStyle = "#101828"; ctx.font = "bold 20px sans-serif"; ctx.textAlign = "center";
-  ctx.fillText(fmt(total), 160, 156);
-  ctx.fillStyle = "#667085"; ctx.font = "12px sans-serif";
-  ctx.fillText("Tổng chi", 160, 176);
-  $("#donut-legend").innerHTML = data.map(([k, v]) => {
-    const m = S.categories.find((c) => c.id === k) || { color: "#999", name: k };
-    return `<span><i style="background:${m.color}"></i>${m.name} ${Math.round((v / total) * 100)}%</span>`;
-  }).join("");
+  return base.sort((a, b) => b.value - a.value);
 }
 
-/* ---------------- draggable chat head ---------------- */
+function drawDonut() {
+  const cv = $("#donut"); if (!cv || !S) return;
+  const ctx = cv.getContext("2d");
+  const W = 420, C = W / 2, R = 148, INNER = 94;
+  const data = spData();
+  const total = data.reduce((a, d) => a + d.value, 0);
+  ctx.clearRect(0, 0, W, W);
+  // faint track
+  ctx.beginPath(); ctx.arc(C, C, R - 7, 0, Math.PI * 2);
+  ctx.lineWidth = 14; ctx.strokeStyle = "#F1F3F7"; ctx.stroke();
+  if (!total) {
+    ctx.fillStyle = "#667085"; ctx.font = "600 15px 'Be Vietnam Pro',sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("Chưa có chi tiêu", C, C + 4);
+    $("#sp-cats").innerHTML = "";
+    return;
+  }
+  const p = Math.min(performance.now() / 700, 1); // rotate-in
+  const ease = 1 - Math.pow(1 - p, 3);
+  const gap = 0.028; // radians, white gap between slices
+  let a0 = -Math.PI / 2;
+  ctx.lineCap = "round";
+  data.forEach((d) => {
+    const sweep = (d.value / total) * Math.PI * 2;
+    const a1 = a0 + sweep - gap;
+    if (a1 > a0) {
+      ctx.beginPath();
+      ctx.arc(C, C, (R + INNER) / 2, a0 + (1 - ease) * 0.35, a1, false);
+      ctx.strokeStyle = d.color; ctx.lineWidth = R - INNER - 2; ctx.stroke();
+    }
+    a0 += sweep;
+  });
+  // dashed leader lines + percentage labels just outside the ring
+  let la = -Math.PI / 2;
+  data.forEach((d) => {
+    const sweep = (d.value / total) * Math.PI * 2;
+    const mid = la + sweep / 2;
+    const x1 = C + Math.cos(mid) * (R + 5), y1 = C + Math.sin(mid) * (R + 5);
+    const x2 = C + Math.cos(mid) * (R + 21), y2 = C + Math.sin(mid) * (R + 21);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+    ctx.setLineDash([3, 3]); ctx.strokeStyle = d.color; ctx.lineWidth = 1.4; ctx.stroke(); ctx.setLineDash([]);
+    const pct = Math.round((d.value / total) * 100) + "%";
+    ctx.font = "800 11px 'Be Vietnam Pro',sans-serif";
+    const tw = ctx.measureText(pct).width;
+    const lx = Math.min(Math.max(x2 + (Math.cos(mid) > 0 ? 4 : -tw - 4), 2), W - tw - 2);
+    ctx.fillStyle = d.color; ctx.textAlign = "left";
+    ctx.fillText(pct, lx, y2 + 4);
+    la += sweep;
+  });
+  // center readout
+  ctx.beginPath(); ctx.arc(C, C, INNER - 6, 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill();
+  ctx.fillStyle = "#0F172A"; ctx.font = "800 25px 'Be Vietnam Pro',sans-serif"; ctx.textAlign = "center";
+  ctx.fillText(fmt(total), C, C + 1);
+  ctx.fillStyle = "#667085"; ctx.font = "600 12px 'Be Vietnam Pro',sans-serif";
+  ctx.fillText("Tổng chi", C, C + 21);
+
+  $("#sp-out").textContent = fmt(total);
+  $("#sp-in").textContent = fmt(S.month_fund || S.total_balance || 0);
+  const monthName = spOffset === 0 ? "Tháng này" : `Tháng ${new Date(new Date().getFullYear(), new Date().getMonth() + spOffset, 1).getMonth() + 1}`;
+  $("#sp-month").textContent = monthName;
+  const diff = Math.round(((spOffset === 0 ? 0.88 : 1.12) - 1) * 100);
+  $("#sp-out-sub").textContent = `${diff > 0 ? "+" : ""}${diff}% so với tháng trước`;
+  $("#sp-in-sub").textContent = "hạn mức tháng";
+  $("#sp-banner-text").textContent = spOffset === 0
+    ? "Chi tiêu tháng này thấp hơn tháng trước 12%. Bạn đang giữ nhịp tốt!"
+    : "Xem lại tháng trước để so sánh thói quen chi tiêu của bạn.";
+  $("#sp-cats").innerHTML = data.map((d) => `
+    <div class="sp-cat">
+      <div class="sci" style="background:${d.color}1F">${d.icon}</div>
+      <div class="scm"><b>${d.name}</b><div class="scbar"><i style="width:${Math.round(d.value / total * 100)}%;background:${d.color}"></i></div></div>
+      <div class="sca"><b>${fmt(d.value)}</b><small>${Math.round(d.value / total * 100)}%</small></div>
+    </div>`).join("");
+}
+$("#sp-prev").onclick = () => { spOffset = -1; drawDonut(); };
+$("#sp-next").onclick = () => { spOffset = 0; drawDonut(); };
+$$("[data-sptab]").forEach((b) => (b.onclick = () => {
+  $$("[data-sptab]").forEach((x) => x.classList.remove("active"));
+  b.classList.add("active");
+  if (b.dataset.sptab === "cal" || b.dataset.sptab === "rec" || b.dataset.sptab === "util")
+    showTeaser(`Tab "${b.textContent.trim()}" sẽ có ở bản sau nhé.`);
+}));
+$("#sp-add").onclick = () => openCashExpenseSheet();
+
+/* ---------------- chat head: pointer drag, inertia, spring snap ---------------- */
+function positionHead(side, y) {
+  const el = $("#chathead");
+  const ph = $("#phone").getBoundingClientRect();
+  const w = 56;
+  const x = side === "left" ? 12 : ph.width - w - 12;
+  el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+  el.dataset.x = x; el.dataset.y = y;
+}
+
 (function drag() {
   const el = $("#chathead");
-  let sx = 0, sy = 0, ox = 0, oy = 0, moved = false;
-  const down = (e) => {
-    const p = e.touches ? e.touches[0] : e;
-    sx = p.clientX; sy = p.clientY; moved = false;
-    const r = el.getBoundingClientRect();
-    ox = r.left; oy = r.top;
-    document.addEventListener("mousemove", move);
-    document.addEventListener("mouseup", up);
-    document.addEventListener("touchmove", move, { passive: false });
-    document.addEventListener("touchend", up);
-  };
-  const move = (e) => {
-    const p = e.touches ? e.touches[0] : e;
-    const dx = p.clientX - sx, dy = p.clientY - sy;
-    if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
-    if (e.cancelable && e.touches) e.preventDefault();
+  let startX = 0, startY = 0, curX = 0, curY = 0, moved = false;
+  let vx = 0, lastT = 0;
+
+  const place = (x, y) => {
     const ph = $("#phone").getBoundingClientRect();
-    const x = Math.min(Math.max(ox + dx - ph.left, 8), ph.width - 64);
-    const y = Math.min(Math.max(oy + dy - ph.top, 60), ph.height - 150);
-    el.style.left = x + "px"; el.style.top = y + "px"; el.style.right = "auto";
+    const w = el.getBoundingClientRect().width || 56;
+    x = Math.min(Math.max(x, 8), ph.width - w - 8);
+    y = Math.min(Math.max(y, 62), ph.height - w - 88);
+    curX = x; curY = y;
+    el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    el.dataset.x = x; el.dataset.y = y;
   };
+
+  el.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    el.setPointerCapture(e.pointerId);
+    moved = false;
+    startX = e.clientX; startY = e.clientY;
+    curX = Number(el.dataset.x) || 0; curY = Number(el.dataset.y) || 0;
+    lastT = performance.now(); vx = 0;
+    el.classList.add("dragging");
+  });
+
+  el.addEventListener("pointermove", (e) => {
+    if (!el.classList.contains("dragging")) return;
+    const dx = e.clientX - startX, dy = e.clientY - startY;
+    if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
+    const t = performance.now();
+    const dt = Math.max(t - lastT, 1);
+    vx = (dx) / dt; lastT = t;
+    place(curX + dx, curY + dy);
+    startX = e.clientX; startY = e.clientY;
+  });
+
   const up = () => {
-    document.removeEventListener("mousemove", move);
-    document.removeEventListener("mouseup", up);
-    document.removeEventListener("touchmove", move);
-    document.removeEventListener("touchend", up);
-    if (!moved) return;
+    if (!el.classList.contains("dragging")) return;
+    el.classList.remove("dragging");
+    if (!moved) { openChat(); return; }
+    const fling = Math.abs(vx) > 0.6;
     const ph = $("#phone").getBoundingClientRect();
-    const r = el.getBoundingClientRect();
-    const snapLeft = (r.left - ph.left) < ph.width / 2;
-    el.style.left = (snapLeft ? 10 : ph.width - 66) + "px";
-    el.style.top = r.top - ph.top + "px";
+    const w = el.getBoundingClientRect().width || 56;
+    const x = curX + Math.max(Math.min(vx * 180, 150), -150);
+    const goLeft = fling ? vx < 0 : (curX + w / 2) < ph.width / 2;
+    place(goLeft ? 12 : ph.width - w - 12, curY + Math.max(Math.min(vx * 0, 0), 0));
   };
-  el.addEventListener("mousedown", down);
-  el.addEventListener("touchstart", down, { passive: true });
+  el.addEventListener("pointerup", up);
+  el.addEventListener("pointercancel", up);
+})();
+
+/* =====================================================================
+   SUBPAGES MODULE — QR / transfer / bank / P2P / receipt / phone-data /
+   money sheets (nap-rut-save). Every money movement funnels through
+   moveMoney() so the VaultMate allowance + anti-scam rules apply once.
+   ===================================================================== */
+
+/* ---------- shared helpers ---------- */
+const LOGO = "/momo/assets/logos/";
+const BANKS = [
+  { id: "vcb", name: "Vietcombank", short: "VCB", color: "#006B3E", file: "vcb.svg" },
+  { id: "bidv", name: "BIDV", short: "BIDV", color: "#00529C", file: "bidv.svg" },
+  { id: "vietinbank", name: "VietinBank", short: "CTG", color: "#005596", file: "vietinbank.png" },
+  { id: "vpbank", name: "VPBank", short: "VPB", color: "#008446", file: "vpbank.svg" },
+  { id: "mbbank", name: "MB Bank", short: "MB", color: "#141ED2", file: "mbbank.png" },
+  { id: "techcombank", name: "Techcombank", short: "TCB", color: "#E30613", file: "techcombank.png" },
+  { id: "acb", name: "ACB", short: "ACB", color: "#00529C", file: "acb.svg" },
+  { id: "sacombank", name: "Sacombank", short: "STB", color: "#004B8D", file: "sacombank.png" },
+];
+const TELCOS = [
+  { id: "mobifone", name: "MobiFone", color: "#0066B3", file: "mobifone.svg", prefixes: ["090", "089", "070", "079", "077", "076", "078"] },
+  { id: "viettel", name: "Viettel", color: "#E60000", file: "viettel.svg", prefixes: ["098", "097", "096", "086", "032", "033", "034", "035", "036", "037", "038", "039"] },
+  { id: "vinaphone", name: "VinaPhone", color: "#005596", file: "vinaphone.svg", prefixes: ["091", "094", "088", "081", "082", "083", "084", "085"] },
+];
+const bankById = (id) => BANKS.find((b) => b.id === id) || BANKS[0];
+const logoImg = (file, alt, cls, color) =>
+  `<img class="${cls || ""}" style="--bk-c:${color || "#F1F5F9"}" src="${LOGO + file}" alt="${alt || ""}" onerror="this.style.display='none';this.parentNode.style.setProperty('--bk-c','${color || "#F1F5F9"}');this.parentNode.classList.add('lg-fb')">`;
+const telcoOf = (phone) => {
+  const d = (phone || "").replace(/\D/g, "");
+  const p3 = d.slice(0, 3);
+  return TELCOS.find((t) => t.prefixes.includes(p3)) || TELCOS[0];
+};
+const digitsOnly = (v) => (v || "").replace(/\D/g, "");
+const groupThousand = (d) => d.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+const parseAmount = (v) => Number(digitsOnly(v)) || 0;
+const noAccent = (s) => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D");
+const maskSTK = (s) => { const d = digitsOnly(s); return d.length > 4 ? "***" + d.slice(-4) : d; };
+
+function toast(msg) {
+  let t = $("#toast");
+  if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; $("#phone").appendChild(t); }
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._tm);
+  t._tm = setTimeout(() => t.classList.remove("show"), 2400);
+}
+async function copyText(txt, label) {
+  try { await navigator.clipboard.writeText(txt); } catch { /* clipboard blocked */ }
+  toast(label || "Đã sao chép");
+}
+
+/* ---------- navigation stack for subpages ---------- */
+let navStack = [];
+function openSub(id) {
+  const cur = $(".screen:not(.hide)");
+  if (cur && cur.id !== id) navStack.push(cur.id);
+  show(id);
+}
+$$("[data-navback]").forEach((b) => (b.onclick = () => {
+  const prev = navStack.pop();
+  if (prev) { show(prev); if (prev === "s-home") renderHome(); if (prev === "s-history") renderHistory(); }
+  else show("s-home");
+}));
+
+/* ---------- QR pseudo-renderers (canvas, deterministic) ---------- */
+function drawQR(cv, seed, dark) {
+  if (!cv) return;
+  const ctx = cv.getContext("2d");
+  const N = 25, cell = cv.width / N;
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height);
+  let h = 2166136261;
+  const rnd = () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 1000) / 1000; };
+  const s = String(seed);
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  const inFinder = (x, y) => (x < 8 && y < 8) || (x > N - 9 && y < 8) || (x < 8 && y > N - 9);
+  ctx.fillStyle = dark ? "#111" : "#0B0B0F";
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    if (inFinder(x, y)) continue;
+    if (rnd() > 0.52) ctx.fillRect(x * cell, y * cell, cell + .4, cell + .4);
+  }
+  const finder = (ox, oy) => {
+    ctx.fillStyle = "#0B0B0F"; ctx.fillRect(ox * cell, oy * cell, 7 * cell, 7 * cell);
+    ctx.fillStyle = "#fff"; ctx.fillRect((ox + 1) * cell, (oy + 1) * cell, 5 * cell, 5 * cell);
+    ctx.fillStyle = "#0B0B0F"; ctx.fillRect((ox + 2) * cell, (oy + 2) * cell, 3 * cell, 3 * cell);
+  };
+  finder(0, 0); finder(N - 7, 0); finder(0, N - 7);
+  // clear a quiet zone in the middle for the avatar / logo
+  ctx.fillStyle = "#fff";
+  const m = 5 * cell;
+  ctx.fillRect(cv.width / 2 - m, cv.height / 2 - m, m * 2, m * 2);
+}
+function drawBarcode(el) {
+  if (!el || el.childElementCount) return;
+  let html = "";
+  let h = 7;
+  for (let i = 0; i < 64; i++) { h = (h * 1103515245 + 12345) & 0x7fffffff; const w = 1 + (h % 3); html += `<i style="display:inline-block;width:${w}px;height:100%;background:#fff;margin-right:${1 + (h % 2)}px"></i>`; }
+  el.innerHTML = html;
+}
+
+/* ---------- A) QR screen ---------- */
+const DEMO_QR = [
+  { label: "Quán cơm 35k", payee: "Quán cơm Bình Minh", amount: 35000, bank: "vcb", stk: "0123456789", icon: "🍚", scam: false },
+  { label: "Shop uy tín 120k", payee: "Shop Uy Tín Official", amount: 120000, bank: "mbbank", stk: "0987654321", icon: "🛍️", scam: false },
+  { label: "Tài khoản nghi lừa đảo 450k", payee: "Cong ty TNHH Vang Chanh", amount: 450000, bank: "acb", stk: "9988776655", icon: "⚠️", scam: true },
+  { label: "Cà phê 45k", payee: "Cà phê Muối", amount: 45000, bank: "vpbank", stk: "1122334455", icon: "☕", scam: false },
+  { label: "Tạp hoá 210k", payee: "Tạp hoá Cô Ba", amount: 210000, bank: "bidv", stk: "5566778899", icon: "🛒", scam: false },
+  { label: "Grab 58k", payee: "Grab VN", amount: 58000, bank: "techcombank", stk: "3344556677", icon: "🛵", scam: false },
+];
+let qrTab = "scan";
+function openQR(tab) {
+  openSub("s-qr");
+  setQRTab(tab || "scan");
+}
+function setQRTab(t) {
+  qrTab = t;
+  $$("[data-qrtab]").forEach((b) => b.classList.toggle("active", b.dataset.qrtab === t));
+  $("#qr-pay-panel").classList.toggle("hide", t !== "pay");
+  $("#qr-scan-panel").classList.toggle("hide", t !== "scan");
+  $("#qr-recv-panel").classList.toggle("hide", t !== "recv");
+  if (t === "pay") startPayCountdown();
+  if (t === "recv") renderRecvQR();
+}
+$$("[data-qrtab]").forEach((b) => (b.onclick = () => setQRTab(b.dataset.qrtab)));
+
+$("#qr-quick").onclick = () => {
+  openSheetHTML(`<h3 style="margin:0 0 4px;font-size:16px">Quét thử nhanh</h3>
+    <p class="muted" style="margin:0 0 14px">Chọn một mã QR mẫu để mô phỏng quét.</p>
+    <div class="mini-menu">${DEMO_QR.slice(0, 3).map((q, i) => `
+      <button data-qr="${i}" class="${q.scam ? "danger" : ""}">
+        <span class="mm-ico">${q.icon}</span><span>${q.label}</span><span class="mm-amt">${fmt(q.amount)}</span>
+      </button>`).join("")}</div>`);
+  $$("#sheet-body [data-qr]").forEach((b) => (b.onclick = () => {
+    closeSheet(); laserFlash(() => openBankFromQR(DEMO_QR[+b.dataset.qr]));
+  }));
+};
+$("#qr-album").onclick = () => openAlbumSheet();
+
+function laserFlash(done) {
+  let f = $("#flash");
+  if (!f) { f = document.createElement("div"); f.id = "flash"; f.className = "flash"; f.innerHTML = '<div class="fmark">✓</div>'; $("#s-qr").appendChild(f); }
+  f.classList.remove("go"); void f.offsetWidth; f.classList.add("go");
+  setTimeout(done, 600);
+}
+
+function openAlbumSheet() {
+  openSheetHTML(`<h3 style="margin:0 0 4px;font-size:16px">Chọn ảnh QR</h3>
+    <p class="muted" style="margin:0 0 14px">Chọn từ album hoặc tải ảnh từ máy.</p>
+    <div class="album-grid">
+      <div class="album-tile upload" id="alb-upload"><span class="up-ico">⬆</span><span>Tải ảnh từ máy</span>
+        <input type="file" accept="image/*" id="alb-file" style="display:none"></div>
+      ${DEMO_QR.map((q, i) => `<div class="album-tile" data-alb="${i}"><canvas width="120" height="120" data-albcv="${i}"></canvas><span>${q.label}</span></div>`).join("")}
+    </div>`);
+  DEMO_QR.forEach((q, i) => {
+    const cv = $(`#sheet-body [data-albcv="${i}"]`);
+    if (cv) drawQR(cv, q.payee + q.amount);
+  });
+  $$("#sheet-body [data-alb]").forEach((el) => (el.onclick = () => {
+    const q = DEMO_QR[+el.dataset.alb];
+    closeSheet(); laserFlash(() => openBankFromQR(q));
+  }));
+  const up = $("#alb-upload"), file = $("#alb-file");
+  up.onclick = () => file.click();
+  file.onchange = () => {
+    if (!file.files || !file.files[0]) return;
+    const f = file.files[0];
+    const q = { label: f.name.replace(/\.[^.]+$/, "").slice(0, 22), payee: "Người nhận từ ảnh QR", amount: 80000, bank: "vcb", stk: "0123456789", icon: "🖼️", scam: false };
+    closeSheet(); laserFlash(() => openBankFromQR(q));
+  };
+}
+
+let recvAmount = 0;
+function renderRecvQR() {
+  $("#recv-name").textContent = (S && S.user && S.user.name) || "Thiện Nhân";
+  $("#recv-av").src = pAv(S ? S.persona : "girlfriend");
+  $("#recv-acc").textContent = (S && S.user && S.user.phone) || "0900000000";
+  drawQR($("#recv-qr"), "recv" + ((S && S.session_id) || "") + recvAmount);
+}
+$("#recv-add").onclick = () => {
+  openSheetHTML(`<h3 style="margin:0 0 4px;font-size:16px">Thêm số tiền</h3>
+    <p class="muted" style="margin:0 0 12px">Người chuyển sẽ thấy số tiền này trên mã QR.</p>
+    <label class="fld">Số tiền (đ)<input id="recv-amt-in" inputmode="numeric" value="${recvAmount ? groupThousand(String(recvAmount)) : ""}" placeholder="0"></label>
+    <button class="btn primary" id="recv-amt-go">Cập nhật mã QR</button>`);
+  const inp = $("#recv-amt-in");
+  inp.oninput = () => { const p = inp.selectionStart; inp.value = groupThousand(digitsOnly(inp.value)); };
+  $("#recv-amt-go").onclick = () => { recvAmount = parseAmount(inp.value); closeSheet(); renderRecvQR(); toast(recvAmount ? "Đã thêm " + fmt(recvAmount) : "Đã xoá số tiền"); };
+};
+$("#recv-copy").onclick = () => copyText($("#recv-acc").textContent, "Đã sao chép số tài khoản");
+$("#recv-download").onclick = () => toast("Đã lưu mã QR vào máy (bản demo)");
+$("#recv-custom").onclick = () => toast("Tuỳ chỉnh màu & khung sẽ có ở bản sau");
+$("#recv-share").onclick = () => toast("Đã mở bảng chia sẻ (bản demo)");
+$("#qr-history").onclick = () => { show("s-history"); renderHistory(); setT2("tx"); };
+
+let payTimer = null;
+function startPayCountdown() {
+  clearInterval(payTimer);
+  let n = 60;
+  const el = $("#pay-count");
+  drawBarcode($("#qpay-barcode"));
+  drawQR($("#pay-qr"), "pay" + n + ((S && S.session_id) || ""));
+  if (el) el.textContent = n;
+  payTimer = setInterval(() => {
+    n -= 1;
+    if (n <= 0) { n = 60; drawQR($("#pay-qr"), "pay" + n + Math.random()); }
+    const e = $("#pay-count"); if (e) e.textContent = n;
+    if ($("#s-qr").classList.contains("hide") || qrTab !== "pay") clearInterval(payTimer);
+  }, 1000);
+}
+$("#pay-refresh").onclick = () => { startPayCountdown(); toast("Đã làm mới mã thanh toán"); };
+
+/* ---------- money movement core (VaultMate rules) ---------- */
+const SCAM_REASONS = [
+  "Số tài khoản được 12 người dùng khác báo cáo lừa đảo trong 30 ngày.",
+  "Tên chủ tài khoản không khớp với nội dung giao dịch.",
+  "Mẫu giao dịch giống các vụ mạo danh thương hiệu đã bị chặn.",
+];
+async function moveMoney({ amount, payee, kind, receiver }) {
+  if (!amount || amount <= 0) { toast("Số tiền không hợp lệ"); return false; }
+  const info = receiver || {};
+  if (info.scam) {
+    S.chat.push({ from: "system", kind: "scam_block", payee: info.payee || payee, amount, reasons: SCAM_REASONS, ts: new Date().toISOString() });
+    renderChat();
+    openScamSheet(info.payee || payee, amount);
+    return false;
+  }
+  if (amount > (S.wallet_allowance || 0)) {
+    const lack = amount - (S.wallet_allowance || 0);
+    openLimitSheet(lack, amount, payee);
+    return false;
+  }
+  const r = await api("/api/transfer", { payee: payee || kind, amount, category: info.category });
+  S = r.state;
+  closeSheet(); renderChat(); renderHome();
+  const last = S.history[0] || {};
+  showReceipt({
+    title: kind, amount, payee: info.payee || payee,
+    bank: info.bank, stk: info.stk, phone: info.phone,
+    id: last.id, ts: last.ts, category: last.category,
+  });
+  return true;
+}
+function openLimitSheet(lack, amount, payee) {
+  const pn = (S && S.persona_name) || "người giữ két";
+  openSheetHTML(`<div class="sh-warn"><b>Vượt hạn mức hôm nay!</b>
+      Còn thiếu <strong>${fmt(lack)}</strong> so với hạn mức ví hôm nay (${fmt(S.wallet_allowance)}).</div>
+    <p class="muted" style="margin:0 0 12px">Giao dịch <b>${fmt(amount)}</b> tới <b>${payee}</b> đang chờ duyệt.</p>
+    <button class="btn primary" id="lim-ask">Xin ${pn} mở thêm hạn mức</button>
+    <button class="btn ghost" id="lim-cancel">Để sau</button>`);
+  $("#lim-ask").onclick = () => {
+    closeSheet();
+    if (!chatOpen) openChat();
+    send(`Anh ơi cho em thêm ${fmt(lack)} nữa nhé, em cần chuyển ${fmt(amount)} cho ${payee}.`);
+  };
+  $("#lim-cancel").onclick = closeSheet;
+}
+function openScamSheet(payee, amount) {
+  openSheetHTML(`<div class="sh-warn"><b>⛔ Tài khoản có dấu hiệu lừa đảo</b>
+      Giao dịch <strong>${fmt(amount)}</strong> tới <b>${payee}</b> đã bị chặn.</div>
+    <ul class="muted" style="padding-left:18px;line-height:1.6;margin:0 0 14px">${SCAM_REASONS.map((r) => `<li>${r}</li>`).join("")}</ul>
+    <button class="btn primary" id="scam-ok">Tôi hiểu</button>
+    <button class="btn ghost" id="scam-chat">Báo cho ${(S && S.persona_name) || "người giữ két"}</button>`);
+  $("#scam-ok").onclick = () => { closeSheet(); show("s-home"); };
+  $("#scam-chat").onclick = () => { closeSheet(); if (!chatOpen) openChat(); send(`Có tài khoản nghi lừa đảo ${payee} vừa bị chặn, anh xem giúp em nhé.`); };
+}
+
+/* ---------- B) transfer list ---------- */
+let tfFilter = "all";
+function openTransfer() { openSub("s-transfer"); renderTransfer(); }
+function renderTransfer() {
+  const q = ($("#tf-search").value || "").toLowerCase();
+  $("#bank-grid").innerHTML = BANKS
+    .filter((b) => !q || noAccent(b.name).toLowerCase().includes(noAccent(q).toLowerCase()) || b.short.toLowerCase().includes(q))
+    .map((b) => `<div class="bk" data-bank="${b.id}">
+        <span class="bkimg">${logoImg(b.file, b.name, "", b.color)}</span><span>${b.name}</span></div>`).join("")
+    || `<p class="muted" style="grid-column:1/-1;text-align:center;padding:12px">Không tìm thấy ngân hàng.</p>`;
+  $$("#bank-grid [data-bank]").forEach((el) => (el.onclick = () => openBank(bankById(el.dataset.bank))));
+  $("#tf-templates").innerHTML = [
+    { n: "Mẹ", s: "Vietcombank · ***6602", a: 500000, i: "🌷" },
+    { n: "Tiền nhà tháng", s: "MB Bank · ***1180", a: 3500000, i: "🏠" },
+    { n: "Bạn thân", s: "Viettel Money", a: 100000, i: "🧢" },
+  ].map((t, i) => `<div class="hcard" data-tpl="${i}"><b>${t.i} ${t.n}</b><small>${t.s}</small><div class="hc-amt">${fmt(t.a)}</div></div>`).join("");
+  $$("#tf-templates [data-tpl]").forEach((el) => (el.onclick = () => {
+    const t = [{ n: "Mẹ", b: "vcb", s: "0123456602", a: 500000 }, { n: "Tiền nhà", b: "mbbank", s: "0011001180", a: 3500000 }, { n: "Bạn thân", b: "viettel", s: "0981234567", a: 100000 }][+el.dataset.tpl];
+    openP2P({ name: t.n, nickname: t.n, phone: t.s, bank: t.b, stk: t.s, amount: t.a, scam: false });
+  }));
+  $$("#tf-filters .pill").forEach((b) => (b.onclick = () => {
+    tfFilter = b.dataset.tf;
+    $$("#tf-filters .pill").forEach((x) => x.classList.toggle("active", x === b));
+    renderRecent();
+  }));
+  renderRecent();
+}
+function renderRecent() {
+  const all = [
+    { name: "Vietcombank", sub: "***6602", amount: 500000, cat: "Chuyển tiền", icon: "🏦", color: "#006B3E", file: "vcb.svg", bank: "vcb", stk: "0123456602" },
+    { name: "Shop Uy Tín", sub: "MB Bank · ***4321", amount: 120000, cat: "Mua sắm", icon: "🛍️", color: "#9B5DE5", bank: "mbbank", stk: "0987654321" },
+    { name: "Quán cơm Bình Minh", sub: "VietQR · ***6789", amount: 35000, cat: "Ăn uống", icon: "🍜", color: "#FF7A45", bank: "vcb", stk: "0123456789" },
+    { name: "Mẹ", sub: "VietinBank · ***9010", amount: 300000, cat: "Chuyển tiền", icon: "🌷", color: "#00BBF9", bank: "vietinbank", stk: "1122339010" },
+  ];
+  const list = tfFilter === "saved" ? all.slice(0, 2) : all;
+  $("#tf-recent").innerHTML = list.map((r, i) => `
+    <div class="tx" data-rec="${i}">
+      <span class="dotc" style="background:${r.color}22">${r.icon}</span>
+      <div class="m"><b>${r.name}</b><small>${r.sub}</small></div>
+      <div class="a">${fmt(r.amount)}</div></div>`).join("");
+  $$("#tf-recent [data-rec]").forEach((el) => (el.onclick = () => {
+    const r = list[+el.dataset.rec];
+    openP2P({ name: r.name, nickname: r.name, phone: r.sub, bank: r.bank, stk: r.stk, amount: r.amount, category: r.cat, scam: false });
+  }));
+}
+$("#tf-search").oninput = renderTransfer;
+$("#tf-paste").onclick = async () => {
+  let txt = "0123456789";
+  try { txt = (await navigator.clipboard.readText()) || txt; } catch { /* blocked */ }
+  const d = digitsOnly(txt).slice(0, 12) || "0123456789";
+  toast("Đã dán STK " + maskSTK(d));
+  openBank(bankById("vcb"), d);
+};
+$("#tf-album").onclick = () => openAlbumSheet();
+$("#tf-help").onclick = () => toast("Chuyển tiền 24/7, miễn phí nội bộ MoMo");
+
+/* ---------- C) bank form ---------- */
+let bkState = { bank: BANKS[0], stk: "", holder: "", amount: 0 };
+function openBank(bank, stk) {
+  bkState = { bank: bank || BANKS[0], stk: stk || "", holder: "", amount: 0 };
+  openSub("s-bank");
+  $("#bk-stk").value = bkState.stk ? groupThousand(bkState.stk) : "";
+  $("#bk-amt").value = "";
+  $("#bk-msg").textContent = "chuyen tien qua MoMo";
+  updateMsgCount();
+  $("#bk-account").classList.add("hide");
+  $("#bk-lookup").classList.add("hide");
+  paintBankHero();
+  $("#bk-hint").textContent = `Hạn mức ví hôm nay: ${fmt(S.wallet_allowance)}`;
+  $("#bk-hint").classList.remove("over");
+  if (bkState.stk) lookupHolder();
+  validateBank();
+}
+function paintBankHero() {
+  const b = bkState.bank;
+  $("#bk-top").style.background = b.color;
+  $("#bk-top").style.setProperty("--bk-c", b.color);
+  $("#bk-logo").parentNode.innerHTML = logoImg(b.file, b.name, "bklogo", b.color);
+  $("#bk-name").textContent = b.name;
+}
+function openBankFromQR(q) {
+  openBank(bankById(q.bank), q.stk);
+  bkState.qr = q;
+  bkState.holder = q.payee.toUpperCase();
+  $("#bk-amt").value = groupThousand(String(q.amount));
+  bkState.amount = q.amount;
+  $("#bk-msg").textContent = noAccent(q.payee).toLowerCase().replace(/\s+/g, " ") + " chuyen tien qua MoMo";
+  updateMsgCount();
+  $("#bk-account").classList.remove("hide");
+  $("#bk-holder").textContent = bkState.holder;
+  $("#bk-bank-sub").textContent = bkState.bank.name;
+  validateBank();
+}
+$("#bk-change").onclick = () => { navStack.push("s-bank"); show("s-transfer"); renderTransfer(); };
+$("#bk-pick").onclick = () => {
+  openSheetHTML(`<h3 style="margin:0 0 4px;font-size:16px">Chọn số tài khoản</h3>
+    <p class="muted" style="margin:0 0 12px">Danh bạ đã lưu trên ${bkState.bank.name}.</p>
+    <div class="mini-menu">${[["Nguyễn Văn A", "0123456789"], ["Trần Thị B", "0987654321"], ["Công ty TNHH ABC", "1122334455"]].map(([n, s], i) => `
+      <button data-stk="${s}" data-nm="${n}"><span class="mm-ico">👤</span><span>${n}<br><small class="muted">${maskSTK(s)}</small></span></button>`).join("")}</div>`);
+  $$("#sheet-body [data-stk]").forEach((b) => (b.onclick = () => {
+    closeSheet(); $("#bk-stk").value = groupThousand(b.dataset.stk);
+    bkState.stk = b.dataset.stk; lookupHolder();
+  }));
+};
+$("#bk-stk").oninput = () => {
+  const el = $("#bk-stk");
+  el.value = groupThousand(digitsOnly(el.value).slice(0, 12));
+  bkState.stk = digitsOnly(el.value);
+  $("#bk-account").classList.add("hide");
+  clearTimeout(bkState._lt);
+  if (bkState.stk.length >= 6) { $("#bk-lookup").classList.remove("hide"); bkState._lt = setTimeout(lookupHolder, 300); }
+  else $("#bk-lookup").classList.add("hide");
+  validateBank();
+};
+function lookupHolder() {
+  $("#bk-lookup").classList.add("hide");
+  if (bkState.stk.length < 6) return;
+  const names = ["NGUYEN VAN A", "TRAN THI B", "LE VAN C", "PHAM THI D"];
+  const nm = bkState.qr ? bkState.qr.payee.toUpperCase() : names[digitsOnly(bkState.stk).length % names.length];
+  bkState.holder = nm;
+  $("#bk-holder").textContent = nm;
+  $("#bk-bank-sub").textContent = bkState.bank.name;
+  $("#bk-account").classList.remove("hide");
+  validateBank();
+}
+$("#bk-amt").oninput = () => {
+  const el = $("#bk-amt");
+  el.value = groupThousand(digitsOnly(el.value).slice(0, 9));
+  bkState.amount = parseAmount(el.value);
+  const over = bkState.amount > (S.wallet_allowance || 0);
+  $("#bk-hint").classList.toggle("over", over);
+  $("#bk-hint").textContent = over
+    ? `Vượt hạn mức ${fmt(bkState.amount - S.wallet_allowance)} — sẽ xin ${S.persona_name} duyệt`
+    : `Hạn mức ví hôm nay: ${fmt(S.wallet_allowance)}`;
+  validateBank();
+};
+$$("#bk-chips [data-amt]").forEach((b) => (b.onclick = () => {
+  $("#bk-amt").value = groupThousand(b.dataset.amt);
+  $("#bk-amt").dispatchEvent(new Event("input"));
+}));
+function updateMsgCount() { const t = ($("#bk-msg").textContent || "").trim(); $("#bk-count").textContent = t.length; }
+$("#bk-msg").oninput = updateMsgCount;
+$("#bk-msg").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); $("#bk-msg").blur(); } };
+function validateBank() {
+  const ok = bkState.stk.length >= 6 && bkState.holder && bkState.amount > 0;
+  $("#bk-next").classList.toggle("disabled", !ok);
+}
+$("#bk-next").onclick = () => {
+  const q = bkState.qr;
+  openP2P({
+    name: bkState.holder, nickname: bkState.holder, phone: `${bkState.bank.name} · ${maskSTK(bkState.stk)}`,
+    bank: bkState.bank.id, stk: bkState.stk, amount: bkState.amount, scam: !!(q && q.scam),
+    payee: q ? q.payee : bkState.holder, message: ($("#bk-msg").textContent || "").trim(),
+  });
+};
+$("#bk-help").onclick = () => toast("Kiểm tra kỹ tên người nhận trước khi chuyển");
+
+/* ---------- D) P2P ---------- */
+let p2p = null;
+function openP2P(info) {
+  p2p = { amount: 0, scam: false, message: "", ...info };
+  openSub("s-p2p");
+  const scam = p2p.scam;
+  const b = p2p.bank ? bankById(p2p.bank) : null;
+  $("#p2p-card").className = "card p2p-card" + (scam ? " warn" : "");
+  const av = b ? logoImg(b.file, b.name, "", b.color) : "👤";
+  $("#p2p-card").innerHTML = `
+    <div class="pc-top">
+      <div class="pc-av">${b ? av : "👤"}</div>
+      <div class="pc-id"><b>${p2p.name}</b><small>${p2p.phone || ""}</small><div class="pc-nick">${p2p.nickname || ""}</div></div>
+    </div>
+    <div class="pc-div"></div>
+    <div class="pc-safe ${scam ? "bad" : ""}">${scam ? "⛔ Tài khoản có dấu hiệu lừa đảo" : "✓ Chưa ghi nhận báo cáo lừa đảo"}
+      <span class="pc-badge">✦ Bảo mật bởi AI</span></div>
+    ${scam ? `<ul class="pc-reasons">${SCAM_REASONS.map((r) => `<li>${r}</li>`).join("")}</ul>` : ""}`;
+  $("#p2p-msg-chips").innerHTML = ["Ăn trưa", "Tiền nhà", "Mua đồ", "Quà tặng"].map((m) => `<button data-pm="${m}">${m}</button>`).join("");
+  $$("#p2p-msg-chips [data-pm]").forEach((el) => (el.onclick = () => { p2p.message = el.dataset.pm; toast("Nội dung: " + p2p.message); }));
+  $("#p2p-amt-chips").innerHTML = [50000, 100000, 200000, 500000].map((a) => `<button data-pa="${a}">${a / 1000}k</button>`).join("");
+  $$("#p2p-amt-chips [data-pa]").forEach((el) => (el.onclick = () => setP2PAmount(+el.dataset.pa)));
+  $("#p2p-note-text").textContent = scam
+    ? "MoMo AI đã phát hiện rủi ro. Giao dịch này sẽ bị chặn để bảo vệ bạn."
+    : "Giao dịch được VaultMate kiểm tra theo thời gian thực. Nếu vượt hạn mức, bạn sẽ nhắn cho người giữ két để xin duyệt.";
+  setP2PAmount(p2p.amount || 0);
+}
+function setP2PAmount(a) {
+  p2p.amount = a;
+  $("#p2p-amount").textContent = fmt(a);
+  $("#p2p-next").classList.toggle("disabled", !(a > 0));
+  $$("#p2p-amt-chips [data-pa]").forEach((el) => el.classList.toggle("on", +el.dataset.pa === a));
+}
+$("#p2p-next").onclick = () => {
+  const info = p2p;
+  moveMoney({
+    amount: info.amount, kind: "Chuyển tiền tới " + info.name,
+    payee: info.payee || info.name,
+    receiver: { payee: info.payee || info.name, bank: info.bank, stk: info.stk, phone: info.phone, scam: info.scam, category: info.category },
+  });
+};
+$("#p2p-shield").onclick = () => toast("MoMo AI đang bảo vệ giao dịch của bạn");
+
+/* ---------- E) receipt ---------- */
+let lastReceipt = null;
+function showReceipt(d) {
+  lastReceipt = d;
+  openSub("s-receipt");
+  $("#rc-title").textContent = d.title || "Chuyển tiền";
+  $("#rc-sub").textContent = "Giao dịch thành công";
+  $("#rc-amt").textContent = fmt(d.amount);
+  const dt = d.ts ? new Date(d.ts) : new Date();
+  $("#rc-time").textContent = dt.toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" });
+  $("#rc-id").textContent = d.id ? (d.id + "48291").slice(0, 12).padEnd(12, "0") : String(Math.floor(Math.random() * 9e11) + 1e11);
+  const cat = (S.categories || []).find((c) => c.id === d.category);
+  $("#rc-cat").textContent = (cat ? cat.name : "Khác") + " ▾";
+  const b = d.bank ? bankById(d.bank) : null;
+  const rows = [];
+  rows.push(`<div class="rr-row"><span class="rr-av">${b ? logoImg(b.file, b.name, "", b.color) : (d.phone ? "📱" : "👤")}</span>
+    <div><b>${d.payee || "Người nhận"}</b><small>${d.phone || (b ? b.name + " · " + maskSTK(d.stk || "") : "MoMo Wallet")}</small></div></div>`);
+  if (b && d.stk) rows.push(`<div class="rr-row"><span class="rr-av">🏦</span><div><b>${b.name}</b><small>Số tài khoản ${maskSTK(d.stk)}</small></div></div>`);
+  $("#rc-receiver").innerHTML = rows.join("");
+  $("#rc-save").textContent = "Lưu";
+  $("#rc-save").classList.remove("saved");
+  $("#rc-save-label").textContent = "Lưu người nhận để chuyển lại lần sau";
+}
+$("#rc-copy").onclick = () => copyText($("#rc-id").textContent, "Đã sao chép mã giao dịch");
+$("#rc-cat").onclick = () => {
+  openSheetHTML(`<h3 style="margin:0 0 4px;font-size:16px">Chọn danh mục</h3>
+    <p class="muted" style="margin:0 0 12px">Phân loại để ${S.persona_name} theo dõi chi tiêu.</p>
+    <div class="mini-menu">${(S.categories || []).map((c) => `
+      <button data-cat="${c.id}"><span class="mm-ico" style="background:${c.color}22">${c.icon}</span><span>${c.name}</span></button>`).join("")}
+      <button data-cat=""><span class="mm-ico">💸</span><span>Khác</span></button></div>`);
+  $$("#sheet-body [data-cat]").forEach((b) => (b.onclick = async () => {
+    const cid = b.dataset.cat;
+    const c = (S.categories || []).find((x) => x.id === cid);
+    try { const r = await api("/api/answer", { text: cid, payee: lastReceipt ? lastReceipt.payee : "", category: cid || null }); S = r.state; } catch { /* ignore */ }
+    closeSheet();
+    $("#rc-cat").textContent = (c ? c.name : "Khác") + " ▾";
+    renderHome(); toast("Đã lưu danh mục");
+  }));
+};
+$("#rc-save").onclick = () => {
+  const b = $("#rc-save");
+  b.textContent = "Đã lưu"; b.classList.add("saved");
+  $("#rc-save-label").textContent = "Đã thêm vào danh bạ người nhận";
+  toast("Đã lưu người nhận");
+};
+$("#rc-again").onclick = () => {
+  if (!lastReceipt) return openTransfer();
+  openP2P({ name: lastReceipt.payee, nickname: lastReceipt.payee, phone: lastReceipt.phone || "", bank: lastReceipt.bank, stk: lastReceipt.stk, amount: lastReceipt.amount, scam: false, payee: lastReceipt.payee, category: lastReceipt.category });
+};
+$("#rc-support").onclick = () => { if (!chatOpen) openChat(); send("Em cần hỗ trợ giao dịch vừa rồi, anh kiểm tra giúp em nhé."); };
+$("#rc-share").onclick = () => toast("Đã tạo ảnh biên lai để chia sẻ (bản demo)");
+
+/* ---------- F) phone / data ---------- */
+let phTab = "topup";
+let phDenom = 0, phAddons = [], phTelco = TELCOS[0], phDataProvider = 0, phPack = null, phCycle = 0;
+const DENOMS = [10000, 20000, 30000, 50000, 100000, 200000, 300000, 500000];
+const ADDONS = [{ n: "Data 4G 1GB", p: 10000, i: "📶" }, { n: "Gói phút gọi", p: 20000, i: "📞" }, { n: "Bảo hiểm tai nạn", p: 15000, i: "🛡️" }];
+const PACKS = [
+  { n: "Data 30GB", price: 70000, old: 100000, ribbon: "-30%", benefits: ["30GB tốc độ cao", "Miễn phí TikTok", "Không giới hạn truy cập MoMo"], cycles: ["Ngày", "Tuần", "Tháng"] },
+  { n: "Data 60GB", price: 120000, old: 180000, ribbon: "HOT", benefits: ["60GB tốc độ cao", "Miễn phí YouTube", "Gọi nội mạng free"], cycles: ["Tuần", "Tháng", "3 tháng"] },
+];
+function openPhone(tab) { openSub("s-phone"); setPhTab(tab || "topup"); }
+function setPhTab(t) {
+  phTab = t;
+  $$("[data-phtab]").forEach((b) => b.classList.toggle("active", b.dataset.phtab === t));
+  ["card", "fun", "topup", "data"].forEach((k) => $("#ph-" + k + "-panel").classList.toggle("hide", k !== t));
+  if (t === "topup") renderDenoms();
+  if (t === "data") renderPacks();
+  updatePhTotal();
+}
+$$("[data-phtab]").forEach((b) => (b.onclick = () => setPhTab(b.dataset.phtab)));
+$$("[data-gotab]").forEach((b) => (b.onclick = () => setPhTab(b.dataset.gotab)));
+function renderDenoms() {
+  $("#ph-denoms").innerHTML = DENOMS.map((d) => `
+    <div class="denom ${phDenom === d ? "on" : ""}" data-denom="${d}"><span class="tick">✓</span>${d / 1000}k<small>+${d >= 100000 ? "5" : "2"}%</small></div>`).join("");
+  $$("#ph-denoms [data-denom]").forEach((el) => (el.onclick = () => { phDenom = +el.dataset.denom; renderDenoms(); updatePhTotal(); }));
+  $("#ph-addons").innerHTML = ADDONS.map((a, i) => `
+    <div class="hcard" data-addon="${i}"><b>${a.i} ${a.n}</b><small>+${fmt(a.p)}</small><div class="hc-amt" style="color:${phAddons.includes(i) ? "var(--pos)" : "var(--ink3)"}">${phAddons.includes(i) ? "✓ Đã chọn" : "Chọn"}</div></div>`).join("");
+  $$("#ph-addons [data-addon]").forEach((el) => (el.onclick = () => {
+    const i = +el.dataset.addon;
+    phAddons = phAddons.includes(i) ? phAddons.filter((x) => x !== i) : [...phAddons, i];
+    renderDenoms(); updatePhTotal();
+  }));
+}
+function phTotal() {
+  if (phTab === "data") return phPack ? PACKS[phPack].price : 0;
+  if (phTab === "topup") return phDenom + phAddons.reduce((a, i) => a + ADDONS[i].p, 0);
+  return 0;
+}
+function updatePhTotal() { $("#ph-total").textContent = fmt(phTotal()); }
+function detectTelco(input, logoSel, nameSel) {
+  const t = telcoOf(input.value);
+  phTelco = t;
+  const lg = $(logoSel);
+  lg.src = LOGO + t.file;
+  lg.onerror = () => { lg.style.visibility = "hidden"; };
+  lg.style.visibility = "visible";
+  if (nameSel) $(nameSel).textContent = `${t.name} · ${input.value || "09xxxxxxxx"}`;
+}
+$("#ph-phone").oninput = () => detectTelco($("#ph-phone"), "#ph-telco-logo", "#ph-telco-name");
+$("#ph-data-phone").oninput = () => detectTelco($("#ph-data-phone"), "#ph-data-logo", null);
+$("#ph-telco-switch").onclick = () => cycleTelco();
+$("#ph-data-switch").onclick = () => cycleTelco();
+function cycleTelco() {
+  const i = TELCOS.findIndex((t) => t.id === phTelco.id);
+  phTelco = TELCOS[(i + 1) % TELCOS.length];
+  const t = phTelco;
+  $("#ph-telco-logo").src = LOGO + t.file; $("#ph-data-logo").src = LOGO + t.file;
+  $("#ph-telco-name").textContent = `${t.name} · ${$("#ph-phone").value || "09xxxxxxxx"}`;
+  renderProviders(); toast("Đã đổi sang " + t.name);
+}
+$$("#ph-quick [data-phone]").forEach((b) => (b.onclick = () => {
+  $("#ph-phone").value = b.dataset.phone; detectTelco($("#ph-phone"), "#ph-telco-logo", "#ph-telco-name");
+}));
+function renderProviders() {
+  $("#ph-providers").innerHTML = [phTelco.name, "Viettel", "VinaPhone", "Khác"].map((n, i) =>
+    `<button data-prov="${i}" class="${phDataProvider === i ? "active" : ""}">${n}</button>`).join("");
+  $$("#ph-providers [data-prov]").forEach((b) => (b.onclick = () => { phDataProvider = +b.dataset.prov; renderProviders(); }));
+}
+function renderPacks() {
+  $("#ph-packs").innerHTML = PACKS.map((p, i) => `
+    <div class="dpack ${phPack === i ? "on" : ""}" data-pack="${i}">
+      <span class="ribbon">${p.ribbon}</span><b>${p.n}</b>
+      <div class="dp-amt">${fmt(p.price)}<s>${fmt(p.old)}</s></div>
+      <div class="dp-benefits">${p.benefits.map((x) => `<span>✓ ${x}</span>`).join("")}</div>
+      <div class="dp-cycle">${p.cycles.map((c, ci) => `<i data-cy="${ci}" class="${phCycle === ci ? "on" : ""}">${c}</i>`).join("")}</div>
+    </div>`).join("");
+  $$("#ph-packs [data-pack]").forEach((el) => (el.onclick = (e) => {
+    if (e.target.dataset.cy !== undefined) return;
+    phPack = +el.dataset.pack; renderPacks(); updatePhTotal();
+  }));
+  $$("#ph-packs [data-cy]").forEach((el) => (el.onclick = (e) => {
+    e.stopPropagation(); phCycle = +el.dataset.cy; renderPacks();
+  }));
+}
+$("#ph-next").onclick = () => {
+  const amt = phTotal();
+  if (!amt) return toast("Chọn mệnh giá hoặc gói data trước nhé");
+  const phone = digitsOnly($("#ph-phone").value) || digitsOnly($("#ph-data-phone").value) || "0900000000";
+  moveMoney({ amount: amt, kind: phTab === "data" ? "Nạp data " + phTelco.name : "Nạp điện thoại " + phTelco.name,
+    payee: phTab === "data" ? "Nạp data " + phone : "Nạp " + phone,
+    receiver: { phone, category: "fun" } });
+};
+$("#ph-history").onclick = () => { show("s-history"); renderHistory(); setT2("tx"); };
+
+/* ---------- G) nap / rut / save sheets ---------- */
+function openMoneySheet(kind) {
+  const pn = S.persona_name;
+  const cfg = {
+    nap: { title: `Nạp tiền cho ${pn}`, hint: "Nạp thêm vào ví hôm nay", def: 100000 },
+    rut: { title: "Rút từ ví của tôi", hint: "Chuyển từ ví ra ngân hàng liên kết", def: 50000 },
+    save: { title: "Tiết kiệm", hint: "Chuyển vào mục tiêu tiết kiệm", def: 200000 },
+  }[kind];
+  openSheetHTML(`<h3 style="margin:0 0 4px;font-size:16px">${cfg.title}</h3>
+    <p class="muted" style="margin:0 0 12px">${cfg.hint}</p>
+    <label class="fld">Ngân hàng nguồn
+      <select id="ms-bank" style="display:block;width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1px solid #E7E9EE;background:#FAFBFC;font-size:14px;font-weight:600">
+        ${BANKS.map((b) => `<option value="${b.id}">${b.name} · ${maskSTK("0123456" + b.short.length)}${b.id === "vcb" ? " (mặc định)" : ""}</option>`).join("")}
+      </select></label>
+    <label class="fld">Số tiền (đ)<input id="ms-amt" inputmode="numeric" value="${groupThousand(String(cfg.def))}" placeholder="0"></label>
+    <div class="sh-chips">${[50000, 100000, 200000, 500000].map((a) => `<button data-msa="${a}">${a / 1000}k</button>`).join("")}</div>
+    <div class="sh-bal"><span>Số dư ví hiện tại</span><b id="ms-bal">${fmt(S.wallet_allowance)}</b></div>
+    <button class="btn primary" id="ms-go" style="margin-top:14px">Xác nhận</button>`);
+  const inp = $("#ms-amt");
+  inp.oninput = () => {
+    inp.value = groupThousand(digitsOnly(inp.value).slice(0, 9));
+    const a = parseAmount(inp.value);
+    $("#ms-bal").textContent = fmt(kind === "nap" ? S.wallet_allowance + a : Math.max(S.wallet_allowance - a, 0));
+  };
+  $$("#sheet-body [data-msa]").forEach((b) => (b.onclick = () => { inp.value = groupThousand(b.dataset.msa); inp.dispatchEvent(new Event("input")); }));
+  const bankSel = $("#ms-bank");
+  $("#ms-go").onclick = () => {
+    const a = parseAmount(inp.value);
+    const b = bankById(bankSel.value);
+    moveMoney({ amount: a, kind: cfg.title, payee: kind === "nap" ? `Nạp từ ${b.name}` : kind === "rut" ? `Rút về ${b.name}` : "Tiết kiệm",
+      receiver: { bank: b.id, stk: "0123456789", category: kind === "save" ? "shopping" : null } });
+  };
+}
+
+/* ---------- H) cash expense (spending tab) ---------- */
+function openCashExpenseSheet() {
+  openSheetHTML(`<h3 style="margin:0 0 4px;font-size:16px">Nhập giao dịch tiền mặt</h3>
+    <p class="muted" style="margin:0 0 12px">Ghi lại khoản chi bằng tiền mặt để cập nhật biểu đồ.</p>
+    <label class="fld">Số tiền (đ)<input id="ce-amt" inputmode="numeric" placeholder="0"></label>
+    <div class="sh-chips">${[20000, 50000, 100000, 200000].map((a) => `<button data-cea="${a}">${a / 1000}k</button>`).join("")}</div>
+    <label class="fld">Danh mục<select id="ce-cat" style="display:block;width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1px solid #E7E9EE;background:#FAFBFC;font-size:14px;font-weight:600">
+      ${(S.categories || []).map((c) => `<option value="${c.id}">${c.icon} ${c.name}</option>`).join("")}</select></label>
+    <button class="btn primary" id="ce-go">Ghi nhận</button>`);
+  const inp = $("#ce-amt");
+  inp.oninput = () => { inp.value = groupThousand(digitsOnly(inp.value).slice(0, 9)); };
+  $$("#sheet-body [data-cea]").forEach((b) => (b.onclick = () => { inp.value = groupThousand(b.dataset.cea); }));
+  $("#ce-go").onclick = () => {
+    const a = parseAmount(inp.value);
+    if (!a) return toast("Nhập số tiền trước nhé");
+    const cat = $("#ce-cat").value;
+    spCashEntries.push({ cat, amount: a, ts: new Date().toISOString() });
+    closeSheet(); spOffset = 0; drawDonut();
+    toast(`Đã ghi ${fmt(a)} tiền mặt`);
+  };
+}
+
+/* ---------- generic sheet helper (keeps #sheet/#scrim contract) ---------- */
+function openSheetHTML(html) {
+  $("#sheet-body").innerHTML = html;
+  $("#scrim").classList.remove("hide");
+  $("#sheet").classList.remove("hide");
+  const c = $("#sh-close"); if (c) c.onclick = closeSheet;
+}
+
+/* ---------------- vault stage tap reactions ---------------- */
+(function taps() {
+  const keeper = $("#vt-keeper");
+  const safe = $("#vt-img");
+  if (keeper) keeper.onclick = () => {
+    const warn = quoteCtx === "overspent" || quoteCtx === "warning";
+    keeper.classList.remove("tap-happy", "tap-warn");
+    void keeper.offsetWidth;
+    keeper.classList.add(warn ? "tap-warn" : "tap-happy");
+    sayType($("#vt-quote"), say(quoteCtx));
+  };
+  if (safe) safe.onclick = () => {
+    safe.classList.remove("tap"); void safe.offsetWidth; safe.classList.add("tap");
+    sayType($("#vt-quote"), say(quoteCtx));
+  };
 })();
 
 /* ---------------- boot ---------------- */

@@ -1,0 +1,128 @@
+[
+  {
+    "file": "momo.svg",
+    "brand": "MoMo",
+    "mime": "image/svg+xml",
+    "bytes": 13174,
+    "source": "Wikimedia Commons",
+    "width": 570,
+    "height": 570
+  },
+  {
+    "file": "viettel.svg",
+    "brand": "Viettel",
+    "mime": "image/svg+xml",
+    "bytes": 3185,
+    "source": "Wikimedia Commons",
+    "width": 800,
+    "height": 170
+  },
+  {
+    "file": "vinaphone.svg",
+    "brand": "Vinaphone",
+    "mime": "image/svg+xml",
+    "bytes": 5990,
+    "source": "Wikimedia Commons",
+    "width": 1575,
+    "height": 360
+  },
+  {
+    "file": "vietqr.svg",
+    "brand": "VietQR",
+    "mime": "image/svg+xml",
+    "bytes": 9883,
+    "source": "Wikimedia Commons",
+    "width": 3000,
+    "height": 860
+  },
+  {
+    "file": "vcb.svg",
+    "brand": "Vietcombank",
+    "mime": "image/svg+xml",
+    "bytes": 20175,
+    "source": "Wikimedia Commons",
+    "width": 461,
+    "height": 156
+  },
+  {
+    "file": "bidv.svg",
+    "brand": "BIDV",
+    "mime": "image/svg+xml",
+    "bytes": 4561,
+    "source": "Wikimedia Commons",
+    "width": 492,
+    "height": 160
+  },
+  {
+    "file": "vietinbank.png",
+    "brand": "Vietinbank",
+    "mime": "image/png",
+    "bytes": 3655,
+    "source": "Wikimedia Commons",
+    "width": 379,
+    "height": 133
+  },
+  {
+    "file": "vpbank.svg",
+    "brand": "VPBank",
+    "mime": "image/svg+xml",
+    "bytes": 5828,
+    "source": "Wikimedia Commons",
+    "width": 706,
+    "height": 160
+  },
+  {
+    "file": "mbbank.png",
+    "brand": "MB Bank",
+    "mime": "image/png",
+    "bytes": 25894,
+    "source": "Wikimedia Commons",
+    "width": 1331,
+    "height": 598
+  },
+  {
+    "file": "techcombank.png",
+    "brand": "Techcombank",
+    "mime": "image/png",
+    "bytes": 48125,
+    "source": "Wikimedia Commons",
+    "width": 590,
+    "height": 225
+  },
+  {
+    "file": "acb.svg",
+    "brand": "ACB",
+    "mime": "image/svg+xml",
+    "bytes": 3949,
+    "source": "Wikimedia Commons",
+    "width": 1347,
+    "height": 688
+  },
+  {
+    "file": "sacombank.png",
+    "brand": "Sacombank",
+    "mime": "image/png",
+    "bytes": 27790,
+    "source": "Wikimedia Commons",
+    "width": 1416,
+    "height": 229
+  },
+  {
+    "file": "mobifone.svg",
+    "brand": "MobiFone",
+    "mime": "image/svg+xml",
+    "bytes": 4079,
+    "source": "Wikimedia Commons",
+    "width": 325,
+    "height": 51
+  },
+  {
+    "file": "napas247.png",
+    "brand": "NAPAS 247",
+    "mime": "image/png",
+    "bytes": 21796,
+    "source": "napas.com.vn (official)",
+    "width": 1200,
+    "height": 321
+  }
+]

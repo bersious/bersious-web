@@ -66,11 +66,14 @@
 
     <!-- GREET -->
     <div class="screen hide" id="s-greet">
-      <div class="chat-head">
-        <button class="back" data-back="s-name">←</button>
-        <span class="av-wrap"><span class="av-emoji" id="greet-emoji">🎀</span></span>
-        <div class="who"><b id="greet-name">Ngọc</b><small>Đang hoạt động</small></div>
-        <div class="ch-icons"><span>📞</span><span>📹</span><span>ⓘ</span></div>
+      <div class="greet-stage">
+        <div class="chat-head">
+          <button class="back" data-back="s-name">←</button>
+          <span class="av-wrap"><img id="greet-emoji" alt=""></span>
+          <div class="who"><b id="greet-name">Ngọc</b><small>Đang hoạt động</small></div>
+          <div class="ch-icons"><span>📞</span><span>📹</span><span>ⓘ</span></div>
+        </div>
+        <div class="greet-quote" id="greet-quote"></div>
       </div>
       <div class="chat-body" id="greet-body"></div>
       <div class="card pad">
@@ -85,10 +88,10 @@
       <div class="app-head">
         <div class="ah-top">
           <div class="hi">Chào <b id="h-name">Thiện Nhân</b> 👋</div>
-          <button class="bell" id="btn-bell">🔔<i class="reddot"></i></button>
+          <button class="bell" id="btn-bell"><i class="reddot"></i></button>
         </div>
         <div class="search">
-          <span>🔍</span>
+          <span class="s-ico">🔍</span>
           <span class="s-txt">MoMo VaultMate — Chế độ Tiêu tiền Thụ động</span>
         </div>
       </div>
@@ -99,20 +102,23 @@
             <span class="t-label">Hôm nay</span>
             <button class="swipe" id="btn-prev-day">‹ Xem ngày trước</button>
           </div>
+          <div class="t-amt" id="t-amt">Còn lại: 200.000đ</div>
           <div class="bar" id="bar">
-            <div class="bar-seg bar-left" id="bar-left">Còn lại: 200.000đ</div>
+            <div class="bar-seg bar-left" id="bar-left"></div>
           </div>
           <div class="legend" id="legend"></div>
         </div>
 
         <div class="card bal">
-          <div class="bal-l">
-            <span class="muted">Ví của tôi</span>
-            <b class="num" id="v-my">200.000đ</b>
-          </div>
-          <div class="bal-r">
-            <span class="muted">🔒 Két của <b id="v-pname">Ngọc</b></span>
-            <b class="num sm" id="v-vault">1.500.000đ</b>
+          <div class="bal-row">
+            <div class="bal-l">
+              <span class="muted">Ví của tôi <button class="bal-eye" id="v-eye" title="Ẩn/hiện số dư"></button></span>
+              <b class="num" id="v-my">200.000đ</b>
+            </div>
+            <div class="bal-r">
+              <span class="lock-badge">🔒 Két của <b id="v-pname">Ngọc</b></span>
+              <b class="num sm" id="v-vault">1.500.000đ</b>
+            </div>
           </div>
           <div class="bal-foot">Tổng số dư thực (khớp ngân hàng): <b id="v-total">1.700.000đ</b></div>
         </div>
@@ -121,7 +127,7 @@
 
         <div class="card ask">
           <div class="ask-row">
-            <span class="av-wrap sm"><span class="av-emoji" id="ask-emoji">🎀</span></span>
+            <span class="av-wrap sm"><img id="ask-emoji" alt=""></span>
             <div class="ask-in">
               <b id="ask-name">Ngọc</b>
               <span>Nhắn để xin thêm hạn mức…</span>
@@ -132,9 +138,9 @@
       </div>
 
       <div class="tabbar">
-        <button class="tab active" data-tab="home">🏠<span>Trang chủ</span></button>
-        <button class="tab qr" id="tab-qr"><i>▣</i><span>Quét QR</span></button>
-        <button class="tab" data-tab="history">🕘<span>Lịch sử GD</span></button>
+        <button class="tab active" data-tab="home"><img src="/momo/assets/generated/icons/home.png" alt=""><span>Trang chủ</span></button>
+        <button class="tab qr" id="tab-qr"><img src="/momo/assets/generated/icons/qr.png" alt=""><span>Quét QR</span></button>
+        <button class="tab" data-tab="history"><img src="/momo/assets/generated/icons/history.png" alt=""><span>Lịch sử GD</span></button>
       </div>
     </div>
 
@@ -143,17 +149,15 @@
       <div class="hdr"><button class="back" data-back="s-home">←</button><h2 id="vt-name">Két sắt</h2></div>
       <div class="scroll">
         <div class="vault-stage">
-          <img class="hero" id="vt-img" src="/momo/assets/generated/vault_safe.svg" alt="Két sắt">
-          <div class="think">💰 <b id="vt-left">1.500.000đ</b><span id="vt-days">còn 17 ngày</span></div>
+          <div class="vault-bubble money"><span class="vb-icon">$</span><div class="vb-text">Còn lại: <b id="vt-left">1.500.000đ</b><span id="vt-days">còn 17 ngày</span></div></div>
+          <div class="vault-floor">
+            <img class="safe-img" id="vt-img" src="/momo/assets/generated/personas/vault_safe.png" alt="Két sắt">
+            <img class="keeper-img" id="vt-keeper" src="/momo/assets/generated/personas/girlfriend.png" alt="Người giữ két">
+          </div>
+          <div class="keeper-bubble" id="vt-quote">“Tốt! Cứ phát huy!”</div>
         </div>
-        <div class="card pad center">
-          <div class="quote" id="vt-quote">“Tốt! Cứ phát huy!”</div>
-          <div class="mini-row"><span>Tiền hằng ngày</span><b id="vt-cap">200.000đ</b></div>
-        </div>
-        <div class="card two-col">
-          <div><span class="muted">Ví của tôi</span><b class="num sm" id="vt-my">200.000đ</b></div>
-          <div class="right"><span class="muted">Tổng chi tháng</span><b class="num sm" id="vt-spent">0đ</b></div>
-        </div>
+        <div class="card pad center"><div class="mini-row"><span>Tiền hằng ngày</span><b id="vt-cap">200.000đ</b></div></div>
+        <div class="card two-col"><div><span class="muted">Ví của tôi</span><b class="num sm" id="vt-my">200.000đ</b></div><div class="right"><span class="muted">Tổng chi tháng</span><b class="num sm" id="vt-spent">0đ</b></div></div>
       </div>
     </div>
 
@@ -166,16 +170,179 @@
       </div>
       <div class="scroll">
         <div class="card list" id="tx-list"></div>
-        <div class="card hide" id="donut-card">
-          <canvas id="donut" width="320" height="320"></canvas>
-          <div class="legend" id="donut-legend"></div>
+        <div class="hide" id="donut-card">
+          <div class="sp-month"><button id="sp-prev">‹</button><b id="sp-month">Tháng này</b><button id="sp-next">›</button></div>
+          <div class="sp-compare">
+            <div class="sp-cmp"><span>Chi tiêu</span><b class="num" id="sp-out">0đ</b><small id="sp-out-sub">so với tháng trước</small></div>
+            <div class="sp-cmp"><span>Thu nhập</span><b class="num pos" id="sp-in">0đ</b><small id="sp-in-sub">hạn mức tháng</small></div>
+          </div>
+          <div class="sp-banner">ℹ️ <span id="sp-banner-text">Chi tiêu tháng này thấp hơn tháng trước 12%. Bạn đang giữ nhịp tốt!</span></div>
+          <div class="card sp-chart">
+            <div class="sp-donut-wrap"><canvas id="donut" width="420" height="420"></canvas></div>
+          </div>
+          <div class="sp-cats" id="sp-cats"></div>
         </div>
       </div>
+      <div class="sp-tabbar" id="sp-tabbar">
+        <button class="active" data-sptab="overview"><span>▤</span>Tổng quan</button>
+        <button data-sptab="cal"><span>▦</span>Lịch</button>
+        <button class="sp-add" id="sp-add"><span>＋</span></button>
+        <button data-sptab="rec"><span>↻</span>GD định kỳ</button>
+        <button data-sptab="util"><span>⋮</span>Tiện ích</button>
+      </div>
+    </div>
+
+    <!-- ================= SUBPAGES (QR / TRANSFER / BANK / P2P / RECEIPT / PHONE) ================= -->
+    <!-- QR -->
+    <div class="screen hide subpage" id="s-qr">
+      <div class="subhead pink">
+        <button class="sb-back" data-navback aria-label="Quay lại">←</button>
+        <h2>MoMo QR</h2>
+        <button class="sb-pill" id="qr-history">Lịch sử QR</button>
+      </div>
+
+      <!-- QR thanh toán -->
+      <div class="qr-body hide" id="qr-pay-panel">
+        <div class="qpay-grad">
+          <div class="qpay-top"><span class="qpay-m">M</span><div><b>Thanh toán bằng MoMo</b><small>Quét mã tại điểm chấp nhận thanh toán</small></div></div>
+          <div class="barcode" id="qpay-barcode"></div>
+          <div class="qpay-code" id="qpay-code">0123 4567 8901 2345</div>
+        </div>
+        <div class="card center qpay-card">
+          <canvas id="pay-qr" width="196" height="196"></canvas>
+          <p class="muted">Đưa mã QR cho nhân viên thu ngân để quét</p>
+          <div class="qpay-count">Mã mới sau <b id="pay-count">60</b>s <button id="pay-refresh">↻ Làm mới</button></div>
+        </div>
+        <div class="card qpay-tip"><b>💡 Mẹo</b><p class="muted">Bật độ sáng màn hình để quét nhanh hơn. Mã tự cập nhật mỗi 60 giây.</p></div>
+      </div>
+
+      <!-- Quét mã QR -->
+      <div class="qr-body" id="qr-scan-panel">
+        <div class="cam">
+          <div class="cam-pill"><span class="cam-m">momo</span><i></i>Quét QR từ mọi tài khoản ngân hàng</div>
+          <div class="cam-noise"></div>
+          <div class="scanframe">
+            <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+            <div class="laser"></div>
+            <span class="scan-hint">Đặt mã QR vào khung này</span>
+          </div>
+          <div class="cam-fabs">
+            <button id="qr-quick" class="fab"><span>⚡</span><small>Quét thử nhanh</small></button>
+            <button id="qr-album" class="fab"><span>🖼</span><small>Chọn ảnh QR</small></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- QR nhận tiền -->
+      <div class="qr-body hide" id="qr-recv-panel">
+        <div class="recv-wrap">
+          <div class="recv-head"><span class="recv-m">M</span><div><b id="recv-name">Thiện Nhân</b><small>Nhận tiền qua MoMo QR</small></div></div>
+          <div class="recv-card">
+            <div class="recv-logos"><img src="/momo/assets/logos/momo.svg" alt="MoMo"><span>MoMo</span><i></i><img src="/momo/assets/logos/vietqr.svg" alt="VietQR"><span>VIETQR</span><i></i><img src="/momo/assets/logos/napas247.png" alt="Napas 247"><span>napas 247</span></div>
+            <div class="recv-qrbox"><canvas id="recv-qr" width="220" height="220"></canvas><span class="recv-av"><img id="recv-av" alt=""></span></div>
+            <button class="recv-add" id="recv-add">+ Thêm số tiền</button>
+            <div class="recv-actions"><button id="recv-download">⬇ Tải xuống</button><button id="recv-custom">⚙ Tuỳ chỉnh</button><button id="recv-share">↗ Chia sẻ</button></div>
+          </div>
+        </div>
+        <div class="card recv-account"><div><span class="muted">Số tài khoản MoMo</span><b class="num" id="recv-acc">0900000000</b></div><button id="recv-copy">Sao chép</button></div>
+      </div>
+
+      <div class="qrtabs">
+        <button data-qrtab="pay"><span>▦</span>QR Thanh toán</button>
+        <button data-qrtab="scan" class="active"><span>◉</span>Quét mã QR</button>
+        <button data-qrtab="recv"><span>↙</span>QR nhận tiền</button>
+      </div>
+    </div>
+
+    <!-- TRANSFER -->
+    <div class="screen hide subpage" id="s-transfer">
+      <div class="subhead"><button class="sb-back" data-navback aria-label="Quay lại">←</button><h2>Chuyển tiền ngân hàng</h2><button class="sb-pill" id="tf-help">? Hỗ trợ</button></div>
+      <div class="scroll">
+        <div class="tf-search"><span>🔍</span><input id="tf-search" placeholder="Tìm ngân hàng, tên người nhận..." autocomplete="off"><button id="tf-paste">📋 Dán</button><button id="tf-album" title="Chọn ảnh QR">▦</button></div>
+        <div class="sec-head"><h4>Ngân hàng phổ biến</h4><small>Chạm để chuyển tiền</small></div>
+        <div class="bank-grid" id="bank-grid"></div>
+        <div class="sec-head"><h4>Lưu mẫu giao dịch</h4><small>Chuyển nhanh hơn</small></div>
+        <div class="hcards" id="tf-templates"></div>
+        <div class="pills" id="tf-filters"><button class="pill active" data-tf="all">Đề xuất</button><button class="pill" data-tf="saved">Đã lưu</button></div>
+        <div class="card list" id="tf-recent"></div>
+      </div>
+    </div>
+
+    <!-- BANK FORM -->
+    <div class="screen hide subpage" id="s-bank">
+      <div class="subhead"><button class="sb-back" data-navback aria-label="Quay lại">←</button><h2>Đến ngân hàng</h2><button class="sb-pill" id="bk-help">? Trợ giúp</button></div>
+      <div class="scroll">
+        <div class="bank-hero card" id="bk-hero">
+          <div class="bk-top" id="bk-top"><img id="bk-logo" alt=""><b id="bk-name">Vietcombank</b><button id="bk-change">Đổi ngân hàng ›</button></div>
+          <div class="bk-bottom"><label class="bk-stk-label">Số tài khoản người nhận<input id="bk-stk" inputmode="numeric" placeholder="Nhập số tài khoản" autocomplete="off"></label><button class="bk-pick" id="bk-pick">Chọn STK</button></div>
+        </div>
+        <div class="bk-lookup hide" id="bk-lookup"><span class="spin"></span><span id="bk-lookup-text">Đang tra cứu chủ tài khoản…</span></div>
+        <div class="bk-account hide" id="bk-account"><span class="ok-dot">✓</span><b id="bk-holder">NGUYEN VAN A</b><small id="bk-bank-sub">Vietcombank</small></div>
+        <div class="card amt-card"><span class="muted">Số tiền chuyển</span><div class="amt-big"><input id="bk-amt" inputmode="numeric" placeholder="0"><span>đ</span></div><div class="amt-chips" id="bk-chips"><button data-amt="50000">50k</button><button data-amt="100000">100k</button><button data-amt="200000">200k</button><button data-amt="500000">500k</button></div><div class="amt-hint" id="bk-hint">Hạn mức ví hôm nay: 200.000đ</div></div>
+        <div class="card"><label class="msg-label">Nội dung chuyển tiền<div class="msg-box" id="bk-msg" contenteditable="true" data-placeholder="Nhập nội dung">chuyen tien qua MoMo</div></label><div class="msg-count"><span id="bk-count">0</span>/120 ký tự</div></div>
+        <p class="note-line">Giao dịch được bảo mật bởi MoMo · Không thu phí chuyển tiền nội bộ</p>
+      </div>
+      <div class="sticky-cta"><button class="btn primary disabled" id="bk-next">Tiếp tục</button></div>
+    </div>
+
+    <!-- P2P -->
+    <div class="screen hide subpage" id="s-p2p">
+      <div class="subhead"><button class="sb-back" data-navback aria-label="Quay lại">←</button><h2>Chuyển tiền tới</h2><button class="sb-pill" id="p2p-shield">🛡 An toàn</button></div>
+      <div class="scroll">
+        <div class="card p2p-card" id="p2p-card"></div>
+        <div class="p2p-amount"><span id="p2p-amount">0 đ</span><i></i></div>
+        <div class="p2p-section"><span class="muted">Nội dung nhanh</span><div class="chips" id="p2p-msg-chips"></div></div>
+        <div class="p2p-section"><span class="muted">Chọn số tiền</span><div class="chips" id="p2p-amt-chips"></div></div>
+        <div class="card p2p-note"><span>🔒</span><p class="muted" id="p2p-note-text">Giao dịch được VaultMate kiểm tra theo thời gian thực. Nếu vượt hạn mức, bạn sẽ nhắn cho người giữ két để xin duyệt.</p></div>
+      </div>
+      <div class="sticky-cta"><button class="btn primary disabled" id="p2p-next">Chuyển tiền</button></div>
+    </div>
+
+    <!-- RECEIPT -->
+    <div class="screen hide subpage" id="s-receipt">
+      <div class="subhead"><button class="sb-back" data-navback aria-label="Quay lại">←</button><h2>Chi tiết giao dịch</h2><button class="sb-pill" id="rc-share">Chia sẻ</button></div>
+      <div class="scroll">
+        <div class="receipt" id="rc-card">
+          <svg class="guilloche" viewBox="0 0 320 360" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="guil" width="46" height="46" patternUnits="userSpaceOnUse"><path d="M-8 23C8 -4 38 -4 54 23 38 50 8 50-8 23Zm0 0C8 50 38 50 54 23 38 -4 8 -4-8 23Z" fill="none" stroke="#A50064" stroke-width="1"/></pattern></defs><rect width="320" height="360" fill="url(#guil)" opacity=".04"/></svg>
+          <div class="rc-top"><span class="rc-logo">M</span><b id="rc-title">Chuyển tiền ngân hàng</b><small id="rc-sub">Giao dịch thành công</small><div class="rc-amt" id="rc-amt">0đ</div></div>
+          <div class="rc-table">
+            <div><span>Trạng thái</span><b><i class="rc-status" id="rc-status">Thành công</i></b></div>
+            <div><span>Thời gian</span><b id="rc-time">—</b></div>
+            <div><span>Mã GD</span><b class="rc-id"><span id="rc-id">000000000000</span><button id="rc-copy" title="Sao chép">⧉</button></b></div>
+            <div><span>Tài khoản</span><b>Ví của tôi</b></div>
+            <div><span>Tổng phí</span><b class="free">Miễn phí</b></div>
+            <div><span>Danh mục</span><b><button class="rc-cat" id="rc-cat">Khác ▾</button></b></div>
+          </div>
+        </div>
+        <div class="card rc-receiver"><h4>Thông tin người nhận</h4><div id="rc-receiver"></div><div class="rc-save"><span id="rc-save-label">Lưu người nhận để chuyển lại lần sau</span><button id="rc-save">Lưu</button></div></div>
+      </div>
+      <div class="bottom2"><button class="btn outline" id="rc-support">Liên hệ CSKH</button><button class="btn primary" id="rc-again">Chuyển lại</button></div>
+    </div>
+
+    <!-- PHONE / DATA -->
+    <div class="screen hide subpage" id="s-phone">
+      <div class="subhead"><button class="sb-back" data-navback aria-label="Quay lại">←</button><h2>Điện thoại - Data</h2><button class="sb-pill" id="ph-history">Lịch sử nạp</button></div>
+      <div class="top-tabs" id="ph-tabs"><button data-phtab="card">Mã thẻ</button><button data-phtab="fun">Giải trí</button><button data-phtab="topup" class="active">Nạp điện thoại</button><button data-phtab="data">Nạp data <i class="km">KM</i></button></div>
+      <div class="ph-panel hide" id="ph-card-panel"><div class="card center ph-empty"><div class="ph-empty-ico">🎫</div><b>Mã thẻ game &amp; dịch vụ</b><p class="muted">Chọn nhà phát hành để mua mã thẻ, nạp game hoặc streaming.</p><button class="mini" data-gotab="fun">Xem giải trí</button></div></div>
+      <div class="ph-panel hide" id="ph-fun-panel"><div class="card center ph-empty"><div class="ph-empty-ico">🎬</div><b>Giải trí</b><p class="muted">Netflix, Spotify, YouTube Premium và nhiều gói giải trí khác.</p><button class="mini" data-gotab="topup">Nạp điện thoại</button></div></div>
+      <div class="ph-panel" id="ph-topup-panel">
+        <div class="card ph-phone-card"><label class="muted">Số điện thoại cần nạp</label><div class="ph-phone-row"><img id="ph-telco-logo" class="telco-logo" alt=""><input id="ph-phone" inputmode="tel" placeholder="Nhập số điện thoại" autocomplete="off"><button id="ph-telco-switch" title="Đổi nhà mạng">⇄</button></div><div class="chips" id="ph-quick"><button data-phone="0900000000">Tôi</button><button data-phone="0981234567">Bạn thân</button></div><div class="ph-telco-name" id="ph-telco-name">MobiFone · 090xxxxxxx</div></div>
+        <div class="sec-head"><h4>Chọn mệnh giá</h4><small>Nhận thưởng nạp tiền</small></div>
+        <div class="denom-grid" id="ph-denoms"></div>
+        <div class="sec-head"><h4>Gói thường mua kèm</h4><small>Tuỳ chọn</small></div>
+        <div class="hcards" id="ph-addons"></div>
+      </div>
+      <div class="ph-panel hide" id="ph-data-panel">
+        <div class="card ph-phone-card"><label class="muted">Số điện thoại cần nạp data</label><div class="ph-phone-row"><img id="ph-data-logo" class="telco-logo" alt=""><input id="ph-data-phone" inputmode="tel" placeholder="Nhập số điện thoại" autocomplete="off"><button id="ph-data-switch" title="Đổi nhà mạng">⇄</button></div><div class="ph-provider" id="ph-providers"></div></div>
+        <div class="sec-head"><h4>Gói data</h4><small>Ưu đãi trong tháng</small></div>
+        <div class="data-packs" id="ph-packs"></div>
+      </div>
+      <div class="sticky-cta ph-cta"><div><span class="muted">Tổng thanh toán</span><b class="num" id="ph-total">0đ</b></div><button class="btn primary" id="ph-next">Nạp ngay</button></div>
     </div>
 
     <!-- floating round chat head -->
     <div class="chathead hide" id="chathead">
-      <span class="av-emoji" id="ch-emoji">🎀</span>
+      <img id="ch-emoji" alt="">
       <i class="dot"></i>
       <span class="badge hide" id="ch-badge">1</span>
       <span class="teaser hide" id="ch-teaser"></span>
@@ -185,7 +352,7 @@
     <div class="msgr hide" id="msgr">
       <div class="chat-head">
         <button class="back" id="msgr-close">←</button>
-        <span class="av-wrap"><span class="av-emoji" id="m-emoji">🎀</span></span>
+        <span class="av-wrap"><img id="m-emoji" alt=""></span>
         <div class="who"><b id="m-name">Ngọc</b><small>Đang hoạt động</small></div>
         <div class="ch-icons"><span>📞</span><span>📹</span><span>ⓘ</span></div>
       </div>
@@ -206,7 +373,9 @@
   </div>
 </div>
 
+<script src="/momo/assets/persona-dialogues.js"></script>
 <script src="/momo/assets/web-adapter.js"></script>
+<!--TESTSTUB-->
 <script src="/momo/assets/app.js"></script>
 </body>
 </html>
