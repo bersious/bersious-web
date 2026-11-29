@@ -134,7 +134,11 @@ function show(id) {
   const el = $("#" + id);
   el.classList.remove("hide");
   el.style.animation = "none"; void el.offsetWidth; el.style.animation = "";
-  if (id !== "s-home") hideChatHead();
+  if (id !== "s-home" && !chatOpen) {
+    // chathead luôn hiện mọi màn (kể cả subpage) trừ khi chat đang mở
+    const ch = $("#chathead");
+    if (ch) { ch.classList.remove("hide"); const t = $("#ch-teaser"); if (t) t.classList.add("hide"); }
+  }
 }
 
 /* ---------------- onboarding ---------------- */
@@ -462,12 +466,24 @@ function renderBalance() {
     ? S.vault_locked
     : (Number(S.total_balance) || 0) - (Number(S.wallet_allowance) || 0));
   const total = h ? hidden : fmt(S.total_balance);
-  $("#v-my").textContent = my;
-  $("#v-vault").textContent = vault;
-  $("#v-total").textContent = total;
-  const eye = $("#v-eye");
-  eye.innerHTML = h ? SVG_EYE_OFF : SVG_EYE;
-  eye.style.opacity = h ? .4 : .9;
+  // Markup has changed shape over time (#v-my used to be a <b>, is now a hidden
+  // input; the eye toggle moved from #v-eye to #btn-toggle-eye). Write to
+  // whichever nodes exist so a redesign can never blank the balances.
+  const put = (sel, val) => {
+    const el = $(sel);
+    if (!el) return;
+    if (el.tagName === "INPUT") el.value = val;
+    else el.textContent = val;
+  };
+  put("#v-my", my);
+  put("#v-vault", vault);
+  put("#v-total", total);
+  put("#wallet-balance-text", my);
+  const eye = $("#v-eye") || $("#btn-toggle-eye");
+  if (eye) {
+    eye.innerHTML = h ? SVG_EYE_OFF : SVG_EYE;
+    eye.style.opacity = h ? .4 : .9;
+  }
 }
 
 function renderToday() {
@@ -542,7 +558,9 @@ async function toggleMode() {
   renderHome();
 }
 
-$("#v-eye").onclick = () => { balanceHidden = !balanceHidden; renderBalance(); };
+[$("#v-eye"), $("#btn-toggle-eye")].filter(Boolean).forEach((b) => {
+  b.onclick = () => { balanceHidden = !balanceHidden; renderBalance(); };
+});
 
 /* ---------------- chat: morph open/close ---------------- */
 function headCenter() {
