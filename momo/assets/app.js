@@ -15,18 +15,81 @@ let balanceHidden = false;
 let lastQuote = "";
 let quoteCtx = "good";
 
-function walletCtx() {
-  const ratio = S.daily_cap ? S.wallet_allowance / S.daily_cap : 1;
-  if (S.spent_today > S.daily_cap) return "overspent";
-  if (ratio < 0.3) return "warning";
-  return "good";
+/* ---- character mood + speech: driven by real ledger state --------------
+   mood  = f(spent_today / daily_cap) via VaultCharacterRig.moodFromRatio
+   speech = personaQuote(persona, ctx) from persona-dialogues.js
+   ctx map: happy->good, warning->warning, angry->overspent, crying->overspent
+   If the rig / skins / dialogue bundle is missing (older cache) every call
+   degrades to the static persona PNG so the app never breaks. */
+const MOOD_CTX = { happy: "good", warning: "warning", angry: "overspent", crying: "overspent" };
+const MOOD_LIST = ["happy", "warning", "angry", "crying"];
+function spentRatio() {
+  if (!S) return 0;
+  const cap = Number(S.daily_cap) || 0;
+  const spent = Number(S.spent_today) || 0;
+  if (cap > 0) return spent / cap;
+  return spent > 0 ? 1 : 0;
 }
+function currentMood() {
+  const r = spentRatio();
+  const rig = window.VaultCharacterRig;
+  let m = null;
+  if (rig && typeof rig.moodFromRatio === "function") {
+    m = rig.moodFromRatio(r);
+    if (!MOOD_LIST.includes(m)) m = null;
+  }
+  if (!m) m = r >= 1 ? "crying" : r >= 0.7 ? "angry" : r >= 0.5 ? "warning" : "happy";
+  return m;
+}
+function moodCtx() { return MOOD_CTX[currentMood()] || "good"; }
+function walletCtx() { return moodCtx(); }
 function say(ctx) {
   const fn = window.personaQuote;
   if (!fn || !S) return "";
   const q = fn(S.persona || "girlfriend", ctx || walletCtx(), lastQuote);
   lastQuote = q;
   return q;
+}
+/* Static fallback used whenever character-rig.js / character-skins.js are absent. */
+function staticPersonaImg(id) {
+  const PDIR = "/momo/assets/generated/personas/";
+  const map = { wife:"wife", mom:"mom", husband:"husband", girlfriend:"girlfriend",
+    boyfriend:"boyfriend", secretary:"secretary", duck:"duck" };
+  return PDIR + (map[id] || "girlfriend") + "_128.png";
+}
+/* Point every persona <img> at the rig skin when available, else the PNG. */
+function applyCharacterSkins() {
+  if (!S) return;
+  const skins = window.CHARACTER_SKINS;
+  const mood = currentMood();
+  const pick = (size) => {
+    const s = skins && skins[S.persona];
+    const set = s && (s[mood] || s.default);
+    return (set && (set[size] || set[128] || set.full)) || staticPersonaImg(S.persona);
+  };
+  const small = pick(128), full = pick("full");
+  [["#ask-emoji", small], ["#m-emoji", small], ["#ch-emoji", small],
+   ["#greet-emoji", small], ["#recv-av", small]].forEach(([sel, src]) => {
+    const el = $(sel);
+    if (el && src && el.getAttribute("src") !== src) el.src = src;
+  });
+  const keeper = $("#vt-keeper");
+  if (keeper && full && keeper.getAttribute("src") !== full) keeper.src = full;
+  const stage = $("#s-home");
+  if (stage) stage.dataset.mood = mood;
+}
+/* Mood + speech for the home character stage (no-op safe if markup absent). */
+function renderCharacter() {
+  if (!S) return;
+  applyCharacterSkins();
+  const mood = currentMood();
+  const quote = say(moodCtx());
+  const setText = (sel, txt) => { const el = $(sel); if (el && txt) el.textContent = txt; };
+  setText("#speech-text", quote);
+  setText("#home-speech-text", quote);
+  const bubble = $("#speech-bubble") || $("#home-speech-bubble");
+  if (bubble) bubble.classList.toggle("hide", !quote);
+  $$("[data-mood]").forEach((el) => el.classList.toggle("on", el.dataset.mood === mood));
 }
 function sayType(el, text) {
   if (!el) return;
@@ -118,6 +181,62 @@ $("#ps-go").onclick = () => {
     month_fund: Number($("#ob-fund").value) || 1700000,
   });
 };
+const LOGO_BY_BANK = { vcb: "vcb.svg", vietcombank: "vcb.svg", mbbank: "mbbank.png",
+  vietinbank: "vietinbank.png", bidv: "bidv.svg", acb: "acb.svg",
+  techcombank: "techcombank.png", sacombank: "sacombank.png", vpbank: "vpbank.svg",
+  vietqr: "vietqr.svg", momo: "momo.svg" };
+const HR_MORE = () => { show("s-history"); renderHistory(); setT2("tx"); };
+function renderQuickActions() {
+  const wrap = $("#quick-actions");
+  if (!wrap) return;
+  const acts = [
+    ["chuyen", "Chuyển tiền", openTransfer],
+    ["nap", "Nạp tiền", () => openMoneySheet("nap")],
+    ["qr", "Quét QR", () => openQR("scan")],
+    ["history", "Lịch sử", HR_MORE],
+  ];
+  wrap.innerHTML = acts.map(([k, label], i) =>
+    `<button data-qa="${k}" type="button"><span class="qa-ico">${ico(
+      { chuyen: "send", nap: "plus", qr: "qr-code", history: "receipt" }[k])}</span>${label}</button>`).join("");
+  $$("#quick-actions [data-qa]").forEach((el, i) => (el.onclick = acts[i][2]));
+}
+
+function renderHomeRecent() {
+  const box = $("#home-recent-list");
+  if (!box) return;
+  const seed = [
+    { name: "Quán cơm Bình Minh", sub: "VietQR · Ẩm thực", amount: 35000, logo: "vietqr.svg", color: "#FF7A45" },
+    { name: "Shop Uy Tín", sub: "MB Bank · Mua sắm", amount: 120000, logo: "mbbank.png", color: "#9B5DE5" },
+    { name: "Vietcombank", sub: "Chuyển tiền · ***6602", amount: 500000, logo: "vcb.svg", color: "#006B3E" },
+  ];
+  // Any spend that isn't a person-to-person transfer still carries the logo of
+  // the rail it went through (VietQR for QR payments, else the MoMo mark).
+  const hist = (S && Array.isArray(S.history)) ? S.history : [];
+  const rows = hist.length
+    ? hist.slice(0, 3).map((t) => {
+      const m = S.categories.find((c) => c.id === t.category);
+      // Logo priority: explicit bank on the record → category rail (QR/dining) → MoMo mark.
+      const bank = t.bank || (/vietqr|qr/i.test(`${t.note || ""} ${t.channel || ""}`) ? "vietqr"
+        : (m && m.id === "food" ? "vietqr" : null));
+      return {
+        name: t.payee || t.note || "Giao dịch",
+        sub: [...new Set([m?.name || (bank ? `${bank.toUpperCase()} · Chuyển tiền` : "Chuyển tiền"), txTime(t.ts)].filter(Boolean))].join(" · "),
+        amount: Math.abs(Number(t.amount) || 0),
+        logo: t.bank_logo || LOGO_BY_BANK[bank] || "momo.svg",
+        icon: TX_CAT_ICO[t.category] || "banknote",
+        color: m?.color || "#A50064",
+        inflow: txBucket(t) === "topup",
+      };
+    })
+    : seed;
+  box.innerHTML = rows.slice(0, 3).map((r) => `
+    <div class="hr-row">
+      ${r.logo ? logoImg(r.logo, r.name, "", r.color) : `<span class="hr-ico" style="background:${r.color}1F;color:${r.color}">${ico(r.icon || "banknote")}</span>`}
+      <div class="m"><b>${r.name}</b><small>${r.sub}</small></div>
+      <div class="amt num ${r.inflow ? "pos" : ""}">${r.inflow ? "+" : "-"}${fmt(r.amount)}</div>
+    </div>`).join("");
+}
+
 $$("[data-back]").forEach((b) => (b.onclick = () => show(b.dataset.back)));
 
 async function start(payload) {
@@ -133,8 +252,97 @@ async function start(payload) {
   $("#cat-chips").innerHTML = S.categories
     .map((c) => `<button style="background:${c.color}22;color:${c.color}">${catIco(c.id)} ${c.name}</button>`)
     .join("") + `<button style="background:#F1F2F5;color:#667085" aria-label="Thêm danh mục">${ico("plus")}</button>`;
+  renderGreetChat();
   show("s-greet");
 }
+/* ---------------- greet screen chat UI ---------------- */
+const GREET_CHIPS = ["Ví còn bao nhiêu?", "Xin thêm 100k", "Hạn mức hôm nay"];
+let greetBusy = false;
+
+function greetTime(ts) {
+  const d = ts ? new Date(ts) : new Date();
+  return Number.isNaN(d.getTime())
+    ? ""
+    : d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+}
+function escText(s) {
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function greetingBubble(m) {
+  const text = typeof m.text === "string" ? m.text : "";
+  if (!text) return "";
+  const me = m.from === "user" || m.from === "me";
+  const av = me ? "" : `<img class="gm-av" src="${pAv(S && S.persona)}" alt="">`;
+  return `<div class="gm-row ${me ? "out" : "in"}">${av}
+    <div class="gm-stack">
+      <div class="bub ${me ? "me" : "ai"}">${escText(text)}</div>
+      <time class="gm-time">${greetTime(m.ts)}</time>
+    </div></div>`;
+}
+function scrollGreet() {
+  const body = $("#greet-body");
+  if (body) body.scrollTop = body.scrollHeight;
+}
+function renderGreetChat() {
+  const body = $("#greet-body");
+  if (!body) return;
+  body.className = "chat-body greet-body";
+  body.innerHTML = (S && S.chat ? S.chat : [])
+    .filter((m) => m && m.kind !== "hold" && m.kind !== "scam_block" && m.kind !== "system_card")
+    .filter((m) => m.from === "ai" || m.from === "user" || m.from === "me")
+    .map(greetingBubble).join("");
+  renderGreetChips();
+  requestAnimationFrame(scrollGreet);
+}
+function renderGreetChips() {
+  const box = $("#greet-quick");
+  if (!box) return;
+  box.innerHTML = GREET_CHIPS.map((label) =>
+    `<button type="button" class="gq-chip" data-gq="${escText(label)}">${escText(label)}</button>`).join("");
+  $$("#greet-quick [data-gq]").forEach((b) => {
+    b.onclick = () => greetSend(b.dataset.gq);
+  });
+}
+function greetTyping(on) {
+  let t = $("#greet-body .bub.typing");
+  if (on && !t) {
+    const row = document.createElement("div");
+    row.className = "gm-row in gm-typing-row";
+    row.innerHTML = `<img class="gm-av" src="${pAv(S && S.persona)}" alt="">
+      <div class="gm-stack"><div class="bub typing" aria-label="Đang soạn tin"><i></i><i></i><i></i></div></div>`;
+    $("#greet-body").appendChild(row);
+    scrollGreet();
+  } else if (!on && t) {
+    const row = t.closest(".gm-typing-row") || t;
+    row.remove();
+  }
+}
+async function greetSend(text) {
+  const value = String(text || "").trim();
+  if (!value || greetBusy || !S) return;
+  greetBusy = true;
+  const body = $("#greet-body");
+  body.insertAdjacentHTML("beforeend", greetingBubble({ from: "user", text: value, ts: new Date().toISOString() }));
+  greetTyping(true);
+  $("#chat-input").value = "";
+  scrollGreet();
+  try {
+    const r = await api("/api/chat", { text: value });
+    S = r.state || S;
+  } catch (e) {
+    body.insertAdjacentHTML("beforeend", greetingBubble({
+      from: "ai", text: "Em chưa kết nối được, anh thử lại một chút nha.", ts: new Date().toISOString(),
+    }));
+  } finally {
+    greetTyping(false);
+    greetBusy = false;
+  }
+  renderGreetChat(); renderHome();
+}
+$("#chat-send").onclick = () => greetSend($("#chat-input").value);
+$("#chat-input").onkeydown = (e) => {
+  if (e.key === "Enter") { e.preventDefault(); greetSend($("#chat-input").value); }
+};
 $("#gr-go").onclick = () => {
   show("s-home");
   renderHome();
@@ -148,22 +356,115 @@ $("#gr-go").onclick = () => {
 function renderHome() {
   if (!S) return;
   $("#h-name").textContent = S.user.name;
-  $("#ask-emoji").src = pAv(S.persona);
-  $("#m-emoji").src = pAv(S.persona);
-  $("#ask-name").textContent = S.persona_name;
-  $("#m-name").textContent = S.persona_name || "Ngọc";
   $("#v-pname").textContent = S.persona_name;
   renderBalance();
   renderToday();
-  renderIcons();
+  renderHomeRecent();
   renderVault();
+  renderCharacter();
+  renderHomeMood();
+  renderBudgetSegments();
 }
+
+/* ---------- New home: mood canvas + chip + speech + budget segments ---------- */
+let homeRig = null;
+function homeMood() {
+  const cap = S.daily_cap || 1;
+  const spent = S.spent_today || 0;
+  const ratio = spent / cap;
+  if (spent >= cap) return "crying";
+  if (ratio > 0.8) return "angry";
+  if (ratio > 0.5) return "warning";
+  return "happy";
+}
+const MOOD_LABEL = { happy: "Chi tiêu ổn", warning: "Sắp chạm hạn mức", angry: "Sắp vượt trần!", crying: "Hết sạch hôm nay" };
+function renderHomeMood() {
+  const m = homeMood();
+  const map = { happy: "happy", warning: "careful", angry: "angry", crying: "sad" };
+  ["happy", "careful", "angry", "sad"].forEach((k) => {
+    const el = $("#bg-" + k);
+    if (el) el.classList.toggle("on", map[m] === k);
+  });
+  const chip = $("#mood-chip-mini");
+  if (chip) { chip.textContent = MOOD_LABEL[m]; chip.className = "mood-chip " + map[m]; }
+  const rem = $("#header-remaining");
+  if (rem) rem.textContent = fmt(Math.max(S.wallet_allowance, 0));
+  const w = $("#wallet-balance-text");
+  if (w) w.textContent = balanceHidden ? "•••••• VND" : fmt(S.wallet_allowance);
+  // character mood + speech
+  if (window.VaultCharacterRig && $("#home-character-svg")) {
+    if (!homeRig) {
+      homeRig = new VaultCharacterRig($("#home-character-svg"), window.CHARACTER_SKINS && (CHARACTER_SKINS[S.persona] || CHARACTER_SKINS.pinkgirl));
+      homeRig.mount().startIdle();
+    }
+    homeRig.setMood(m === "warning" ? "warning" : m);
+    const ctx = m === "happy" ? "good" : "overspent";
+    const q = window.personaQuote ? personaQuote(S.persona, ctx, lastQuote) : "";
+    if (q) { lastQuote = q; if (homeRig.speak) homeRig.speak($("#speech-text"), q); }
+  }
+}
+function renderBudgetSegments() {
+  const cap = S.daily_cap || 1;
+  const segs = $("#budget-segs");
+  if (!segs) return;
+  // gom chi theo danh mục hôm nay
+  const today = (S.history || []).filter((h) => !h.day || h.day === S.day);
+  const byCat = {};
+  today.forEach((h) => { byCat[h.category] = (byCat[h.category] || 0) + (h.amount || 0); });
+  const entries = Object.entries(byCat).filter(([, v]) => v > 0);
+  let html = "";
+  entries.forEach(([k, v], i) => {
+    const meta = (S.categories || []).find((c) => c.id === k) || { color: "#98A2B3", name: "Khác" };
+    const w = Math.max(Math.min((v / cap) * 100, 100), 1.2);
+    html += `<div class="budget-seg" data-cat="${k}" style="width:${w}%;background:${meta.color}" role="button" tabindex="0" aria-label="${meta.name}"></div>`;
+  });
+  segs.innerHTML = html || `<div style="flex:1;display:flex;align-items:center;padding-left:10px;font-size:10.5px;color:var(--ink3);font-weight:600">Chưa chi gì — cứ từ từ!</div>`;
+  $("#daily-cap-label").textContent = `Hạn mức ${fmt(cap)}`;
+  $$("#budget-segs .budget-seg").forEach((el) => {
+    el.onclick = (ev) => { ev.stopPropagation(); openSegmentPopover(el); };
+  });
+  $("#segment-popover").classList.remove("open");
+}
+function openSegmentPopover(el) {
+  const k = el.dataset.cat;
+  const cap = S.daily_cap || 1;
+  const meta = (S.categories || []).find((c) => c.id === k) || { color: "#98A2B3", name: "Khác", icon: "banknote" };
+  const today = (S.history || []).filter((h) => (h.category === k) && (!h.day || h.day === S.day));
+  const amt = today.reduce((a, h) => a + (h.amount || 0), 0);
+  const lastTx = today[today.length - 1] || {};
+  $$("#budget-segs .budget-seg").forEach((x) => x.classList.toggle("seg-active", x === el));
+  $("#pop-dot").style.background = meta.color;
+  $("#pop-title").textContent = meta.name;
+  $("#pop-percent").textContent = ((amt / cap) * 100).toFixed(1) + "%";
+  $("#pop-amount").textContent = fmt(amt);
+  $("#pop-cap-note").textContent = "/ " + fmt(cap);
+  $("#pop-detail").textContent = lastTx.payee ? `Giao dịch gần nhất: ${lastTx.payee} — ${fmt(lastTx.amount)}` : "Chạm ra ngoài để đóng";
+  const pop = $("#segment-popover");
+  pop.classList.add("open");
+  const track = $("#budget-bar-track").getBoundingClientRect();
+  const seg = el.getBoundingClientRect();
+  $("#popover-arrow").style.left = Math.max(24, Math.min(track.width - 24, seg.left - track.left + seg.width / 2)) + "px";
+}
+document.addEventListener("click", (e) => {
+  const pop = $("#segment-popover");
+  if (pop && pop.classList.contains("open") && !e.target.closest(".budget-seg") && !e.target.closest(".segment-popover")) {
+    pop.classList.remove("open");
+    $$("#budget-segs .budget-seg").forEach((x) => x.classList.remove("seg-active"));
+  }
+});
 
 function renderBalance() {
   const h = balanceHidden;
-  $("#v-my").textContent = h ? "••••••đ" : fmt(S.wallet_allowance);
-  $("#v-vault").textContent = h ? "••••••đ" : fmt(S.vault_locked);
-  $("#v-total").textContent = h ? "••••••đ" : fmt(S.total_balance);
+  // Hidden balances keep the VND unit too, so no bare "đ" ever reaches the UI.
+  const hidden = "•••••• VND";
+  const my = h ? hidden : fmt(S.wallet_allowance);
+  const vault = h ? hidden : fmt(S.vault_locked != null
+    ? S.vault_locked
+    : (Number(S.total_balance) || 0) - (Number(S.wallet_allowance) || 0));
+  const total = h ? hidden : fmt(S.total_balance);
+  $("#v-my").textContent = my;
+  $("#v-vault").textContent = vault;
+  $("#v-total").textContent = total;
   const eye = $("#v-eye");
   eye.innerHTML = h ? SVG_EYE_OFF : SVG_EYE;
   eye.style.opacity = h ? .4 : .9;
@@ -191,22 +492,20 @@ function renderToday() {
 
 function renderIcons() {
   const pn = S.persona_name || "Ngọc";
+  // All eight tiles use the inline Lucide sprite — no PNG/emoji shortcuts.
   const items = [
-    ["nap", `Nạp (cho ${pn})`, ""],
-    ["rut", "Rút (từ ví tôi)", "alt"],
-    ["chuyen", "Chuyển tiền", ""],
-    ["vault", pn, "hot"],
-    ["data", "Nạp Data", "alt"],
-    ["save", "Tiết kiệm", ""],
-    ["sp", "Quản lý chi tiêu", "alt"],
-    ["off", S.mode_on ? "Tắt chế độ" : "Bật chế độ", "off"],
+    ["nap", `Nạp (cho ${pn})`, "wallet", ""],
+    ["rut", "Rút (từ ví tôi)", "arrow-down", "alt"],
+    ["chuyen", "Chuyển tiền", "send", ""],
+    ["vault", "Két sắt", "lock", "hot"],
+    ["data", "Nạp Data", "smartphone", "alt"],
+    ["save", "Tiết kiệm", "star", ""],
+    ["sp", "Quản lý chi tiêu", "trending-up", "alt"],
+    ["off", S.mode_on ? "Tắt chế độ" : "Bật chế độ", S.mode_on ? "pause" : "play", "off"],
   ];
-  $("#icon-grid").innerHTML = items.map(([k, label, cls]) => {
-    const src = k === "vault" ? pAv(S.persona) : IC + k + ".png";
-    const tile = k === "vault" ? "gi-sq hot" : `gi-sq ${cls || ""}`;
-    return `<div class="gi ${cls}" data-k="${k}">
-      <img class="${tile}" src="${src}" alt=""><span>${label}</span></div>`;
-  }).join("");
+  $("#icon-grid").innerHTML = items.map(([k, label, icon, cls]) =>
+    `<div class="gi ${cls}" data-k="${k}" role="button" tabindex="0">
+      ${ico(icon)}<span>${label}</span></div>`).join("");
   $$("#icon-grid .gi").forEach((el) => {
     el.onclick = () => {
       const k = el.dataset.k;
@@ -377,7 +676,7 @@ function openSheet(kind) {
                .map((r) => `<li>${r}</li>`).join("")}</ul></div>`
       : `<label class="fld">Số tiền (đ)<input id="sh-amt" type="number" value="50000" step="10000"></label>
          <button class="btn primary" id="sh-go">Xác nhận</button>`}
-    <button class="btn ghost" id="sh-close" style="margin-top:8px">Đóng</button>`;
+    <button class="btn ghost" id="sh-close" style="margin-top:8px">${ico("x")} Đóng</button>`;
   $("#scrim").classList.remove("hide");
   $("#sheet").classList.remove("hide");
   $("#sh-close").onclick = closeSheet;
@@ -400,6 +699,8 @@ function setT2(which) {
   $("#tx-list").classList.toggle("hide", which !== "tx");
   $("#donut-card").classList.toggle("hide", which !== "sp");
   $("#s-history").classList.toggle("sp-mode", which === "sp");
+  const tools = $("#tx-filter");
+  if (tools) tools.closest(".tx-tools").classList.toggle("hide", which !== "tx");
   if (which === "sp") drawDonut();
 }
 $$(".t2").forEach((b) => (b.onclick = () => setT2(b.dataset.t2)));
@@ -410,22 +711,125 @@ $("#tab-qr").onclick = () => openQR("scan");
 $("#btn-bell").onclick = () => { openSub("s-notif"); renderNotifs(); };
 $("#btn-prev-day").onclick = () => showTeaser("Chế độ xem ngày trước sẽ có ở bản sau nhé.");
 
+/* --- history: category → filter bucket -------------------------------------
+   "Nạp tiền" is an inflow (money coming back into the wallet); everything
+   that is a plain outgoing with a category is a "Thanh toán"; a transfer
+   without a spending category is a "Chuyển tiền". */
+const TX_CAT_ICO = { food: "utensils", fun: "film", shopping: "shopping-bag",
+  grocery: "shopping-bag", move: "car", transfer: "send", topup: "plus",
+  income: "arrow-down", save: "star" };
+const txBucket = (t) => {
+  const c = t.category || "";
+  if (t.kind === "topup" || c === "topup" || c === "income" || Number(t.amount) < 0) return "topup";
+  if (/chuyển tiền|chuyen tien|transfer|người nhận|stk|tài khoản/i.test(
+        `${t.note || ""} ${t.payee || ""} ${t.channel || ""}`)) return "transfer";
+  if (c === "transfer") return "transfer";
+  return "pay";
+};
+const TX_FILTERS = [
+  ["all", "Tất cả"],
+  ["transfer", "Chuyển tiền"],
+  ["pay", "Thanh toán"],
+  ["topup", "Nạp tiền"],
+];
+let txFilter = "all";
+
+const txTime = (ts) => {
+  const d = new Date(ts);
+  if (isNaN(d)) return "";
+  return d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+};
+const txDayKey = (ts) => {
+  const d = new Date(ts);
+  if (isNaN(d)) return "";
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+};
+const txDayLabel = (ts) => {
+  const d = new Date(ts);
+  if (isNaN(d)) return "Không rõ ngày";
+  const t = new Date();
+  const midnight = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((midnight(t) - midnight(d)) / 864e5);
+  if (diff === 0) return "Hôm nay";
+  if (diff === 1) return "Hôm qua";
+  if (diff > 1 && diff < 7) return `${diff} ngày trước`;
+  return d.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
+};
+
+function txRowHTML(t) {
+  const meta = (id) => S.categories.find((c) => c.id === id) ||
+    { color: "#98A2B3", name: txBucket(t) === "transfer" ? "Chuyển tiền" : "Khác" };
+  const st = { auto_approved: ["ok", "Tự động duyệt"], persona_approved: ["hold", "Đã giải trình"],
+    blocked_scam: ["bad", "Bị chặn lừa đảo"] };
+  const m = meta(t.category);
+  const [cls, label] = st[t.status] || (t.status ? ["hold", t.status] : ["", ""]);
+  const icon = TX_CAT_ICO[t.category]
+    || (txBucket(t) === "topup" ? "plus" : txBucket(t) === "transfer" ? "send" : "banknote");
+  // Don't repeat the same word twice ("Chuyển tiền · Chuyển tiền").
+  const sub = [m.name, t.note].filter(Boolean)
+    .filter((v, i, arr) => arr.findIndex((x) => noAccent(x).toLowerCase() === noAccent(v).toLowerCase()) === i)
+    .join(" · ");
+  const inflow = txBucket(t) === "topup";
+  const amt = fmt(Math.abs(Number(t.amount) || 0));
+  return `<div class="tx">
+    <div class="dotc" style="background:${m.color}1F;color:${m.color}">${ico(icon)}</div>
+    <div class="m"><b>${t.payee || t.note || "Giao dịch"}</b>
+      <small>${sub || "Giao dịch MoMo"}</small>
+      ${label ? `<span class="badge-s ${cls}">${label}</span>` : ""}</div>
+    <div class="tx-r">
+      <div class="a num ${inflow ? "pos" : ""}">${inflow ? "+" : "-"}${amt}</div>
+      <small class="tx-t">${txTime(t.ts)}</small>
+    </div></div>`;
+}
+
 function renderHistory() {
-  const meta = (id) => S.categories.find((c) => c.id === id) || { icon: ico("banknote"), color: "#98A2B3", name: "Khác" };
-  const st = { auto_approved: ["ok", "Tự động duyệt"], persona_approved: ["hold", "Đã giải trình"], blocked_scam: ["bad", "Bị chặn lừa đảo"] };
-  $("#tx-list").innerHTML = S.history.length
-    ? S.history.map((t) => {
-        const m = meta(t.category);
-        const [cls, label] = st[t.status] || ["hold", t.status];
-        return `<div class="tx">
-          <div class="dotc" style="background:${m.color}22">${catIco(t.category)}</div>
-          <div class="m"><b>${t.payee}</b><small>${m.name} ${t.note ? "· " + t.note : ""}</small>
-            <span class="badge-s ${cls}">${label}</span></div>
-          <div class="a">${fmt(t.amount)}</div></div>`;
-      }).join("")
-    : `<p class="muted" style="text-align:center;padding:18px 0">Chưa có giao dịch nào.</p>`;
+  const list = $("#tx-list");
+  if (!list) return;
+  const all = (S && Array.isArray(S.history)) ? S.history : [];
+  const shown = all.filter((t) => txFilter === "all" || txBucket(t) === txFilter)
+    .slice()
+    .sort((a, b) => new Date(b.ts) - new Date(a.ts));
+
+  // filter pills reflect state
+  $$("#tx-filter .pill").forEach((b) => b.classList.toggle("active", b.dataset.f === txFilter));
+
+  if (!shown.length) {
+    const empty = txFilter === "all";
+    list.innerHTML = `<div class="tx-empty">
+      <span class="te-ico">${ico(empty ? "receipt" : "search")}</span>
+      <b>${empty ? "Chưa có giao dịch nào" : "Không có giao dịch trong mục này"}</b>
+      <small>${empty
+        ? "Giao dịch đầu tiên của bạn sẽ hiện ở đây."
+        : "Thử chọn một bộ lọc khác hoặc quét mã QR để thanh toán."}</small>
+      <button class="btn primary te-cta" id="te-cta">Quét QR để thanh toán</button>
+    </div>`;
+    const cta = $("#te-cta");
+    if (cta) cta.onclick = () => openQR("scan");
+    drawDonut();
+    return;
+  }
+
+  // group by calendar day, newest day first
+  const groups = [];
+  let cur = null;
+  shown.forEach((t) => {
+    const k = txDayKey(t.ts);
+    if (!cur || cur.k !== k) { cur = { k, ts: t.ts, items: [] }; groups.push(cur); }
+    cur.items.push(t);
+  });
+  list.innerHTML = groups.map((g) => `
+    <div class="tx-day">
+      <div class="tx-day-h"><b>${txDayLabel(g.ts)}</b><small>${g.items.length} giao dịch</small></div>
+      ${g.items.map((t) => txRowHTML(t)).join("")}
+    </div>`).join("");
   drawDonut();
 }
+
+$$("#tx-filter .pill").forEach((b) => (b.onclick = () => {
+  txFilter = b.dataset.f || "all";
+  renderHistory();
+}));
+$("#hr-more").onclick = HR_MORE;
 
 /* SPENDING tab state */
 let spOffset = 0; // 0 = this month, -1 = last month
@@ -1221,7 +1625,7 @@ function openMoneySheet(kind) {
     rut: { title: "Rút từ ví của tôi", hint: "Chuyển từ ví ra ngân hàng liên kết", def: 50000 },
     save: { title: "Tiết kiệm", hint: "Chuyển vào mục tiêu tiết kiệm", def: 200000 },
   }[kind];
-  openSheetHTML(`<h3 style="margin:0 0 4px;font-size:16px">${cfg.title}</h3>
+  openSheetHTML(`<h3 style="margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:7px">${ico(kind === "rut" ? "arrow-up-right" : kind === "save" ? "wallet" : "plus")} ${cfg.title}</h3>
     <p class="muted" style="margin:0 0 12px">${cfg.hint}</p>
     <label class="fld">Ngân hàng nguồn
       <select id="ms-bank" style="display:block;width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1px solid #E7E9EE;background:#FAFBFC;font-size:14px;font-weight:600">
@@ -1230,7 +1634,7 @@ function openMoneySheet(kind) {
     <label class="fld">Số tiền (đ)<input id="ms-amt" inputmode="numeric" value="${groupThousand(String(cfg.def))}" placeholder="0"></label>
     <div class="sh-chips">${[50000, 100000, 200000, 500000].map((a) => `<button data-msa="${a}">${a / 1000}k</button>`).join("")}</div>
     <div class="sh-bal"><span>Số dư ví hiện tại</span><b id="ms-bal">${fmt(S.wallet_allowance)}</b></div>
-    <button class="btn primary" id="ms-go" style="margin-top:14px">Xác nhận</button>`);
+    <button class="btn primary" id="ms-go" style="margin-top:14px">${ico("check")} Xác nhận</button>`);
   const inp = $("#ms-amt");
   inp.oninput = () => {
     inp.value = groupThousand(digitsOnly(inp.value).slice(0, 9));
@@ -1249,13 +1653,13 @@ function openMoneySheet(kind) {
 
 /* ---------- H) cash expense (spending tab) ---------- */
 function openCashExpenseSheet() {
-  openSheetHTML(`<h3 style="margin:0 0 4px;font-size:16px">Nhập giao dịch tiền mặt</h3>
+  openSheetHTML(`<h3 style="margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:7px">${ico("receipt")} Nhập giao dịch tiền mặt</h3>
     <p class="muted" style="margin:0 0 12px">Ghi lại khoản chi bằng tiền mặt để cập nhật biểu đồ.</p>
     <label class="fld">Số tiền (đ)<input id="ce-amt" inputmode="numeric" placeholder="0"></label>
     <div class="sh-chips">${[20000, 50000, 100000, 200000].map((a) => `<button data-cea="${a}">${a / 1000}k</button>`).join("")}</div>
     <label class="fld">Danh mục<select id="ce-cat" style="display:block;width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1px solid #E7E9EE;background:#FAFBFC;font-size:14px;font-weight:600">
       ${(S.categories || []).map((c) => `<option value="${c.id}">${c.name}</option>`).join("")}</select></label>
-    <button class="btn primary" id="ce-go">Ghi nhận</button>`);
+    <button class="btn primary" id="ce-go">${ico("check")} Ghi nhận</button>`);
   const inp = $("#ce-amt");
   inp.oninput = () => { inp.value = groupThousand(digitsOnly(inp.value).slice(0, 9)); };
   $$("#sheet-body [data-cea]").forEach((b) => (b.onclick = () => { inp.value = groupThousand(b.dataset.cea); }));
@@ -1305,23 +1709,23 @@ function hideChatHead() {
 const NOTIFS = [
   { id: "n1", kind: "alert", group: 0, icon: "alert-triangle",
     title: "Vượt hạn mức hằng ngày",
-    body: "215.000 VND vượt 15.000 VND so với hạn mức hôm nay.",
+    body: "Khoản chi hôm nay đã vượt hạn mức cho phép của bạn.",
     time: "10 phút trước", amount: 215000, read: false },
-  { id: "n2", kind: "transaction", group: 0, icon: "send",
+  { id: "n2", kind: "transaction", group: 0, icon: "circle-check",
     title: "Chuyển tiền thành công",
-    body: "500.000 VND đến Mẹ · Vietcombank.",
+    body: "Chuyển tới Mẹ · Vietcombank.",
     time: "35 phút trước", amount: 500000, read: false,
     receipt: { title: "Chuyển tiền ngân hàng", amount: 500000, payee: "Mẹ", bank: "vietcombank", category: "move" } },
-  { id: "n3", kind: "alert", group: 0, icon: "lock",
-    title: "Keeper mở khóa két 100.000 VND",
+  { id: "n3", kind: "alert", group: 0, icon: "unlock",
+    title: "Keeper mở khóa két",
     body: "Người giữ két đã duyệt mở két cho khoản chi hôm nay.",
     time: "1 giờ trước", amount: 100000, read: false },
   { id: "n4", kind: "system", group: 0, icon: "wallet",
-    title: "Két sắt cập nhật 1.500.000 VND",
+    title: "Két sắt vừa cập nhật",
     body: "Số dư két sắt của bạn vừa được cập nhật.",
     time: "2 giờ trước", amount: 1500000, read: true },
   { id: "n5", kind: "transaction", group: 1, icon: "qr-code",
-    title: "QR Quán cơm Bình Minh 35.000 VND",
+    title: "QR Quán cơm Bình Minh",
     body: "Thanh toán bằng MoMo QR tại Quán cơm Bình Minh.",
     time: "Hôm qua, 12:10", amount: 35000, read: true,
     receipt: { title: "Thanh toán QR", amount: 35000, payee: "Quán cơm Bình Minh", category: "food" } },
@@ -1330,12 +1734,12 @@ const NOTIFS = [
     body: "Ưu đãi nạp thẻ MobiFone trong khung giờ 20:00 - 22:00.",
     time: "Hôm qua, 09:00", read: true },
   { id: "n7", kind: "system", group: 2, icon: "trending-up",
-    title: "Báo cáo chi tiêu 785.000 VND",
+    title: "Báo cáo chi tiêu tháng",
     body: "Tổng chi tiêu tháng này của bạn đã được tổng hợp.",
     time: "12/11, 20:30", amount: 785000, read: true },
   { id: "n8", kind: "transaction", group: 2, icon: "banknote",
-    title: "Nhận 120.000 VND qua VietQR",
-    body: "120.000 VND từ Shop Uy Tín qua VietQR.",
+    title: "Nhận tiền qua VietQR",
+    body: "Từ Shop Uy Tín qua VietQR.",
     time: "10/11, 15:42", amount: 120000, read: true,
     receipt: { title: "Nhận tiền VietQR", amount: 120000, payee: "Shop Uy Tín", category: "shopping" } },
 ];
@@ -1413,3 +1817,74 @@ function tickClock() {
 tickClock(); setInterval(tickClock, 20000);
 
 api("/api/session", {}).then((s) => { S = s; renderHome(); show("s-onboard"); });
+
+/* ---------- New home: arc menu + bottom nav5 + eye + chat pill ---------- */
+(function homeChrome(){
+  const ARC_ITEMS = [
+    ["Nạp tiền", "plus", () => openMoneySheet("nap")],
+    ["Rút tiền", "arrow-down", () => openMoneySheet("rut")],
+    ["Chuyển tiền", "send", () => openTransfer()],
+    ["Gửi tiết kiệm", "star", () => openMoneySheet("save")],
+    ["Nạp Data", "smartphone", () => openPhone("data")],
+    ["Két sắt", "lock", () => show("s-vault")],
+  ];
+  // render items theo cung tròn
+  const stage = $("#arc-carousel-stage");
+  if (stage) {
+    stage.innerHTML = ARC_ITEMS.map(([label, icon], i) =>
+      `<div class="arc-item" data-ai="${i}">${ico(icon)}<small>${label}</small></div>`).join("");
+    const items = Array.from(stage.querySelectorAll(".arc-item"));
+    let rot = 0;
+    const layout = () => {
+      const n = items.length;
+      items.forEach((el, i) => {
+        // phân bố đều trên cung; xoay quanh tâm dưới
+        const a = ((i / (n - 1)) - 0.5) * (Math.PI * 0.72) + rot;
+        const R = 118, cx = 181, cy = 150;
+        const x = cx + R * Math.sin(a);
+        const y = cy - R * Math.cos(a) * 0.82;
+        el.style.left = (x - 27) + "px";
+        el.style.top = (y - 27) + "px";
+        el.style.transform = `rotate(${(a * 180 / Math.PI) * 0.35}deg)`;
+      });
+    };
+    layout();
+    const step = (d) => { rot += d * 0.35; layout(); };
+    $("#arc-prev").onclick = () => step(1);
+    $("#arc-next").onclick = () => step(-1);
+    // kéo ngang
+    let sx = null;
+    stage.addEventListener("pointerdown", (e) => { sx = e.clientX; stage.setPointerCapture(e.pointerId); });
+    stage.addEventListener("pointermove", (e) => { if (sx == null) return; const d = e.clientX - sx; if (Math.abs(d) > 24) { step(d > 0 ? 1 : -1); sx = e.clientX; } });
+    stage.addEventListener("pointerup", () => { sx = null; });
+    items.forEach((el) => { el.onclick = () => ARC_ITEMS[+el.dataset.ai][2](); });
+    // toggle khi chạm nhân vật
+    const hit = $("#character-hit-area");
+    const arc = $("#arc-menu-wrapper");
+    const hint = $("#tap-hint");
+    const toggle = () => { arc.classList.toggle("open"); hint.classList.toggle("hide", arc.classList.contains("open")); if (homeRig) homeRig.tapReact(); };
+    if (hit) { hit.onclick = toggle; }
+  }
+  // bottom nav 5
+  $$(".tabbar.bnav5 [data-nav5]").forEach((b) => {
+    b.onclick = () => {
+      const k = b.dataset.nav5;
+      if (k === "home") return show("s-home");
+      if (k === "stats") { show("s-history"); setT2("sp"); return; }
+      if (k === "history") { show("s-history"); return; }
+      if (k === "me") { show("s-vault"); return; }
+    };
+  });
+  // eye toggle
+  const eyeBtn = $("#btn-toggle-eye");
+  if (eyeBtn) eyeBtn.onclick = () => {
+    balanceHidden = !balanceHidden;
+    const icon = eyeBtn.querySelector("use");
+    if (icon) icon.setAttribute("href", balanceHidden ? "#i-eye-off" : "#i-eye");
+    renderHomeMood();
+    renderBalance();
+  };
+  // chat pill -> mở chat
+  const cp = $("#chat-open-pill");
+  if (cp) cp.onclick = () => openChat();
+})();
