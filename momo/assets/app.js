@@ -631,6 +631,34 @@ function renderVault() {
   $("#vt-cap").textContent = fmt(S.daily_cap);
   $("#vt-my").textContent = fmt(S.wallet_allowance);
   $("#vt-spent").textContent = fmt(S.spent_month);
+  // Két cạn: cho khóa lại (MODE on:true là action có thật trong momo-vault.ts).
+  let relock = $("#vt-relock");
+  if (vaultBalance <= 0) {
+    if (!relock) {
+      relock = document.createElement("button");
+      relock.type = "button"; relock.id = "vt-relock"; relock.className = "btn primary";
+      relock.style.cssText = "width:100%;margin-top:12px";
+      relock.textContent = "Khóa két lại";
+      relock.onclick = async () => {
+        relock.disabled = true;
+        try {
+          const r = await fetch("/api/mode", { method: "POST", headers: { "Content-Type": "application/json", "X-Session-Id": S ? S.session_id : "" }, body: JSON.stringify({ on: true }) });
+          if (!r.ok) throw new Error("mode " + r.status);
+          S = await r.json();
+          toast("Đã khóa két lại");
+          renderVault(); renderHome();
+        } catch (e) {
+          relock.disabled = false;
+          toast("Không khóa két được — thử lại");
+          console.error("[vt-relock]", e);
+        }
+      };
+      const host = $("#vt-spent").closest(".card");
+      if (host && host.parentNode) host.parentNode.insertBefore(relock, host.nextSibling);
+      else $("#s-vault .scroll").appendChild(relock);
+    }
+    relock.classList.remove("hide");
+  } else if (relock) relock.classList.add("hide");
   const kp = $("#vt-keeper");
   if (kp && kp.getAttribute("src") !== pFull(S.persona)) kp.src = pFull(S.persona);
   quoteCtx = walletCtx();
@@ -1117,7 +1145,7 @@ function chBuildPopover() {
   pop.id = "msgr-popover";
   pop.className = "msgr-pop hide";
   pop.innerHTML = `<div class="msgr-pop-scrim" id="mp-scrim"></div>
-    <div class="msgr-pop beak" id="msgr">
+    <div class="msgr-pop beak" id="msgr-pop">
       <div class="chat-head">
         <button class="back" id="msgr-close" aria-label="Đóng"><svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
         <span class="av-wrap"><img id="m-emoji" alt=""></span>
