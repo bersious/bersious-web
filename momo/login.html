@@ -794,7 +794,7 @@
             type="button"
             class="mt-5 w-full py-3 rounded-2xl bg-white text-momo-dark font-bold text-[13px] shadow-lg hover:bg-pink-50 active:scale-95 transition-all"
           >
-            Quay lại màn hình đăng nhập
+            Bước vào VaultMate
           </button>
         </div>
       </div>
@@ -1542,7 +1542,15 @@
           mascot.toIdle();
         }
 
-        replayBtn.addEventListener('click', resetLoginScreen);
+        replayBtn.addEventListener('click', () => {
+          // Bước vào app: bắn postMessage lần nữa (đảm bảo) rồi ẩn overlay
+          window.parent.postMessage({
+            type: 'VAULTMATE_LOGIN_SUCCESS',
+            username: document.getElementById('vm-username')?.value?.trim() || 'Thiện Nhân'
+          }, '*');
+          const ov = document.getElementById('vm-success-overlay');
+          if (ov) ov.classList.add('hidden');
+        });
 
         // --- One-Click Automated Demo Sequence ---
         autoDemoBtn.addEventListener('click', () => {
