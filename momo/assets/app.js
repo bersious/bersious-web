@@ -435,12 +435,10 @@ function renderHome() {
   $("#h-name").textContent = S.user.name;
   $("#v-pname").textContent = S.persona_name;
   renderBalance();
-  renderToday();
   renderHomeRecent();
   renderVault();
   renderCharacter();
-  renderHomeMood();
-  renderBudgetSegments();
+  if (window.HomeEngine) { try { HomeEngine.boot(); } catch (e) { console.error("[HomeEngine]", e); } }
 }
 
 /* ---------- New home: mood canvas + chip + speech + budget segments ---------- */
