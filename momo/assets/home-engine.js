@@ -17,6 +17,7 @@
     shopping: { name: "Mua sắm", stripe: "stripe-shopping", color: "#F97316", emoji: "🛍️" },
     fun: { name: "Giải trí", stripe: "stripe-shopping", color: "#F59E0B", emoji: "🎬" },
     remaining: { name: "Còn lại", stripe: "stripe-yellow", color: "#FACC15", emoji: "💰" },
+    other: { name: "Khác", stripe: "stripe-transport", color: "#64748B", emoji: "💸" },
   };
   const metaOf = (id) => CAT_META[id] || { name: "Khác", stripe: "stripe-shopping", color: "#98A2B3", emoji: "💸" };
 
@@ -770,6 +771,10 @@ const MoodThemeConfig = {
       if (remaining > 0) {
         segments.push({ id: 'remaining', amount: remaining });
       }
+      // Không có chi danh mục nhưng có chi hôm nay (vd chuyển tiền) -> 1 segment trung tính
+      if (!Object.keys(totals).length && getTotalSpent() > 0) {
+        segments.push({ id: 'other', amount: getTotalSpent() });
+      }
       // Order spent categories from left-to-right on the right side
       Object.keys(totals).forEach(catId => {
         if (totals[catId] > 0) {
@@ -804,21 +809,22 @@ const MoodThemeConfig = {
         track.appendChild(btn);
       });
 
-      // Animate remaining money numbers smoothly
+      // Animate remaining money numbers smoothly (kill tween cũ để không đua)
+      if (window.__remTween) { try { window.__remTween.kill(); } catch (e) {} }
       const numObj = { val: displayedRemaining };
-      gsap.to(numObj, {
-        val: remaining,
-        duration: 0.5,
-        ease: 'power2.out',
-        onUpdate: () => {
-          const cur = Math.round(numObj.val);
-          document.getElementById('header-remaining').textContent = formatVND(cur);
-          document.getElementById('wallet-balance-text').textContent = AppState.hideBalance ? '•••••• VND' : formatVND(cur);
-        },
-        onComplete: () => {
-          displayedRemaining = remaining;
-        }
+      const paint = () => {
+        const cur = Math.round(numObj.val);
+        const hr = document.getElementById('header-remaining');
+        const wb = document.getElementById('wallet-balance-text');
+        if (hr) hr.textContent = formatVND(cur);
+        if (wb) wb.textContent = AppState.hideBalance ? '•••••• VND' : formatVND(cur);
+      };
+      window.__remTween = gsap.to(numObj, {
+        val: remaining, duration: 0.5, ease: 'power2.out',
+        onUpdate: paint,
+        onComplete: () => { displayedRemaining = remaining; paint(); }
       });
+      paint();
 
       document.getElementById('daily-cap-label').textContent = formatVND(AppState.dailyCap);
     }
