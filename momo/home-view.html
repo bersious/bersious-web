@@ -1,0 +1,2884 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MoMo VaultMate — Chế độ Tiêu tiền Thụ động</title>
+
+  <!-- Google Fonts: Be Vietnam Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- GSAP 3 for 60fps Skeletal Rigging, Orbital Carousel & Mood Transitions -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            momo: {
+              DEFAULT: '#D82D8B',
+              dark: '#A50064',
+              light: '#FDF2F8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom visual tokens & animations that complement Tailwind */
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      background: radial-gradient(circle at 20% 20%, #fdf2f8 0%, #f1f5f9 50%, #ede9fe 100%);
+      overflow-x: hidden;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Diagonal stripe patterns for the multi-color budget segments */
+    .stripe-yellow {
+      background-color: #FACC15;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.32),
+        rgba(255, 255, 255, 0.32) 6px,
+        transparent 6px,
+        transparent 12px
+      );
+    }
+
+    .stripe-food {
+      background-color: #F43F5E;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.22),
+        rgba(255, 255, 255, 0.22) 6px,
+        transparent 6px,
+        transparent 12px
+      );
+    }
+
+    .stripe-drinks {
+      background-color: #8B5CF6;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.22),
+        rgba(255, 255, 255, 0.22) 6px,
+        transparent 6px,
+        transparent 12px
+      );
+    }
+
+    .stripe-transport {
+      background-color: #3B82F6;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.22),
+        rgba(255, 255, 255, 0.22) 6px,
+        transparent 6px,
+        transparent 12px
+      );
+    }
+
+    .stripe-shopping {
+      background-color: #F97316;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.22),
+        rgba(255, 255, 255, 0.22) 6px,
+        transparent 6px,
+        transparent 12px
+      );
+    }
+
+    /* Mood Background Layers (Crossfaded smoothly at 60fps by GSAP) */
+    .bg-mood-happy {
+      background: linear-gradient(180deg, #FCE7F3 0%, #FFF1F7 48%, #FDF2F8 100%);
+    }
+    .bg-mood-careful {
+      background: linear-gradient(180deg, #FEF3C7 0%, #FFFBEB 50%, #FFF7ED 100%);
+    }
+    .bg-mood-angry {
+      background: linear-gradient(180deg, #FECDD3 0%, #FFE4E6 48%, #FEE2E2 100%);
+    }
+    .bg-mood-sad {
+      background: linear-gradient(180deg, #DDD6FE 0%, #EDE9FE 50%, #E0E7FF 100%);
+    }
+
+    /* QR Laser Scan Animation */
+    @keyframes qrLaser {
+      0% { transform: translateY(0px); opacity: 0.9; }
+      50% { transform: translateY(196px); opacity: 1; }
+      100% { transform: translateY(0px); opacity: 0.9; }
+    }
+    .qr-laser-beam {
+      animation: qrLaser 2.2s ease-in-out infinite;
+    }
+
+    /* Subtle scrollbar hiding inside phone sub-screens */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Budget segment active pop */
+    .budget-seg {
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
+    }
+    .budget-seg.seg-active {
+      transform: scaleY(1.15);
+      filter: brightness(1.08);
+      z-index: 20;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+    }
+
+    /* Phone device bezel subtle shine */
+    .phone-bezel {
+      box-shadow:
+        0 28px 70px -15px rgba(59, 7, 100, 0.28),
+        0 0 0 10px #18181b,
+        0 0 0 12px #3f3f46;
+    }
+    @media (max-width: 460px) {
+      .phone-bezel {
+        box-shadow: 0 16px 40px -10px rgba(59, 7, 100, 0.22), 0 0 0 4px #18181b;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen w-full flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-10 p-3 sm:p-6 text-slate-800">
+
+  <!-- ==================== 9:16 MOBILE PHONE STAGE ==================== -->
+  <div id="phone-frame" class="phone-bezel relative w-full max-w-[390px] h-[min(815px,93vh)] min-h-[680px] rounded-[44px] bg-white overflow-hidden flex flex-col select-none shrink-0">
+
+    <!-- 4 Stacked Mood Background Layers for Silk-Smooth 800ms Gradient Crossfades -->
+    <div id="bg-layer-happy" class="bg-mood-happy absolute inset-0 z-0 pointer-events-none" style="opacity: 1;"></div>
+    <div id="bg-layer-careful" class="bg-mood-careful absolute inset-0 z-0 pointer-events-none" style="opacity: 0;"></div>
+    <div id="bg-layer-angry" class="bg-mood-angry absolute inset-0 z-0 pointer-events-none" style="opacity: 0;"></div>
+    <div id="bg-layer-sad" class="bg-mood-sad absolute inset-0 z-0 pointer-events-none" style="opacity: 0;"></div>
+
+    <!-- Ambient Mood Radial Aura Behind Character -->
+    <div id="ambient-aura" class="absolute left-1/2 top-[53%] -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] rounded-full blur-3xl pointer-events-none z-0 opacity-60"
+         style="background: radial-gradient(circle, rgba(236,72,153,0.28) 0%, rgba(255,255,255,0) 72%);"></div>
+
+    <!-- Ambient Background Particles Container (Sparkles / Motes / Heat / Raindrops) -->
+    <div id="ambient-particles" class="absolute inset-0 z-[1] pointer-events-none overflow-hidden"></div>
+
+    <!-- Top Pink Arch Accent (Subtle MoMo Brand Ribbon) -->
+    <div id="top-brand-ribbon" class="absolute top-0 left-0 right-0 h-[118px] rounded-b-[38px] z-[1] pointer-events-none transition-all duration-700"
+         style="background: linear-gradient(135deg, #A50064 0%, #D82D8B 100%); opacity: 0.92;"></div>
+
+    <!-- iOS Dynamic Island & Status Bar -->
+    <div class="relative z-30 flex items-center justify-between px-6 pt-3 pb-1 text-white text-[12px] font-bold">
+      <span id="status-time" class="tracking-tight">19:25</span>
+      <!-- Dynamic Island -->
+      <div class="w-[96px] h-[25px] bg-zinc-950 rounded-full flex items-center justify-end pr-2.5 shadow-inner">
+        <div class="w-2.5 h-2.5 rounded-full bg-zinc-800 border border-zinc-700"></div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 17 11" fill="currentColor">
+          <rect x="0" y="7" width="3" height="4" rx="1"/>
+          <rect x="4.5" y="5" width="3" height="6" rx="1"/>
+          <rect x="9" y="2.5" width="3" height="8.5" rx="1"/>
+          <rect x="13.5" y="0" width="3" height="11" rx="1" opacity="0.4"/>
+        </svg>
+        <span class="text-[10.5px]">5G</span>
+        <div class="w-5 h-2.5 rounded-[3px] border border-white/70 p-[1.5px] flex items-center">
+          <div class="w-3.5 h-full bg-white rounded-[1px]"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MAIN HOME CONTENT AREA ==================== -->
+    <div id="home-stage" class="relative z-10 flex-1 flex flex-col px-4 pt-2 pb-[84px] overflow-hidden">
+
+      <!-- 1. TOP "HÔM NAY" CARD + MULTI-COLOR INTERACTIVE BAR + WALLET PILL -->
+      <div class="relative z-30 bg-white/95 backdrop-blur-md rounded-[24px] p-4 shadow-[0_12px_32px_-8px_rgba(165,0,100,0.16)] border border-white">
+
+        <!-- Card Header Row -->
+        <div class="flex items-baseline justify-between mb-2.5">
+          <div class="flex items-center gap-2">
+            <h2 class="text-[18px] font-extrabold text-slate-900 tracking-tight">Hôm nay</h2>
+            <span id="mood-chip-mini" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-pink-50 text-momo-dark border border-pink-200/80 transition-colors duration-300">
+              Tiết kiệm tốt
+            </span>
+          </div>
+          <div class="text-right">
+            <span class="text-[11px] font-semibold text-slate-400 mr-1">Còn lại:</span>
+            <span id="header-remaining" class="text-[14.5px] font-extrabold text-slate-900 tabular-nums">125.000 VND</span>
+          </div>
+        </div>
+
+        <!-- Multi-Color Depleting Budget Bar (Shrinks from RIGHT to LEFT!) -->
+        <div class="relative">
+          <div id="budget-bar-track" class="relative w-full h-[28px] rounded-[12px] bg-slate-100 border border-slate-200/90 p-[2px] flex items-stretch overflow-visible shadow-inner">
+            <!-- Segments injected dynamically by JS (Remaining on LEFT, Spent categories growing from RIGHT to LEFT) -->
+          </div>
+
+          <!-- Daily Cap Marker below right corner -->
+          <div class="flex items-center justify-between mt-1 px-0.5">
+            <span class="text-[10px] font-medium text-slate-400">👆 Chạm vào từng màu để xem chi tiết</span>
+            <span id="daily-cap-label" class="text-[11px] font-bold text-slate-600 tabular-nums">200.000 VND</span>
+          </div>
+
+          <!-- Dynamic Segment Detail Popover / Tooltip -->
+          <div id="segment-popover" class="hidden absolute left-0 right-0 top-[36px] z-50 bg-slate-900/95 backdrop-blur-md text-white rounded-2xl p-3 shadow-[0_14px_30px_rgba(15,23,42,0.3)] border border-white/15">
+            <!-- Dynamic Arrow pointing to exact segment center -->
+            <div id="popover-arrow" class="absolute -top-1.5 w-3 h-3 bg-slate-900 rotate-45 border-l border-t border-white/15 transition-all duration-200" style="left: 50%; transform: translateX(-50%) rotate(45deg);"></div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span id="pop-dot" class="w-3 h-3 rounded-full shrink-0 ring-2 ring-white/30"></span>
+                <span id="pop-title" class="text-[13px] font-bold">🍜 Ăn uống</span>
+              </div>
+              <span id="pop-percent" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/15 tabular-nums">17.5%</span>
+            </div>
+            <div class="mt-1.5 flex items-baseline justify-between">
+              <span id="pop-amount" class="text-[15px] font-extrabold text-amber-300 tabular-nums">35.000 VND</span>
+              <span id="pop-cap-note" class="text-[10.5px] text-slate-300">/ 200.000 VND</span>
+            </div>
+            <p id="pop-detail" class="mt-1 text-[11px] text-slate-300 leading-snug border-t border-white/10 pt-1.5">
+              Gần nhất: Cơm tấm sườn bì (35.000 VND)
+            </p>
+          </div>
+        </div>
+
+        <!-- "Ví của tôi" Bar with Pink Wallet Vector Icon & Eye Privacy Toggle -->
+        <div class="mt-2.5 bg-[#F8F5FC] rounded-[16px] px-3 py-2 flex items-center justify-between border border-purple-100/80">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <!-- Crisp Custom Pink MoMo Wallet SVG -->
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-pink-100 to-purple-100 flex items-center justify-center shrink-0 shadow-xs">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                <rect x="2.5" y="6" width="18" height="14" rx="3.5" fill="#D82D8B"/>
+                <path d="M5 6V5C5 3.89543 5.89543 3 7 3H16.5C17.6046 3 18.5 3.89543 18.5 5V6" fill="#A50064"/>
+                <rect x="14.5" y="10.5" width="7" height="5" rx="2" fill="#FDF2F8" stroke="#A50064" stroke-width="1.3"/>
+                <circle cx="17.5" cy="13" r="1.1" fill="#D82D8B"/>
+              </svg>
+            </div>
+            <div class="truncate">
+              <span class="text-[11.5px] font-semibold text-slate-500">Ví của tôi: </span>
+              <span id="wallet-balance-text" class="text-[14px] font-extrabold text-slate-900 tabular-nums">125.000 VND</span>
+            </div>
+          </div>
+          <button id="btn-toggle-eye" type="button" aria-label="Ẩn hoặc hiện số dư"
+                  class="w-8 h-8 rounded-full bg-white hover:bg-pink-50 text-purple-700 flex items-center justify-center border border-purple-100 active:scale-90 transition-all shrink-0 shadow-xs">
+            <!-- Eye Open SVG -->
+            <svg id="icon-eye-open" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            <!-- Eye Off SVG -->
+            <svg id="icon-eye-off" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
+              <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/>
+              <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/>
+              <line x1="2" x2="22" y1="2" y2="22"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. SPEECH BUBBLE + CENTRAL DUOLINGO-STYLE RIGGED CHARACTER STAGE -->
+      <div id="character-stage" class="relative flex-1 flex flex-col items-center justify-center -mt-1">
+
+        <!-- Live Mood Speech Bubble above Character's Head -->
+        <div class="relative z-20 w-full max-w-[300px] px-1 mb-1 min-h-[60px] flex items-end justify-center">
+          <div id="speech-bubble" class="relative w-full bg-white/95 backdrop-blur-md rounded-[20px] px-4 py-2.5 border-2 border-pink-200/90 shadow-[0_10px_25px_-6px_rgba(216,45,139,0.18)] text-center transition-colors duration-500">
+            <p id="speech-text" class="text-[13px] font-bold text-slate-800 leading-snug min-h-[18px]">
+              Hôm nay xài khéo quá nha anh! 💖
+            </p>
+            <!-- Speech Tail pointing straight down to character's head -->
+            <div id="speech-tail" class="absolute left-1/2 -bottom-[8px] -translate-x-1/2 w-3.5 h-3.5 bg-white rotate-45 border-r-2 border-b-2 border-pink-200/90 rounded-br-[3px] transition-colors duration-500"></div>
+          </div>
+        </div>
+
+        <!-- Central Interactive Rigged Vector Character (Pink Hair + Purple Overalls) -->
+        <div id="character-hit-area" class="relative z-20 w-[235px] h-[235px] flex items-center justify-center cursor-pointer transition-transform" title="Chạm vào bé để mở/đóng menu vòng cung">
+          <svg id="vault-character-svg" viewBox="0 0 320 320" class="w-full h-full overflow-visible" xmlns="http://www.w3.org/2000/svg" aria-label="Nhân vật giữ két MoMo VaultMate">
+            <defs>
+              <!-- Eye Sclera Clips -->
+              <clipPath id="clip-eye-l">
+                <circle cx="133" cy="164" r="19.5" />
+              </clipPath>
+              <clipPath id="clip-eye-r">
+                <circle cx="187" cy="164" r="19.5" />
+              </clipPath>
+              <!-- Face Clip for Angry Red Flush -->
+              <clipPath id="clip-face-box">
+                <rect x="96" y="106" width="128" height="108" rx="22" />
+              </clipPath>
+              <linearGradient id="grad-angry-flush" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#EF4444" stop-opacity="0.52" />
+                <stop offset="68%" stop-color="#FDA4AF" stop-opacity="0" />
+              </linearGradient>
+              <!-- Pink Hair Gradient -->
+              <linearGradient id="grad-pink-hair" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#EC4899" />
+                <stop offset="100%" stop-color="#BE185D" />
+              </linearGradient>
+              <!-- Purple Overalls Gradient -->
+              <linearGradient id="grad-purple-overalls" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#8B5CF6" />
+                <stop offset="100%" stop-color="#6D28D9" />
+              </linearGradient>
+            </defs>
+
+            <!-- Soft Ground Shadow -->
+            <ellipse id="char-shadow" cx="160" cy="278" rx="48" ry="8" fill="#831843" opacity="0.18" />
+
+            <!-- ==================== RIG ROOT ==================== -->
+            <g id="rig-root">
+
+              <!-- LEGS -->
+              <g id="rig-legs">
+                <!-- Standing Legs -->
+                <g id="legs-stand">
+                  <rect x="147" y="253" width="10" height="15" rx="2" fill="#F9A8A8" />
+                  <rect x="147" y="262" width="10" height="6" fill="#FFFFFF" />
+                  <rect x="163" y="253" width="10" height="15" rx="2" fill="#F9A8A8" />
+                  <rect x="163" y="262" width="10" height="6" fill="#FFFFFF" />
+                  <!-- Deep Purple Shoes -->
+                  <rect x="138" y="268" width="44" height="8" rx="4" fill="#4C1D95" />
+                  <line x1="160" y1="268" x2="160" y2="276" stroke="#FCE7F3" stroke-width="1.3" opacity="0.5" />
+                </g>
+                <!-- Joyful Kicked-Out Legs -->
+                <g id="legs-kick" opacity="0">
+                  <rect x="114" y="253" width="17" height="14" rx="3" fill="#F9A8A8" />
+                  <rect x="110" y="253" width="6" height="14" fill="#FFFFFF" />
+                  <rect x="104" y="251" width="6.5" height="18" rx="3" fill="#4C1D95" />
+                  <rect x="189" y="253" width="17" height="14" rx="3" fill="#F9A8A8" />
+                  <rect x="204" y="253" width="6" height="14" fill="#FFFFFF" />
+                  <rect x="209.5" y="251" width="6.5" height="18" rx="3" fill="#4C1D95" />
+                </g>
+              </g>
+
+              <!-- LEFT ARM (Pivot: 126, 224) -->
+              <g id="rig-arm-left">
+                <!-- Open / Waving Arm -->
+                <g id="arm-l-open">
+                  <path d="M 126 224 L 82 238" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round" />
+                  <path d="M 126 224 L 82 238" stroke="#E2E8F0" stroke-width="18" stroke-linecap="round" opacity="0.2" />
+                  <circle cx="74" cy="240" r="14" fill="#F9A8A8" />
+                </g>
+                <!-- Akimbo / Hands-on-Hips Arm (Careful / Angry) -->
+                <g id="arm-l-akimbo" opacity="0">
+                  <path d="M 126 224 L 90 228 L 106 250" fill="none" stroke="#FFFFFF" stroke-width="16.5" stroke-linecap="round" stroke-linejoin="round" />
+                  <circle cx="109" cy="252" r="12.5" fill="#F9A8A8" />
+                </g>
+              </g>
+
+              <!-- RIGHT ARM (Pivot: 194, 224) -->
+              <g id="rig-arm-right">
+                <!-- Open / Waving Arm -->
+                <g id="arm-r-open">
+                  <path d="M 194 224 L 238 238" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round" />
+                  <circle cx="246" cy="240" r="14" fill="#F9A8A8" />
+                </g>
+                <!-- Akimbo / Hands-on-Hips Arm -->
+                <g id="arm-r-akimbo" opacity="0">
+                  <path d="M 194 224 L 230 228 L 214 250" fill="none" stroke="#FFFFFF" stroke-width="16.5" stroke-linecap="round" stroke-linejoin="round" />
+                  <circle cx="211" cy="252" r="12.5" fill="#F9A8A8" />
+                </g>
+              </g>
+
+              <!-- TORSO: WHITE SHIRT + PURPLE OVERALLS -->
+              <g id="rig-torso">
+                <!-- White Long-Sleeve Base Shirt -->
+                <rect x="123" y="211" width="74" height="39" rx="9" fill="#FFFFFF" />
+                <!-- Purple Overalls Body -->
+                <path d="M 123 237 L 197 237 L 197 247 C 197 259 187 263 174 263 L 146 263 C 133 263 123 259 123 247 Z" fill="url(#grad-purple-overalls)" />
+                <!-- Overalls Front Bib Pocket Detail -->
+                <path d="M 148 246 L 172 246 L 172 254 C 172 257.5 168 259.5 160 259.5 C 152 259.5 148 257.5 148 254 Z" fill="#A78BFA" opacity="0.4" />
+                <!-- Overalls Straps -->
+                <rect x="136" y="211" width="13" height="29" fill="url(#grad-purple-overalls)" />
+                <rect x="171" y="211" width="13" height="29" fill="url(#grad-purple-overalls)" />
+                <!-- 2 Light Lavender Buttons -->
+                <circle cx="142.5" cy="240.5" r="4.8" fill="#DDD6FE" />
+                <circle cx="177.5" cy="240.5" r="4.8" fill="#DDD6FE" />
+              </g>
+
+              <!-- ==================== HEAD ROOT (Pivot: 160, 214) ==================== -->
+              <g id="rig-head">
+
+                <!-- TEAL / SKY-BLUE BOW/LEAF ON TOP (Pivot: 160, 68) -->
+                <g id="hair-bow">
+                  <path d="M 160 69 C 142 69 132 57 132 42 C 146 42 157 47 160 58 Z" fill="#38BDF8" />
+                  <path d="M 160 69 C 178 69 188 57 188 42 C 174 42 163 47 160 58 Z" fill="#0EA5E9" />
+                  <ellipse cx="160" cy="62" rx="8" ry="5.5" fill="#38BDF8" />
+                </g>
+
+                <!-- PLAYFUL CURLY AHOGE HAIR STRANDS -->
+                <g id="hair-strands">
+                  <path id="strand-r" d="M 206 69 L 206 61 C 206 54 216 54 216 61" fill="none" stroke="#DB2777" stroke-width="3" stroke-linecap="round" />
+                  <path id="strand-l" d="M 88 86 L 82 80 C 76 74 82 68 88 73" fill="none" stroke="#DB2777" stroke-width="3" stroke-linecap="round" opacity="0" />
+                </g>
+
+                <!-- PINK HAIR BACK (Vibrant Pink Bob with Flared Curls) -->
+                <g id="hair-back">
+                  <circle cx="79" cy="192" r="26" fill="#BE185D" />
+                  <circle cx="241" cy="192" r="26" fill="#BE185D" />
+                  <path d="M 74 114 C 74 79 96 66 130 66 L 190 66 C 224 66 246 79 246 114 L 246 196 C 246 210 234 218 220 218 L 100 218 C 86 218 74 210 74 196 Z" fill="url(#grad-pink-hair)" />
+                </g>
+
+                <!-- EARS -->
+                <g id="ears">
+                  <circle cx="94" cy="185" r="14" fill="#F9A8A8" />
+                  <circle cx="95" cy="185" r="6" fill="#EB7B89" />
+                  <circle cx="226" cy="185" r="14" fill="#F9A8A8" />
+                  <circle cx="225" cy="185" r="6" fill="#EB7B89" />
+                </g>
+
+                <!-- FACE BASE -->
+                <g id="face-base">
+                  <rect x="96" y="106" width="128" height="108" rx="22" fill="#F9A8A8" />
+                  <!-- Angry Flush Overlay -->
+                  <rect id="face-angry-flush" x="96" y="106" width="128" height="108" rx="22" fill="url(#grad-angry-flush)" clip-path="url(#clip-face-box)" opacity="0" />
+                  <!-- Cute Rosy Cheeks -->
+                  <g id="face-blush" opacity="0.34">
+                    <ellipse cx="115" cy="183" rx="11.5" ry="6.5" fill="#EC4899" />
+                    <ellipse cx="205" cy="183" rx="11.5" ry="6.5" fill="#EC4899" />
+                  </g>
+                </g>
+
+                <!-- PINK HAIR BANGS (Diagonal Notch + Glossy Highlight) -->
+                <g id="hair-bangs">
+                  <path d="M 94 118 L 94 94 C 94 74 110 66 130 66 L 190 66 C 210 66 226 74 226 94 L 226 118 L 210 118 L 202 103 L 193 118 Z" fill="url(#grad-pink-hair)" />
+                  <path d="M 103 111 L 103 96 C 103 84 111 79 121 79" fill="none" stroke="#FCE7F3" stroke-width="3.2" stroke-linecap="round" opacity="0.55" />
+                </g>
+
+                <!-- ==================== EYES GROUP ==================== -->
+                <g id="eyes-group">
+
+                  <!-- 1. NORMAL / CAREFUL / ANGRY EYES WITH TRACKABLE PUPILS & BLINKING -->
+                  <g id="eyes-normal">
+                    <!-- Lashes -->
+                    <line x1="115" y1="154" x2="108" y2="149" stroke="#4C1D95" stroke-width="3.2" stroke-linecap="round" />
+                    <line x1="123" y1="147" x2="119" y2="140" stroke="#4C1D95" stroke-width="3.2" stroke-linecap="round" />
+                    <line x1="205" y1="154" x2="212" y2="149" stroke="#4C1D95" stroke-width="3.2" stroke-linecap="round" />
+                    <line x1="197" y1="147" x2="201" y2="140" stroke="#4C1D95" stroke-width="3.2" stroke-linecap="round" />
+
+                    <!-- White Sclera -->
+                    <circle cx="133" cy="164" r="20" fill="#FFFFFF" />
+                    <circle cx="187" cy="164" r="20" fill="#FFFFFF" />
+
+                    <!-- Trackable Pupils -->
+                    <g clip-path="url(#clip-eye-l)">
+                      <g id="pupil-left">
+                        <circle cx="133" cy="164" r="10.8" fill="#4C1D95" />
+                        <circle cx="136.5" cy="160.5" r="3.2" fill="#FFFFFF" />
+                      </g>
+                      <rect id="eyelid-left" x="110" y="142" width="46" height="44" fill="#F9A8A8" />
+                    </g>
+
+                    <g clip-path="url(#clip-eye-r)">
+                      <g id="pupil-right">
+                        <circle cx="187" cy="164" r="10.8" fill="#4C1D95" />
+                        <circle cx="190.5" cy="160.5" r="3.2" fill="#FFFFFF" />
+                      </g>
+                      <rect id="eyelid-right" x="164" y="142" width="46" height="44" fill="#F9A8A8" />
+                    </g>
+                  </g>
+
+                  <!-- 2. HAPPY ARCHED EYES (^ ^) -->
+                  <g id="eyes-happy" opacity="0">
+                    <path d="M 115 168 C 119 148 147 148 151 168" fill="none" stroke="#4C1D95" stroke-width="4.2" stroke-linecap="round" />
+                    <line x1="115" y1="158" x2="108" y2="154" stroke="#4C1D95" stroke-width="3.2" stroke-linecap="round" />
+                    <line x1="123" y1="152" x2="119" y2="144" stroke="#4C1D95" stroke-width="3.2" stroke-linecap="round" />
+                    <path d="M 169 168 C 173 148 201 148 205 168" fill="none" stroke="#4C1D95" stroke-width="4.2" stroke-linecap="round" />
+                    <line x1="205" y1="158" x2="212" y2="154" stroke="#4C1D95" stroke-width="3.2" stroke-linecap="round" />
+                    <line x1="197" y1="152" x2="201" y2="144" stroke="#4C1D95" stroke-width="3.2" stroke-linecap="round" />
+                  </g>
+
+                  <!-- 3. CAREFUL EYEBROWS (One raised, skeptical) -->
+                  <g id="brows-careful" opacity="0">
+                    <path d="M 116 142 Q 133 136 148 142" fill="none" stroke="#4C1D95" stroke-width="3.8" stroke-linecap="round" />
+                    <path d="M 173 134 Q 187 126 203 134" fill="none" stroke="#4C1D95" stroke-width="3.8" stroke-linecap="round" />
+                  </g>
+
+                  <!-- 4. ANGRY FURROWED EYEBROWS -->
+                  <g id="brows-angry" opacity="0">
+                    <polygon points="110,140 156,140 156,158 110,148" fill="#F9A8A8" />
+                    <polygon points="164,140 210,140 210,148 164,158" fill="#F9A8A8" />
+                    <line x1="113" y1="146" x2="152" y2="158" stroke="#4C1D95" stroke-width="5.2" stroke-linecap="round" />
+                    <line x1="207" y1="146" x2="168" y2="158" stroke="#4C1D95" stroke-width="5.2" stroke-linecap="round" />
+                  </g>
+
+                  <!-- 5. SAD / CRYING EYES & STREAMING TEARS -->
+                  <g id="eyes-sad" opacity="0">
+                    <!-- Streaming Tear Channels -->
+                    <rect x="122" y="168" width="12" height="44" rx="6" fill="#38BDF8" opacity="0.58" />
+                    <rect x="186" y="168" width="12" height="44" rx="6" fill="#38BDF8" opacity="0.58" />
+                    <!-- Animated Teardrops -->
+                    <circle class="char-tear-1" cx="128" cy="174" r="4.5" fill="#38BDF8" />
+                    <circle class="char-tear-1" cx="192" cy="174" r="4.5" fill="#38BDF8" />
+                    <circle class="char-tear-2" cx="128" cy="192" r="3.8" fill="#BAE6FD" />
+                    <circle class="char-tear-2" cx="192" cy="192" r="3.8" fill="#BAE6FD" />
+                    <!-- Squeezed Teary Eyes -->
+                    <path d="M 118 158 L 144 166 L 118 174" fill="none" stroke="#4C1D95" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M 202 158 L 176 166 L 202 174" fill="none" stroke="#4C1D95" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+                    <!-- Droopy Sad Brows -->
+                    <line x1="115" y1="148" x2="139" y2="141" stroke="#4C1D95" stroke-width="3.6" stroke-linecap="round" />
+                    <line x1="205" y1="148" x2="181" y2="141" stroke="#4C1D95" stroke-width="3.6" stroke-linecap="round" />
+                  </g>
+
+                  <!-- COOL SUNGLASSES (Used when negotiating extra allowance!) -->
+                  <g id="char-sunglasses" opacity="0">
+                    <path d="M 155 162 Q 160 156 165 162" fill="none" stroke="#3B0764" stroke-width="4" stroke-linecap="round" />
+                    <circle cx="129" cy="165" r="27" fill="#3B0764" />
+                    <line x1="116" y1="178" x2="142" y2="152" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" />
+                    <circle cx="191" cy="165" r="27" fill="#3B0764" />
+                    <line x1="178" y1="178" x2="204" y2="152" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" />
+                  </g>
+                </g>
+
+                <!-- ==================== MOUTH GROUP (+ LIP-SYNC) ==================== -->
+                <g id="mouth-group">
+                  <!-- Cute Smile -->
+                  <path id="m-smile" d="M 152 185 Q 160 194 168 185" fill="none" stroke="#4C1D95" stroke-width="3.6" stroke-linecap="round" />
+                  <!-- Big Joyful Laugh -->
+                  <g id="m-laugh" opacity="0">
+                    <path d="M 139 178 L 181 178 C 181 206 171 210 160 210 C 149 210 139 206 139 178 Z" fill="#4C1D95" />
+                    <path d="M 154 178 L 166 178 L 166 182 C 166 184 164 185 160 185 C 156 185 154 184 154 182 Z" fill="#FFFFFF" />
+                    <ellipse cx="160" cy="204" rx="13" ry="6" fill="#F43F5E" />
+                  </g>
+                  <!-- Careful Worried Line -->
+                  <path id="m-careful" d="M 150 190 Q 160 187 170 191" fill="none" stroke="#4C1D95" stroke-width="3.6" stroke-linecap="round" opacity="0" />
+                  <!-- Angry / Sad Open D-Mouth -->
+                  <g id="m-shout" opacity="0">
+                    <path d="M 142 204 C 142 181 151 178 160 178 C 169 178 178 181 178 204 Z" fill="#4C1D95" />
+                    <path d="M 154 178.5 L 166 178.5 L 166 183 C 166 184.5 164 185.5 160 185.5 C 156 185.5 154 184.5 154 183 Z" fill="#FFFFFF" />
+                    <ellipse cx="160" cy="200" rx="11.5" ry="5" fill="#F43F5E" />
+                  </g>
+                  <!-- Lip-Sync Frame 1 -->
+                  <g id="m-talk1" opacity="0">
+                    <ellipse cx="160" cy="191" rx="10.5" ry="8.5" fill="#4C1D95" />
+                    <ellipse cx="160" cy="196.5" rx="6.5" ry="3" fill="#F43F5E" />
+                  </g>
+                  <!-- Lip-Sync Frame 2 -->
+                  <g id="m-talk2" opacity="0">
+                    <ellipse cx="160" cy="190" rx="6.5" ry="5" fill="#4C1D95" />
+                  </g>
+                </g>
+
+                <!-- ==================== FLOATING VECTOR FX LAYER ==================== -->
+                <g id="fx-layer">
+                  <!-- Happy Rays & Sparkles -->
+                  <g id="fx-happy" opacity="0">
+                    <line x1="68" y1="88" x2="48" y2="82" stroke="#D82D8B" stroke-width="3.6" stroke-linecap="round" />
+                    <line x1="80" y1="68" x2="66" y2="54" stroke="#D82D8B" stroke-width="3.6" stroke-linecap="round" />
+                    <line x1="98" y1="56" x2="92" y2="38" stroke="#D82D8B" stroke-width="3.6" stroke-linecap="round" />
+                    <line x1="252" y1="88" x2="272" y2="82" stroke="#D82D8B" stroke-width="3.6" stroke-linecap="round" />
+                    <line x1="240" y1="68" x2="254" y2="54" stroke="#D82D8B" stroke-width="3.6" stroke-linecap="round" />
+                    <line x1="222" y1="56" x2="228" y2="38" stroke="#D82D8B" stroke-width="3.6" stroke-linecap="round" />
+                    <path class="fx-star" d="M 262 124 Q 262 133 271 133 Q 262 133 262 142 Q 262 133 253 133 Q 262 133 262 124 Z" fill="#F59E0B" />
+                    <path class="fx-star" d="M 56 140 Q 56 147 63 147 Q 56 147 56 154 Q 56 147 49 147 Q 56 147 56 140 Z" fill="#EC4899" />
+                  </g>
+
+                  <!-- Careful Sliding Sweat Drop -->
+                  <g id="fx-sweat" opacity="0">
+                    <path d="M 228 112 C 228 112 239 124 239 131 C 239 137.5 234 142 228 142 C 222 142 217 137.5 217 131 C 217 124 228 112 228 112 Z" fill="#38BDF8" />
+                    <ellipse cx="224" cy="130" rx="2" ry="4" fill="#FFFFFF" opacity="0.6" transform="rotate(-15 224 130)" />
+                  </g>
+
+                  <!-- Angry Anime Vein & Steam Puffs -->
+                  <g id="fx-anger" opacity="0">
+                    <g transform="translate(226, 98)">
+                      <path d="M -8 -3 Q -3 -3 -3 -8" fill="none" stroke="#EF4444" stroke-width="3.8" stroke-linecap="round" />
+                      <path d="M 8 -3 Q 3 -3 3 -8" fill="none" stroke="#EF4444" stroke-width="3.8" stroke-linecap="round" />
+                      <path d="M -8 3 Q -3 3 -3 8" fill="none" stroke="#EF4444" stroke-width="3.8" stroke-linecap="round" />
+                      <path d="M 8 3 Q 3 3 3 8" fill="none" stroke="#EF4444" stroke-width="3.8" stroke-linecap="round" />
+                    </g>
+                    <circle class="fx-steam" cx="76" cy="96" r="6" fill="#FFFFFF" opacity="0.9" />
+                    <circle class="fx-steam" cx="246" cy="84" r="7" fill="#FFFFFF" opacity="0.9" />
+                  </g>
+                </g>
+
+              </g> <!-- /#rig-head -->
+            </g> <!-- /#rig-root -->
+          </svg>
+        </div>
+
+        <!-- Discreet Hint Below Feet (Fades out when Arc Menu is Open) -->
+        <div id="tap-hint" class="relative z-20 -mt-2 px-3 py-1 rounded-full bg-white/75 backdrop-blur-sm border border-purple-200/70 text-[11px] font-semibold text-purple-800 shadow-xs flex items-center gap-1.5 pointer-events-none">
+          <span class="w-1.5 h-1.5 rounded-full bg-momo animate-ping"></span>
+          <span>Chạm vào bé để mở menu</span>
+        </div>
+
+        <!-- ==================== 3. TOGGLEABLE PURPLE CURVED ORBITAL ARC MENU ==================== -->
+        <!-- Hidden by default; springs open beneath character's feet on click -->
+        <div id="arc-menu-wrapper" class="absolute bottom-[-8px] left-1/2 -translate-x-1/2 w-[362px] h-[142px] z-30 pointer-events-none" style="opacity: 0; transform: translate(-50%, 40px) scale(0.84);">
+
+          <!-- Crescent Purple Curved Background SVG -->
+          <svg viewBox="0 0 362 142" class="absolute inset-0 w-full h-full overflow-visible drop-shadow-[0_14px_26px_rgba(91,33,182,0.45)]" aria-hidden="true">
+            <defs>
+              <linearGradient id="purple-arc-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#3B0764" />
+                <stop offset="50%" stop-color="#5B21B6" />
+                <stop offset="100%" stop-color="#7C3AED" />
+              </linearGradient>
+              <linearGradient id="purple-arc-stroke" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="rgba(233,213,255,0.22)" />
+                <stop offset="50%" stop-color="rgba(233,213,255,0.6)" />
+                <stop offset="100%" stop-color="rgba(233,213,255,0.22)" />
+              </linearGradient>
+            </defs>
+            <!-- Smooth upward-curving crescent U-banner hugging under character's feet -->
+            <path d="M 16 44 C 24 14, 62 10, 82 32 C 122 72, 240 72, 280 32 C 300 10, 338 14, 346 44 C 354 78, 286 138, 181 138 C 76 138, 8 78, 16 44 Z"
+                  fill="url(#purple-arc-grad)"
+                  stroke="url(#purple-arc-stroke)"
+                  stroke-width="1.8" />
+          </svg>
+
+          <!-- Interactive Drag / Swipe Surface + Orbital Items Container -->
+          <div id="arc-carousel-stage" class="relative w-full h-full touch-pan-y cursor-grab active:cursor-grabbing overflow-hidden">
+            <!-- 6 Orbital Buttons injected & animated along exact circular arc equation by JS -->
+          </div>
+
+          <!-- Left & Right Curved Navigation Arrows -->
+          <button id="arc-prev" type="button" aria-label="Xoay trái"
+                  class="absolute left-1 bottom-2 z-40 w-8 h-8 rounded-full bg-purple-950/70 hover:bg-purple-800 text-purple-200 border border-purple-300/30 flex items-center justify-center shadow-md active:scale-90 transition-all">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+          </button>
+          <button id="arc-next" type="button" aria-label="Xoay phải"
+                  class="absolute right-1 bottom-2 z-40 w-8 h-8 rounded-full bg-purple-950/70 hover:bg-purple-800 text-purple-200 border border-purple-300/30 flex items-center justify-center shadow-md active:scale-90 transition-all">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+          </button>
+        </div>
+
+      </div> <!-- /#character-stage -->
+    </div> <!-- /#home-stage -->
+
+    <!-- ==================== OVERLAY SUB-SCREENS FOR OTHER 4 TABS ==================== -->
+
+    <!-- TAB 2: QUẢN LÝ CHI TIÊU (Donut Chart & Category Breakdown) -->
+    <div id="screen-stats" class="hidden absolute inset-0 top-[44px] bottom-[74px] z-30 bg-[#F5F6FA] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 bg-white border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-[16px] font-extrabold text-slate-900">Quản lý chi tiêu</h3>
+          <p class="text-[11px] text-slate-500">Hôm nay • Hạn mức <span id="stats-cap-lbl" class="font-bold">200.000 VND</span></p>
+        </div>
+        <span id="stats-spent-pill" class="px-2.5 py-1 rounded-full bg-pink-50 text-momo-dark text-[11.5px] font-extrabold tabular-nums">75.000 VND</span>
+      </div>
+      <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3.5">
+        <!-- Segmented Donut Card -->
+        <div class="bg-white rounded-[22px] p-4 shadow-sm border border-slate-100 flex flex-col items-center">
+          <div class="relative w-[190px] h-[190px] flex items-center justify-center">
+            <svg id="donut-svg" viewBox="0 0 200 200" class="w-full h-full -rotate-90"></svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+              <span class="text-[11px] font-semibold text-slate-400">Đã chi hôm nay</span>
+              <span id="donut-center-total" class="text-[16px] font-extrabold text-slate-900 tabular-nums mt-0.5">75.000 VND</span>
+            </div>
+          </div>
+          <div id="donut-legend" class="w-full grid grid-cols-2 gap-2 mt-3"></div>
+        </div>
+        <!-- Category Breakdown List -->
+        <div class="bg-white rounded-[22px] p-4 shadow-sm border border-slate-100">
+          <h4 class="text-[13px] font-extrabold text-slate-800 mb-2.5">Chi tiết danh mục</h4>
+          <div id="stats-category-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: QUÉT QR (Simulated Live Camera + Laser Beam + Quick QR Demos) -->
+    <div id="screen-qr" class="hidden absolute inset-0 z-40 bg-zinc-950 text-white flex flex-col">
+      <!-- Simulated blurred ambient camera backdrop -->
+      <div class="absolute inset-0 opacity-45 pointer-events-none"
+           style="background: radial-gradient(circle at 30% 30%, #4c1d95 0%, #18181b 55%, #09090b 100%);"></div>
+
+      <!-- Top Header -->
+      <div class="relative z-10 flex items-center justify-between px-5 pt-12 pb-3">
+        <button id="btn-close-qr" type="button" class="w-9 h-9 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center active:scale-90 transition-transform">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <span class="text-[15px] font-extrabold">Quét mã QR</span>
+        <div class="w-9 h-9"></div>
+      </div>
+
+      <!-- MoMo QR Pill -->
+      <div class="relative z-10 flex justify-center mt-2">
+        <div class="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-momo-dark to-momo text-[11.5px] font-bold shadow-lg shadow-momo/30">
+          momo • Quét VietQR mọi ngân hàng
+        </div>
+      </div>
+
+      <!-- Scanner Reticle with Animated Pink Laser -->
+      <div class="relative z-10 flex-1 flex flex-col items-center justify-center px-6">
+        <div class="relative w-[220px] h-[220px] rounded-2xl">
+          <!-- 4 White Corners -->
+          <div class="absolute top-0 left-0 w-9 h-9 border-t-4 border-l-4 border-white rounded-tl-2xl"></div>
+          <div class="absolute top-0 right-0 w-9 h-9 border-t-4 border-r-4 border-white rounded-tr-2xl"></div>
+          <div class="absolute bottom-0 left-0 w-9 h-9 border-b-4 border-l-4 border-white rounded-bl-2xl"></div>
+          <div class="absolute bottom-0 right-0 w-9 h-9 border-b-4 border-r-4 border-white rounded-br-2xl"></div>
+
+          <!-- Animated Pink Laser Beam -->
+          <div class="qr-laser-beam absolute left-3 right-3 top-3 h-[3px] rounded-full bg-gradient-to-r from-transparent via-pink-400 to-transparent shadow-[0_0_14px_#EC4899]"></div>
+
+          <!-- Faint Stylized QR Target inside -->
+          <div class="absolute inset-8 border border-white/15 rounded-xl flex items-center justify-center">
+            <span class="text-[11px] font-semibold text-white/60 text-center px-3">Đưa mã QR vào khung<br/>hoặc chọn mã mẫu bên dưới</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Demo QR Payment Options -->
+      <div class="relative z-10 bg-zinc-900/90 backdrop-blur-lg rounded-t-[28px] p-4 pb-7 border-t border-white/10">
+        <p class="text-[11.5px] font-bold text-pink-300 uppercase tracking-wider mb-2.5">⚡ Quét thử mã QR thanh toán nhanh</p>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" class="qr-quick-pay bg-white/10 hover:bg-white/15 border border-white/15 rounded-2xl p-2.5 text-center active:scale-95 transition-all"
+                  data-cat="food" data-amount="45000" data-note="QR Phở Bò Hà Nội">
+            <div class="text-xl mb-1">🍜</div>
+            <div class="text-[11px] font-bold">Phở Bò</div>
+            <div class="text-[10.5px] text-amber-300 font-bold tabular-nums">45.000 VND</div>
+          </button>
+          <button type="button" class="qr-quick-pay bg-white/10 hover:bg-white/15 border border-white/15 rounded-2xl p-2.5 text-center active:scale-95 transition-all"
+                  data-cat="drinks" data-amount="39000" data-note="QR Phúc Long Trà Đào">
+            <div class="text-xl mb-1">🧋</div>
+            <div class="text-[11px] font-bold">Phúc Long</div>
+            <div class="text-[10.5px] text-amber-300 font-bold tabular-nums">39.000 VND</div>
+          </button>
+          <button type="button" class="qr-quick-pay bg-white/10 hover:bg-white/15 border border-white/15 rounded-2xl p-2.5 text-center active:scale-95 transition-all"
+                  data-cat="shopping" data-amount="65000" data-note="QR Circle K Tiện lợi">
+            <div class="text-xl mb-1">🛍️</div>
+            <div class="text-[11px] font-bold">Circle K</div>
+            <div class="text-[10.5px] text-amber-300 font-bold tabular-nums">65.000 VND</div>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: LỊCH SỬ GIAO DỊCH -->
+    <div id="screen-history" class="hidden absolute inset-0 top-[44px] bottom-[74px] z-30 bg-[#F5F6FA] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 bg-white border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-[16px] font-extrabold text-slate-900">Lịch sử giao dịch</h3>
+          <p class="text-[11px] text-slate-500">Các giao dịch trong ngày hôm nay</p>
+        </div>
+        <span id="history-count-badge" class="px-2.5 py-1 rounded-full bg-purple-50 text-purple-700 text-[11px] font-bold">3 GD</span>
+      </div>
+      <div id="history-list" class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-2.5"></div>
+    </div>
+
+    <!-- TAB 5: TÔI (HỒ SƠ CÁ NHÂN & TỔNG QUỸ 1.700.000 VND) -->
+    <div id="screen-profile" class="hidden absolute inset-0 top-[44px] bottom-[74px] z-30 bg-[#F5F6FA] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-gradient-to-br from-momo-dark to-momo text-white">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center text-xl font-extrabold">
+            TN
+          </div>
+          <div>
+            <h3 class="text-[16px] font-extrabold">Thiện Nhân</h3>
+            <p class="text-[11.5px] text-pink-100">Chế độ Tiêu tiền Thụ động • Đang bật</p>
+          </div>
+        </div>
+      </div>
+      <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3.5">
+        <!-- Total Fund Breakdown Card (Total = Wallet + Vault) -->
+        <div class="bg-white rounded-[22px] p-4 shadow-sm border border-slate-100 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <span class="text-[12px] font-semibold text-slate-500">Tổng quỹ thực (khớp NH)</span>
+            <span id="prof-total" class="text-[16px] font-extrabold text-momo-dark tabular-nums">1.625.000 VND</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-pink-50/70 rounded-2xl p-3 border border-pink-100">
+              <div class="text-[11px] font-semibold text-slate-500">Ví của tôi</div>
+              <div id="prof-wallet" class="text-[14px] font-extrabold text-slate-900 tabular-nums mt-0.5">125.000 VND</div>
+            </div>
+            <div class="bg-purple-50/80 rounded-2xl p-3 border border-purple-100">
+              <div class="text-[11px] font-semibold text-purple-700">🔒 Két sắt giữ hộ</div>
+              <div id="prof-vault" class="text-[14px] font-extrabold text-purple-900 tabular-nums mt-0.5">1.500.000 VND</div>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            💡 Tổng quỹ thực luôn bằng <b>Ví của tôi + Két sắt</b>. Hết hạn mức ngày, bạn cần thương lượng với bé giữ két để mở thêm tiền.
+          </p>
+        </div>
+
+        <!-- Daily Cap Adjuster Card -->
+        <div class="bg-white rounded-[22px] p-4 shadow-sm border border-slate-100">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[13px] font-extrabold text-slate-800">Hạn mức tiêu mỗi ngày</span>
+            <span id="prof-cap-val" class="text-[13px] font-extrabold text-momo tabular-nums">200.000 VND</span>
+          </div>
+          <input id="prof-cap-slider" type="range" min="100000" max="500000" step="50000" value="200000"
+                 class="w-full accent-momo cursor-pointer" />
+          <div class="flex justify-between text-[10px] font-semibold text-slate-400 mt-1">
+            <span>100.000 VND</span>
+            <span>300.000 VND</span>
+            <span>500.000 VND</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 4. BOTTOM 5-BUTTON TABBAR (EXACT ORDER) ==================== -->
+    <nav class="relative z-30 h-[74px] bg-white/92 backdrop-blur-xl border-t border-slate-200/70 px-1.5 pb-2 pt-1.5 grid grid-cols-5 items-end shadow-[0_-8px_24px_rgba(15,23,42,0.05)]">
+      <!-- 1. Trang chủ -->
+      <button type="button" data-tab="home" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-momo active:scale-90 transition-all">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M11.47 3.84a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.06l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 0 0 1.061 1.06l8.69-8.69Z"/>
+          <path d="m12 5.432 8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H5.625a1.875 1.875 0 0 1-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.43Z"/>
+        </svg>
+        <span class="text-[9.5px] font-bold">Trang chủ</span>
+      </button>
+
+      <!-- 2. Quản lý chi tiêu -->
+      <button type="button" data-tab="stats" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-slate-600 active:scale-90 transition-all">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21.21 15.89A10 10 0 1 1 8 2.83"/>
+          <path d="M22 12A10 10 0 0 0 12 2v10z"/>
+        </svg>
+        <span class="text-[9.5px] font-bold whitespace-nowrap">Chi tiêu</span>
+      </button>
+
+      <!-- 3. Quét QR (CENTER RAISED PROMINENT BUTTON) -->
+      <div class="relative flex flex-col items-center justify-end">
+        <button type="button" data-tab="qr" id="nav-qr-btn"
+                class="nav-tab -mt-7 w-[58px] h-[58px] rounded-full bg-gradient-to-br from-momo to-momo-dark text-white flex items-center justify-center shadow-[0_8px_22px_rgba(216,45,139,0.48)] ring-4 ring-white active:scale-90 transition-all">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="6" height="6" rx="1"/>
+            <rect x="15" y="3" width="6" height="6" rx="1"/>
+            <rect x="3" y="15" width="6" height="6" rx="1"/>
+            <path d="M15 15h2v2h-2zM19 15h2v2h-2zM15 19h2v2h-2zM19 19h2v2h-2z"/>
+          </svg>
+        </button>
+        <span class="text-[9.5px] font-extrabold text-momo-dark mt-0.5">Quét QR</span>
+      </div>
+
+      <!-- 4. Lịch sử GD -->
+      <button type="button" data-tab="history" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-slate-600 active:scale-90 transition-all">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/>
+          <polyline points="12 7 12 12 15.5 14"/>
+        </svg>
+        <span class="text-[9.5px] font-bold whitespace-nowrap">Lịch sử GD</span>
+      </button>
+
+      <!-- 5. Tôi -->
+      <button type="button" data-tab="profile" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-slate-600 active:scale-90 transition-all">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+        </svg>
+        <span class="text-[9.5px] font-bold">Tôi</span>
+      </button>
+    </nav>
+
+    <!-- Bottom Home Indicator Bar -->
+    <div class="absolute bottom-1.5 left-1/2 -translate-x-1/2 w-[112px] h-[4px] rounded-full bg-slate-900/20 z-50 pointer-events-none"></div>
+
+    <!-- ==================== ACTION BOTTOM SHEET (FOR ARC MENU BUTTONS) ==================== -->
+    <div id="sheet-scrim" class="hidden absolute inset-0 z-40 bg-slate-950/45 backdrop-blur-[3px] transition-opacity"></div>
+    <div id="action-sheet" class="hidden absolute left-0 right-0 bottom-0 z-50 bg-white rounded-t-[28px] p-5 pb-7 shadow-[0_-14px_40px_rgba(15,23,42,0.22)]">
+      <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-4"></div>
+      <div id="sheet-content"></div>
+    </div>
+
+    <!-- ==================== IN-PHONE TOAST NOTIFICATION ==================== -->
+    <div id="phone-toast" class="pointer-events-none absolute top-[54px] left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full bg-slate-900/92 text-white text-[12px] font-bold shadow-lg whitespace-nowrap opacity-0">
+      Thông báo
+    </div>
+
+  </div> <!-- /#phone-frame -->
+
+  <!-- ==================== EXTERNAL SIMULATOR PANEL (DESKTOP + MOBILE DRAWER) ==================== -->
+  <aside id="sim-panel" class="w-full max-w-[390px] lg:max-w-[310px] bg-white/90 backdrop-blur-md rounded-[28px] p-5 shadow-[0_18px_45px_-12px_rgba(59,7,100,0.14)] border border-white space-y-4">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+      <div>
+        <span class="text-[10px] font-extrabold uppercase tracking-wider text-momo">VaultMate Simulator</span>
+        <h2 class="text-[15px] font-extrabold text-slate-900">Bảng Test Nhanh</h2>
+      </div>
+      <span class="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-sm font-black">⚡</span>
+    </div>
+
+    <!-- 1-Tap Quick Spend Buttons -->
+    <div>
+      <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Chi tiêu mô phỏng (Sụt từ phải → trái)</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" class="sim-spend px-3 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 text-[12px] font-bold active:scale-95 transition-all text-left"
+                data-cat="food" data-amount="30000" data-note="Bún bò Huế">
+          🍜 +30k Ăn uống
+        </button>
+        <button type="button" class="sim-spend px-3 py-2.5 rounded-2xl bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200/80 text-[12px] font-bold active:scale-95 transition-all text-left"
+                data-cat="drinks" data-amount="35000" data-note="Trà sữa kem cheese">
+          🧋 +35k Trà sữa
+        </button>
+        <button type="button" class="sim-spend px-3 py-2.5 rounded-2xl bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200/80 text-[12px] font-bold active:scale-95 transition-all text-left"
+                data-cat="shopping" data-amount="50000" data-note="Chốt đơn Shopee">
+          🛍️ +50k Mua sắm
+        </button>
+        <button type="button" class="sim-spend px-3 py-2.5 rounded-2xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[12px] font-extrabold active:scale-95 transition-all text-left"
+                data-cat="shopping" data-amount="80000" data-note="Tiêu lố siêu to">
+          🔥 +80k Tiêu lố!
+        </button>
+      </div>
+    </div>
+
+    <!-- Force Character Mood & Dynamic Background -->
+    <div>
+      <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Ép nhanh tâm trạng & Màu nền</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" class="sim-mood px-3 py-2 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200 text-[12px] font-bold active:scale-95 transition-all" data-mood="happy">
+          😄 Vui vẻ
+        </button>
+        <button type="button" class="sim-mood px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[12px] font-bold active:scale-95 transition-all" data-mood="careful">
+          😅 Chú ý
+        </button>
+        <button type="button" class="sim-mood px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[12px] font-bold active:scale-95 transition-all" data-mood="angry">
+          😠 Tức giận
+        </button>
+        <button type="button" class="sim-mood px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[12px] font-bold active:scale-95 transition-all" data-mood="sad">
+          😭 Khóc lóc
+        </button>
+      </div>
+    </div>
+
+    <!-- Reset & Quick Guide -->
+    <div class="pt-1 flex flex-col gap-2">
+      <button id="sim-reset-full" type="button" class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-purple-700 to-momo text-white text-[12.5px] font-extrabold shadow-md shadow-purple-500/20 hover:brightness-105 active:scale-95 transition-all">
+        ↺ Reset hôm nay (200.000 VND)
+      </button>
+      <button id="sim-reset-demo" type="button" class="w-full py-2 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-[11.5px] font-bold active:scale-95 transition-all">
+        ✨ Khôi phục mẫu nhiều màu (125.000 VND)
+      </button>
+    </div>
+
+    <div class="bg-slate-50 rounded-2xl p-3 border border-slate-100 text-[11px] text-slate-500 leading-relaxed space-y-1">
+      <p>• <b>Chạm vào từng màu</b> trên thanh Hôm nay để xem danh mục & số tiền.</p>
+      <p>• <b>Chạm vào nhân vật</b> để bật/tắt thanh menu cong màu tím.</p>
+      <p>• <b>Vuốt trái/phải</b> trên thanh cong tím để xoay tròn các nút chức năng!</p>
+    </div>
+  </aside>
+
+  <!-- ==================== APPLICATION LOGIC & GSAP ENGINES ==================== -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. DATA & STATE MANAGEMENT (Strict VaultMate Math: Total = Wallet + Vault)
+     * =========================================================================
+     */
+    const CATEGORIES = {
+      remaining: { id: 'remaining', name: 'Còn lại hôm nay', emoji: '💰', color: '#FACC15', stripe: 'stripe-yellow' },
+      food:      { id: 'food',      name: 'Ăn uống',         emoji: '🍜', color: '#F43F5E', stripe: 'stripe-food' },
+      drinks:    { id: 'drinks',    name: 'Trà sữa & Cafe',  emoji: '🧋', color: '#8B5CF6', stripe: 'stripe-drinks' },
+      transport: { id: 'transport', name: 'Di chuyển / Gửi xe', emoji: '🛵', color: '#3B82F6', stripe: 'stripe-transport' },
+      shopping:  { id: 'shopping',  name: 'Mua sắm',         emoji: '🛍️', color: '#F97316', stripe: 'stripe-shopping' },
+    };
+
+    const DIALOGUES = {
+      happy: [
+        'Hôm nay xài khéo quá nha anh! 💖',
+        'Ví còn dày cộm luôn, cứ thế phát huy nha!',
+        'Giỏi xuất sắc! Tiết kiệm vậy cuối tháng dư dả lắm đó~',
+        'Bé rất tự hào về độ kỷ luật của anh hôm nay! ✨',
+      ],
+      careful: [
+        'Ê ê, ví còn một nửa thôi đó nha, bớt trà sữa lại!',
+        'Cẩn thận nha, tiêu thêm chút nữa là chạm ngưỡng vàng đó!',
+        'Khoan chốt đơn đã, nhìn thanh Hôm nay tụt kìa anh ơi!',
+        'Chú ý nha, nửa ngày sau nhớ giữ ví thật chặt đó!',
+      ],
+      angry: [
+        'Trời ơi mới mấy tiếng mà sắp bay sạch 200k rồi hả?!',
+        'Hừm! Đã dặn bớt vung tay lại rồi mà không chịu nghe!',
+        'Báo động đỏ luôn rồi kìa! Cất điện thoại ngay đi anh!',
+        'Ví mỏng dính luôn rồi! Đừng hòng xin thêm két nha!',
+      ],
+      sad: [
+        'Huhu hết sạch tiền hôm nay rồi, tối nay ăn mì gói nha...',
+        'Ôi trời ơi 0 VND luôn rồi... Bé đau lòng quá đi mất huhu!',
+        'Cháy túi thật rồi anh ơi... Mai nhớ tiêu chậm lại nha!',
+        'Huhu nhìn cái ví trống trơn mà muốn khóc chung luôn á...',
+      ],
+      menuOpen: [
+        'Anh cần nạp, rút hay chuyển tiền nè? Xoay vòng chọn nha!',
+        'Menu két sắt mở rồi nè! Nhớ chọn cẩn thận đó nha~',
+      ],
+      extraDeniedOrStern: [
+        'Đeo kính vào xét duyệt cái đã... Lý do gì mà xin thêm tiền nè?',
+      ],
+      extraApproved: [
+        'Thôi nể tình ngoan nên bé trích két cho thêm chút đó nha! 💸',
+      ],
+      savedMoney: [
+        'Woa gửi tiết kiệm vào két luôn! Xứng đáng 10 điểm! 💖',
+      ]
+    };
+
+    const AppState = {
+      dailyCap: 200000,
+      vaultBalance: 1500000,   // Locked in safe (1.700.000 initial total - 200.000 daily)
+      hideBalance: false,
+      activeSegmentId: null,
+      forcedMood: null,
+      lastQuote: '',
+      transactions: []
+    };
+
+    // Helper: Format VND currency with dot separators
+    function formatVND(num) {
+      const safe = Math.max(0, Math.round(num));
+      return safe.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' VND';
+    }
+
+    function getTimeStr() {
+      const d = new Date();
+      return d.toTimeString().slice(0, 5);
+    }
+
+    // Seed initial multi-color demo transactions (Total spent 75.000 -> Remaining 125.000 VND)
+    function loadDemoTransactions() {
+      AppState.dailyCap = 200000;
+      AppState.vaultBalance = 1500000;
+      AppState.forcedMood = null;
+      AppState.transactions = [
+        { id: 1, type: 'spend', cat: 'food',      amount: 35000, note: 'Cơm tấm sườn bì chả', time: '11:45' },
+        { id: 2, type: 'spend', cat: 'drinks',    amount: 25000, note: 'Trà sữa trân châu đường đen', time: '14:20' },
+        { id: 3, type: 'spend', cat: 'transport', amount: 15000, note: 'Gửi xe & Đổ xăng', time: '16:10' },
+      ];
+    }
+
+    function getTotalSpent() {
+      return AppState.transactions
+        .filter(t => t.type === 'spend')
+        .reduce((sum, t) => sum + t.amount, 0);
+    }
+
+    function getRemainingWallet() {
+      return Math.max(0, AppState.dailyCap - getTotalSpent());
+    }
+
+    function getCategoryTotals() {
+      const totals = { food: 0, drinks: 0, transport: 0, shopping: 0 };
+      AppState.transactions.filter(t => t.type === 'spend').forEach(t => {
+        if (totals[t.cat] !== undefined) totals[t.cat] += t.amount;
+      });
+      return totals;
+    }
+
+    function computeAutoMood() {
+      if (AppState.forcedMood) return AppState.forcedMood;
+      const ratio = AppState.dailyCap > 0 ? getRemainingWallet() / AppState.dailyCap : 0;
+      if (ratio <= 0) return 'sad';
+      if (ratio <= 0.30) return 'angry';
+      if (ratio <= 0.60) return 'careful';
+      return 'happy';
+    }
+
+    function pickQuote(poolKey) {
+      const list = DIALOGUES[poolKey] || DIALOGUES.happy;
+      const filtered = list.filter(q => q !== AppState.lastQuote);
+      const chosen = filtered[Math.floor(Math.random() * filtered.length)] || list[0];
+      AppState.lastQuote = chosen;
+      return chosen;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('phone-toast');
+      toast.textContent = msg;
+      gsap.killTweensOf(toast);
+      gsap.fromTo(toast,
+        { opacity: 0, y: -10, scale: 0.92 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.25, ease: 'back.out(2)' }
+      );
+      gsap.to(toast, { opacity: 0, y: -8, duration: 0.25, delay: 2.1 });
+    }
+
+
+    /**
+     * =========================================================================
+     * 2. AMBIENT MOOD BACKGROUND & PARTICLE ENGINE (800ms Smooth Transitions)
+     * =========================================================================
+     */
+    const MoodThemeConfig = {
+      happy: {
+        label: 'Tiết kiệm tốt',
+        chipClass: 'bg-pink-50 text-momo-dark border-pink-200/80',
+        bubbleBorder: 'border-pink-200/90',
+        aura: 'radial-gradient(circle, rgba(236,72,153,0.28) 0%, rgba(255,255,255,0) 72%)',
+        ribbon: 'linear-gradient(135deg, #A50064 0%, #D82D8B 100%)',
+      },
+      careful: {
+        label: 'Chú ý chi tiêu',
+        chipClass: 'bg-amber-50 text-amber-800 border-amber-200',
+        bubbleBorder: 'border-amber-300/90',
+        aura: 'radial-gradient(circle, rgba(245,158,11,0.26) 0%, rgba(255,255,255,0) 72%)',
+        ribbon: 'linear-gradient(135deg, #B45309 0%, #F59E0B 100%)',
+      },
+      angry: {
+        label: 'Sắp hết hạn mức!',
+        chipClass: 'bg-red-50 text-red-700 border-red-200',
+        bubbleBorder: 'border-rose-300/90',
+        aura: 'radial-gradient(circle, rgba(244,63,94,0.32) 0%, rgba(255,255,255,0) 72%)',
+        ribbon: 'linear-gradient(135deg, #9F1239 0%, #F43F5E 100%)',
+      },
+      sad: {
+        label: 'Hết sạch hôm nay',
+        chipClass: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        bubbleBorder: 'border-indigo-300/90',
+        aura: 'radial-gradient(circle, rgba(124,58,237,0.24) 0%, rgba(255,255,255,0) 72%)',
+        ribbon: 'linear-gradient(135deg, #4338CA 0%, #7C3AED 100%)',
+      }
+    };
+
+    let activeParticleTweens = [];
+
+    function applyMoodBackground(mood) {
+      ['happy', 'careful', 'angry', 'sad'].forEach(m => {
+        const layer = document.getElementById(`bg-layer-${m}`);
+        gsap.to(layer, { opacity: m === mood ? 1 : 0, duration: 0.8, ease: 'power2.inOut', overwrite: 'auto' });
+      });
+
+      const cfg = MoodThemeConfig[mood] || MoodThemeConfig.happy;
+      document.getElementById('ambient-aura').style.background = cfg.aura;
+      document.getElementById('top-brand-ribbon').style.background = cfg.ribbon;
+
+      const chip = document.getElementById('mood-chip-mini');
+      chip.textContent = cfg.label;
+      chip.className = `px-2 py-0.5 rounded-full text-[10px] font-bold border transition-colors duration-300 ${cfg.chipClass}`;
+
+      const bubble = document.getElementById('speech-bubble');
+      const tail = document.getElementById('speech-tail');
+      ['border-pink-200/90', 'border-amber-300/90', 'border-rose-300/90', 'border-indigo-300/90'].forEach(c => {
+        bubble.classList.remove(c);
+        tail.classList.remove(c);
+      });
+      bubble.classList.add(cfg.bubbleBorder);
+      tail.classList.add(cfg.bubbleBorder);
+
+      spawnAmbientParticles(mood);
+    }
+
+    function spawnAmbientParticles(mood) {
+      activeParticleTweens.forEach(t => t.kill());
+      activeParticleTweens = [];
+      const container = document.getElementById('ambient-particles');
+      container.innerHTML = '';
+
+      const count = mood === 'sad' ? 14 : 9;
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'absolute pointer-events-none';
+        const leftPct = 8 + Math.random() * 84;
+
+        if (mood === 'happy') {
+          el.innerHTML = `<svg width="14" height="14" viewBox="0 0 20 20" fill="${i % 2 === 0 ? '#F472B6' : '#FBBF24'}"><path d="M10 0 Q10 10 20 10 Q10 10 10 20 Q10 10 0 10 Q10 10 10 0Z"/></svg>`;
+          el.style.left = `${leftPct}%`;
+          el.style.top = `${28 + Math.random() * 52}%`;
+          container.appendChild(el);
+          activeParticleTweens.push(
+            gsap.fromTo(el,
+              { opacity: 0, scale: 0.3, y: 12 },
+              { opacity: 0.75, scale: 1.05, y: -22, duration: 2.2 + Math.random() * 1.5, delay: Math.random() * 2, repeat: -1, yoyo: true, ease: 'sine.inOut' }
+            )
+          );
+        } else if (mood === 'careful') {
+          el.style.width = '7px';
+          el.style.height = '7px';
+          el.style.borderRadius = '999px';
+          el.style.background = '#F59E0B';
+          el.style.left = `${leftPct}%`;
+          el.style.top = `${30 + Math.random() * 50}%`;
+          container.appendChild(el);
+          activeParticleTweens.push(
+            gsap.fromTo(el,
+              { opacity: 0.12, y: 0 },
+              { opacity: 0.45, y: -18, duration: 2.4 + Math.random(), delay: Math.random() * 1.8, repeat: -1, yoyo: true, ease: 'sine.inOut' }
+            )
+          );
+        } else if (mood === 'angry') {
+          el.style.width = '10px';
+          el.style.height = '10px';
+          el.style.borderRadius = '999px';
+          el.style.background = 'radial-gradient(circle, #F43F5E 0%, transparent 75%)';
+          el.style.left = `${leftPct}%`;
+          el.style.top = `${65 + Math.random() * 20}%`;
+          container.appendChild(el);
+          activeParticleTweens.push(
+            gsap.fromTo(el,
+              { opacity: 0.7, y: 0, scale: 0.6 },
+              { opacity: 0, y: -110 - Math.random() * 60, scale: 1.6, duration: 1.4 + Math.random(), delay: Math.random() * 1.2, repeat: -1, ease: 'power1.out' }
+            )
+          );
+        } else if (mood === 'sad') {
+          el.style.width = '2.5px';
+          el.style.height = `${14 + Math.random() * 12}px`;
+          el.style.borderRadius = '999px';
+          el.style.background = 'linear-gradient(180deg, rgba(99,102,241,0) 0%, rgba(99,102,241,0.5) 100%)';
+          el.style.left = `${leftPct}%`;
+          el.style.top = `15%`;
+          container.appendChild(el);
+          activeParticleTweens.push(
+            gsap.fromTo(el,
+              { y: -20, opacity: 0 },
+              { y: 520, opacity: 0.75, duration: 1.4 + Math.random() * 0.9, delay: Math.random() * 1.5, repeat: -1, ease: 'none' }
+            )
+          );
+        }
+      }
+    }
+
+
+    /**
+     * =========================================================================
+     * 3. DUOLINGO-STYLE RIGGED VECTOR CHARACTER ENGINE (GSAP 3 + LIP-SYNC)
+     * =========================================================================
+     */
+    class CharacterRig {
+      constructor() {
+        this.mood = 'happy';
+        this.loops = [];
+        this.blinkTimer = null;
+        this.talkTimer = null;
+        this.typeTimer = null;
+        this.isTalking = false;
+
+        this.el = {
+          svg: document.getElementById('vault-character-svg'),
+          shadow: document.getElementById('char-shadow'),
+          root: document.getElementById('rig-root'),
+          head: document.getElementById('rig-head'),
+          bow: document.getElementById('hair-bow'),
+          strandL: document.getElementById('strand-l'),
+          armL: document.getElementById('rig-arm-left'),
+          armR: document.getElementById('rig-arm-right'),
+          armLOpen: document.getElementById('arm-l-open'),
+          armROpen: document.getElementById('arm-r-open'),
+          armLAkimbo: document.getElementById('arm-l-akimbo'),
+          armRAkimbo: document.getElementById('arm-r-akimbo'),
+          legsStand: document.getElementById('legs-stand'),
+          legsKick: document.getElementById('legs-kick'),
+          blush: document.getElementById('face-blush'),
+          angryFlush: document.getElementById('face-angry-flush'),
+          eyesNormal: document.getElementById('eyes-normal'),
+          eyesHappy: document.getElementById('eyes-happy'),
+          eyesSad: document.getElementById('eyes-sad'),
+          browsCareful: document.getElementById('brows-careful'),
+          browsAngry: document.getElementById('brows-angry'),
+          sunglasses: document.getElementById('char-sunglasses'),
+          pupilL: document.getElementById('pupil-left'),
+          pupilR: document.getElementById('pupil-right'),
+          eyelidL: document.getElementById('eyelid-left'),
+          eyelidR: document.getElementById('eyelid-right'),
+          mouths: {
+            smile: document.getElementById('m-smile'),
+            laugh: document.getElementById('m-laugh'),
+            careful: document.getElementById('m-careful'),
+            shout: document.getElementById('m-shout'),
+            talk1: document.getElementById('m-talk1'),
+            talk2: document.getElementById('m-talk2'),
+          },
+          fx: {
+            happy: document.getElementById('fx-happy'),
+            sweat: document.getElementById('fx-sweat'),
+            anger: document.getElementById('fx-anger'),
+          },
+          bubble: document.getElementById('speech-bubble'),
+          speechText: document.getElementById('speech-text'),
+        };
+
+        gsap.set([this.el.eyelidL, this.el.eyelidR], { scaleY: 0, transformOrigin: 'top center' });
+        gsap.set(this.el.sunglasses, { y: -45, opacity: 0 });
+        this.scheduleBlink();
+      }
+
+      clearLoops() {
+        this.loops.forEach(t => t && t.kill());
+        this.loops = [];
+        gsap.killTweensOf([
+          this.el.root, this.el.head, this.el.bow, this.el.shadow,
+          this.el.armL, this.el.armR, this.el.strandL,
+          this.el.fx.happy, this.el.fx.sweat, this.el.fx.anger,
+          '.fx-star', '.fx-steam', '.char-tear-1', '.char-tear-2'
+        ]);
+      }
+
+      setMouth(key) {
+        Object.entries(this.el.mouths).forEach(([k, node]) => {
+          gsap.set(node, { opacity: k === key ? 1 : 0 });
+        });
+      }
+
+      getRestingMouth(mood = this.mood) {
+        if (mood === 'happy') return 'laugh';
+        if (mood === 'careful') return 'careful';
+        if (mood === 'angry' || mood === 'sad') return 'shout';
+        return 'smile';
+      }
+
+      setArms(mode) {
+        const akimbo = mode === 'akimbo';
+        gsap.set([this.el.armLOpen, this.el.armROpen], { opacity: akimbo ? 0 : 1 });
+        gsap.set([this.el.armLAkimbo, this.el.armRAkimbo], { opacity: akimbo ? 1 : 0 });
+      }
+
+      setLegs(mode) {
+        const kick = mode === 'kick';
+        gsap.set(this.el.legsStand, { opacity: kick ? 0 : 1 });
+        gsap.set(this.el.legsKick, { opacity: kick ? 1 : 0 });
+      }
+
+      scheduleBlink() {
+        clearTimeout(this.blinkTimer);
+        const delay = 2500 + Math.random() * 2000;
+        this.blinkTimer = setTimeout(() => {
+          if (['careful', 'angry'].includes(this.mood)) {
+            this.blinkOnce();
+          }
+          this.scheduleBlink();
+        }, delay);
+      }
+
+      blinkOnce() {
+        const tl = gsap.timeline();
+        tl.to([this.el.eyelidL, this.el.eyelidR], { scaleY: 1, duration: 0.06, ease: 'power2.in' })
+          .to([this.el.eyelidL, this.el.eyelidR], { scaleY: 0, duration: 0.085, ease: 'power2.out' });
+      }
+
+      lookAt(dx, dy) {
+        if (!['careful', 'angry'].includes(this.mood)) return;
+        const cx = Math.max(-5.2, Math.min(5.2, dx));
+        const cy = Math.max(-4.2, Math.min(4.2, dy));
+        gsap.to([this.el.pupilL, this.el.pupilR], { x: cx, y: cy, duration: 0.2, ease: 'power2.out', overwrite: 'auto' });
+      }
+
+      setMood(mood, { sunglasses = false } = {}) {
+        this.mood = mood;
+        this.clearLoops();
+
+        // Smooth reset of base transforms
+        gsap.to(this.el.root, { x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0, svgOrigin: '160 274', duration: 0.22 });
+        gsap.to(this.el.head, { x: 0, y: 0, rotation: 0, svgOrigin: '160 214', duration: 0.22 });
+        gsap.to(this.el.bow, { rotation: 0, y: 0, svgOrigin: '160 68', duration: 0.22 });
+        gsap.to(this.el.shadow, { scaleX: 1, opacity: 0.18, svgOrigin: '160 278', duration: 0.22 });
+        gsap.to(this.el.armL, { rotation: 0, svgOrigin: '126 224', duration: 0.22 });
+        gsap.to(this.el.armR, { rotation: 0, svgOrigin: '194 224', duration: 0.22 });
+        gsap.to(this.el.angryFlush, { opacity: 0, duration: 0.22 });
+        gsap.to(this.el.strandL, { opacity: 0, duration: 0.2 });
+        gsap.to([this.el.fx.happy, this.el.fx.sweat, this.el.fx.anger], { opacity: 0, duration: 0.18 });
+        gsap.set([this.el.eyesNormal, this.el.eyesHappy, this.el.eyesSad, this.el.browsCareful, this.el.browsAngry], { opacity: 0 });
+        this.setArms('open');
+        this.setLegs('stand');
+
+        if (sunglasses) {
+          gsap.fromTo(this.el.sunglasses, { y: -48, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: 'bounce.out' });
+        } else {
+          gsap.to(this.el.sunglasses, { y: -45, opacity: 0, duration: 0.2 });
+        }
+
+        if (!this.isTalking) {
+          this.setMouth(this.getRestingMouth(mood));
+        }
+
+        if (mood === 'happy') this.enterHappy();
+        else if (mood === 'careful') this.enterCareful();
+        else if (mood === 'angry') this.enterAngry();
+        else if (mood === 'sad') this.enterSad();
+      }
+
+      enterHappy() {
+        gsap.set(this.el.eyesHappy, { opacity: 1 });
+        gsap.to(this.el.blush, { opacity: 0.55, duration: 0.25 });
+
+        // Joyful bouncy breathing & hops
+        const tl = gsap.timeline({ repeat: -1 });
+        tl.to(this.el.root, { y: -12, scaleY: 1.045, scaleX: 0.965, svgOrigin: '160 274', duration: 0.34, ease: 'power2.out' })
+          .to(this.el.root, { y: 2, scaleY: 0.95, scaleX: 1.05, svgOrigin: '160 274', duration: 0.26, ease: 'power2.in' })
+          .to(this.el.root, { y: 0, scaleY: 1, scaleX: 1, svgOrigin: '160 274', duration: 0.24, ease: 'elastic.out(1, 0.5)' })
+          .to({}, { duration: 0.45 });
+        this.loops.push(tl);
+
+        // Shadow tracks hop
+        const stl = gsap.timeline({ repeat: -1 });
+        stl.to(this.el.shadow, { scaleX: 0.8, opacity: 0.11, svgOrigin: '160 278', duration: 0.34 })
+           .to(this.el.shadow, { scaleX: 1.06, opacity: 0.22, svgOrigin: '160 278', duration: 0.26 })
+           .to(this.el.shadow, { scaleX: 1, opacity: 0.18, svgOrigin: '160 278', duration: 0.69 });
+        this.loops.push(stl);
+
+        // Raised happy arms waving!
+        this.loops.push(
+          gsap.fromTo(this.el.armL, { rotation: 22, svgOrigin: '126 224' }, { rotation: 46, svgOrigin: '126 224', duration: 0.38, repeat: -1, yoyo: true, ease: 'sine.inOut' }),
+          gsap.fromTo(this.el.armR, { rotation: -22, svgOrigin: '194 224' }, { rotation: -46, svgOrigin: '194 224', duration: 0.38, repeat: -1, yoyo: true, ease: 'sine.inOut' })
+        );
+
+        // Cheerful head sway + secondary bow lag
+        this.loops.push(
+          gsap.fromTo(this.el.head, { rotation: -3.5, svgOrigin: '160 214' }, { rotation: 3.5, svgOrigin: '160 214', duration: 0.76, repeat: -1, yoyo: true, ease: 'sine.inOut' }),
+          gsap.fromTo(this.el.bow, { rotation: -8, svgOrigin: '160 68' }, { rotation: 8, svgOrigin: '160 68', duration: 0.76, delay: 0.16, repeat: -1, yoyo: true, ease: 'sine.inOut' })
+        );
+
+        // Joy rays & stars
+        gsap.set(this.el.fx.happy, { opacity: 1 });
+        this.loops.push(
+          gsap.fromTo(this.el.fx.happy, { scale: 0.88, svgOrigin: '160 120' }, { scale: 1.07, svgOrigin: '160 120', duration: 0.45, repeat: -1, yoyo: true, ease: 'sine.inOut' })
+        );
+      }
+
+      enterCareful() {
+        gsap.set([this.el.eyesNormal, this.el.browsCareful], { opacity: 1 });
+        this.setArms('akimbo');
+        gsap.to(this.el.blush, { opacity: 0.25, duration: 0.25 });
+        gsap.to([this.el.pupilL, this.el.pupilR], { x: 3.2, y: -1.5, duration: 0.3 });
+
+        // Cautious breathing + slight curious head tilt
+        this.loops.push(
+          gsap.to(this.el.root, { scaleY: 1.02, y: -1.5, svgOrigin: '160 274', duration: 1.4, repeat: -1, yoyo: true, ease: 'sine.inOut' }),
+          gsap.to(this.el.head, { rotation: 5.5, svgOrigin: '160 214', duration: 1.4, repeat: -1, yoyo: true, ease: 'sine.inOut' }),
+          gsap.to(this.el.bow, { rotation: -6, svgOrigin: '160 68', duration: 1.4, delay: 0.2, repeat: -1, yoyo: true, ease: 'sine.inOut' })
+        );
+
+        // Sliding sweat drop
+        const sw = gsap.timeline({ repeat: -1 });
+        sw.fromTo(this.el.fx.sweat, { y: -8, opacity: 0, scale: 0.7, svgOrigin: '228 128' }, { y: 0, opacity: 1, scale: 1, duration: 0.28, ease: 'back.out(2)' })
+          .to(this.el.fx.sweat, { y: 18, opacity: 0, duration: 0.9, ease: 'power1.in' })
+          .to({}, { duration: 0.5 });
+        this.loops.push(sw);
+      }
+
+      enterAngry() {
+        gsap.set([this.el.eyesNormal, this.el.browsAngry], { opacity: 1 });
+        this.setArms('akimbo');
+        gsap.to(this.el.angryFlush, { opacity: 1, duration: 0.25 });
+        gsap.to(this.el.strandL, { opacity: 1, duration: 0.2 });
+        gsap.to([this.el.pupilL, this.el.pupilR], { x: 0, y: 0, duration: 0.15 });
+
+        // Angry stomping & tense vibrate
+        const st = gsap.timeline({ repeat: -1 });
+        st.to(this.el.root, { y: -7, scaleY: 1.04, svgOrigin: '160 274', duration: 0.15, ease: 'power2.out' })
+          .to(this.el.root, { y: 2, scaleY: 0.93, scaleX: 1.05, svgOrigin: '160 274', duration: 0.11, ease: 'power3.in' })
+          .to(this.el.root, { y: 0, scaleY: 1, scaleX: 1, svgOrigin: '160 274', duration: 0.16 })
+          .to({}, { duration: 0.38 });
+        this.loops.push(st);
+
+        this.loops.push(
+          gsap.to(this.el.head, { x: 1.8, duration: 0.08, repeat: -1, yoyo: true, ease: 'none' })
+        );
+
+        // Pulsing anger vein + rising steam
+        gsap.set(this.el.fx.anger, { opacity: 1 });
+        this.loops.push(
+          gsap.fromTo(this.el.fx.anger, { scale: 0.85, svgOrigin: '226 98' }, { scale: 1.15, svgOrigin: '226 98', duration: 0.25, repeat: -1, yoyo: true }),
+          gsap.fromTo('.fx-steam', { y: 6, scale: 0.5, opacity: 0.9, transformOrigin: 'center center' }, { y: -18, scale: 1.3, opacity: 0, duration: 0.65, stagger: 0.2, repeat: -1, ease: 'power1.out' })
+        );
+      }
+
+      enterSad() {
+        gsap.set(this.el.eyesSad, { opacity: 1 });
+        gsap.to(this.el.blush, { opacity: 0.45, duration: 0.25 });
+
+        // Drooping head + sobbing shoulders
+        gsap.to(this.el.head, { y: 7, rotation: -3.5, svgOrigin: '160 214', duration: 0.35 });
+        this.loops.push(
+          gsap.to(this.el.root, { y: 3, scaleY: 0.97, svgOrigin: '160 274', duration: 0.24, repeat: -1, yoyo: true, ease: 'sine.inOut' })
+        );
+
+        // Arms raised wiping tears
+        gsap.to(this.el.armL, { rotation: 64, svgOrigin: '126 224', duration: 0.35, ease: 'back.out(1.4)' });
+        gsap.to(this.el.armR, { rotation: -64, svgOrigin: '194 224', duration: 0.35, ease: 'back.out(1.4)' });
+        this.loops.push(
+          gsap.to(this.el.armL, { rotation: 72, svgOrigin: '126 224', duration: 0.22, delay: 0.35, repeat: -1, yoyo: true }),
+          gsap.to(this.el.armR, { rotation: -72, svgOrigin: '194 224', duration: 0.22, delay: 0.35, repeat: -1, yoyo: true })
+        );
+
+        // Continuous falling vector tears
+        this.loops.push(
+          gsap.fromTo('.char-tear-1', { y: 0, opacity: 1 }, { y: 36, opacity: 0, duration: 0.55, repeat: -1, ease: 'power1.in' }),
+          gsap.fromTo('.char-tear-2', { y: -14, opacity: 0.9 }, { y: 24, opacity: 0, duration: 0.55, delay: 0.27, repeat: -1, ease: 'power1.in' })
+        );
+      }
+
+      // Spring bounce pop when user clicks the character to toggle Arc Menu
+      tapPop() {
+        gsap.fromTo(this.el.root,
+          { scaleX: 1.12, scaleY: 0.88, svgOrigin: '160 274' },
+          { scaleX: 1, scaleY: 1, svgOrigin: '160 274', duration: 0.48, ease: 'elastic.out(1.1, 0.45)' }
+        );
+        gsap.fromTo(this.el.bow,
+          { rotation: -20, svgOrigin: '160 68' },
+          { rotation: 0, svgOrigin: '160 68', duration: 0.6, ease: 'elastic.out(1.2, 0.35)' }
+        );
+      }
+
+      // Typewriter speech bubble + real-time Lip-Sync
+      speak(text) {
+        clearInterval(this.typeTimer);
+        clearInterval(this.talkTimer);
+
+        gsap.fromTo(this.el.bubble, { scale: 0.92, y: 4 }, { scale: 1, y: 0, duration: 0.28, ease: 'back.out(2)' });
+
+        this.isTalking = true;
+        this.el.speechText.textContent = '';
+
+        const frames = ['talk1', 'talk2', 'smile', 'talk1'];
+        let f = 0;
+        this.talkTimer = setInterval(() => {
+          this.setMouth(frames[f % frames.length]);
+          f++;
+        }, 90);
+
+        let i = 0;
+        this.typeTimer = setInterval(() => {
+          i++;
+          this.el.speechText.textContent = text.slice(0, i);
+          if (i >= text.length) {
+            clearInterval(this.typeTimer);
+            clearInterval(this.talkTimer);
+            this.isTalking = false;
+            this.setMouth(this.getRestingMouth(this.mood));
+          }
+        }, 25);
+      }
+    }
+
+
+    /**
+     * =========================================================================
+     * 4. PURPLE CURVED ORBITAL ARC CAROUSEL MENU (Circular Equation + Inertia)
+     * =========================================================================
+     */
+    const ARC_MENU_ITEMS = [
+      {
+        id: 'topup', label: 'Nạp tiền',
+        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>`,
+        bg: 'from-pink-400 to-rose-500'
+      },
+      {
+        id: 'withdraw', label: 'Rút tiền',
+        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M12 10v4m-2-2h4"/></svg>`,
+        bg: 'from-violet-400 to-purple-600'
+      },
+      {
+        id: 'transfer', label: 'Chuyển tiền',
+        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>`,
+        bg: 'from-fuchsia-400 to-pink-600'
+      },
+      {
+        id: 'savings', label: 'Gửi tiết kiệm',
+        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11c0-3.3-3.1-6-7-6S5 7.7 5 11c0 2.3 1.4 4.3 3.5 5.3V19h2v-1.5h3V19h2v-2.7c1.6-.8 2.8-2.1 3.3-3.6H21v-2h-2Z"/><circle cx="9.5" cy="10" r="1" fill="currentColor"/></svg>`,
+        bg: 'from-amber-400 to-orange-500'
+      },
+      {
+        id: 'data', label: 'Nạp Data',
+        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="19.5" r="1.2" fill="currentColor"/></svg>`,
+        bg: 'from-sky-400 to-blue-600'
+      },
+      {
+        id: 'ask', label: 'Xin thêm tiền',
+        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 8v4m0 2h.01"/></svg>`,
+        bg: 'from-emerald-400 to-teal-600'
+      }
+    ];
+
+    class OrbitalArcMenu {
+      constructor(onSelectAction) {
+        this.isOpen = false;
+        this.onSelectAction = onSelectAction;
+        this.wrapper = document.getElementById('arc-menu-wrapper');
+        this.stage = document.getElementById('arc-carousel-stage');
+        this.hint = document.getElementById('tap-hint');
+
+        // Continuous orbital scroll index (starts at 1.5 so items 0,1,2,3 are evenly framed!)
+        this.state = { scroll: 1.5 };
+        this.itemNodes = [];
+        this.isDragging = false;
+        this.dragStartX = 0;
+        this.dragStartScroll = 1.5;
+        this.lastPointerX = 0;
+        this.velocity = 0;
+        this.dragDistance = 0;
+
+        this.buildItems();
+        this.bindEvents();
+        this.layoutOrbit();
+      }
+
+      buildItems() {
+        this.stage.innerHTML = '';
+        ARC_MENU_ITEMS.forEach((item, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'absolute top-0 left-0 flex flex-col items-center justify-center w-[74px] select-none focus:outline-none group';
+          btn.innerHTML = `
+            <div class="w-[46px] h-[46px] rounded-full bg-gradient-to-br ${item.bg} text-white flex items-center justify-center shadow-[0_6px_16px_rgba(15,23,42,0.38)] ring-2 ring-white/30 group-active:scale-90 transition-transform">
+              ${item.icon}
+            </div>
+            <span class="mt-1 text-[10px] font-bold text-purple-50 whitespace-nowrap drop-shadow-xs">${item.label}</span>
+          `;
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (this.dragDistance > 7) return; // Ignore click if user was swiping
+            gsap.fromTo(btn, { scale: 0.85 }, { scale: 1.05, duration: 0.25, ease: 'back.out(3)' });
+            this.onSelectAction(item);
+          });
+          this.stage.appendChild(btn);
+          this.itemNodes.push(btn);
+        });
+      }
+
+      /**
+       * Exact Circular Arc Orbit Equation:
+       * Circle center sits above the menu at (cx = 181, cy = -175), Radius R = 266px.
+       * Bottom arc sweeps gracefully upward at both left and right edges!
+       */
+      layoutOrbit() {
+        const count = ARC_MENU_ITEMS.length;
+        const cx = 181;
+        const cy = -175;
+        const R = 266;
+        const stepRad = 0.275; // ~15.8 deg per slot
+
+        this.itemNodes.forEach((node, i) => {
+          // Wrap shortest signed distance around the circular loop [-count/2, count/2]
+          let d = ((i - this.state.scroll) % count + count) % count;
+          if (d > count / 2) d -= count;
+
+          const theta = d * stepRad;
+          const x = cx + R * Math.sin(theta);
+          const y = cy + R * Math.cos(theta);
+          const tiltDeg = -theta * (180 / Math.PI) * 0.65;
+
+          const absD = Math.abs(d);
+          const scale = Math.max(0.55, 1.04 - absD * 0.14);
+          const opacity = absD > 2.25 ? 0 : Math.max(0, 1 - Math.max(0, absD - 1.35) * 1.15);
+
+          gsap.set(node, {
+            x: x - 37,  // Center 74px button horizontally
+            y: y - 34,  // Center vertically on arc curve
+            rotation: tiltDeg,
+            scale,
+            opacity,
+            zIndex: Math.round(20 - absD * 5),
+            pointerEvents: opacity > 0.3 ? 'auto' : 'none'
+          });
+        });
+      }
+
+      spinBy(delta) {
+        gsap.killTweensOf(this.state);
+        const target = Math.round((this.state.scroll + delta) * 2) / 2;
+        gsap.to(this.state, {
+          scroll: target,
+          duration: 0.48,
+          ease: 'back.out(1.4)',
+          onUpdate: () => this.layoutOrbit()
+        });
+      }
+
+      toggle(forceState = null) {
+        const next = forceState !== null ? forceState : !this.isOpen;
+        this.isOpen = next;
+
+        gsap.killTweensOf(this.wrapper);
+        if (this.isOpen) {
+          this.wrapper.style.pointerEvents = 'auto';
+          gsap.to(this.hint, { opacity: 0, y: 8, duration: 0.2 });
+          gsap.fromTo(this.wrapper,
+            { opacity: 0, y: 46, scale: 0.82 },
+            { opacity: 1, y: 0, scale: 1, duration: 0.48, ease: 'back.out(1.45)' }
+          );
+          // Slight celebratory spin reveal
+          gsap.fromTo(this.state,
+            { scroll: this.state.scroll - 0.55 },
+            { scroll: this.state.scroll, duration: 0.55, ease: 'power3.out', onUpdate: () => this.layoutOrbit() }
+          );
+        } else {
+          this.wrapper.style.pointerEvents = 'none';
+          gsap.to(this.hint, { opacity: 1, y: 0, duration: 0.3, delay: 0.15 });
+          gsap.to(this.wrapper, { opacity: 0, y: 38, scale: 0.82, duration: 0.28, ease: 'power2.in' });
+        }
+      }
+
+      bindEvents() {
+        const onDown = (clientX) => {
+          this.isDragging = true;
+          this.dragStartX = clientX;
+          this.lastPointerX = clientX;
+          this.dragStartScroll = this.state.scroll;
+          this.velocity = 0;
+          this.dragDistance = 0;
+          gsap.killTweensOf(this.state);
+        };
+
+        const onMove = (clientX) => {
+          if (!this.isDragging) return;
+          const dx = clientX - this.dragStartX;
+          this.dragDistance = Math.max(this.dragDistance, Math.abs(dx));
+          this.velocity = clientX - this.lastPointerX;
+          this.lastPointerX = clientX;
+          // Dragging right rotates carousel items right (decreases scroll index)
+          this.state.scroll = this.dragStartScroll - dx / 76;
+          this.layoutOrbit();
+        };
+
+        const onUp = () => {
+          if (!this.isDragging) return;
+          this.isDragging = false;
+          // Apply inertia + smooth snap to nearest half-slot so 4 items sit balanced
+          const inertia = -this.velocity * 0.045;
+          const snapped = Math.round((this.state.scroll + inertia) * 2) / 2;
+          gsap.to(this.state, {
+            scroll: snapped,
+            duration: 0.48,
+            ease: 'back.out(1.35)',
+            onUpdate: () => this.layoutOrbit()
+          });
+        };
+
+        // Mouse Events
+        this.stage.addEventListener('mousedown', (e) => onDown(e.clientX));
+        window.addEventListener('mousemove', (e) => onMove(e.clientX));
+        window.addEventListener('mouseup', onUp);
+
+        // Touch Events
+        this.stage.addEventListener('touchstart', (e) => {
+          if (e.touches[0]) onDown(e.touches[0].clientX);
+        }, { passive: true });
+        this.stage.addEventListener('touchmove', (e) => {
+          if (e.touches[0]) onMove(e.touches[0].clientX);
+        }, { passive: true });
+        this.stage.addEventListener('touchend', onUp);
+
+        // Arrow buttons
+        document.getElementById('arc-prev').addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.spinBy(-1);
+        });
+        document.getElementById('arc-next').addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.spinBy(1);
+        });
+      }
+    }
+
+
+    /**
+     * =========================================================================
+     * 5. BUDGET BAR, TOOLTIP POPOVER & SUB-SCREENS RENDERER
+     * =========================================================================
+     */
+    const charRig = new CharacterRig();
+    let arcMenu = null;
+    let displayedRemaining = 125000;
+
+    function closeSegmentPopover() {
+      AppState.activeSegmentId = null;
+      document.getElementById('segment-popover').classList.add('hidden');
+      document.querySelectorAll('.budget-seg').forEach(el => el.classList.remove('seg-active'));
+    }
+
+    function openSegmentPopover(catId, amount, segElement) {
+      const popover = document.getElementById('segment-popover');
+      if (AppState.activeSegmentId === catId && !popover.classList.contains('hidden')) {
+        closeSegmentPopover();
+        return;
+      }
+
+      AppState.activeSegmentId = catId;
+      document.querySelectorAll('.budget-seg').forEach(el => {
+        el.classList.toggle('seg-active', el.dataset.segId === catId);
+      });
+
+      const meta = CATEGORIES[catId];
+      const pct = AppState.dailyCap > 0 ? Math.min(100, (amount / AppState.dailyCap) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('pop-dot').style.backgroundColor = meta.color;
+      document.getElementById('pop-title').textContent = `${meta.emoji} ${meta.name}`;
+      document.getElementById('pop-percent').textContent = `${pct}%`;
+      document.getElementById('pop-amount').textContent = formatVND(amount);
+      document.getElementById('pop-cap-note').textContent = `/ ${formatVND(AppState.dailyCap)}`;
+
+      if (catId === 'remaining') {
+        document.getElementById('pop-detail').textContent = amount > 0
+          ? `Số tiền bạn còn được phép tiêu an toàn trong hôm nay.`
+          : `Hạn mức hôm nay đã hết sạch! Bạn có thể xin thêm tiền ở menu tím.`;
+      } else {
+        const items = AppState.transactions.filter(t => t.type === 'spend' && t.cat === catId);
+        const latest = items.slice(-2).reverse().map(t => `${t.note} (${formatVND(t.amount)})`).join(' • ');
+        document.getElementById('pop-detail').textContent = latest ? `Gần nhất: ${latest}` : 'Chưa có chi tiết.';
+      }
+
+      popover.classList.remove('hidden');
+
+      // Position arrow accurately beneath clicked segment
+      const trackRect = document.getElementById('budget-bar-track').getBoundingClientRect();
+      const segRect = segElement.getBoundingClientRect();
+      const centerOffset = segRect.left - trackRect.left + segRect.width / 2;
+      const clampedLeft = Math.max(20, Math.min(trackRect.width - 20, centerOffset));
+      document.getElementById('popover-arrow').style.left = `${clampedLeft}px`;
+
+      gsap.fromTo(popover, { opacity: 0, y: -6, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.22, ease: 'back.out(2)' });
+    }
+
+    function renderBudgetBar() {
+      const track = document.getElementById('budget-bar-track');
+      const remaining = getRemainingWallet();
+      const totals = getCategoryTotals();
+      const totalBarDenom = Math.max(AppState.dailyCap, getTotalSpent());
+
+      // Build ordered segments: Remaining on LEFT, Spent categories on RIGHT (consuming right-to-left)
+      const segments = [];
+      if (remaining > 0) {
+        segments.push({ id: 'remaining', amount: remaining });
+      }
+      // Order spent categories from left-to-right on the right side
+      ['food', 'drinks', 'transport', 'shopping'].forEach(catId => {
+        if (totals[catId] > 0) {
+          segments.push({ id: catId, amount: totals[catId] });
+        }
+      });
+
+      track.innerHTML = '';
+      segments.forEach((seg, idx) => {
+        const meta = CATEGORIES[seg.id];
+        const widthPct = totalBarDenom > 0 ? (seg.amount / totalBarDenom) * 100 : 0;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.segId = seg.id;
+        btn.className = `budget-seg relative h-full ${meta.stripe} flex items-center justify-center cursor-pointer focus:outline-none border-r border-white/50 last:border-r-0 ${
+          idx === 0 ? 'rounded-l-[9px]' : ''
+        } ${idx === segments.length - 1 ? 'rounded-r-[9px]' : ''}`;
+        btn.style.width = `${widthPct}%`;
+
+        // Show crisp '$' badge inside sunny yellow Remaining segment if wide enough
+        if (seg.id === 'remaining' && widthPct >= 14) {
+          btn.innerHTML = `<span class="text-[12px] font-black text-amber-950/85 drop-shadow-2xs">$</span>`;
+        } else if (seg.id !== 'remaining' && widthPct >= 14) {
+          btn.innerHTML = `<span class="text-[11px] drop-shadow-2xs">${meta.emoji}</span>`;
+        }
+
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openSegmentPopover(seg.id, seg.amount, btn);
+        });
+
+        track.appendChild(btn);
+      });
+
+      // Animate remaining money numbers smoothly
+      const numObj = { val: displayedRemaining };
+      gsap.to(numObj, {
+        val: remaining,
+        duration: 0.5,
+        ease: 'power2.out',
+        onUpdate: () => {
+          const cur = Math.round(numObj.val);
+          document.getElementById('header-remaining').textContent = formatVND(cur);
+          document.getElementById('wallet-balance-text').textContent = AppState.hideBalance ? '•••••• VND' : formatVND(cur);
+        },
+        onComplete: () => {
+          displayedRemaining = remaining;
+        }
+      });
+
+      document.getElementById('daily-cap-label').textContent = formatVND(AppState.dailyCap);
+    }
+
+    function renderSubScreens() {
+      const remaining = getRemainingWallet();
+      const totalSpent = getTotalSpent();
+      const totals = getCategoryTotals();
+      const totalFund = remaining + AppState.vaultBalance;
+
+      // 1. Stats Screen (Segmented Donut Chart)
+      document.getElementById('stats-cap-lbl').textContent = formatVND(AppState.dailyCap);
+      document.getElementById('stats-spent-pill').textContent = formatVND(totalSpent);
+      document.getElementById('donut-center-total').textContent = formatVND(totalSpent);
+
+      const donutSvg = document.getElementById('donut-svg');
+      const donutLegend = document.getElementById('donut-legend');
+      const catList = document.getElementById('stats-category-list');
+      donutSvg.innerHTML = '';
+      donutLegend.innerHTML = '';
+      catList.innerHTML = '';
+
+      const radius = 72;
+      const circumference = 2 * Math.PI * radius;
+
+      if (totalSpent === 0) {
+        donutSvg.innerHTML = `<circle cx="100" cy="100" r="${radius}" fill="none" stroke="#E2E8F0" stroke-width="24"/>`;
+        catList.innerHTML = `<p class="text-[12px] text-slate-400 text-center py-4">Chưa có khoản chi nào hôm nay. Tuyệt vời!</p>`;
+      } else {
+        let offset = 0;
+        const activeCats = ['food', 'drinks', 'transport', 'shopping'].filter(id => totals[id] > 0);
+        const gap = activeCats.length > 1 ? 6 : 0;
+
+        activeCats.forEach(catId => {
+          const val = totals[catId];
+          const meta = CATEGORIES[catId];
+          const frac = val / totalSpent;
+          const segLen = Math.max(4, frac * circumference - gap);
+
+          const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          circle.setAttribute('cx', '100');
+          circle.setAttribute('cy', '100');
+          circle.setAttribute('r', radius);
+          circle.setAttribute('fill', 'none');
+          circle.setAttribute('stroke', meta.color);
+          circle.setAttribute('stroke-width', '24');
+          circle.setAttribute('stroke-linecap', 'round');
+          circle.setAttribute('stroke-dasharray', `${segLen} ${circumference}`);
+          circle.setAttribute('stroke-dashoffset', `${-offset}`);
+          donutSvg.appendChild(circle);
+
+          offset += frac * circumference;
+
+          // Legend chip
+          donutLegend.innerHTML += `
+            <div class="flex items-center gap-1.5 bg-slate-50 rounded-xl px-2.5 py-1.5">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${meta.color}"></span>
+              <span class="text-[11px] font-bold text-slate-700 truncate">${meta.name}</span>
+              <span class="ml-auto text-[10.5px] font-extrabold text-slate-500 tabular-nums">${Math.round(frac * 100)}%</span>
+            </div>
+          `;
+
+          // Detailed category row
+          catList.innerHTML += `
+            <div class="flex items-center justify-between py-1.5 border-b border-slate-50 last:border-0">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center text-base" style="background:${meta.color}18">${meta.emoji}</div>
+                <div>
+                  <div class="text-[12.5px] font-bold text-slate-800">${meta.name}</div>
+                  <div class="text-[10.5px] text-slate-400">${Math.round(frac * 100)}% tổng chi hôm nay</div>
+                </div>
+              </div>
+              <span class="text-[13px] font-extrabold text-slate-900 tabular-nums">${formatVND(val)}</span>
+            </div>
+          `;
+        });
+      }
+
+      // 2. History Screen
+      const histList = document.getElementById('history-list');
+      document.getElementById('history-count-badge').textContent = `${AppState.transactions.length} GD`;
+      if (AppState.transactions.length === 0) {
+        histList.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-[12px] text-slate-400">Chưa có giao dịch nào hôm nay.</div>`;
+      } else {
+        histList.innerHTML = AppState.transactions.slice().reverse().map(tx => {
+          const isPositive = tx.type !== 'spend';
+          const meta = CATEGORIES[tx.cat] || { emoji: isPositive ? '💎' : '💸', color: '#8B5CF6', name: 'VaultMate' };
+          return `
+            <div class="bg-white rounded-2xl p-3.5 shadow-2xs border border-slate-100 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0" style="background:${meta.color}18">${meta.emoji}</div>
+                <div class="min-w-0">
+                  <div class="text-[13px] font-bold text-slate-800 truncate">${tx.note}</div>
+                  <div class="text-[11px] text-slate-400">${meta.name} • ${tx.time}</div>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-[13px] font-extrabold tabular-nums ${isPositive ? 'text-emerald-600' : 'text-slate-900'}">
+                  ${isPositive ? '+' : '-'}${formatVND(tx.amount)}
+                </div>
+                <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-md">Thành công</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 3. Profile Screen (Total Fund = Wallet + Vault)
+      document.getElementById('prof-total').textContent = formatVND(totalFund);
+      document.getElementById('prof-wallet').textContent = formatVND(remaining);
+      document.getElementById('prof-vault').textContent = formatVND(AppState.vaultBalance);
+      document.getElementById('prof-cap-val').textContent = formatVND(AppState.dailyCap);
+      document.getElementById('prof-cap-slider').value = AppState.dailyCap;
+    }
+
+    function syncAllUI({ customQuote = null, sunglasses = false } = {}) {
+      closeSegmentPopover();
+      renderBudgetBar();
+      renderSubScreens();
+
+      const mood = computeAutoMood();
+      applyMoodBackground(mood);
+      charRig.setMood(mood, { sunglasses });
+      charRig.speak(customQuote || pickQuote(mood));
+    }
+
+    // Core Spend Handler
+    function recordSpend(cat, amount, note) {
+      AppState.forcedMood = null;
+      const before = getRemainingWallet();
+      AppState.transactions.push({
+        id: Date.now(),
+        type: 'spend',
+        cat,
+        amount,
+        note,
+        time: getTimeStr()
+      });
+
+      const after = getRemainingWallet();
+      let quote = null;
+      if (after === 0 && before > 0) {
+        quote = pickQuote('sad');
+      } else if (amount >= 75000 && after > 0) {
+        quote = `Ối giời ơi vừa bay ${formatVND(amount)} cho "${note}" luôn hả?!`;
+      }
+
+      syncAllUI({ customQuote: quote });
+      showToast(`Đã chi ${formatVND(amount)} • ${CATEGORIES[cat].name}`);
+    }
+
+
+    /**
+     * =========================================================================
+     * 6. BOTTOM SHEETS FOR THE 6 PURPLE ARC MENU ACTIONS
+     * =========================================================================
+     */
+    const scrim = document.getElementById('sheet-scrim');
+    const sheet = document.getElementById('action-sheet');
+    const sheetContent = document.getElementById('sheet-content');
+
+    function openSheet(html) {
+      sheetContent.innerHTML = html;
+      scrim.classList.remove('hidden');
+      sheet.classList.remove('hidden');
+      gsap.fromTo(scrim, { opacity: 0 }, { opacity: 1, duration: 0.22 });
+      gsap.fromTo(sheet, { y: 320 }, { y: 0, duration: 0.36, ease: 'power3.out' });
+    }
+
+    function closeSheet() {
+      gsap.to(scrim, { opacity: 0, duration: 0.2, onComplete: () => scrim.classList.add('hidden') });
+      gsap.to(sheet, { y: 340, duration: 0.24, ease: 'power2.in', onComplete: () => sheet.classList.add('hidden') });
+    }
+
+    scrim.addEventListener('click', closeSheet);
+
+    function handleArcAction(item) {
+      // Collapse menu gently when opening a functional sheet
+      arcMenu.toggle(false);
+
+      if (item.id === 'transfer' || item.id === 'data') {
+        const isData = item.id === 'data';
+        openSheet(`
+          <h3 class="text-[16px] font-extrabold text-slate-900 mb-1">${isData ? '📶 Nạp Data 4G/5G' : '💸 Chuyển tiền nhanh'}</h3>
+          <p class="text-[12px] text-slate-500 mb-3.5">Trừ trực tiếp vào <b>Ví của tôi</b> (Còn ${formatVND(getRemainingWallet())})</p>
+          <div class="space-y-3">
+            <div>
+              <label class="text-[11px] font-bold text-slate-500">Danh mục chi tiêu</label>
+              <select id="sh-cat" class="mt-1 w-full rounded-2xl border border-slate-200 px-3.5 py-2.5 text-[13px] font-bold bg-slate-50 outline-none focus:border-momo">
+                <option value="food">🍜 Ăn uống</option>
+                <option value="drinks" ${isData ? '' : 'selected'}>🧋 Trà sữa & Cafe</option>
+                <option value="transport">🛵 Di chuyển / Gửi xe</option>
+                <option value="shopping" ${isData ? 'selected' : ''}>🛍️ Mua sắm / Tiện ích</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-500">Chọn nhanh số tiền</label>
+              <div class="grid grid-cols-3 gap-2 mt-1">
+                ${[20000, 35000, 50000].map(v => `
+                  <button type="button" class="sh-preset py-2 rounded-xl bg-pink-50 text-momo-dark font-extrabold text-[12px] border border-pink-200 active:scale-95" data-val="${v}">${formatVND(v)}</button>
+                `).join('')}
+              </div>
+              <input id="sh-amount" type="number" value="${isData ? 30000 : 35000}" step="5000" min="5000"
+                     class="mt-2 w-full rounded-2xl border border-slate-200 px-3.5 py-2.5 text-[15px] font-extrabold text-slate-900 tabular-nums outline-none focus:border-momo" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-500">Nội dung</label>
+              <input id="sh-note" type="text" value="${isData ? 'Gói Data 4G 3 ngày' : 'Chuyển tiền thanh toán'}"
+                     class="mt-1 w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-[13px] font-semibold outline-none focus:border-momo" />
+            </div>
+            <button id="sh-submit" type="button" class="w-full py-3 rounded-2xl bg-gradient-to-r from-momo-dark to-momo text-white font-extrabold text-[14px] shadow-lg shadow-momo/25 active:scale-95 transition-all">
+              Xác nhận thanh toán
+            </button>
+          </div>
+        `);
+
+        sheetContent.querySelectorAll('.sh-preset').forEach(b => {
+          b.addEventListener('click', () => {
+            document.getElementById('sh-amount').value = b.dataset.val;
+          });
+        });
+
+        document.getElementById('sh-submit').addEventListener('click', () => {
+          const amt = Math.max(1000, parseInt(document.getElementById('sh-amount').value, 10) || 0);
+          const cat = document.getElementById('sh-cat').value;
+          const note = document.getElementById('sh-note').value.trim() || 'Thanh toán';
+          closeSheet();
+          recordSpend(cat, amt, note);
+        });
+
+      } else if (item.id === 'ask') {
+        // Negotiate extra allowance from Vault! Character puts on cool stern sunglasses
+        charRig.setMood('careful', { sunglasses: true });
+        charRig.speak(pickQuote('extraDeniedOrStern'));
+
+        openSheet(`
+          <h3 class="text-[16px] font-extrabold text-purple-900 mb-1">💬 Xin thêm hạn mức hôm nay</h3>
+          <p class="text-[12px] text-slate-500 mb-3.5">Trích từ <b>Két sắt (${formatVND(AppState.vaultBalance)})</b> sang Ví của tôi</p>
+          <div class="space-y-3">
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" class="sh-ask-amt py-2.5 rounded-2xl bg-purple-50 text-purple-800 border border-purple-200 font-extrabold text-[12.5px] active:scale-95" data-val="50000">+50.000 VND</button>
+              <button type="button" class="sh-ask-amt py-2.5 rounded-2xl bg-purple-50 text-purple-800 border border-purple-200 font-extrabold text-[12.5px] active:scale-95" data-val="100000">+100.000 VND</button>
+            </div>
+            <input id="sh-ask-reason" type="text" placeholder="Nhập lý do chính đáng (VD: Đổ xăng, ăn tối cùng bạn...)" value="Đi ăn tối cùng đồng nghiệp"
+                   class="w-full rounded-2xl border border-slate-200 px-3.5 py-2.5 text-[13px] font-semibold outline-none focus:border-purple-500" />
+            <button id="sh-ask-go" type="button" data-val="50000" class="w-full py-3 rounded-2xl bg-gradient-to-r from-purple-700 to-momo text-white font-extrabold text-[14px] shadow-lg active:scale-95 transition-all">
+              Năn nỉ mở thêm 50.000 VND
+            </button>
+          </div>
+        `);
+
+        const goBtn = document.getElementById('sh-ask-go');
+        sheetContent.querySelectorAll('.sh-ask-amt').forEach(b => {
+          b.addEventListener('click', () => {
+            goBtn.dataset.val = b.dataset.val;
+            goBtn.textContent = `Năn nỉ mở thêm ${formatVND(parseInt(b.dataset.val, 10))}`;
+          });
+        });
+
+        goBtn.addEventListener('click', () => {
+          const amt = parseInt(goBtn.dataset.val, 10) || 50000;
+          if (AppState.vaultBalance < amt) {
+            showToast('Két sắt không đủ số dư!');
+            return;
+          }
+          AppState.vaultBalance -= amt;
+          AppState.dailyCap += amt;
+          AppState.forcedMood = null;
+          AppState.transactions.push({
+            id: Date.now(), type: 'extra', cat: 'remaining', amount: amt,
+            note: `Mở két: ${document.getElementById('sh-ask-reason').value.trim() || 'Xin thêm hạn mức'}`,
+            time: getTimeStr()
+          });
+          closeSheet();
+          syncAllUI({ customQuote: pickQuote('extraApproved') });
+          showToast(`Đã duyệt +${formatVND(amt)} từ Két sắt!`);
+        });
+
+      } else if (item.id === 'topup') {
+        openSheet(`
+          <h3 class="text-[16px] font-extrabold text-slate-900 mb-1">➕ Nạp tiền vào Két sắt</h3>
+          <p class="text-[12px] text-slate-500 mb-3.5">Tiền nạp mới sẽ cất an toàn vào <b>Két sắt</b> để không bị tiêu lố.</p>
+          <div class="grid grid-cols-2 gap-2 mb-3">
+            <button type="button" class="sh-topup py-3 rounded-2xl bg-pink-50 text-momo-dark font-extrabold text-[13px] border border-pink-200 active:scale-95" data-val="200000">+200.000 VND</button>
+            <button type="button" class="sh-topup py-3 rounded-2xl bg-pink-50 text-momo-dark font-extrabold text-[13px] border border-pink-200 active:scale-95" data-val="500000">+500.000 VND</button>
+          </div>
+          <button type="button" onclick="closeSheet()" class="w-full py-2.5 rounded-2xl bg-slate-100 text-slate-600 font-bold text-[13px]">Đóng</button>
+        `);
+        sheetContent.querySelectorAll('.sh-topup').forEach(b => {
+          b.addEventListener('click', () => {
+            const amt = parseInt(b.dataset.val, 10);
+            AppState.vaultBalance += amt;
+            AppState.transactions.push({ id: Date.now(), type: 'topup', cat: 'remaining', amount: amt, note: 'Nạp tiền vào Két sắt', time: getTimeStr() });
+            closeSheet();
+            syncAllUI({ customQuote: `Tuyệt vời! Đã cất thêm ${formatVND(amt)} vào két siêu an toàn! 💖` });
+            showToast(`Đã nạp ${formatVND(amt)} vào Két sắt`);
+          });
+        });
+
+      } else if (item.id === 'savings' || item.id === 'withdraw') {
+        const isSave = item.id === 'savings';
+        const rem = getRemainingWallet();
+        openSheet(`
+          <h3 class="text-[16px] font-extrabold text-slate-900 mb-1">${isSave ? '🐷 Gửi tiết kiệm vào Két' : '🏧 Rút tiền về ngân hàng'}</h3>
+          <p class="text-[12px] text-slate-500 mb-3.5">Số dư Ví của tôi hiện có: <b>${formatVND(rem)}</b></p>
+          <div class="space-y-2.5">
+            <button id="sh-do-save" type="button" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-momo text-white font-extrabold text-[13.5px] shadow-md active:scale-95">
+              ${isSave ? 'Cất 25.000 VND vào Két tiết kiệm' : 'Rút 25.000 VND từ Ví của tôi'}
+            </button>
+            <button type="button" onclick="closeSheet()" class="w-full py-2.5 rounded-2xl bg-slate-100 text-slate-600 font-bold text-[13px]">Để sau</button>
+          </div>
+        `);
+        document.getElementById('sh-do-save').addEventListener('click', () => {
+          const amt = Math.min(25000, getRemainingWallet());
+          if (amt <= 0) {
+            showToast('Ví của tôi đã hết tiền hôm nay!');
+            closeSheet();
+            return;
+          }
+          if (isSave) {
+            AppState.dailyCap -= amt;
+            AppState.vaultBalance += amt;
+            AppState.transactions.push({ id: Date.now(), type: 'save', cat: 'remaining', amount: amt, note: 'Gửi tiết kiệm vào Két', time: getTimeStr() });
+            closeSheet();
+            AppState.forcedMood = 'happy';
+            syncAllUI({ customQuote: pickQuote('savedMoney') });
+            showToast(`Đã gửi tiết kiệm ${formatVND(amt)}!`);
+          } else {
+            closeSheet();
+            recordSpend('shopping', amt, 'Rút tiền về ngân hàng');
+          }
+        });
+      }
+    }
+
+
+    /**
+     * =========================================================================
+     * 7. TAB NAVIGATION & GLOBAL EVENT WIRING
+     * =========================================================================
+     */
+    function switchTab(tabId) {
+      closeSegmentPopover();
+
+      const screens = {
+        stats: document.getElementById('screen-stats'),
+        qr: document.getElementById('screen-qr'),
+        history: document.getElementById('screen-history'),
+        profile: document.getElementById('screen-profile'),
+      };
+
+      Object.entries(screens).forEach(([key, el]) => {
+        if (key === tabId) {
+          el.classList.remove('hidden');
+          gsap.fromTo(el, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.25, ease: 'power2.out' });
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+
+      // Highlight bottom tabbar buttons
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        if (btn.id === 'nav-qr-btn') return;
+        const active = btn.dataset.tab === tabId;
+        btn.classList.toggle('text-momo', active);
+        btn.classList.toggle('text-slate-400', !active);
+      });
+
+      if (tabId !== 'home' && arcMenu && arcMenu.isOpen) {
+        arcMenu.toggle(false);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      // Update live clock in phone status bar
+      document.getElementById('status-time').textContent = getTimeStr();
+
+      // Initialize Purple Orbital Arc Menu
+      arcMenu = new OrbitalArcMenu(handleArcAction);
+
+      // Load initial multi-color demo state (Remaining 125.000 / 200.000 VND)
+      loadDemoTransactions();
+      syncAllUI({ customQuote: 'Hôm nay xài khéo quá nha anh! 💖' });
+
+      // 1. Click Character -> Toggle Purple Curved Orbital Menu!
+      document.getElementById('character-hit-area').addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeSegmentPopover();
+        charRig.tapPop();
+        arcMenu.toggle();
+        if (arcMenu.isOpen) {
+          charRig.speak(pickQuote('menuOpen'));
+        }
+      });
+
+      // Dismiss segment tooltip when clicking anywhere else in phone
+      document.getElementById('phone-frame').addEventListener('click', () => {
+        closeSegmentPopover();
+      });
+
+      // 2. Smooth Eye Tracking following pointer inside phone frame
+      const phone = document.getElementById('phone-frame');
+      const trackEyes = (clientX, clientY) => {
+        const rect = charRig.el.svg.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height * 0.52;
+        charRig.lookAt(((clientX - cx) / 140) * 5, ((clientY - cy) / 160) * 4);
+      };
+      phone.addEventListener('mousemove', (e) => trackEyes(e.clientX, e.clientY));
+      phone.addEventListener('touchmove', (e) => {
+        if (e.touches[0]) trackEyes(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+
+      // 3. Eye Privacy Toggle on "Ví của tôi"
+      document.getElementById('btn-toggle-eye').addEventListener('click', (e) => {
+        e.stopPropagation();
+        AppState.hideBalance = !AppState.hideBalance;
+        document.getElementById('icon-eye-open').classList.toggle('hidden', AppState.hideBalance);
+        document.getElementById('icon-eye-off').classList.toggle('hidden', !AppState.hideBalance);
+        document.getElementById('wallet-balance-text').textContent = AppState.hideBalance
+          ? '•••••• VND'
+          : formatVND(getRemainingWallet());
+      });
+
+      // 4. Bottom 5-Tab Bar Navigation
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.getElementById('btn-close-qr').addEventListener('click', () => switchTab('home'));
+
+      // Quick Demo QR Pay Buttons inside QR Scanner
+      document.querySelectorAll('.qr-quick-pay').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cat = btn.dataset.cat;
+          const amount = parseInt(btn.dataset.amount, 10);
+          const note = btn.dataset.note;
+          switchTab('home');
+          recordSpend(cat, amount, note);
+        });
+      });
+
+      // Profile Daily Cap Slider
+      document.getElementById('prof-cap-slider').addEventListener('input', (e) => {
+        const newCap = parseInt(e.target.value, 10);
+        const diff = newCap - AppState.dailyCap;
+        if (AppState.vaultBalance - diff >= 0) {
+          AppState.dailyCap = newCap;
+          AppState.vaultBalance -= diff;
+          AppState.forcedMood = null;
+          renderBudgetBar();
+          renderSubScreens();
+          applyMoodBackground(computeAutoMood());
+          charRig.setMood(computeAutoMood());
+        }
+      });
+
+      // 5. External Simulator Controls
+      document.querySelectorAll('.sim-spend').forEach(btn => {
+        btn.addEventListener('click', () => {
+          switchTab('home');
+          recordSpend(btn.dataset.cat, parseInt(btn.dataset.amount, 10), btn.dataset.note);
+        });
+      });
+
+      document.querySelectorAll('.sim-mood').forEach(btn => {
+        btn.addEventListener('click', () => {
+          switchTab('home');
+          const m = btn.dataset.mood;
+          AppState.forcedMood = m;
+          applyMoodBackground(m);
+          charRig.setMood(m);
+          charRig.speak(pickQuote(m));
+        });
+      });
+
+      document.getElementById('sim-reset-full').addEventListener('click', () => {
+        switchTab('home');
+        AppState.dailyCap = 200000;
+        AppState.vaultBalance = 1500000;
+        AppState.forcedMood = null;
+        AppState.transactions = [];
+        syncAllUI({ customQuote: 'Mới tinh 200.000 VND luôn! Hôm nay tiêu thật khéo nha anh! 💖' });
+        showToast('Đã reset hạn mức về 200.000 VND');
+      });
+
+      document.getElementById('sim-reset-demo').addEventListener('click', () => {
+        switchTab('home');
+        loadDemoTransactions();
+        syncAllUI({ customQuote: 'Hôm nay xài khéo quá nha anh! 💖' });
+        showToast('Đã khôi phục dữ liệu mẫu nhiều màu');
+      });
+    });
+  </script>
+  <!-- ============================================================
+       EMBED SHIM: hide test panel + phone bezel, fit 100vw/100dvh
+       ============================================================ -->
+  <style id="vm-embed-shim">
+    /* 1. Test simulator panel (Bảng Test Nhanh) */
+    #sim-panel { display: none !important; }
+
+    /* 2. Phone bezel / outer chrome -> transparent full-bleed surface */
+    #phone-frame {
+      background: transparent !important;
+      box-shadow: none !important;
+      width: 100vw !important;
+      height: 100dvh !important;
+      max-height: none !important;
+      max-width: none !important;
+      min-height: 0 !important;
+      border-radius: 0 !important;
+      border: 0 !important;
+    }
+
+    /* 3. Fake iOS status bar + dynamic island.
+          NOTE: #phone-frame > div:first-of-type is #bg-layer-happy in this file,
+          so we target the real status-bar wrapper (un-id'd z-30 div) instead. */
+    #phone-frame > div.z-30:not([id]),
+    .vm-status-bar,
+    #status-time,
+    .w-\[96px\] { display: none !important; }
+
+    /* 4. Hidden scrollbars */
+    * { scrollbar-width: none; -ms-overflow-style: none; }
+    *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+    /* 5. Page itself */
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+      background: transparent !important;
+      gap: 0 !important;
+    }
+
+    /* --- Rebranding: Momon (append-only; original markup untouched) --- */
+    #vm-brand-subtitle {
+      position: absolute;
+      left: 18px;
+      top: 11px;
+      z-index: 40;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .02em;
+      text-shadow: 0 1px 3px rgba(0,0,0,.30);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .vm-line-icon {
+      width: 1em; height: 1em;
+      display: inline-block;
+      vertical-align: -0.14em;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+    </style>
+  <!-- ============================================================
+       VM_RESPONSIVE_MOBILE — append-only responsive overrides.
+       Mobile viewport clamp + arc-menu width. No SVG/GSAP markup changed.
+       ============================================================ -->
+  <style id="vm-responsive-mobile">
+    @media (max-width:380px){
+      #header-remaining, #speech-text, #speech-bubble p{
+        font-size:clamp(12px,3.4vw,15px) !important;
+      }
+      #character-stage{padding-top:2px !important;padding-bottom:0 !important;gap:2px !important}
+      #arc-menu-wrapper{width:min(92vw,350px) !important}
+    }
+  </style>
+
+  <!-- ============================================================
+       BRIDGE: postMessage out (VM_NAVIGATE) / state in (VM_SYNC_STATE)
+       ============================================================ -->
+  <script>
+  (function () {
+    'use strict';
+
+    var ARC_MAP = {
+      topup:    'nap-tien',
+      withdraw: 'rut-tien',
+      transfer: 'chuyen-tien',
+      savings:  'gui-tiet-kiem',
+      data:     'nap-data',
+      break:    'pha-ket',
+      ask:      'xin-tien'
+    };
+
+    var TAB_MAP = {
+      home:    'home',
+      stats:   'chi-tieu',
+      qr:      'quet-qr',
+      history: 'lich-su',
+      profile: 'toi'
+    };
+
+    var VALID_CHARACTERS = [
+      'ban_gai', 'vo', 'me', 'chong', 'ban_trai',
+      'thu_ky', 'con_vit', 'ba', 'co_van', 'meo_than_tai'
+    ];
+
+    function navigate(target) {
+      if (!target) return;
+      try { window.parent.postMessage({ type: 'VM_NAVIGATE', target: target }, '*'); }
+      catch (e) { /* noop */ }
+    }
+
+    function post(type, payload) {
+      try { window.parent.postMessage(Object.assign({ type: type }, payload || {}), '*'); }
+      catch (e) { /* noop */ }
+    }
+
+    /* ============================================================
+       A. Rebrand every visible "VaultMate"/"MoMo VaultMate" -> "Momon"
+       ============================================================ */
+    function rebrandTextNodes(root) {
+      var walker = document.createTreeWalker(
+        root, NodeFilter.SHOW_TEXT,
+        { acceptNode: function (n) {
+            if (!n.nodeValue || !/vaultmate/i.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
+            var p = n.parentNode;
+            if (p && (p.nodeName === 'SCRIPT' || p.nodeName === 'STYLE')) return NodeFilter.FILTER_REJECT;
+            return NodeFilter.FILTER_ACCEPT;
+          } },
+        false
+      );
+      var nodes = [], n;
+      while ((n = walker.nextNode())) nodes.push(n);
+      nodes.forEach(function (node) {
+        node.nodeValue = node.nodeValue
+          .replace(/MoMo\s+VaultMate/gi, 'Momon')
+          .replace(/VaultMate/gi, 'Momon');
+      });
+    }
+
+    function applyBranding() {
+      try { document.title = 'Momon — Trợ lý giữ két thông minh'; } catch (e) {}
+      try {
+        var svgEl = document.getElementById('vault-character-svg');
+        if (svgEl) svgEl.setAttribute('aria-label', 'Momon — Trợ lý giữ két thông minh');
+      } catch (e) {}
+      try { rebrandTextNodes(document.body); } catch (e) {}
+      try {
+        var ribbon = document.getElementById('top-brand-ribbon');
+        if (ribbon && !document.getElementById('vm-brand-subtitle')) {
+          var sub = document.createElement('div');
+          sub.id = 'vm-brand-subtitle';
+          sub.textContent = 'Trợ lý giữ két thông minh';
+          ribbon.appendChild(sub);
+        }
+      } catch (e) {}
+    }
+
+    /* ============================================================
+       B. Emoji -> inline line SVG icons (stroke=currentColor, w=2)
+          Text nodes only: no SVG/GSAP structure is modified.
+       ============================================================ */
+    var ICON_PATHS = {
+      money:  '<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.8 1.8 0 0 1 0 3.6h-3a1.8 1.8 0 0 0 0 3.6h4"/>',
+      food:   '<path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18"/><path d="M17 3c-2 2-2.5 5-2.5 8h5c0-3-.5-6-2.5-8ZM17 11v10"/>',
+      drinks: '<path d="M5 5h14l-1.5 4.5v9A2.5 2.5 0 0 1 15 21H9a2.5 2.5 0 0 1-2.5-2.5v-9L5 5Z"/><path d="M4 5h16M10 11v6M14 11v6"/>',
+      bike:   '<circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M5.5 17.5 10 8h4l4.5 9.5M9 8h6M13 8l-2 5h6"/>',
+      bag:    '<rect x="4" y="7" width="16" height="14" rx="2"/><path d="M9 7V5a3 3 0 0 1 6 0v2M4 12h16"/>',
+      lock:   '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/>',
+      bulb:   '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5.9 1.2.9 2.1h5.2c0-.9.3-1.6.9-2.1A6 6 0 0 0 12 3Z"/>',
+      bolt:   '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>',
+      chat:   '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10Z"/>',
+      plus:   '<path d="M12 5v14M5 12h14"/>',
+      pig:    '<path d="M4 12c0-3.3 3.1-6 7-6s7 2.7 7 6c0 2.3-1.4 4.3-3.5 5.3V20h-2v-1.5h-3V20h-2v-2.7C5.4 16.3 4 14.3 4 12Z"/>',
+      atm:    '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h6M15 16h2"/>',
+      wifi:   '<path d="M5 12.5a11 11 0 0 1 14 0M8.5 16a6 6 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/>',
+      hand:   '<path d="M9 11V5a1.5 1.5 0 0 1 3 0v5M12 10V4a1.5 1.5 0 0 1 3 0v6M15 10V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6 7h-1c-2 0-3.2-1-4.4-2.6L4 13.5a1.6 1.6 0 0 1 2.5-2L9 14"/>',
+      heart:  '<path d="M12 20s-7-4.4-9-9a4.6 4.6 0 0 1 9-2 4.6 4.6 0 0 1 9 2c-2 4.6-9 9-9 9Z"/>',
+      spark:  '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3ZM19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8L19 17Z"/>',
+      cash:   '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
+      smile:  '<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',
+      worry:  '<circle cx="12" cy="12" r="9"/><path d="M8 15s1.5-2 4-2 4 2 4 2M9 9h.01M15 9h.01"/>',
+      angry:  '<circle cx="12" cy="12" r="9"/><path d="M7 10l3 1M17 10l-3 1M8 16h8"/>',
+      sad:    '<circle cx="12" cy="12" r="9"/><path d="M8 16s1.5-2 4-2 4 2 4 2M9 9h.01M15 9h.01"/>'
+    };
+
+    var EMOJI_MAP = {
+      '\u{1F4B0}': 'money',  '\u{1F35C}': 'food',   '\u{1F9CB}': 'drinks',
+      '\u{1F6F5}': 'bike',   '\u{1F6CD}\u{FE0F}': 'bag', '\u{1F512}': 'lock',
+      '\u{1F4A1}': 'bulb',   '\u26A1': 'bolt',     '\u{1F4AC}': 'chat',
+      '\u2795': 'plus',      '\u{1F416}': 'pig',    '\u{1F3E8}': 'atm',
+      '\u{1F4F6}': 'wifi',   '\u{1F446}': 'hand',   '\u{1F49B}': 'heart',
+      '\u2728': 'spark',     '\u{1F4B8}': 'cash',   '\u{1F60A}': 'smile',
+      '\u{1F605}': 'worry',  '\u{1F620}': 'angry',  '\u{1F62D}': 'sad',
+      '\u{1F49C}': 'heart',  '\u{1F525}': 'bolt',   '\u{1F4DD}': 'chat',
+      '\u{1F45F}': 'bag',    '\u{1F48E}': 'spark',  '\u{1F64F}': 'hand'
+    };
+    var EMOJI_KEYS = Object.keys(EMOJI_MAP);
+
+    function iconSvg(name) {
+      return '<svg class="vm-line-icon" viewBox="0 0 24 24" aria-hidden="true">' +
+             (ICON_PATHS[name] || ICON_PATHS.spark) + '</svg>';
+    }
+
+    function hasEmoji(str) {
+      for (var i = 0; i < EMOJI_KEYS.length; i++) {
+        if (str.indexOf(EMOJI_KEYS[i]) !== -1) return true;
+      }
+      return false;
+    }
+
+    function stripEmoji(str) {
+      var out = str;
+      EMOJI_KEYS.forEach(function (k) { out = out.split(k).join(''); });
+      return out.replace(/\s{2,}/g, ' ').replace(/^\s+|\s+$/g, '');
+    }
+
+    var emojiGuard = false;
+
+    function replaceEmojiNodes(root) {
+      if (emojiGuard || !root) return;
+      emojiGuard = true;
+      try {
+        var walker = document.createTreeWalker(
+          root, NodeFilter.SHOW_TEXT,
+          { acceptNode: function (n) {
+              if (!n.nodeValue || !hasEmoji(n.nodeValue)) return NodeFilter.FILTER_REJECT;
+              var p = n.parentNode;
+              if (!p) return NodeFilter.FILTER_REJECT;
+              if (p.nodeName === 'SCRIPT' || p.nodeName === 'STYLE') return NodeFilter.FILTER_REJECT;
+              if (p.closest && p.closest('.vm-line-icon')) return NodeFilter.FILTER_REJECT;
+              if (p.id === 'vm-brand-subtitle') return NodeFilter.FILTER_REJECT;
+              return NodeFilter.FILTER_ACCEPT;
+            } },
+          false
+        );
+        var nodes = [], n;
+        while ((n = walker.nextNode())) nodes.push(n);
+
+        nodes.forEach(function (node) {
+          var raw = node.nodeValue;
+          var lead = raw.replace(/^\s+/, '');
+          var first = Array.from(lead)[0];
+          var key = EMOJI_MAP[first] || 'spark';
+          var cleaned = stripEmoji(raw);
+          var span = document.createElement('span');
+          span.className = 'inline-flex items-center gap-1';
+          var holder = document.createElement('span');
+          holder.innerHTML = iconSvg(key);
+          if (holder.firstChild) span.appendChild(holder.firstChild);
+          if (cleaned) {
+            var txt = document.createElement('span');
+            txt.textContent = cleaned;
+            span.appendChild(txt);
+          }
+          try { node.parentNode.replaceChild(span, node); } catch (e) {}
+        });
+      } catch (e) { /* noop */ }
+      emojiGuard = false;
+    }
+
+    /* ============================================================
+       C. Inject "Phá két" (break) immediately BEFORE the 'ask' item
+       ============================================================ */
+    function injectBreakItem() {
+      try {
+        if (typeof ARC_MENU_ITEMS === 'undefined' || !Array.isArray(ARC_MENU_ITEMS)) return;
+        var exists = ARC_MENU_ITEMS.some(function (i) { return i && i.id === 'break'; });
+        if (exists) return;
+        var breakItem = {
+          id: 'break',
+          label: 'Phá két',
+          icon: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="10.5" width="17" height="10.5" rx="2.5"/><path d="M16.5 10.5V7a4.5 4.5 0 0 0-8.6-1.8"/><circle cx="12" cy="15.8" r="1.4" fill="currentColor"/></svg>',
+          bg: 'from-red-500 to-red-800'
+        };
+        var askIdx = -1;
+        for (var i = 0; i < ARC_MENU_ITEMS.length; i++) {
+          if (ARC_MENU_ITEMS[i] && ARC_MENU_ITEMS[i].id === 'ask') { askIdx = i; break; }
+        }
+        if (askIdx === -1) ARC_MENU_ITEMS.push(breakItem);
+        else ARC_MENU_ITEMS.splice(askIdx, 0, breakItem);
+      } catch (e) { /* noop */ }
+    }
+
+    /* ============================================================
+       D. Override arc selection -> VM_NAVIGATE (keeps arcMenu.toggle)
+       ============================================================ */
+    function installArcOverride() {
+      try {
+        if (typeof arcMenu === 'undefined' || !arcMenu) return false;
+        if (arcMenu.__vmBridged) return true;
+        arcMenu.onSelectAction = function (item) {
+          try { arcMenu.toggle(false); } catch (e) {}
+          navigate(ARC_MAP[item && item.id] || null);
+        };
+        arcMenu.__vmBridged = true;
+        return true;
+      } catch (e) { return false; }
+    }
+
+    /* ============================================================
+       E. Bottom nav 5 tabs -> VM_NAVIGATE (capture phase wins)
+       ============================================================ */
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      var btn = t && t.closest ? t.closest('.nav-tab') : null;
+      if (!btn) return;
+      var tab = btn.dataset ? btn.dataset.tab : null;
+      var target = TAB_MAP[tab];
+      if (!target) return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      navigate(target);
+    }, true);
+
+    /* ============================================================
+       F. Character swap through window.VaultMateCharacters.renderSVG
+       ============================================================ */
+    var currentCharacterId = null;
+
+    function hasRegistry() {
+      return !!(window.VaultMateCharacters && typeof window.VaultMateCharacters.renderSVG === 'function');
+    }
+
+    function swapCharacter(id) {
+      if (VALID_CHARACTERS.indexOf(id) === -1) return false;
+      if (currentCharacterId === id) return true;
+      if (!hasRegistry()) return false;
+
+      var oldSvg = document.getElementById('vault-character-svg');
+      if (!oldSvg) return false;
+
+      try {
+        var markup = window.VaultMateCharacters.renderSVG(id, { instanceKey: 'home', mood: 'happy' });
+        if (!markup || typeof markup !== 'string') return false;
+
+        oldSvg.outerHTML = markup;
+        var newSvg = document.querySelector('#character-hit-area svg') || document.querySelector('svg.vm-character, svg[id^="vm-"]');
+        if (!newSvg) return false;
+        newSvg.id = 'vault-character-svg';
+        newSvg.setAttribute('aria-label', 'Momon — Trợ lý giữ két thông minh');
+
+        if (typeof CharacterRig === 'function') {
+          try {
+            if (typeof charRig !== 'undefined' && charRig && typeof charRig.destroy === 'function') charRig.destroy();
+          } catch (e) {}
+          charRig = new CharacterRig();
+          try { if (typeof computeAutoMood === 'function') charRig.setMood(computeAutoMood()); } catch (e) {}
+        }
+
+        currentCharacterId = id;
+        post('VM_CHARACTER_CHANGED', { characterId: id });
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    /* ============================================================
+       G. VM_SYNC_STATE -> local AppState / mood / character
+       ============================================================ */
+    function moodFromRatio(r) {
+      if (r >= 1)   return 'sad';
+      if (r > 0.8)  return 'angry';
+      if (r > 0.5)  return 'careful';
+      return 'happy';
+    }
+
+    function applySync(s) {
+      var cap = Number(s.daily_cap);
+      var spentRaw = s.spent_today;
+      var spent = (spentRaw === null || spentRaw === undefined || spentRaw === '') ? null : Number(spentRaw);
+
+      try {
+        if (typeof AppState !== 'undefined' && AppState) {
+          if (isFinite(cap) && cap >= 0) AppState.dailyCap = cap;
+          AppState.hideBalance = false;
+          AppState.forcedMood = null;
+          if (spent !== null && isFinite(spent)) {
+            AppState.transactions = [{ type: 'spend', cat: 'food', amount: spent, note: '' }];
+          }
+        }
+      } catch (e) {}
+
+      try { if (typeof renderBudgetBar === 'function') renderBudgetBar(); } catch (e) {}
+      try { if (typeof renderSubScreens === 'function') renderSubScreens(); } catch (e) {}
+
+      try {
+        var ratio = 0;
+        if (isFinite(cap) && cap > 0) {
+          ratio = (spent !== null && isFinite(spent))
+            ? spent / cap
+            : (typeof getTotalSpent === 'function' ? getTotalSpent() / cap : 0);
+        }
+        var mood = moodFromRatio(ratio);
+        if (typeof applyMoodBackground === 'function') applyMoodBackground(mood);
+        if (typeof charRig !== 'undefined' && charRig && typeof charRig.setMood === 'function') charRig.setMood(mood);
+      } catch (e) {}
+
+      try {
+        if (s.mood && typeof applyMoodBackground === 'function') {
+          applyMoodBackground(s.mood);
+          if (typeof charRig !== 'undefined' && charRig && charRig.setMood) charRig.setMood(s.mood);
+        }
+      } catch (e) {}
+
+      if (s.characterId) {
+        var swapped = false;
+        try { swapped = swapCharacter(s.characterId); } catch (e) {}
+        if (!swapped) {
+          /* Picker script absent (or id invalid): just remember the id and
+             tell the parent so it can retry once the picker is loaded. */
+          currentCharacterId = VALID_CHARACTERS.indexOf(s.characterId) !== -1 ? s.characterId : null;
+          if (s.characterId !== currentCharacterId) {
+            post('VM_HOME_READY', { characterId: s.characterId, reason: 'unknown-character-id' });
+          } else if (!hasRegistry()) {
+            post('VM_HOME_READY', { characterId: s.characterId, reason: 'picker-unavailable' });
+          }
+        }
+      }
+
+      try { if (typeof window.__vmSync === 'function') window.__vmSync(s); } catch (e) {}
+    }
+
+    window.addEventListener('message', function (e) {
+      var d = e && e.data;
+      if (!d || d.type !== 'VM_SYNC_STATE') return;
+      var s = d.state;
+      if (!s) return;
+      try { applySync(s); } catch (err) { /* noop */ }
+    });
+
+    /* ============================================================
+       H. Boot
+       ============================================================ */
+    function boot() {
+      injectBreakItem();
+      installArcOverride();
+
+      var tries = 0;
+      var timer = setInterval(function () {
+        tries++;
+        injectBreakItem();
+        if (installArcOverride() || tries > 50) clearInterval(timer);
+      }, 100);
+
+      /* Late pass: pick up markup rendered by DOMContentLoaded handlers */
+      setTimeout(function () {
+        applyBranding();
+        try { replaceEmojiNodes(document.body); } catch (e) {}
+      }, 260);
+
+      post('VM_HOME_READY', {
+        characterId: currentCharacterId,
+        hasRegistry: hasRegistry()
+      });
+    }
+
+    /* Keep future insertions clean (sheets, history rows, toasts) */
+    try {
+      var mo = new MutationObserver(function (records) {
+        for (var i = 0; i < records.length; i++) {
+          var r = records[i];
+          if (r.type !== 'childList') continue;
+          for (var j = 0; j < r.addedNodes.length; j++) {
+            var nd = r.addedNodes[j];
+            if (nd.nodeType === 1 && nd.id !== 'vm-brand-subtitle') {
+              try { replaceEmojiNodes(nd); } catch (e) {}
+            }
+          }
+        }
+      });
+      mo.observe(document.documentElement, { childList: true, subtree: true });
+    } catch (e) {}
+
+    applyBranding();
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () {
+        applyBranding();
+        try { replaceEmojiNodes(document.body); } catch (e) {}
+        boot();
+      });
+    } else {
+      try { replaceEmojiNodes(document.body); } catch (e) {}
+      boot();
+    }
+  })();
+  </script>
+
+</body>
+</html>

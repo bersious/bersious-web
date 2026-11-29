@@ -775,3 +775,191 @@ button .ic,.sb-pill .ic{pointer-events:none}
   content:"Chưa có tin nhắn — nhắn cho người giữ két đi anh!";display:block;margin:auto;
   font-size:12.5px;color:var(--ink3);text-align:center;padding:30px 20px;
 }
+
+/* ============================================================
+   OB_GLASS_V2 — #s-onboard glassmorphism + live allocation bar
+   Chỉ scope #s-onboard. Không đụng màn khác.
+   ============================================================ */
+#s-onboard{background:
+  radial-gradient(680px 460px at 18% -8%, #FFE7F3 0%, rgba(255,231,243,0) 58%),
+  radial-gradient(620px 520px at 108% 8%, #EFE4F7 0%, rgba(239,228,247,0) 55%),
+  linear-gradient(165deg,#FFF6FA 0%,#F8F1F6 60%,#F4EEF5 100%)}
+#s-onboard .ob-head{
+  flex:0 0 auto;display:flex;align-items:center;gap:12px;text-align:left;
+  padding:calc(18px + env(safe-area-inset-top)) 20px 12px;
+}
+#s-onboard .ob-logo{
+  width:52px;height:52px;flex:0 0 52px;margin:0;border-radius:15px;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 10px 24px rgba(165,0,100,.28), inset 0 1px 0 rgba(255,255,255,.35);
+}
+#s-onboard .ob-logo svg{display:block;width:52px;height:52px;border-radius:15px}
+#s-onboard .ob-title{min-width:0;flex:1 1 auto}
+#s-onboard .ob-title-row{display:flex;align-items:center;gap:8px}
+#s-onboard .ob-head h1{font-size:22px;line-height:1.1;letter-spacing:-.6px;font-weight:800;color:var(--ink)}
+#s-onboard .ob-shield{color:var(--accent2);flex:0 0 auto;filter:drop-shadow(0 2px 4px rgba(216,45,139,.25))}
+#s-onboard .ob-head p{margin:3px 0 0;color:var(--ink2);font-size:12px;font-weight:500;line-height:1.3}
+
+#s-onboard > .scroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 16px 20px}
+
+/* Glass card */
+#s-onboard .ob-card{
+  background:rgba(255,255,255,.92);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  border:1px solid rgba(255,255,255,.9);
+  border-radius:24px;
+  box-shadow:0 18px 40px -12px rgba(165,0,100,.18);
+  padding:18px 16px 20px;
+}
+#s-onboard .ob-fields{display:flex;flex-direction:column;gap:12px}
+
+/* Floating-label field */
+#s-onboard .ob-float{position:relative;flex:1 1 auto;min-width:0}
+#s-onboard .ob-float input{
+  display:block;width:100%;height:52px;padding:18px 40px 6px 14px;
+  font-size:15px;font-weight:600;color:var(--ink);
+  border-radius:14px;border:1.5px solid #EDE7EE;background:rgba(255,255,255,.7);
+  outline:none;transition:border-color .18s var(--ease),box-shadow .18s var(--ease),background .18s var(--ease);
+  font-variant-numeric:tabular-nums;
+}
+#s-onboard .ob-float input::-webkit-outer-spin-button,
+#s-onboard .ob-float input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+#s-onboard .ob-float input[type=number]{-moz-appearance:textfield;appearance:textfield}
+#s-onboard .ob-float label{
+  position:absolute;left:15px;top:16px;font-size:13px;font-weight:600;color:var(--ink3);
+  pointer-events:none;transform-origin:left top;
+  transition:transform .18s var(--ease),color .18s var(--ease),font-size .18s var(--ease);
+}
+/* floated state: always floated when has value / focus */
+#s-onboard .ob-float input:not(:placeholder-shown) + label,
+#s-onboard .ob-float input:focus + label{
+  transform:translateY(-10px) scale(.78);color:var(--accent2);
+}
+#s-onboard .ob-float input:focus{
+  border-color:transparent;background:#fff;
+  box-shadow:0 0 0 1.5px var(--accent2), 0 0 0 3px rgba(216,45,139,.12);
+}
+#s-onboard .ob-fld-ico{
+  position:absolute;right:13px;top:50%;transform:translateY(-50%);
+  width:20px;height:20px;color:var(--ink3);pointer-events:none;transition:color .18s var(--ease);
+}
+#s-onboard .ob-float:focus-within .ob-fld-ico{color:var(--accent2)}
+#s-onboard .ob-unit{
+  position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  font-size:11px;font-weight:800;color:var(--ink3);letter-spacing:.3px;pointer-events:none;
+}
+#s-onboard .ob-money .ob-float input{padding-right:54px}
+
+/* Quota block */
+#s-onboard .ob-quota{margin-top:16px;display:flex;flex-direction:column;gap:14px}
+#s-onboard .ob-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+#s-onboard .ob-chips button{
+  flex:0 0 auto;padding:6px 12px;font-size:12px;font-weight:700;color:var(--accent);
+  background:#FDF0F6;border:1px solid #F8DCE9;border-radius:999px;
+  transition:transform .14s var(--ease),background .16s var(--ease),box-shadow .16s var(--ease);
+}
+#s-onboard .ob-chips button:hover{background:#FCE3F0}
+#s-onboard .ob-chips button.on{
+  background:var(--grad);color:#fff;border-color:transparent;
+  box-shadow:0 4px 12px rgba(165,0,100,.25);
+}
+
+/* Live allocation */
+#s-onboard .ob-alloc{margin-top:18px}
+#s-onboard .ob-alloc-labels{display:flex;flex-direction:column;gap:3px;margin-bottom:9px}
+#s-onboard .ob-al-lbl{font-size:12px;font-weight:600;display:flex;justify-content:space-between;align-items:baseline}
+#s-onboard .ob-al-lbl b{font-variant-numeric:tabular-nums;font-weight:800}
+#s-onboard .ob-al-pink{color:var(--accent2)}
+#s-onboard .ob-al-violet{color:#7C3AED}
+#s-onboard .ob-alloc-bar{
+  position:relative;height:14px;border-radius:999px;overflow:hidden;
+  background:#F1ECF2;display:flex;box-shadow:inset 0 1px 2px rgba(15,23,42,.06);
+}
+#s-onboard .ob-seg{height:100%;transition:width .5s var(--ease)}
+#s-onboard .ob-seg-pink{background:linear-gradient(90deg,#D82D8B 0%,#F0559E 100%)}
+#s-onboard .ob-seg-violet{background:linear-gradient(90deg,#8B5CF6 0%,#6D28D9 100%)}
+#s-onboard .ob-alloc-note{margin:9px 0 0;font-size:11px;line-height:1.4;color:var(--ink3);font-weight:500}
+
+/* CTA footer */
+#s-onboard .cta-footer{flex-shrink:0}
+#s-onboard .ob-cta{
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  margin:0;min-height:52px;font-size:15.5px;font-weight:800;letter-spacing:-.2px;
+}
+#s-onboard .ob-cta svg{flex:0 0 auto;transition:transform .18s var(--ease)}
+#s-onboard .ob-cta:active svg{transform:translateX(3px)}
+
+@media (max-width:540px){
+  #s-onboard .ob-head{padding-top:calc(14px + env(safe-area-inset-top))}
+  #s-onboard > .scroll{padding-bottom:16px}
+}
+
+
+/* ============================================================
+   RESPONSIVE_4_VIEWPORT — appended overrides only.
+   Mobile 360/375/390 + desktop 1280 phone frame. No SVG/GSAP changes.
+   ============================================================ */
+/* 1. iframe frame: no scrollbars, no scrolling of the host document. */
+iframe, iframe#login-frame, iframe#home-frame, iframe#picker-frame{
+  scrollbar-width:none;-ms-overflow-style:none;overflow:hidden;display:block;
+}
+iframe::-webkit-scrollbar{display:none;width:0;height:0}
+
+/* 2. Tactile feedback — touch devices only; spring bottom sheets. */
+@media (hover:none){
+  button,.btn,.gi,.pill,.chip,.tab{transition:transform .12s}
+  button:active,.btn:active{transform:scale(.96)}
+}
+#sheet,.msgr-pop .msgr-pop{transition-timing-function:cubic-bezier(.34,1.35,.64,1)}
+
+/* 3. Small phones (360x740, 375x667): tighten type + vertical rhythm. */
+@media (max-width:380px){
+  .t-remain, .t-remain b, #header-remaining, .speech-bubble p, .rc-amt{
+    font-size:clamp(12px,3.4vw,15px)}
+  #s-onboard > .scroll{padding-top:2px;padding-bottom:12px}
+  #s-onboard .ob-card{padding:12px 12px 14px}
+  #s-onboard .ob-fields{gap:8px}
+  #s-onboard .ob-float input{height:48px}
+  #s-onboard .ob-quota{margin-top:10px;gap:9px}
+  #s-onboard .ob-alloc{margin-top:12px}
+  .today-card, .card.today{padding-top:8px;padding-bottom:8px}
+  .character-stage{padding-top:2px;padding-bottom:0;gap:2px}
+  .arc-menu{width:min(92vw,350px)}
+}
+
+/* 4. Real mobile: full-bleed 100dvh, fake chrome hidden, safe-area CTAs. */
+@media (max-width:540px){
+  html,body,.stage,.phone,.screen{height:100dvh;overflow-x:hidden}
+  html,body,.stage,.phone,.screen{height:-webkit-fill-available}
+  .phone{max-height:none}
+  .island,.statusbar{display:none !important}
+  .screen{inset:0 0 0 0}
+  /* home-origin.css pins #s-home at inset:52px for the fake status bar; on a
+     real phone that bar is hidden, so the 52px band would be dead space. */
+  #s-home{inset:0 0 0 0 !important}
+  .tabbar,.cta-footer,.sticky-cta,.bottom2,.composer{
+    padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+}
+
+/* 5. Desktop: softly lit stage around a realistic 412px device. */
+@media (min-width:541px){
+  body{background:
+    radial-gradient(900px 620px at 50% -12%,#FDF2F8 0%,rgba(253,242,248,0) 60%),
+    radial-gradient(700px 520px at 100% 100%,#FDF2F8 0%,rgba(253,242,248,0) 55%),
+    linear-gradient(160deg,#FFF6FA 0%,#FDF2F8 100%)}
+  .phone{
+    width:min(412px,92vw);height:min(860px,94dvh);border-radius:44px;
+    box-shadow:0 32px 80px -18px rgba(45,10,68,.28),0 0 0 10px #18181b,0 0 0 12px #3f3f46}
+  iframe#login-frame,iframe#home-frame,iframe#picker-frame{
+    width:100%;height:100%;border:0;scrollbar-width:none;overflow:hidden}
+  /* #s-home carries inset:52px for the fake status bar; cancel it here so
+     the iframe rect equals the phone client rect on desktop as well. */
+  #s-home{inset:0 0 0 0 !important}
+}
+
+/* ---- Momon: text-free fallback marks + icon sizing ---- */
+.bkimg.lg-fb,.bklogo.lg-fb{position:relative}
+.brk-fast{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.brk-fast .ic{width:13px;height:13px}
+#pop-title{display:inline-flex;align-items:center;gap:6px}
+#pop-title .ic{width:14px;height:14px;color:currentColor}

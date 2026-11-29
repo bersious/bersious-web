@@ -1,5 +1,5 @@
 /*!
- * MoMo VaultMate — High-Craft UI/UX & Motion FX Engine (vaultmate-fx.js)
+ * Momon — High-Craft UI/UX & Motion FX Engine (vaultmate-fx.js)
  * Plug-and-play module: Zero HTML edits required, zero conflict with app.js
  */
 (function () {
@@ -499,17 +499,34 @@
   }
 
   function animateMoneyEl(el) {
-    if (moneyAnimating.has(el)) return;
+    // Ignore the mutations this engine itself produced while counting up.
+    if (el.__vmfxText === el.textContent) return;
+
     const parsed = parseMoney(el.textContent.trim());
     if (!parsed) return;
 
+    // A real app render is authoritative. Cancel any tween still painting this
+    // node first, then paint the fresh value synchronously — otherwise the
+    // stale tween's last frame silently overwrites it (e.g. "100.000 VND" left
+    // on a 1.500.000 VND vault when two renders land inside the 520ms window).
+    if (moneyAnimating.has(el)) {
+      el.__vmfxToken = (el.__vmfxToken || 0) + 1;
+      moneyAnimating.delete(el);
+    }
+
     const prev = moneyLastVal.get(el);
     moneyLastVal.set(el, parsed.num);
+    const paint = `${formatNumber(parsed.num)}${parsed.space}${parsed.unit}`;
+    el.__vmfxText = paint;
+    el.textContent = paint;
+
     if (prev === undefined || prev === parsed.num || REDUCED_MOTION) return;
 
     const delta = parsed.num - prev;
     spawnDeltaPill(el, delta, parsed.unit || 'VND');
 
+    const token = (el.__vmfxToken || 0) + 1;
+    el.__vmfxToken = token;
     moneyAnimating.add(el);
     const start = performance.now();
     const duration = 520;
@@ -517,14 +534,19 @@
     const to = parsed.num;
 
     function step(now) {
+      // A newer value (app render or a later tween) owns this node now.
+      if (el.__vmfxToken !== token) return;
       const t = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - t, 3);
       const cur = from + (to - from) * eased;
-      el.textContent = `${formatNumber(cur)}${parsed.space}${parsed.unit}`;
+      const txt = `${formatNumber(cur)}${parsed.space}${parsed.unit}`;
+      el.__vmfxText = txt;
+      el.textContent = txt;
       if (t < 1) {
         requestAnimationFrame(step);
       } else {
-        el.textContent = `${formatNumber(to)}${parsed.space}${parsed.unit}`;
+        el.__vmfxText = paint;
+        el.textContent = paint;
         moneyAnimating.delete(el);
       }
     }
@@ -537,6 +559,8 @@
       if (!el) return;
       const init = parseMoney(el.textContent.trim());
       if (init) moneyLastVal.set(el, init.num);
+      el.__vmfxToken = 0;
+      el.__vmfxText = el.textContent;
 
       const obs = new MutationObserver(() => animateMoneyEl(el));
       obs.observe(el, { childList: true, characterData: true, subtree: true });

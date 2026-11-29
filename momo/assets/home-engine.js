@@ -9,18 +9,19 @@
   const fmtVND = (n) => (Number(n) || 0).toLocaleString("vi-VN") + " VND";
 
   // danh mục app thật -> stripe màu + icon
+  // UI marks are inline Lucide sprite symbols, never keyboard emoji.
   const CAT_META = {
-    food: { name: "Ăn uống", stripe: "stripe-food", color: "#F43F5E", emoji: "🍜" },
-    drinks: { name: "Đồ uống", stripe: "stripe-drinks", color: "#8B5CF6", emoji: "🧋" },
-    move: { name: "Di chuyển", stripe: "stripe-transport", color: "#3B82F6", emoji: "🛵" },
-    grocery: { name: "Chợ/Siêu thị", stripe: "stripe-drinks", color: "#0EA5E9", emoji: "🛒" },
-    shopping: { name: "Mua sắm", stripe: "stripe-shopping", color: "#F97316", emoji: "🛍️" },
-    fun: { name: "Giải trí", stripe: "stripe-shopping", color: "#F59E0B", emoji: "🎬" },
-    remaining: { name: "Còn lại", stripe: "stripe-yellow", color: "#FACC15", emoji: "💰" },
-    other: { name: "Khác", stripe: "stripe-transport", color: "#64748B", emoji: "💸" },
+    food: { name: "Ăn uống", stripe: "stripe-food", color: "#F43F5E", icon: "utensils" },
+    drinks: { name: "Đồ uống", stripe: "stripe-drinks", color: "#8B5CF6", icon: "coffee" },
+    move: { name: "Di chuyển", stripe: "stripe-transport", color: "#3B82F6", icon: "car" },
+    grocery: { name: "Chợ/Siêu thị", stripe: "stripe-drinks", color: "#0EA5E9", icon: "shopping-cart" },
+    shopping: { name: "Mua sắm", stripe: "stripe-shopping", color: "#F97316", icon: "shopping-bag" },
+    fun: { name: "Giải trí", stripe: "stripe-shopping", color: "#F59E0B", icon: "film" },
+    remaining: { name: "Còn lại", stripe: "stripe-yellow", color: "#FACC15", icon: "wallet" },
+    other: { name: "Khác", stripe: "stripe-transport", color: "#64748B", icon: "banknote" },
   };
-  const metaOf = (id) => CAT_META[id] || { name: "Khác", stripe: "stripe-shopping", color: "#98A2B3", emoji: "💸" };
-
+  const metaOf = (id) => CAT_META[id] || { name: "Khác", stripe: "stripe-shopping", color: "#98A2B3", icon: "banknote" };
+  const segIcon = (icon) => `<svg class="ic" aria-hidden="true"><use href="#i-${icon}"/></svg>`;
   const AppState = {
     get dailyCap() { return (window.S && S.daily_cap) || 200000; },
     get hideBalance() { return !!window.balanceHidden; },
@@ -738,7 +739,7 @@ const MoodThemeConfig = {
       const pct = AppState.dailyCap > 0 ? Math.min(100, (amount / AppState.dailyCap) * 100).toFixed(1) : '0.0';
 
       document.getElementById('pop-dot').style.backgroundColor = meta.color;
-      document.getElementById('pop-title').textContent = `${meta.emoji} ${meta.name}`;
+      document.getElementById('pop-title').innerHTML = `${segIcon(meta.icon)}<span>${meta.name}</span>`;
       document.getElementById('pop-percent').textContent = `${pct}%`;
       document.getElementById('pop-amount').textContent = formatVND(amount);
       document.getElementById('pop-cap-note').textContent = `/ ${formatVND(AppState.dailyCap)}`;
@@ -803,7 +804,7 @@ const MoodThemeConfig = {
         if (seg.id === 'remaining' && widthPct >= 14) {
           btn.innerHTML = `<span class="text-[12px] font-black text-amber-950/85 drop-shadow-2xs">$</span>`;
         } else if (seg.id !== 'remaining' && widthPct >= 14) {
-          btn.innerHTML = `<span class="text-[11px] drop-shadow-2xs">${meta.emoji}</span>`;
+          btn.innerHTML = `<span class="text-[11px] drop-shadow-2xs">${segIcon(meta.icon)}</span>`;
         }
 
         btn.addEventListener('click', (e) => {

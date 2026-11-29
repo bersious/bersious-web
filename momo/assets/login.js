@@ -362,7 +362,7 @@
             { scale: 1.15, rotation: 12, duration: 0.45, stagger: 0.06, ease: 'back.out(2.4)' }
           );
 
-          this.setStatus('Xác thực thành công • Đang mở khóa két của bạn', 'success');
+          this.setStatus('Xác thực thành công — Đang mở khóa két của bạn', 'success');
         }
       }
 
@@ -812,7 +812,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const overlayBtn = document.querySelector("#vm-replay-btn");
   // nút "Quay lại" trong overlay gốc -> giờ dùng làm nút bước vào app
   if (overlayBtn) {
-    overlayBtn.textContent = "Bước vào VaultMate";
+    overlayBtn.textContent = "Bước vào Momon";
     overlayBtn.addEventListener("click", enterApp, { once: true });
   }
   const submit = document.querySelector("#vm-submit-btn");

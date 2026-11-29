@@ -1,4 +1,4 @@
-/* VaultMate 3.0 — super-app controller.
+/* Momon — super-app controller.
    AI-generated transparent PNG icons, spring-physics chat head with
    edge snap + inertia, clip-path morph-open Messenger, typing indicator.
    Keeps every id/data-* contract of the original build. */
@@ -8,6 +8,13 @@ const catIco = (id) => ico(CAT_ICO[id] || "banknote");
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
+// Cables exposed for non-code UI hooks (e.g. static tiles the legacy renderer
+// cannot see). app.js remains the single owner of every screen/sheet mutation.
+window.VaultMateApp = {
+  openMoneySheet: (kind) => openMoneySheet(kind),
+  toggleMode: () => toggleMode(),
+  renderIcons: () => renderIcons(),
+};
 const API = "";
 const IC = "/momo/assets/generated/icons/";
 const AV = "/momo/assets/generated/";
@@ -79,7 +86,7 @@ function mountKeeperRig() {
   svg.id = "vt-keeper";
   svg.setAttribute("viewBox", "0 0 320 320");
   svg.setAttribute("class", "keeper-img keeper-svg");
-  svg.setAttribute("aria-label", "Người giữ két VaultMate");
+  svg.setAttribute("aria-label", "Người giữ két Momon");
   keeper.replaceWith(svg);
   return svg;
 }
@@ -167,7 +174,11 @@ const daysLeftInMonth = () => {
 const P_AVATAR = { wife:"wife", mom:"mom", husband:"husband", girlfriend:"girlfriend",
   boyfriend:"boyfriend", secretary:"secretary", duck:"duck" };
 const PD = "/momo/assets/generated/personas/";
-const pAv = (id) => PD + (P_AVATAR[id] || "girlfriend") + "_128.png";
+const pAv = (id) => {
+  const vc = window.__vmCharacter;
+  if (vc && vc.avatarDataUrl && (vc.id === id || !P_AVATAR[id])) return vc.avatarDataUrl;
+  return PD + (P_AVATAR[id] || "girlfriend") + "_128.png";
+};
 const pFull = (id) => PD + (P_AVATAR[id] || "girlfriend") + ".png";
 
 const SVG_EYE = '<svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg>';
@@ -205,6 +216,7 @@ function show(id) {
   }
   el.classList.remove("hide");
   el.style.animation = "none"; void el.offsetWidth; el.style.animation = "";
+  if (id === "s-home") syncHomeFrame();
   // Single source of truth: chathead is visible on every screen, hidden only
   // while the messenger is open. Screen changes never override that state.
   setChatHeadVisible(!chatOpen);
@@ -448,16 +460,30 @@ $("#gr-go").onclick = () => {
 };
 
 /* ---------------- home ---------------- */
+function syncHomeFrame() {
+  const f = $("#home-frame");
+  if (f && f.contentWindow && S) f.contentWindow.postMessage({
+    type: "VM_SYNC_STATE",
+    state: {
+      daily_cap: S.daily_cap, spent_today: S.spent_today,
+      wallet_allowance: S.wallet_allowance, vault_locked: S.vault_locked,
+      total_balance: S.total_balance, persona: S.persona,
+      persona_name: S.persona_name, user_name: S.user && S.user.name,
+    }
+  }, "*");
+}
+
 function renderHome() {
   if (!S) return;
-  $("#h-name").textContent = S.user.name;
-  $("#v-pname").textContent = S.persona_name;
+  const hn = $("#h-name"); if (hn) hn.textContent = S.user.name;
+  const vp = $("#v-pname"); if (vp) vp.textContent = S.persona_name;
   renderBalance();
   renderHomeRecent();
   renderVault();
   renderCharacter();
-  HomeEngine.refresh();
-  if (window.HomeEngine) { try { HomeEngine.boot(); } catch (e) { console.error("[HomeEngine]", e); } }
+  // Home is now #home-frame (/momo/home-view.html); its own engine boots
+  // inside the iframe, so only the ledger state crosses the boundary.
+  syncHomeFrame();
 }
 
 /* ---------- New home: mood canvas + chip + speech + budget segments ---------- */
@@ -622,16 +648,17 @@ function renderIcons() {
 }
 
 function renderVault() {
-  $("#vt-name").textContent = `Két do ${S.persona_name} giữ`;
+  const vtn = $("#vt-name"); if (vtn) vtn.textContent = `Két do ${S.persona_name} giữ`;
   const vaultBalance = Number(S.vault_locked != null
     ? S.vault_locked
     : (Number(S.total_balance) || 0) - (Number(S.wallet_allowance) || 0));
-  $("#vt-left").textContent = fmt(vaultBalance);
+  const put = (sel, v) => { const el = $(sel); if (el) el.textContent = v; };
+  put("#vt-left", fmt(vaultBalance));
   const dl = Number(S.days_left) > 0 ? Number(S.days_left) : daysLeftInMonth();
-  $("#vt-days").textContent = `còn ${dl} ngày trong tháng`;
-  $("#vt-cap").textContent = fmt(S.daily_cap);
-  $("#vt-my").textContent = fmt(S.wallet_allowance);
-  $("#vt-spent").textContent = fmt(S.spent_month);
+  put("#vt-days", `còn ${dl} ngày trong tháng`);
+  put("#vt-cap", fmt(S.daily_cap));
+  put("#vt-my", fmt(S.wallet_allowance));
+  put("#vt-spent", fmt(S.spent_month));
   // Két cạn: cho khóa lại (MODE on:true là action có thật trong momo-vault.ts).
   let relock = $("#vt-relock");
   if (vaultBalance <= 0) {
@@ -830,7 +857,7 @@ $$("[data-tab]").forEach((b) => (b.onclick = () => {
   if (b.dataset.tab === "history") { show("s-history"); renderHistory(); setT2("tx"); }
 }));
 const tabQr = $("#tab-qr"); if (tabQr) tabQr.onclick = () => openQR("scan");
-$("#btn-bell").onclick = () => { openSub("s-notif"); renderNotifs(); };
+const bellBtn = $("#btn-bell"); if (bellBtn) bellBtn.onclick = () => { openSub("s-notif"); renderNotifs(); };
 // Nút "ngày trước" chỉ tồn tại ở bản history cũ; bản home redesign không có nút này.
 const prevDayBtn = $("#btn-prev-day");
 if (prevDayBtn) prevDayBtn.onclick = () => showTeaser("Chế độ xem ngày trước sẽ có ở bản sau nhé.");
@@ -948,7 +975,7 @@ $$("#tx-filter .pill").forEach((b) => (b.onclick = () => {
   txFilter = b.dataset.f || "all";
   renderHistory();
 }));
-$("#hr-more").onclick = HR_MORE;
+const hrMore = $("#hr-more"); if (hrMore) hrMore.onclick = HR_MORE;
 
 /* SPENDING tab state */
 let spOffset = 0; // 0 = this month, -1 = last month
@@ -1214,7 +1241,7 @@ window.VaultMateChatHead = {
 /* =====================================================================
    SUBPAGES MODULE — QR / transfer / bank / P2P / receipt / phone-data /
    money sheets (nap-rut-save). Every money movement funnels through
-   moveMoney() so the VaultMate allowance + anti-scam rules apply once.
+   moveMoney() so the Momon allowance + anti-scam rules apply once.
    ===================================================================== */
 
 /* ---------- shared helpers ---------- */
@@ -1421,7 +1448,7 @@ function startPayCountdown() {
 }
 $("#pay-refresh").onclick = () => { startPayCountdown(); toast("Đã làm mới mã thanh toán"); };
 
-/* ---------- money movement core (VaultMate rules) ---------- */
+/* ---------- money movement core (Momon rules) ---------- */
 const SCAM_REASONS = [
   "Số tài khoản được 12 người dùng khác báo cáo lừa đảo trong 30 ngày.",
   "Tên chủ tài khoản không khớp với nội dung giao dịch.",
@@ -1443,7 +1470,7 @@ async function moveMoney({ amount, payee, kind, receiver }) {
   }
   const r = await api("/api/transfer", { payee: payee || kind, amount, category: info.category });
   S = r.state;
-  closeSheet(); renderChat(); renderHome();
+  closeSheet(); renderChat(); renderHome(); syncHomeFrame();
   const ratioSp = S.daily_cap ? S.spent_today / S.daily_cap : 0;
   if (ratioSp >= 1) VaultMateChatHead.notify('Đã dùng hết hạn mức hôm nay rồi nha!');
   else if (ratioSp >= 0.8) VaultMateChatHead.notify('Sắp hết hạn mức hôm nay rồi đó!');
@@ -1664,7 +1691,7 @@ function openP2P(info) {
   $$("#p2p-amt-chips [data-pa]").forEach((el) => (el.onclick = () => setP2PAmount(+el.dataset.pa)));
   $("#p2p-note-text").textContent = scam
     ? "MoMo AI đã phát hiện rủi ro. Giao dịch này sẽ bị chặn để bảo vệ bạn."
-    : "Giao dịch được VaultMate kiểm tra theo thời gian thực. Nếu vượt hạn mức, bạn sẽ nhắn cho người giữ két để xin duyệt.";
+    : "Giao dịch được Momon kiểm tra theo thời gian thực. Nếu vượt hạn mức, bạn sẽ nhắn cho người giữ két để xin duyệt.";
   setP2PAmount(p2p.amount || 0);
 }
 function setP2PAmount(a) {
@@ -2144,7 +2171,7 @@ function openBreakVaultSheet() {
       <div class="brk-amt"><input id="brk-amount" inputmode="numeric" placeholder="0"><span>VND</span></div>
       <div class="brk-avail">Khả dụng trong két: <b id="brk-avail">${fmt(vaultBal())}</b></div>
       <label class="brk-opt"><input type="radio" name="brk-mode" value="all"><span><b>Phá toàn bộ két</b><small>Chuyển toàn bộ số dư két sang ví chi tiêu.</small></span></label>
-      <div class="brk-cooldown"><span id="brk-clock">03:00</span><button id="brk-fast" class="brk-fast">⚡ Tua nhanh (Demo 5s)</button></div>
+      <div class="brk-cooldown"><span id="brk-clock">03:00</span><button id="brk-fast" class="brk-fast">${ico("zap")} Tua nhanh (Demo 5s)</button></div>
       <button class="btn danger-brk disabled" id="brk-confirm">Xác nhận phá két</button>
     </div>`;
   openSheetHTML(html);
@@ -2205,3 +2232,77 @@ function openBreakVaultSheet() {
     if (window.__errs && window.__errs.length) console.warn("[brk] errors", window.__errs);
   };
 }
+
+/* ---------- iframe bridge: home-view.html -> parent navigation ---------- */
+window.addEventListener("message", (e) => {
+  const f = $("#home-frame");
+  if (!f || e.source !== f.contentWindow) return;
+  if (e.data && e.data.type === "VM_NAVIGATE") {
+    const t = e.data.target;
+    ({
+      "chuyen-tien": () => openTransfer(),
+      "quet-qr": () => show("s-qr"),
+      "chi-tieu": () => { show("s-history"); setT2("sp"); },
+      "lich-su": () => show("s-history"),
+      "toi": () => show("s-vault"),
+      "ket-sat": () => show("s-vault"),
+      "gui-tiet-kiem": () => show("s-vault"),
+      "nap-tien": () => openMoneySheet("nap"),
+      "rut-tien": () => openMoneySheet("rut"),
+      "nap-data": () => openPhone("data"),
+      "xin-tien": () => openChat(),
+      "pha-ket": () => openBreakVaultSheet(),
+      "home": () => show("s-home"),
+    })[t]?.();
+  }
+});
+
+/* ---------- responsive: chathead re-clamp on viewport change ---------- */
+let __vmResizeT = 0;
+window.addEventListener("resize", () => {
+  clearTimeout(__vmResizeT);
+  __vmResizeT = setTimeout(() => {
+    const el = $("#chathead");
+    if (!el || CH.hidden || el.classList.contains("hide")) return;
+    if (CH.open) return;                       // popover anchors the head itself
+    const ph = $("#phone").getBoundingClientRect();
+    if (!ph.width) return;
+    const w = el.getBoundingClientRect().width || 56;
+    chPlace(Math.min(CH.x == null ? ph.width - w - 10 : CH.x, ph.width - w - 10),
+            Math.min(CH.y == null ? ph.height - w - 110 : CH.y, ph.height - w - 20), false);
+  }, 120);
+}, { passive: true });
+
+/* ---------- motion: pause the GSAP global timeline while hidden ---------- */
+window.__vmPauseAnimations = function (pause) {
+  const g = window.gsap;
+  if (!g || !g.globalTimeline) return false;
+  if (pause) { g.globalTimeline.pause(); window.__vmPaused = true; }
+  else { g.globalTimeline.resume(); window.__vmPaused = false; }
+  return true;
+};
+document.addEventListener("visibilitychange", () => {
+  if (!window.gsap || !window.gsap.globalTimeline) return;
+  window.__vmPauseAnimations(document.hidden);
+});
+
+/* ---- character picker iframe bridge (10 linh vật) ---- */
+const PICKER_MAP = { ban_gai:"girlfriend", vo:"wife", me:"mom", chong:"husband", ban_trai:"boyfriend", thu_ky:"secretary", con_vit:"duck", ba:"ba", co_van:"co_van", meo_than_tai:"meo_than_tai" };
+window.addEventListener("message", (e) => {
+  const f = document.querySelector("#picker-frame");
+  if (!f || e.source !== f.contentWindow) return;
+  if (e.data?.type === "VAULTMATE_CHARACTER_SELECTED") {
+    const cid = e.data.characterId || "ban_gai";
+    window.__vmCharacter = { characterId: cid, id: PICKER_MAP[cid] || "girlfriend", name: e.data.name || "Ngọc", avatarDataUrl: e.data.avatarDataUrl || "", avatarSvg: e.data.avatarSvg || "", theme: e.data.theme || null };
+    try { localStorage.setItem("vaultmate_selected_character", JSON.stringify(window.__vmCharacter)); } catch (err) {}
+    persona = window.__vmCharacter.id;
+    const nm = $("#ps-name"); if (nm) nm.value = window.__vmCharacter.name;
+    show("s-name");
+  }
+  if (e.data?.type === "VM_PICKER_BACK") show("s-onboard");
+});
+/* restore đã chọn từ phiên trước */
+try {
+  const saved = JSON.parse(localStorage.getItem("vaultmate_selected_character") || "null");
+  if (saved && saved.characterId) window.__vmCharacter = saved;
+} catch (e) {}

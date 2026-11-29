@@ -1,4 +1,4 @@
-/* VaultMate 3.0 — fintech super-app overhaul.
+/* Momon — fintech super-app overhaul.
    Canvas #F4F5F8, white r20 cards, hairline border, layered soft shadows.
    AI-generated transparent PNG icons in squircle pastel tiles.
    Spring physics chat head + morph-open Messenger window. */
@@ -308,7 +308,7 @@ button,.gi{transition:transform .14s var(--ease)}
 .s-ico{color:#fff;opacity:.9}
 /* =====================================================================
    SUBPAGES — QR / TRANSFER / BANK / P2P / RECEIPT / PHONE / SPENDING
-   MoMo-style subpage header: pastel gradient top, round white back
+   Momon subpage header: pastel gradient top, round white back
    button, bold left title, right pill actions. Slides in from right.
    ===================================================================== */
 .screen.subpage{animation:subIn .28s var(--ease)}
@@ -625,10 +625,10 @@ button,.gi{transition:transform .14s var(--ease)}
 /* logo load fallback: white circle tinted by parent's brand colour */
 .lg-fb{background:var(--bk-c,#F1F5F9)}
 .bkimg.lg-fb,.bklogo.lg-fb,.rr-av.lg-fb,.pc-av.lg-fb{background:var(--bk-c,#FDE7F3)}
-.bkimg.lg-fb:after,.bklogo.lg-fb:after{content:"◆";color:#fff;font-size:13px}
+.bkimg.lg-fb:after,.bklogo.lg-fb:after{content:"";position:absolute;inset:0;background:currentColor;opacity:.18;border-radius:inherit;pointer-events:none}
 
 /* =====================================================================
-   VAULTMATE 3.1 — persona stagger, idle breathing, tap reactions, bubbles
+   Momon — persona stagger, idle breathing, tap reactions, bubbles
    ===================================================================== */
 .grid7 .p{animation:staggerUp .4s var(--ease) both}
 .grid7 .p:nth-child(1){animation-delay:.04s}
