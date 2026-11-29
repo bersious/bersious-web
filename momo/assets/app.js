@@ -3,6 +3,9 @@
    edge snap + inertia, clip-path morph-open Messenger, typing indicator.
    Keeps every id/data-* contract of the original build. */
 const ico = (name, cls) => `<svg class="ic ${cls || ""}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const CAT_ICO = { food: "utensils", fun: "film", shopping: "shopping-bag", grocery: "shopping-bag", move: "car" };
+const catIco = (id) => ico(CAT_ICO[id] || "banknote");
+
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const API = "";
@@ -1100,8 +1103,6 @@ const TELCOS = [
 ];
 const bankById = (id) => BANKS.find((b) => b.id === id) || BANKS[0];
 /* server sends emoji per category (api/momo-vault.ts CATEGORIES) — map to line icons */
-const CAT_ICO = { food: "utensils", fun: "film", shopping: "shopping-bag", grocery: "shopping-bag", move: "car" };
-const catIco = (id) => ico(CAT_ICO[id] || "banknote");
 const telcoOf = (phone) => {
   const d = (phone || "").replace(/\D/g, "");
   const p3 = d.slice(0, 3);
