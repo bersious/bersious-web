@@ -248,7 +248,7 @@ function openChat() {
   m.classList.add("opening");
   m.addEventListener("animationend", () => m.classList.remove("opening"), { once: true });
   $("#chathead").classList.add("hide");
-  $("#m-quick").innerHTML = ["🍜 Ăn uống", "🍼 Tạp hóa/Đồ bé", "🛍️ Đơn Shopee", "🛵 Di chuyển"]
+  $("#m-quick").innerHTML = [`${ico("utensils")} Ăn uống`, `${ico("shopping-bag")} Tạp hóa/Đồ bé`, `${ico("shopping-bag")} Đơn Shopee`, `${ico("car")} Di chuyển`]
     .map((q) => `<button data-q="${q}">${q}</button>`).join("");
   $$("#m-quick button").forEach((b) => (b.onclick = () => send(b.dataset.q)));
   renderChat();
@@ -279,7 +279,7 @@ function renderChat() {
   $("#m-body").innerHTML = S.chat.map((m) => {
     if (m.kind === "scam_block") {
       return `<div class="bub card-b danger">
-        <div class="cb-t">⛔ Chặn giao dịch — nguy cơ lừa đảo</div>
+        <div class="cb-t">${ico("x")} Chặn giao dịch — nguy cơ lừa đảo</div>
         <div class="cb-a">${fmt(m.amount)} → ${m.payee}</div>
         <ul>${(m.reasons || []).map((r) => `<li>${r}</li>`).join("")}</ul>
         <button class="cb-act" data-act="risk">Xem chi tiết rủi ro</button></div>`;
@@ -293,7 +293,7 @@ function renderChat() {
     }
     if (m.kind === "system_card") {
       return `<div class="bub card-b ok">
-        <div class="cb-t">✅ ${m.status === "auto_approved" ? "Tự động duyệt" : "Đã giải trình"}</div>
+        <div class="cb-t">${ico("check")} ${m.status === "auto_approved" ? "Tự động duyệt" : "Đã giải trình"}</div>
         <div class="cb-a">${fmt(m.amount)} → ${m.payee}</div>
         <div class="muted">${m.text}</div></div>`;
     }
@@ -396,7 +396,7 @@ $("#btn-bell").onclick = () => showTeaser("Bạn có 1 cảnh báo mới từ " 
 $("#btn-prev-day").onclick = () => showTeaser("Chế độ xem ngày trước sẽ có ở bản sau nhé.");
 
 function renderHistory() {
-  const meta = (id) => S.categories.find((c) => c.id === id) || { icon: "💸", color: "#98A2B3", name: "Khác" };
+  const meta = (id) => S.categories.find((c) => c.id === id) || { icon: ico("banknote"), color: "#98A2B3", name: "Khác" };
   const st = { auto_approved: ["ok", "Tự động duyệt"], persona_approved: ["hold", "Đã giải trình"], blocked_scam: ["bad", "Bị chặn lừa đảo"] };
   $("#tx-list").innerHTML = S.history.length
     ? S.history.map((t) => {
@@ -420,7 +420,7 @@ function spData() {
   const base = Object.entries((S && S.cat_spend) || {})
     .filter(([, v]) => v > 0)
     .map(([k, v]) => {
-      const m = cats.find((c) => c.id === k) || { color: "#98A2B3", name: k, icon: "💸" };
+      const m = cats.find((c) => c.id === k) || { color: "#98A2B3", name: k, icon: ico("banknote") };
       return { id: k, name: m.name, color: m.color, icon: m.icon, value: v };
     });
   if (spOffset === 0) {
@@ -428,7 +428,7 @@ function spData() {
       const found = base.find((b) => b.id === e.cat);
       if (found) found.value += e.amount;
       else {
-        const m = cats.find((c) => c.id === e.cat) || { color: "#98A2B3", name: "Khác", icon: "💸" };
+        const m = cats.find((c) => c.id === e.cat) || { color: "#98A2B3", name: "Khác", icon: ico("banknote") };
         base.push({ id: e.cat, name: m.name, color: m.color, icon: m.icon, value: e.amount });
       }
     });
@@ -606,6 +606,7 @@ const TELCOS = [
   { id: "vinaphone", name: "VinaPhone", color: "#005596", file: "vinaphone.svg", prefixes: ["091", "094", "088", "081", "082", "083", "084", "085"] },
 ];
 const bankById = (id) => BANKS.find((b) => b.id === id) || BANKS[0];
+const ico = (name, cls) => `<svg class="ic ${cls || ""}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const logoImg = (file, alt, cls, color) =>
   `<span class="lg ${cls || ""}" data-alt="${(alt || "?").slice(0,1).toUpperCase()}" style="--bk-c:${color || "#F1F5F9"}"><img src="${LOGO + file}" alt="${alt || ""}" onerror="this.remove();this.parentNode.classList.add('lg-fb')"></span>`;
 const telcoOf = (phone) => {
@@ -682,12 +683,12 @@ function drawBarcode(el) {
 
 /* ---------- A) QR screen ---------- */
 const DEMO_QR = [
-  { label: "Quán cơm 35k", payee: "Quán cơm Bình Minh", amount: 35000, bank: "vcb", stk: "0123456789", icon: "🍚", scam: false },
-  { label: "Shop uy tín 120k", payee: "Shop Uy Tín Official", amount: 120000, bank: "mbbank", stk: "0987654321", icon: "🛍️", scam: false },
-  { label: "Tài khoản nghi lừa đảo 450k", payee: "Cong ty TNHH Vang Chanh", amount: 450000, bank: "acb", stk: "9988776655", icon: "⚠️", scam: true },
-  { label: "Cà phê 45k", payee: "Cà phê Muối", amount: 45000, bank: "vpbank", stk: "1122334455", icon: "☕", scam: false },
-  { label: "Tạp hoá 210k", payee: "Tạp hoá Cô Ba", amount: 210000, bank: "bidv", stk: "5566778899", icon: "🛒", scam: false },
-  { label: "Grab 58k", payee: "Grab VN", amount: 58000, bank: "techcombank", stk: "3344556677", icon: "🛵", scam: false },
+  { label: "Quán cơm 35k", payee: "Quán cơm Bình Minh", amount: 35000, bank: "vcb", stk: "0123456789", icon: ico("utensils"), scam: false },
+  { label: "Shop uy tín 120k", payee: "Shop Uy Tín Official", amount: 120000, bank: "mbbank", stk: "0987654321", icon: ico("shopping-bag"), scam: false },
+  { label: "Tài khoản nghi lừa đảo 450k", payee: "Cong ty TNHH Vang Chanh", amount: 450000, bank: "acb", stk: "9988776655", icon: ico("alert-triangle"), scam: true },
+  { label: "Cà phê 45k", payee: "Cà phê Muối", amount: 45000, bank: "vpbank", stk: "1122334455", icon: ico("utensils"), scam: false },
+  { label: "Tạp hoá 210k", payee: "Tạp hoá Cô Ba", amount: 210000, bank: "bidv", stk: "5566778899", icon: ico("shopping-bag"), scam: false },
+  { label: "Grab 58k", payee: "Grab VN", amount: 58000, bank: "techcombank", stk: "3344556677", icon: ico("car"), scam: false },
 ];
 let qrTab = "scan";
 function openQR(tab) {
@@ -720,7 +721,7 @@ $("#qr-album").onclick = () => openAlbumSheet();
 
 function laserFlash(done) {
   let f = $("#flash");
-  if (!f) { f = document.createElement("div"); f.id = "flash"; f.className = "flash"; f.innerHTML = '<div class="fmark">✓</div>'; $("#s-qr").appendChild(f); }
+  if (!f) { f = document.createElement("div"); f.id = "flash"; f.className = "flash"; f.innerHTML = '<div class="fmark">${ico("check")}</div>'; $("#s-qr").appendChild(f); }
   f.classList.remove("go"); void f.offsetWidth; f.classList.add("go");
   setTimeout(done, 600);
 }
@@ -746,7 +747,7 @@ function openAlbumSheet() {
   file.onchange = () => {
     if (!file.files || !file.files[0]) return;
     const f = file.files[0];
-    const q = { label: f.name.replace(/\.[^.]+$/, "").slice(0, 22), payee: "Người nhận từ ảnh QR", amount: 80000, bank: "vcb", stk: "0123456789", icon: "🖼️", scam: false };
+    const q = { label: f.name.replace(/\.[^.]+$/, "").slice(0, 22), payee: "Người nhận từ ảnh QR", amount: 80000, bank: "vcb", stk: "0123456789", icon: ico("image"), scam: false };
     closeSheet(); laserFlash(() => openBankFromQR(q));
   };
 }
@@ -836,7 +837,7 @@ function openLimitSheet(lack, amount, payee) {
   $("#lim-cancel").onclick = closeSheet;
 }
 function openScamSheet(payee, amount) {
-  openSheetHTML(`<div class="sh-warn"><b>⛔ Tài khoản có dấu hiệu lừa đảo</b>
+  openSheetHTML(`<div class="sh-warn"><b>${ico("x")} Tài khoản có dấu hiệu lừa đảo</b>
       Giao dịch <strong>${fmt(amount)}</strong> tới <b>${payee}</b> đã bị chặn.</div>
     <ul class="muted" style="padding-left:18px;line-height:1.6;margin:0 0 14px">${SCAM_REASONS.map((r) => `<li>${r}</li>`).join("")}</ul>
     <button class="btn primary" id="scam-ok">Tôi hiểu</button>
@@ -857,9 +858,9 @@ function renderTransfer() {
     || `<p class="muted" style="grid-column:1/-1;text-align:center;padding:12px">Không tìm thấy ngân hàng.</p>`;
   $$("#bank-grid [data-bank]").forEach((el) => (el.onclick = () => openBank(bankById(el.dataset.bank))));
   $("#tf-templates").innerHTML = [
-    { n: "Mẹ", s: "Vietcombank · ***6602", a: 500000, i: "🌷" },
-    { n: "Tiền nhà tháng", s: "MB Bank · ***1180", a: 3500000, i: "🏠" },
-    { n: "Bạn thân", s: "Viettel Money", a: 100000, i: "🧢" },
+    { n: "Mẹ", s: "Vietcombank · ***6602", a: 500000, i: ico("heart") },
+    { n: "Tiền nhà tháng", s: "MB Bank · ***1180", a: 3500000, i: ico("home") },
+    { n: "Bạn thân", s: "Viettel Money", a: 100000, i: ico("user") },
   ].map((t, i) => `<div class="hc" data-tpl="${i}"><b>${t.i} ${t.n}</b><small>${t.s}</small><div class="hc-amt">${fmt(t.a)}</div></div>`).join("");
   $$("#tf-templates [data-tpl]").forEach((el) => (el.onclick = () => {
     const t = [{ n: "Mẹ", b: "vcb", s: "0123456602", a: 500000 }, { n: "Tiền nhà", b: "mbbank", s: "0011001180", a: 3500000 }, { n: "Bạn thân", b: "viettel", s: "0981234567", a: 100000 }][+el.dataset.tpl];
@@ -874,10 +875,10 @@ function renderTransfer() {
 }
 function renderRecent() {
   const all = [
-    { name: "Vietcombank", sub: "Chuyển tiền · ***6602", amount: 500000, cat: "Chuyển tiền", icon: "🏦", color: "#006B3E", file: "vcb.svg", file: "vcb.svg", bank: "vcb", stk: "0123456602" },
-    { name: "Shop Uy Tín", sub: "MB Bank · ***4321", amount: 120000, cat: "Mua sắm", icon: "🛍️", color: "#9B5DE5", file: "mbbank.png", bank: "mbbank", stk: "0987654321" },
-    { name: "Quán cơm Bình Minh", sub: "VietQR · ***6789", amount: 35000, cat: "Ăn uống", icon: "🍜", color: "#FF7A45", file: "vietqr.svg", bank: "vcb", stk: "0123456789" },
-    { name: "Mẹ", sub: "VietinBank · ***9010", amount: 300000, cat: "Chuyển tiền", icon: "🌷", color: "#00BBF9", file: "vietinbank.png", bank: "vietinbank", stk: "1122339010" },
+    { name: "Vietcombank", sub: "Chuyển tiền · ***6602", amount: 500000, cat: "Chuyển tiền", icon: ico("banknote"), color: "#006B3E", file: "vcb.svg", file: "vcb.svg", bank: "vcb", stk: "0123456602" },
+    { name: "Shop Uy Tín", sub: "MB Bank · ***4321", amount: 120000, cat: "Mua sắm", icon: ico("shopping-bag"), color: "#9B5DE5", file: "mbbank.png", bank: "mbbank", stk: "0987654321" },
+    { name: "Quán cơm Bình Minh", sub: "VietQR · ***6789", amount: 35000, cat: "Ăn uống", icon: ico("utensils"), color: "#FF7A45", file: "vietqr.svg", bank: "vcb", stk: "0123456789" },
+    { name: "Mẹ", sub: "VietinBank · ***9010", amount: 300000, cat: "Chuyển tiền", icon: ico("heart"), color: "#00BBF9", file: "vietinbank.png", bank: "vietinbank", stk: "1122339010" },
   ];
   const list = tfFilter === "saved" ? all.slice(0, 2) : all;
   $("#tf-recent").innerHTML = list.map((r, i) => `
@@ -946,7 +947,7 @@ $("#bk-pick").onclick = () => {
   openSheetHTML(`<h3 style="margin:0 0 4px;font-size:16px">Chọn số tài khoản</h3>
     <p class="muted" style="margin:0 0 12px">Danh bạ đã lưu trên ${bkState.bank.name}.</p>
     <div class="mini-menu">${[["Nguyễn Văn A", "0123456789"], ["Trần Thị B", "0987654321"], ["Công ty TNHH ABC", "1122334455"]].map(([n, s], i) => `
-      <button data-stk="${s}" data-nm="${n}"><span class="mm-ico">👤</span><span>${n}<br><small class="muted">${maskSTK(s)}</small></span></button>`).join("")}</div>`);
+      <button data-stk="${s}" data-nm="${n}"><span class="mm-ico">${ico("user")}</span><span>${n}<br><small class="muted">${maskSTK(s)}</small></span></button>`).join("")}</div>`);
   $$("#sheet-body [data-stk]").forEach((b) => (b.onclick = () => {
     closeSheet(); $("#bk-stk").value = groupThousand(b.dataset.stk);
     bkState.stk = b.dataset.stk; lookupHolder();
@@ -1013,15 +1014,15 @@ function openP2P(info) {
   const scam = p2p.scam;
   const b = p2p.bank ? bankById(p2p.bank) : null;
   $("#p2p-card").className = "card p2p-card" + (scam ? " warn" : "");
-  const av = b ? logoImg(b.file, b.name, "", b.color) : "👤";
+  const av = b ? logoImg(b.file, b.name, "", b.color) : ico("user");
   $("#p2p-card").innerHTML = `
     <div class="pc-top">
-      <div class="pc-av">${b ? av : "👤"}</div>
+      <div class="pc-av">${b ? av : ico("user")}</div>
       <div class="pc-id"><b>${p2p.name}</b><small>${p2p.phone || ""}</small><div class="pc-nick">${p2p.nickname || ""}</div></div>
     </div>
     <div class="pc-div"></div>
-    <div class="pc-safe ${scam ? "bad" : ""}">${scam ? "⛔ Tài khoản có dấu hiệu lừa đảo" : "✓ Chưa ghi nhận báo cáo lừa đảo"}
-      <span class="pc-badge">✦ Bảo mật bởi AI</span></div>
+    <div class="pc-safe ${scam ? "bad" : ""}">${scam ? `${ico("x")} Tài khoản có dấu hiệu lừa đảo` : `${ico("check")} Chưa ghi nhận báo cáo lừa đảo`}
+      <span class="pc-badge">${ico("sparkles")} Bảo mật bởi AI</span></div>
     ${scam ? `<ul class="pc-reasons">${SCAM_REASONS.map((r) => `<li>${r}</li>`).join("")}</ul>` : ""}`;
   $("#p2p-msg-chips").innerHTML = ["Ăn trưa", "Tiền nhà", "Mua đồ", "Quà tặng"].map((m) => `<button data-pm="${m}">${m}</button>`).join("");
   $$("#p2p-msg-chips [data-pm]").forEach((el) => (el.onclick = () => { p2p.message = el.dataset.pm; toast("Nội dung: " + p2p.message); }));
@@ -1063,9 +1064,9 @@ function showReceipt(d) {
   $("#rc-cat").textContent = (cat ? cat.name : "Khác") + " ▾";
   const b = d.bank ? bankById(d.bank) : null;
   const rows = [];
-  rows.push(`<div class="rr-row"><span class="rr-av">${b ? logoImg(b.file, b.name, "", b.color) : (d.phone ? "📱" : "👤")}</span>
+  rows.push(`<div class="rr-row"><span class="rr-av">${b ? logoImg(b.file, b.name, "", b.color) : (d.phone ? ico("smartphone") : ico("user"))}</span>
     <div><b>${d.payee || "Người nhận"}</b><small>${d.phone || (b ? b.name + " · " + maskSTK(d.stk || "") : "MoMo Wallet")}</small></div></div>`);
-  if (b && d.stk) rows.push(`<div class="rr-row"><span class="rr-av">🏦</span><div><b>${b.name}</b><small>Số tài khoản ${maskSTK(d.stk)}</small></div></div>`);
+  if (b && d.stk) rows.push(`<div class="rr-row"><span class="rr-av">${ico("banknote")}</span><div><b>${b.name}</b><small>Số tài khoản ${maskSTK(d.stk)}</small></div></div>`);
   $("#rc-receiver").innerHTML = rows.join("");
   $("#rc-save").textContent = "Lưu";
   $("#rc-save").classList.remove("saved");
@@ -1077,7 +1078,7 @@ $("#rc-cat").onclick = () => {
     <p class="muted" style="margin:0 0 12px">Phân loại để ${S.persona_name} theo dõi chi tiêu.</p>
     <div class="mini-menu">${(S.categories || []).map((c) => `
       <button data-cat="${c.id}"><span class="mm-ico" style="background:${c.color}22">${c.icon}</span><span>${c.name}</span></button>`).join("")}
-      <button data-cat=""><span class="mm-ico">💸</span><span>Khác</span></button></div>`);
+      <button data-cat=""><span class="mm-ico">${ico("banknote")}</span><span>Khác</span></button></div>`);
   $$("#sheet-body [data-cat]").forEach((b) => (b.onclick = async () => {
     const cid = b.dataset.cat;
     const c = (S.categories || []).find((x) => x.id === cid);
@@ -1104,7 +1105,7 @@ $("#rc-share").onclick = () => toast("Đã tạo ảnh biên lai để chia sẻ
 let phTab = "topup";
 let phDenom = 0, phAddons = [], phTelco = TELCOS[0], phDataProvider = 0, phPack = null, phCycle = 0;
 const DENOMS = [10000, 20000, 30000, 50000, 100000, 200000, 300000, 500000];
-const ADDONS = [{ n: "Data 4G 1GB", p: 10000, i: "📶" }, { n: "Gói phút gọi", p: 20000, i: "📞" }, { n: "Bảo hiểm tai nạn", p: 15000, i: "🛡️" }];
+const ADDONS = [{ n: "Data 4G 1GB", p: 10000, i: ico("trending-up") }, { n: "Gói phút gọi", p: 20000, i: ico("smartphone") }, { n: "Bảo hiểm tai nạn", p: 15000, i: ico("shield-check") }];
 const PACKS = [
   { n: "Data 30GB", price: 70000, old: 100000, ribbon: "-30%", benefits: ["30GB tốc độ cao", "Miễn phí TikTok", "Không giới hạn truy cập MoMo"], cycles: ["Ngày", "Tuần", "Tháng"] },
   { n: "Data 60GB", price: 120000, old: 180000, ribbon: "HOT", benefits: ["60GB tốc độ cao", "Miễn phí YouTube", "Gọi nội mạng free"], cycles: ["Tuần", "Tháng", "3 tháng"] },
@@ -1122,10 +1123,10 @@ $$("[data-phtab]").forEach((b) => (b.onclick = () => setPhTab(b.dataset.phtab)))
 $$("[data-gotab]").forEach((b) => (b.onclick = () => setPhTab(b.dataset.gotab)));
 function renderDenoms() {
   $("#ph-denoms").innerHTML = DENOMS.map((d) => `
-    <div class="denom ${phDenom === d ? "on" : ""}" data-denom="${d}"><span class="tick">✓</span>${d / 1000}k<small>+${d >= 100000 ? "5" : "2"}%</small></div>`).join("");
+    <div class="denom ${phDenom === d ? "on" : ""}" data-denom="${d}"><span class="tick">${ico("check")}</span>${d / 1000}k<small>+${d >= 100000 ? "5" : "2"}%</small></div>`).join("");
   $$("#ph-denoms [data-denom]").forEach((el) => (el.onclick = () => { phDenom = +el.dataset.denom; renderDenoms(); updatePhTotal(); }));
   $("#ph-addons").innerHTML = ADDONS.map((a, i) => `
-    <div class="hcard" data-addon="${i}"><b>${a.i} ${a.n}</b><small>+${fmt(a.p)}</small><div class="hc-amt" style="color:${phAddons.includes(i) ? "var(--pos)" : "var(--ink3)"}">${phAddons.includes(i) ? "✓ Đã chọn" : "Chọn"}</div></div>`).join("");
+    <div class="hcard" data-addon="${i}"><b>${a.i} ${a.n}</b><small>+${fmt(a.p)}</small><div class="hc-amt" style="color:${phAddons.includes(i) ? "var(--pos)" : "var(--ink3)"}">${phAddons.includes(i) ? `${ico("check")} Đã chọn` : "Chọn"}</div></div>`).join("");
   $$("#ph-addons [data-addon]").forEach((el) => (el.onclick = () => {
     const i = +el.dataset.addon;
     phAddons = phAddons.includes(i) ? phAddons.filter((x) => x !== i) : [...phAddons, i];
@@ -1172,7 +1173,7 @@ function renderPacks() {
     <div class="dpack ${phPack === i ? "on" : ""}" data-pack="${i}">
       <span class="ribbon">${p.ribbon}</span><b>${p.n}</b>
       <div class="dp-amt">${fmt(p.price)}<s>${fmt(p.old)}</s></div>
-      <div class="dp-benefits">${p.benefits.map((x) => `<span>✓ ${x}</span>`).join("")}</div>
+      <div class="dp-benefits">${p.benefits.map((x) => `<span>${ico("check")} ${x}</span>`).join("")}</div>
       <div class="dp-cycle">${p.cycles.map((c, ci) => `<i data-cy="${ci}" class="${phCycle === ci ? "on" : ""}">${c}</i>`).join("")}</div>
     </div>`).join("");
   $$("#ph-packs [data-pack]").forEach((el) => (el.onclick = (e) => {
