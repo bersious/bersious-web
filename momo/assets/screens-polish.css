@@ -289,6 +289,18 @@
   font-variant-numeric:tabular-nums;
 }
 
-/* ---- 9. Chathead must stay hidden on every subpage ---- */
-.screen.subpage ~ .chathead,
-.subpage ~ .chathead.hide{display:none !important}
+/* ---- 9. Chathead stays on every screen; teaser is suppressed on subpages ----
+   The chathead is a sibling AFTER all .screen nodes, so a plain `.screen.subpage
+   ~ .chathead` rule would hide it everywhere during subpage navigation.
+   Only hide the teaser bubble there; JS owns chathead visibility. */
+.subpage ~ .chathead .teaser,
+.screen.subpage ~ .chathead .teaser{display:none !important}
+
+/* Safe offsets: keep the draggable head clear of sticky CTAs / bottom rows.
+   Only applies before the user drags (transform is set inline by the engine). */
+#s-transfer ~ .chathead,
+#s-bank ~ .chathead,
+#s-p2p ~ .chathead,
+#s-phone ~ .chathead{margin-bottom:70px}
+#s-receipt ~ .chathead,
+#s-notif ~ .chathead{margin-bottom:36px}

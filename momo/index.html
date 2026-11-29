@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="/momo/assets/home-redesign.css">
 <link rel="stylesheet" href="/momo/assets/home-origin.css">
 <link rel="stylesheet" href="/momo/assets/screens-polish.css">
+<link rel="stylesheet" href="/momo/assets/login.css">
 <!-- GSAP must load before app.js (home character stage animations) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 </head>
@@ -30,8 +31,413 @@
       </span>
     </div>
 
+    <!-- LOGIN (animated, ported verbatim from momo_vaultmate_animated_login_screen.html) -->
+    <section id="s-login" class="vm-login-root screen px-5 pt-11 pb-7">
+
+      <!-- Dynamic Animated Aurora Mesh Backdrop -->
+      <div id="vm-aurora-layer" class="absolute inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="vm-aurora-blob vm-blob-magenta" id="vm-blob-1"></div>
+        <div class="vm-aurora-blob vm-blob-indigo" id="vm-blob-2"></div>
+        <div class="vm-aurora-blob vm-blob-rose" id="vm-blob-3"></div>
+        <div class="vm-aurora-blob vm-blob-plum" id="vm-blob-4"></div>
+      </div>
+
+      <!-- Floating Translucent Glass Particles Layer -->
+      <div id="vm-glass-particles" class="absolute inset-0 pointer-events-none overflow-hidden z-[1]"></div>
+
+      <!-- Shockwave & Confetti Burst Layer (Behind/Around Card) -->
+      <div id="vm-shockwave" class="vm-shockwave z-30"></div>
+      <div id="vm-confetti-layer" class="absolute inset-0 pointer-events-none overflow-hidden z-30"></div>
+
+      <!-- Main Centered Content -->
+      <div class="relative z-10 w-full flex flex-col items-center">
+
+        <!-- Executive Brand Header -->
+        <header id="vm-brand-header" class="text-center mb-1">
+          <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 shadow-sm mb-2">
+            <!-- MoMo-Inspired Magenta Monogram Badge -->
+            <span class="w-6 h-6 rounded-lg bg-gradient-to-br from-[#A50064] via-[#D82D8B] to-[#F472B6] text-white font-black text-[12px] flex items-center justify-center shadow-sm ring-1 ring-white/30">
+              M
+            </span>
+            <span class="text-[14px] font-extrabold text-white tracking-tight">MoMo VaultMate</span>
+          </div>
+          <p class="text-[12px] font-medium text-pink-100/85 tracking-tight">
+            Quản lý hạn mức &amp; Bảo vệ tài chính thông minh
+          </p>
+        </header>
+
+        <!-- Rigged Character + Frosted Glass Card Assembly -->
+        <div class="relative w-full mt-1">
+
+          <!-- RIGGED 2D VECTOR MASCOT WITH DYNAMIC QUADRATIC BEZIER RUBBER-HOSE ARMS -->
+          <div id="vm-char-stage" class="relative z-20 w-[224px] h-[168px] mx-auto -mb-[24px] pointer-events-none">
+            <svg id="vm-login-char" viewBox="0 0 320 230" class="w-full h-full overflow-visible" xmlns="http://www.w3.org/2000/svg" aria-label="Trợ lý bảo mật MoMo VaultMate">
+              <defs>
+                <!-- Eye Sclera Clips -->
+                <clipPath id="vm-clip-eye-l">
+                  <circle cx="133" cy="144" r="19.5" />
+                </clipPath>
+                <clipPath id="vm-clip-eye-r">
+                  <circle cx="187" cy="144" r="19.5" />
+                </clipPath>
+                <!-- Vibrant Pink Hair Gradient -->
+                <linearGradient id="vm-hair-grad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#F472B6" />
+                  <stop offset="58%" stop-color="#EC4899" />
+                  <stop offset="100%" stop-color="#BE185D" />
+                </linearGradient>
+                <!-- Purple Overalls Gradient -->
+                <linearGradient id="vm-overalls-grad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#8B5CF6" />
+                  <stop offset="100%" stop-color="#6D28D9" />
+                </linearGradient>
+              </defs>
+
+              <!-- ==================== CHARACTER ROOT ==================== -->
+              <g id="vm-rig-body">
+
+                <!-- TORSO (White Shirt + Purple Overalls) -->
+                <g id="vm-rig-torso">
+                  <path d="M 118 190 C 118 184 124 180 132 180 L 188 180 C 196 180 202 184 202 190 L 202 215 L 118 215 Z" fill="#FFFFFF" />
+                  <rect x="135" y="180" width="13" height="25" fill="url(#vm-overalls-grad)" />
+                  <rect x="172" y="180" width="13" height="25" fill="url(#vm-overalls-grad)" />
+                  <rect x="122" y="200" width="76" height="16" rx="4" fill="url(#vm-overalls-grad)" />
+                  <circle cx="141.5" cy="205.5" r="4.2" fill="#DDD6FE" />
+                  <circle cx="178.5" cy="205.5" r="4.2" fill="#DDD6FE" />
+                </g>
+
+                <!-- ==================== HEAD GROUP (Pivot: 160, 186) ==================== -->
+                <g id="vm-rig-head">
+
+                  <!-- Cyan Bow/Ribbon on Top (Secondary Spring Motion, Pivot: 160, 50) -->
+                  <g id="vm-hair-bow">
+                    <path d="M 160 51 C 142 51 132 39 132 24 C 146 24 157 29 160 40 Z" fill="#38BDF8" />
+                    <path d="M 160 51 C 178 51 188 39 188 24 C 174 24 163 29 160 40 Z" fill="#0EA5E9" />
+                    <ellipse cx="160" cy="44" rx="8" ry="5.5" fill="#7DD3FC" />
+                  </g>
+
+                  <!-- Playful Ahoge Strand -->
+                  <path id="vm-hair-strand" d="M 205 51 L 205 43 C 205 36 215 36 215 43" fill="none" stroke="#EC4899" stroke-width="3" stroke-linecap="round" />
+
+                  <!-- Side Hair Curls (Secondary Spring Lag!) -->
+                  <circle id="vm-curl-l" cx="80" cy="172" r="25" fill="#BE185D" />
+                  <circle id="vm-curl-r" cx="240" cy="172" r="25" fill="#BE185D" />
+
+                  <!-- Hair Back Dome -->
+                  <path d="M 75 96 C 75 62 97 48 130 48 L 190 48 C 223 48 245 62 245 96 L 245 176 C 245 189 233 196 220 196 L 100 196 C 87 196 75 189 75 176 Z" fill="url(#vm-hair-grad)" />
+
+                  <!-- Ears -->
+                  <circle cx="95" cy="164" r="13.5" fill="#F9A8A8" />
+                  <circle cx="96" cy="164" r="5.8" fill="#EB7B89" />
+                  <circle cx="225" cy="164" r="13.5" fill="#F9A8A8" />
+                  <circle cx="224" cy="164" r="5.8" fill="#EB7B89" />
+
+                  <!-- Face Base -->
+                  <rect x="97" y="88" width="126" height="104" rx="22" fill="#F9A8A8" />
+
+                  <!-- Rosy Cheeks -->
+                  <g id="vm-blush" opacity="0.34">
+                    <ellipse cx="116" cy="163" rx="12" ry="6.8" fill="#EC4899" />
+                    <ellipse cx="204" cy="163" rx="12" ry="6.8" fill="#EC4899" />
+                  </g>
+
+                  <!-- Hair Bangs -->
+                  <path d="M 95 100 L 95 76 C 95 57 111 48 130 48 L 190 48 C 209 48 225 57 225 76 L 225 100 L 209 100 L 201 86 L 192 100 Z" fill="url(#vm-hair-grad)" />
+                  <path d="M 104 93 L 104 79 C 104 68 112 63 122 63" fill="none" stroke="#FCE7F3" stroke-width="3" stroke-linecap="round" opacity="0.58" />
+
+                  <!-- ==================== EYES LAYER ==================== -->
+                  <g id="vm-eyes-normal">
+                    <!-- Lashes -->
+                    <line x1="115" y1="134" x2="108" y2="129" stroke="#4C1D95" stroke-width="3.2" stroke-linecap="round" />
+                    <line x1="123" y1="127" x2="119" y2="120" stroke="#4C1D95" stroke-width="3.2" stroke-linecap="round" />
+                    <line x1="205" y1="134" x2="212" y2="129" stroke="#4C1D95" stroke-width="3.2" stroke-linecap="round" />
+                    <line x1="197" y1="127" x2="201" y2="120" stroke="#4C1D95" stroke-width="3.2" stroke-linecap="round" />
+
+                    <!-- White Sclera -->
+                    <circle cx="133" cy="144" r="19.5" fill="#FFFFFF" />
+                    <circle cx="187" cy="144" r="19.5" fill="#FFFFFF" />
+
+                    <!-- Trackable Left Pupil + Blinking Eyelid -->
+                    <g clip-path="url(#vm-clip-eye-l)">
+                      <g id="vm-pupil-l">
+                        <circle cx="133" cy="144" r="10.5" fill="#3B0764" />
+                        <circle cx="136.5" cy="140.5" r="3.2" fill="#FFFFFF" />
+                      </g>
+                      <rect id="vm-eyelid-l" x="110" y="122" width="46" height="44" fill="#F9A8A8" />
+                    </g>
+
+                    <!-- Trackable Right Pupil + Blinking Eyelid -->
+                    <g clip-path="url(#vm-clip-eye-r)">
+                      <g id="vm-pupil-r">
+                        <circle cx="187" cy="144" r="10.5" fill="#3B0764" />
+                        <circle cx="190.5" cy="140.5" r="3.2" fill="#FFFFFF" />
+                      </g>
+                      <rect id="vm-eyelid-r" x="164" y="122" width="46" height="44" fill="#F9A8A8" />
+                    </g>
+                  </g>
+
+                  <!-- Happy Curved Eyes (^ ^) for Login Success -->
+                  <g id="vm-eyes-happy" opacity="0">
+                    <path d="M 115 148 C 119 128 147 128 151 148" fill="none" stroke="#3B0764" stroke-width="4.2" stroke-linecap="round" />
+                    <path d="M 169 148 C 173 128 201 128 205 148" fill="none" stroke="#3B0764" stroke-width="4.2" stroke-linecap="round" />
+                    <line x1="114" y1="138" x2="107" y2="133" stroke="#3B0764" stroke-width="3" stroke-linecap="round" />
+                    <line x1="206" y1="138" x2="213" y2="133" stroke="#3B0764" stroke-width="3" stroke-linecap="round" />
+                  </g>
+
+                  <!-- Playful Raised Right Eyebrow (Peeking Pose) -->
+                  <path id="vm-brow-peek-r" d="M 173 116 Q 187 107 202 115" fill="none" stroke="#4C1D95" stroke-width="3.6" stroke-linecap="round" opacity="0" />
+
+                  <!-- Furrowed Error Eyebrows -->
+                  <g id="vm-brows-error" opacity="0">
+                    <path d="M 116 116 L 147 124" fill="none" stroke="#4C1D95" stroke-width="4" stroke-linecap="round" />
+                    <path d="M 204 116 L 173 124" fill="none" stroke="#4C1D95" stroke-width="4" stroke-linecap="round" />
+                  </g>
+
+                  <!-- ==================== MOUTH LAYER ==================== -->
+                  <path id="vm-mouth-smile" d="M 152 165 Q 160 174 168 165" fill="none" stroke="#3B0764" stroke-width="3.6" stroke-linecap="round" />
+                  <path id="vm-mouth-shy" d="M 152 167 Q 156 172 160 167 Q 164 172 168 167" fill="none" stroke="#3B0764" stroke-width="3.4" stroke-linecap="round" opacity="0" />
+                  <g id="vm-mouth-gasp" opacity="0">
+                    <ellipse cx="160" cy="171" rx="8.8" ry="10.8" fill="#3B0764" />
+                    <ellipse cx="160" cy="177" rx="5.2" ry="3.2" fill="#F43F5E" />
+                  </g>
+                  <g id="vm-mouth-laugh" opacity="0">
+                    <path d="M 139 158 L 181 158 C 181 185 171 189 160 189 C 149 189 139 185 139 158 Z" fill="#3B0764" />
+                    <path d="M 154 158 L 166 158 L 166 162 C 166 164 164 165 160 165 C 156 165 154 164 154 162 Z" fill="#FFFFFF" />
+                    <ellipse cx="160" cy="183" rx="13" ry="5.8" fill="#F43F5E" />
+                  </g>
+
+                  <!-- Cartoon Blue Sweat Drop (Validation Error) -->
+                  <g id="vm-fx-sweat" opacity="0">
+                    <path d="M 227 94 C 227 94 238 106 238 113 C 238 119.5 233 124 227 124 C 221 124 216 119.5 216 113 C 216 106 227 94 227 94 Z" fill="#38BDF8" />
+                    <ellipse cx="223" cy="112" rx="2" ry="4" fill="#FFFFFF" opacity="0.65" transform="rotate(-15 223 112)" />
+                  </g>
+
+                  <!-- Celebration Vector Sparkles (Login Success) -->
+                  <g id="vm-fx-sparkles" opacity="0">
+                    <path class="vm-char-spark" d="M 60 66 Q 60 76 70 76 Q 60 76 60 86 Q 60 76 50 76 Q 60 76 60 66 Z" fill="#FDE047" />
+                    <path class="vm-char-spark" d="M 262 66 Q 262 76 272 76 Q 262 76 262 86 Q 262 76 252 76 Q 262 76 262 66 Z" fill="#34D399" />
+                    <path class="vm-char-spark" d="M 88 26 Q 88 33 95 33 Q 88 33 88 40 Q 88 33 81 33 Q 88 33 88 26 Z" fill="#F472B6" />
+                    <path class="vm-char-spark" d="M 232 26 Q 232 33 239 33 Q 232 33 232 40 Q 232 33 225 33 Q 232 33 232 26 Z" fill="#38BDF8" />
+                  </g>
+                </g> <!-- /#vm-rig-head -->
+
+                <!-- ==================== DYNAMIC RUBBER-HOSE ARMS (BEZIER) ==================== -->
+                <!-- Updated every frame via gsap.ticker to stay 100% anchored to shoulders & hands -->
+                <g id="vm-arms-layer">
+                  <!-- Soft Outline Layer for Depth -->
+                  <path id="arm-outline-left"  d="M 122 194 Q 96 212 102 208" fill="none" stroke="rgba(76, 29, 149, 0.14)" stroke-width="22" stroke-linecap="round" />
+                  <path id="arm-outline-right" d="M 198 194 Q 224 212 218 208" fill="none" stroke="rgba(76, 29, 149, 0.14)" stroke-width="22" stroke-linecap="round" />
+                  <!-- Crisp White Sleeve Bezier Paths -->
+                  <path id="arm-path-left"  d="M 122 194 Q 96 212 102 208" fill="none" stroke="#FFFFFF" stroke-width="18.5" stroke-linecap="round" />
+                  <path id="arm-path-right" d="M 198 194 Q 224 212 218 208" fill="none" stroke="#FFFFFF" stroke-width="18.5" stroke-linecap="round" />
+                </g>
+
+                <!-- ==================== ARTICULATED HANDS (LOCAL ORIGIN 0,0) ==================== -->
+                <!-- Centered at (0,0) so GSAP x/y coordinates map 1:1 to exact eye/rim targets -->
+                <g id="hand-left">
+                  <!-- Soft palm + expressive thumb & curved fingers -->
+                  <circle cx="15" cy="2" r="7.5" fill="#F9A8A8" stroke="#E06E7E" stroke-width="1.2" stroke-opacity="0.45" />
+                  <ellipse cx="0" cy="0" rx="19.5" ry="15.5" fill="#F9A8A8" stroke="#E06E7E" stroke-width="1.3" stroke-opacity="0.42" />
+                  <!-- Curved finger grooves -->
+                  <path d="M -9 -8 Q -9 0 -6 4" fill="none" stroke="#E06E7E" stroke-width="1.7" stroke-linecap="round" opacity="0.58" />
+                  <path d="M 0 -10 Q 0 -1 0 4" fill="none" stroke="#E06E7E" stroke-width="1.7" stroke-linecap="round" opacity="0.58" />
+                  <path d="M 9 -8 Q 9 0 6 4" fill="none" stroke="#E06E7E" stroke-width="1.7" stroke-linecap="round" opacity="0.58" />
+                </g>
+
+                <g id="hand-right">
+                  <!-- Mirrored thumb on inner left side -->
+                  <circle cx="-15" cy="2" r="7.5" fill="#F9A8A8" stroke="#E06E7E" stroke-width="1.2" stroke-opacity="0.45" />
+                  <ellipse cx="0" cy="0" rx="19.5" ry="15.5" fill="#F9A8A8" stroke="#E06E7E" stroke-width="1.3" stroke-opacity="0.42" />
+                  <!-- Curved finger grooves -->
+                  <path d="M -9 -8 Q -9 0 -6 4" fill="none" stroke="#E06E7E" stroke-width="1.7" stroke-linecap="round" opacity="0.58" />
+                  <path d="M 0 -10 Q 0 -1 0 4" fill="none" stroke="#E06E7E" stroke-width="1.7" stroke-linecap="round" opacity="0.58" />
+                  <path d="M 9 -8 Q 9 0 6 4" fill="none" stroke="#E06E7E" stroke-width="1.7" stroke-linecap="round" opacity="0.58" />
+                </g>
+
+              </g> <!-- /#vm-rig-body -->
+            </svg>
+          </div>
+
+          <!-- FROSTED-GLASS LOGIN CARD -->
+          <div id="vm-login-card" class="vm-glass-card relative z-10 w-full rounded-[28px] px-5 pt-7 pb-6">
+
+            <!-- Dynamic Cross-Fading Security Status Pill (Directly Below Character) -->
+            <div class="flex justify-center mb-4">
+              <div id="vm-status-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-50/90 border border-purple-200/70 text-[11px] font-semibold text-purple-900 text-center transition-colors duration-300">
+                <span id="vm-status-dot" class="w-1.5 h-1.5 rounded-full bg-momo shrink-0"></span>
+                <span id="vm-status-text">Xác thực tài khoản để truy cập két thông minh</span>
+              </div>
+            </div>
+
+            <!-- Strictly TWO Form Fields -->
+            <form id="vm-login-form" novalidate class="space-y-3.5">
+
+              <!-- Field 1: Tên đăng nhập -->
+              <div class="vm-stagger-item">
+                <div id="vm-shell-user" class="vm-field-shell">
+                  <div class="vm-field-inner">
+                    <span class="vm-field-icon absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                      <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="8" r="4"/>
+                        <path d="M4 20c0-3.8 3.6-6.5 8-6.5s8 2.7 8 6.5"/>
+                      </svg>
+                    </span>
+                    <input
+                      id="vm-username"
+                      name="username"
+                      type="text"
+                      autocomplete="username"
+                      placeholder="Nhập tên đăng nhập hoặc số điện thoại"
+                      class="vm-input"
+                    />
+                    <label for="vm-username" class="vm-floating-label">Tên đăng nhập</label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Field 2: Mật khẩu -->
+              <div class="vm-stagger-item">
+                <div id="vm-shell-pass" class="vm-field-shell">
+                  <div class="vm-field-inner">
+                    <span class="vm-field-icon absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                      <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="4" y="11" width="16" height="10" rx="3"/>
+                        <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                      </svg>
+                    </span>
+                    <input
+                      id="vm-password"
+                      name="password"
+                      type="password"
+                      autocomplete="current-password"
+                      placeholder="Nhập mật khẩu"
+                      class="vm-input"
+                    />
+                    <label for="vm-password" class="vm-floating-label">Mật khẩu</label>
+
+                    <!-- Animated SVG Eye Toggle Button -->
+                    <button
+                      id="vm-toggle-pass"
+                      type="button"
+                      aria-label="Hiện hoặc ẩn mật khẩu"
+                      class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-momo hover:bg-pink-50 active:scale-90 transition-all"
+                    >
+                      <svg id="vm-eye-svg" class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                        <line class="vm-eye-slash" x1="3" y1="3" x2="21" y2="21"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Primary Morphing CTA Button ("Đăng nhập") -->
+              <div class="vm-stagger-item pt-1.5">
+                <button
+                  id="vm-submit-btn"
+                  type="submit"
+                  class="vm-cta-btn w-full h-[52px] rounded-[18px] text-white font-extrabold text-[14.5px] tracking-wide flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <!-- State 1: Idle -->
+                  <span id="vm-cta-idle" class="flex items-center gap-2">
+                    <span>Đăng nhập</span>
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M5 12h14"/>
+                      <path d="m12 5 7 7-7 7"/>
+                    </svg>
+                  </span>
+
+                  <!-- State 2: Authenticating -->
+                  <span id="vm-cta-loading" class="hidden flex items-center gap-2.5">
+                    <svg class="vm-spinner w-5 h-5 text-white" viewBox="0 0 24 24" fill="none">
+                      <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="3" stroke-opacity="0.28"/>
+                      <path d="M21.5 12a9.5 9.5 0 0 0-9.5-9.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                    </svg>
+                    <span>Đang xác thực...</span>
+                  </span>
+
+                  <!-- State 3: Success with Animated Stroke-Drawn Checkmark -->
+                  <span id="vm-cta-success" class="hidden flex items-center gap-2">
+                    <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                      <path id="vm-cta-check-path" class="vm-check-path" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    <span>Xác thực thành công</span>
+                  </span>
+                </button>
+              </div>
+
+            </form>
+          </div> <!-- /#vm-login-card -->
+
+          <!-- Understated Sleek Ghost Pill Button ("Trải nghiệm tự động" + Demo badge) -->
+          <div id="vm-demo-footer" class="mt-4 flex justify-center">
+            <button
+              id="vm-auto-demo-btn"
+              type="button"
+              class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/18 backdrop-blur-md border border-white/20 text-pink-100/95 text-[12px] font-semibold active:scale-95 transition-all"
+            >
+              <svg class="w-3.5 h-3.5 text-pink-300" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="6 4 20 12 6 20 6 4"/>
+              </svg>
+              <span>Trải nghiệm tự động</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-white/15 text-[9.5px] font-bold uppercase tracking-wider text-white/90">Demo</span>
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Vault Unlock Glassmorphic Success Overlay -->
+      <div id="vm-success-overlay" class="vm-success-overlay hidden absolute inset-0 z-50 flex flex-col items-center justify-center px-6 text-center">
+        <div id="vm-success-card" class="w-full max-w-[316px] rounded-[30px] bg-white/12 border border-white/25 p-6 shadow-2xl">
+          <!-- Glowing Animated Vault Unlock SVG Icon -->
+          <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-emerald-400/25 to-teal-500/20 border border-emerald-300/40 flex items-center justify-center shadow-[0_0_40px_rgba(16,185,129,0.45)] mb-4">
+            <svg id="vm-vault-svg" class="w-12 h-12" viewBox="0 0 48 48" fill="none">
+              <!-- Animated Unlocking Shackle -->
+              <path id="vm-vault-shackle" d="M 16 21 V 15 C 16 10.6 19.6 7 24 7 C 28.4 7 32 10.6 32 15 V 21" stroke="#6EE7B7" stroke-width="3.6" stroke-linecap="round"/>
+              <!-- Vault Body -->
+              <rect x="10" y="20" width="28" height="22" rx="6" fill="url(#vm-vault-grad)" stroke="#A7F3D0" stroke-width="1.8"/>
+              <!-- Spinning Vault Dial -->
+              <g id="vm-vault-dial">
+                <circle cx="24" cy="31" r="6" fill="#064E3B" stroke="#6EE7B7" stroke-width="2"/>
+                <line x1="24" y1="25" x2="24" y2="28" stroke="#A7F3D0" stroke-width="2" stroke-linecap="round"/>
+                <line x1="24" y1="34" x2="24" y2="37" stroke="#A7F3D0" stroke-width="2" stroke-linecap="round"/>
+                <line x1="18" y1="31" x2="21" y2="31" stroke="#A7F3D0" stroke-width="2" stroke-linecap="round"/>
+                <line x1="27" y1="31" x2="30" y2="31" stroke="#A7F3D0" stroke-width="2" stroke-linecap="round"/>
+              </g>
+              <defs>
+                <linearGradient id="vm-vault-grad" x1="10" y1="20" x2="38" y2="42" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#10B981"/>
+                  <stop offset="1" stop-color="#047857"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+
+          <p class="text-[11px] font-bold uppercase tracking-widest text-emerald-300 mb-1">Két thông minh đã mở khóa</p>
+          <h2 id="vm-welcome-name" class="text-[20px] font-extrabold text-white leading-snug">
+            Xin chào, Thiện Nhân
+          </h2>
+          <p class="text-[12.5px] text-pink-100/80 mt-2 leading-relaxed">
+            Hệ thống bảo vệ hạn mức và trợ lý tài chính đã sẵn sàng phục vụ bạn.
+          </p>
+          <button
+            id="vm-replay-btn"
+            type="button"
+            class="mt-5 w-full py-3 rounded-2xl bg-white text-momo-dark font-bold text-[13px] shadow-lg hover:bg-pink-50 active:scale-95 transition-all"
+          >
+            Quay lại màn hình đăng nhập
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Home Indicator -->
+      <div class="absolute bottom-2 left-1/2 -translate-x-1/2 w-[114px] h-[4px] rounded-full bg-white/25 z-40 pointer-events-none"></div>
+    </section>
+
     <!-- ONBOARD -->
-    <div class="screen" id="s-onboard">
+    <div class="screen hide" id="s-onboard">
       <div class="ob-head">
         <div class="ob-logo">M</div>
         <h1>VaultMate</h1>
@@ -889,6 +1295,7 @@
 <script src="/momo/assets/home-engine.js"></script>
 <script src="/momo/assets/character-skins.js"></script>
 <script src="/momo/assets/web-adapter.js"></script>
+<script src="/momo/assets/login.js"></script>
 <script src="/momo/assets/app.js"></script>
 <script src="/momo/assets/screens-polish.js"></script>
 </body>

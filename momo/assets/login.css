@@ -1,0 +1,503 @@
+/* === 2. LOGIN MODULE CSS (Copy-Paste Ready for Existing Project)    === */
+    /* ===================================================================== */
+    .vm-login-root {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden;
+      background: linear-gradient(162deg, #1d082d 0%, #3b0d47 36%, #5B1058 68%, #22104a 100%);
+      user-select: none;
+    }
+
+    /* Multi-layered Organic Aurora Mesh Blobs */
+    .vm-aurora-blob {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(58px);
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+    .vm-blob-magenta {
+      width: 290px;
+      height: 290px;
+      top: -70px;
+      left: -65px;
+      background: radial-gradient(circle, rgba(216, 45, 139, 0.78) 0%, rgba(216, 45, 139, 0) 70%);
+    }
+    .vm-blob-indigo {
+      width: 310px;
+      height: 310px;
+      bottom: -85px;
+      right: -75px;
+      background: radial-gradient(circle, rgba(79, 70, 229, 0.76) 0%, rgba(79, 70, 229, 0) 72%);
+    }
+    .vm-blob-rose {
+      width: 230px;
+      height: 230px;
+      top: 32%;
+      right: -60px;
+      background: radial-gradient(circle, rgba(244, 114, 182, 0.48) 0%, rgba(244, 114, 182, 0) 70%);
+    }
+    .vm-blob-plum {
+      width: 240px;
+      height: 240px;
+      bottom: 18%;
+      left: -70px;
+      background: radial-gradient(circle, rgba(165, 0, 100, 0.52) 0%, rgba(165, 0, 100, 0) 70%);
+    }
+
+    /* Frosted Glass Card with Luminous 1px Border */
+    .vm-glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      box-shadow:
+        0 26px 60px -14px rgba(15, 3, 30, 0.48),
+        0 8px 22px -6px rgba(165, 0, 100, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.98);
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .vm-glass-card.is-card-error {
+      border-color: rgba(244, 63, 94, 0.55);
+      box-shadow:
+        0 26px 60px -14px rgba(15, 3, 30, 0.48),
+        0 0 0 3px rgba(244, 63, 94, 0.18),
+        0 10px 30px -4px rgba(244, 63, 94, 0.28);
+    }
+
+    /* Floating-Label Input Container with Animated Gradient Glow Ring */
+    .vm-field-shell {
+      position: relative;
+      border-radius: 18px;
+      padding: 1.5px;
+      background: rgba(148, 163, 184, 0.3);
+      transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.18s ease;
+    }
+
+    .vm-field-shell.is-focused {
+      background: linear-gradient(120deg, #A50064 0%, #D82D8B 50%, #4F46E5 100%);
+      box-shadow: 0 0 0 4px rgba(216, 45, 139, 0.14), 0 8px 20px -6px rgba(216, 45, 139, 0.2);
+    }
+
+    .vm-field-shell.is-error {
+      background: linear-gradient(120deg, #F43F5E 0%, #FB7185 100%);
+      box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.16);
+    }
+
+    .vm-field-inner {
+      position: relative;
+      border-radius: 16.5px;
+      background: #F8F7FC;
+      transition: background-color 0.22s ease;
+    }
+
+    .vm-field-shell.is-focused .vm-field-inner {
+      background: #FFFFFF;
+    }
+
+    .vm-field-shell.is-error .vm-field-inner {
+      background: #FFF6F7;
+    }
+
+    .vm-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 23px 46px 9px 44px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1E1B4B;
+      caret-color: #D82D8B;
+    }
+
+    .vm-input::placeholder {
+      color: transparent;
+      font-weight: 500;
+      font-size: 13px;
+      transition: color 0.2s ease;
+    }
+
+    .vm-field-shell.is-focused .vm-input::placeholder {
+      color: #94A3B8;
+    }
+
+    .vm-floating-label {
+      position: absolute;
+      left: 44px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #64748B;
+      pointer-events: none;
+      transform-origin: left center;
+      transition: top 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  color 0.2s ease;
+    }
+
+    .vm-field-shell.is-focused .vm-floating-label,
+    .vm-field-shell.has-value .vm-floating-label {
+      top: 13px;
+      transform: translateY(-50%) scale(0.76);
+      color: #A50064;
+      font-weight: 700;
+    }
+
+    .vm-field-shell.is-error .vm-floating-label {
+      color: #E11D48;
+    }
+
+    .vm-field-icon {
+      color: #94A3B8;
+      transition: color 0.22s ease, transform 0.22s ease;
+    }
+
+    .vm-field-shell.is-focused .vm-field-icon {
+      color: #D82D8B;
+      transform: translateY(-50%) scale(1.06);
+    }
+
+    .vm-field-shell.is-error .vm-field-icon {
+      color: #F43F5E;
+    }
+
+    /* Animated Eye Slash Stroke Draw/Erase */
+    .vm-eye-slash {
+      stroke-dasharray: 28;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .vm-eye-visible .vm-eye-slash {
+      stroke-dashoffset: 28;
+    }
+
+    /* Primary Morphing CTA Button */
+    .vm-cta-btn {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(112deg, #A50064 0%, #D82D8B 52%, #4F46E5 100%);
+      box-shadow: 0 12px 28px -6px rgba(216, 45, 139, 0.48);
+      transition: transform 0.14s ease, box-shadow 0.25s ease, background 0.35s ease;
+    }
+
+    .vm-cta-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .vm-cta-btn::after {
+      content: "";
+      position: absolute;
+      top: -30%;
+      left: -65%;
+      width: 42%;
+      height: 160%;
+      background: linear-gradient(
+        105deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.32) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: skewX(-20deg);
+      animation: vmCtaShimmer 3.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .vm-cta-btn.is-busy::after {
+      display: none;
+    }
+
+    @keyframes vmCtaShimmer {
+      0% { left: -65%; }
+      42% { left: 138%; }
+      100% { left: 138%; }
+    }
+
+    /* Stroke-drawn Checkmark inside Button */
+    .vm-check-path {
+      stroke-dasharray: 32;
+      stroke-dashoffset: 32;
+    }
+
+    /* Button Spinner */
+    @keyframes vmSpin {
+      to { transform: rotate(360deg); }
+    }
+    .vm-spinner {
+      animation: vmSpin 0.72s linear infinite;
+    }
+
+    /* Click Ripple */
+    .vm-ripple {
+      position: absolute;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.38);
+      transform: scale(0);
+      pointer-events: none;
+      animation: vmRippleExpand 0.52s ease-out forwards;
+    }
+    @keyframes vmRippleExpand {
+      to {
+        transform: scale(4.2);
+        opacity: 0;
+      }
+    }
+
+    /* Shockwave Ring on Auth Success */
+    .vm-shockwave {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      width: 44px;
+      height: 44px;
+      margin-left: -22px;
+      margin-top: -22px;
+      border-radius: 9999px;
+      border: 3px solid rgba(52, 211, 153, 0.85);
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    /* Success Overlay Glass */
+    .vm-success-overlay {
+      background: rgba(18, 6, 34, 0.76);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+  
+/* === Tailwind utilities dùng trong login module (giữ layout nguyên bản) === */
+#s-login .hidden{display:none}
+#s-login .absolute{position:absolute}
+#s-login .relative{position:relative}
+#s-login .inset-0{inset:0}
+#s-login .flex{display:flex}
+#s-login .inline-flex{display:inline-flex}
+#s-login .flex-col{flex-direction:column}
+#s-login .flex-1{flex:1 1 0%}
+#s-login .items-center{align-items:center}
+#s-login .justify-center{justify-content:center}
+#s-login .justify-between{justify-content:space-between}
+#s-login .w-full{width:100%}
+#s-login .h-full{height:100%}
+#s-login .w-6{width:1.5rem}
+#s-login .h-6{height:1.5rem}
+#s-login .text-white{color:#fff}
+#s-login .text-center{text-align:center}
+#s-login .text-\[12px\]{font-size:12px}
+#s-login .text-\[11px\]{font-size:11px}
+#s-login .pointer-events-none{pointer-events:none}
+#s-login .overflow-hidden{overflow:hidden}
+#s-login .rounded-full{border-radius:9999px}
+#s-login .rounded-2xl{border-radius:16px}
+#s-login .rounded-3xl{border-radius:24px}
+#s-login .rounded-\[28px\]{border-radius:28px}
+#s-login .rounded-\[30px\]{border-radius:30px}
+#s-login .rounded-\[18px\]{border-radius:18px}
+#s-login .gap-2{gap:.5rem}
+#s-login .gap-2\.5{gap:.625rem}
+#s-login .gap-1\.5{gap:.375rem}
+#s-login .mb-1{margin-bottom:.25rem}
+#s-login .mb-2{margin-bottom:.5rem}
+#s-login .mb-4{margin-bottom:1rem}
+#s-login .mt-1{margin-top:.25rem}
+#s-login .mt-4{margin-top:1rem}
+#s-login .mt-5{margin-top:1.25rem}
+#s-login .px-5{padding-inline:1.25rem}
+#s-login .px-6{padding-inline:1.5rem}
+#s-login .px-3{padding-inline:.75rem}
+#s-login .py-1{padding-block:.25rem}
+#s-login .py-1\.5{padding-block:.375rem}
+#s-login .py-3{padding-block:.75rem}
+#s-login .pt-7{padding-top:1.75rem}
+#s-login .pt-11{padding-top:2.75rem}
+#s-login .pb-6{padding-bottom:1.5rem}
+#s-login .pb-7{padding-bottom:1.75rem}
+#s-login .space-y-3\.5>*+*{margin-top:.875rem}
+#s-login .font-bold{font-weight:700}
+#s-login .font-extrabold{font-weight:800}
+#s-login .font-semibold{font-weight:600}
+#s-login .font-medium{font-weight:500}
+#s-login .font-black{font-weight:900}
+#s-login .tracking-tight{letter-spacing:-.025em}
+#s-login .tracking-widest{letter-spacing:.1em}
+#s-login .tracking-wide{letter-spacing:.025em}
+#s-login .uppercase{text-transform:uppercase}
+#s-login .backdrop-blur-md{backdrop-filter:blur(12px)}
+#s-login .backdrop-blur-\[22px\]{backdrop-filter:blur(22px)}
+#s-login .bg-white\/10{background:rgba(255,255,255,.1)}
+#s-login .bg-white\/12{background:rgba(255,255,255,.12)}
+#s-login .bg-white\/15{background:rgba(255,255,255,.15)}
+#s-login .border{border:1px solid}
+#s-login .border-white\/20{border-color:rgba(255,255,255,.2)}
+#s-login .border-white\/25{border-color:rgba(255,255,255,.25)}
+#s-login .shadow-sm{box-shadow:0 1px 2px rgba(0,0,0,.05)}
+#s-login .shadow-2xl{box-shadow:0 25px 50px -12px rgba(0,0,0,.5)}
+#s-login .shadow-inner{box-shadow:inset 0 2px 4px rgba(0,0,0,.06)}
+#s-login .z-0{z-index:0}
+#s-login .z-\[1\]{z-index:1}
+#s-login .z-10{z-index:10}
+#s-login .z-20{z-index:20}
+#s-login .z-30{z-index:30}
+#s-login .z-40{z-index:40}
+#s-login .z-50{z-index:50}
+#s-login .-translate-y-1\/2{transform:translateY(-50%)}
+#s-login .-translate-x-1\/2{transform:translateX(-50%)}
+#s-login .left-1\/2{left:50%}
+#s-login .top-1\/2{top:50%}
+#s-login .shrink-0{flex-shrink:0}
+#s-login .mx-auto{margin-inline:auto}
+#s-login .-mb-\[24px\]{margin-bottom:-24px}
+#s-login .text-pink-100\/85{color:rgba(253,242,248,.85)}
+#s-login .text-pink-100\/80{color:rgba(253,242,248,.8)}
+#s-login .text-pink-300{color:#F9A8D4}
+#s-login .text-emerald-300{color:#6EE7B7}
+#s-login .bg-emerald-400\/25{background:rgba(52,211,153,.25)}
+#s-login .bg-teal-500\/20{background:rgba(20,184,166,.2)}
+#s-login .border-emerald-300\/40{border-color:rgba(110,231,183,.4)}
+#s-login .bg-gradient-to-br{background-image:linear-gradient(to bottom right,var(--g-from,transparent),var(--g-to,transparent))}
+#s-login .bg-purple-50\/90{background:rgba(250,245,255,.9)}
+#s-login .bg-purple-50{background:#FAF5FF}
+#s-login .bg-pink-50{background:#FDF2F8}
+#s-login .bg-pink-50\/95{background:rgba(253,242,248,.95)}
+#s-login .bg-amber-50\/95{background:rgba(255,251,235,.95)}
+#s-login .bg-rose-50\/95{background:rgba(255,241,242,.95)}
+#s-login .bg-emerald-50\/95{background:rgba(240,253,244,.95)}
+#s-login .border-purple-200\/70{border-color:rgba(233,213,255,.7)}
+#s-login .border-purple-200{border-color:#E9D5FF}
+#s-login .border-pink-200{border-color:#FBCFE8}
+#s-login .border-amber-200{border-color:#FDE68A}
+#s-login .border-rose-200{border-color:#FECDD3}
+#s-login .border-emerald-200{border-color:#A7F3D0}
+#s-login .text-purple-900{color:#581C87}
+#s-login .text-momo{color:#D82D8B}
+#s-login .text-momo-dark{color:#A50064}
+#s-login .text-amber-900{color:#78350F}
+#s-login .text-rose-700{color:#E11D48}
+#s-login .text-emerald-800{color:#065F46}
+#s-login .bg-momo{background:#D82D8B}
+#s-login .bg-amber-500{background:#F59E0B}
+#s-login .bg-rose-500{background:#F43F5E}
+#s-login .bg-emerald-500{background:#10B981}
+#s-login .text-white\/90{color:rgba(255,255,255,.9)}
+#s-login .text-slate-400{color:#94A3B8}
+#s-login .hover\:text-momo:hover{color:#D82D8B}
+#s-login .hover\:bg-pink-50:hover{background:#FDF2F8}
+#s-login .hover\:bg-white\/18:hover{background:rgba(255,255,255,.18)}
+#s-login .active\:scale-90:active{transform:scale(.9)}
+#s-login .active\:scale-95:active{transform:scale(.95)}
+#s-login .transition-all{transition:all .2s}
+#s-login .transition-colors{transition:color,background-color,border-color .3s}
+#s-login .w-\[224px\]{width:224px}
+#s-login .h-\[168px\]{height:168px}
+#s-login .w-\[100px\]{width:100px}
+#s-login .h-\[26px\]{height:26px}
+#s-login .w-\[18px\]{width:18px}
+#s-login .h-\[18px\]{height:18px}
+#s-login .w-\[19px\]{width:19px}
+#s-login .h-\[19px\]{height:19px}
+#s-login .w-9{width:2.25rem}
+#s-login .h-9{height:2.25rem}
+#s-login .w-20{width:5rem}
+#s-login .h-20{height:5rem}
+#s-login .w-12{width:3rem}
+#s-login .h-12{height:3rem}
+#s-login .w-5{width:1.25rem}
+#s-login .h-5{height:1.25rem}
+#s-login .w-4{width:1rem}
+#s-login .h-4{height:1rem}
+#s-login .w-3\.5{width:.875rem}
+#s-login .h-3\.5{height:.875rem}
+#s-login .w-2\.5{width:.625rem}
+#s-login .h-2\.5{height:.625rem}
+#s-login .w-1\.5{width:.375rem}
+#s-login .h-1\.5{height:.375rem}
+#s-login .w-3{width:.75rem}
+#s-login .h-3{height:.75rem}
+#s-login .w-\[316px\]{width:316px}
+#s-login .max-w-\[316px\]{max-width:316px}
+#s-login .h-\[52px\]{height:52px}
+#s-login .h-\[4px\]{height:4px}
+#s-login .w-\[114px\]{width:114px}
+#s-login .w-2{width:.5rem}
+#s-login .h-2{height:.5rem}
+#s-login .w-5{width:1.25rem}
+#s-login .w-\[3\.5px\]~*{padding:1.5px}
+#s-login .left-3\.5{left:.875rem}
+#s-login .left-2{left:.5rem}
+#s-login .right-2{right:.5rem}
+#s-login .top-0{top:0}
+#s-login .bottom-2{bottom:8px}
+#s-login .pt-3\.5{padding-top:.875rem}
+#s-login .pt-1\.5{padding-top:.375rem}
+#s-login .pt-1{padding-top:.25rem}
+#s-login .p-6{padding:1.5rem}
+#s-login .p-\[1\.5px\]{padding:1.5px}
+#s-login .pb-1{padding-bottom:.25rem}
+#s-login .px-3\.5{padding-inline:.875rem}
+#s-login .px-4{padding-inline:1rem}
+#s-login .px-1\.5{padding-inline:.375rem}
+#s-login .py-0\.5{padding-block:.125rem}
+#s-login .py-2{padding-block:.5rem}
+#s-login .py-1{padding-block:.25rem}
+#s-login .px-2{padding-inline:.5rem}
+#s-login .px-2\.5{padding-inline:.625rem}
+#s-login .rounded-lg{border-radius:8px}
+#s-login .rounded-md{border-radius:6px}
+#s-login .rounded-xl{border-radius:12px}
+#s-login .rounded-\[3px\]{border-radius:3px}
+#s-login .rounded-\[16px\]{border-radius:16px}
+#s-login .rounded-\[16\.5px\]{border-radius:16.5px}
+#s-login .rounded-\[18px\]{border-radius:18px}
+#s-login .bg-zinc-950{background:#09090B}
+#s-login .bg-zinc-800{background:#27272A}
+#s-login .border-zinc-700{border-color:#3F3F46}
+#s-login .border-white\/70{border-color:rgba(255,255,255,.7)}
+#s-login .border-white\/30{border-color:rgba(255,255,255,.3)}
+#s-login .border-white{border-color:#fff}
+#s-login .border-white\/88{border-color:rgba(255,255,255,.88)}
+#s-login .bg-white\/25{background:rgba(255,255,255,.25)}
+#s-login .bg-white\/92{background:rgba(255,255,255,.92)}
+#s-login .p-4{padding:1rem}
+#s-login .gap-1{gap:.25rem}
+#s-login .gap-3{gap:.75rem}
+#s-login .items-start{align-items:flex-start}
+#s-login .justify-end{justify-content:flex-end}
+#s-login .justify-items-center{justify-items:center}
+#s-login .leading-snug{line-height:1.375}
+#s-login .leading-relaxed{line-height:1.625}
+#s-login .w-\[42\%\]{width:42%}
+#s-login .text-\[13px\]{font-size:13px}
+#s-login .text-\[14px\]{font-size:14px}
+#s-login .text-\[14\.5px\]{font-size:14.5px}
+#s-login .text-\[12\.5px\]{font-size:12.5px}
+#s-login .text-\[10\.5px\]{font-size:10.5px}
+#s-login .text-\[9\.5px\]{font-size:9.5px}
+#s-login .text-\[20px\]{font-size:20px}
+#s-login .text-\[11\.5px\]{font-size:11.5px}
+#s-login .text-\[13\.5px\]{font-size:13.5px}
+#s-login .whitespace-nowrap{white-space:nowrap}
+#s-login .cursor-pointer{cursor:pointer}
+#s-login .select-none{user-select:none}
+
+/* === Integration glue: #s-login is a .screen inside the app's .phone frame === */
+#s-login.vm-login-root{inset:0;min-height:0;border-radius:0}
+#s-login .overflow-visible{overflow:visible}
+#s-login .mt-2{margin-top:.5rem}
+#s-login .shadow-lg{box-shadow:0 10px 15px -3px rgba(0,0,0,.28),0 4px 6px -4px rgba(0,0,0,.2)}
+#s-login .tracking-wider{letter-spacing:.05em}
+#s-login .text-pink-100\/95{color:rgba(253,242,248,.95)}
+#s-login .from-\[\#A50064\]{--g-from:#A50064}
+#s-login .via-\[\#D82D8B\]{--g-via:#D82D8B}
+#s-login .to-\[\#F472B6\]{--g-to:#F472B6}
+#s-login .from-emerald-400\/25{--g-from:rgba(52,211,153,.25)}
+#s-login .to-teal-500\/20{--g-to:rgba(20,184,166,.2)}
+#s-login .ring-1{box-shadow:0 0 0 1px var(--g-ring,rgba(255,255,255,.3))}
+#s-login .ring-white\/30{--g-ring:rgba(255,255,255,.3)}
+#s-login .shadow-\[0_0_40px_rgba\(16\,185\,129\,0\.45\)\]{box-shadow:0 0 40px rgba(16,185,129,.45)}

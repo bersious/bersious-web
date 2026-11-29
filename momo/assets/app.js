@@ -183,16 +183,24 @@ async function api(path, body, method = "POST") {
   return res.json();
 }
 
+function setChatHeadVisible(visible) {
+  const ch = $("#chathead");
+  if (!ch) return;
+  ch.classList.toggle("hide", !visible);
+  if (!visible) {
+    const t = $("#ch-teaser");
+    if (t) t.classList.add("hide");
+  }
+}
+
 function show(id) {
   $$(".screen").forEach((s) => s.classList.add("hide"));
   const el = $("#" + id);
   el.classList.remove("hide");
   el.style.animation = "none"; void el.offsetWidth; el.style.animation = "";
-  if (id !== "s-home" && !chatOpen) {
-    // chathead luôn hiện mọi màn (kể cả subpage) trừ khi chat đang mở
-    const ch = $("#chathead");
-    if (ch) { ch.classList.remove("hide"); const t = $("#ch-teaser"); if (t) t.classList.add("hide"); }
-  }
+  // Single source of truth: chathead is visible on every screen, hidden only
+  // while the messenger is open. Screen changes never override that state.
+  setChatHeadVisible(!chatOpen);
 }
 
 /* ---------------- onboarding ---------------- */
@@ -426,9 +434,8 @@ $("#chat-input").onkeydown = (e) => {
 $("#gr-go").onclick = () => {
   show("s-home");
   renderHome();
-  const el = $("#chathead");
-  el.classList.remove("hide");
   positionHead("right", 548);
+  setChatHeadVisible(true);
   showTeaser("Anh cần thêm hạn mức thì nhắn em nhé!");
 };
 
@@ -650,7 +657,7 @@ function openChat() {
   void m.offsetWidth;
   m.classList.add("opening");
   m.addEventListener("animationend", () => m.classList.remove("opening"), { once: true });
-  $("#chathead").classList.add("hide");
+  setChatHeadVisible(false);
   $("#m-quick").innerHTML = [`${ico("utensils")} Ăn uống`, `${ico("shopping-bag")} Tạp hóa/Đồ bé`, `${ico("shopping-bag")} Đơn Shopee`, `${ico("car")} Di chuyển`]
     .map((q) => `<button data-q="${q}">${q}</button>`).join("");
   $$("#m-quick button").forEach((b) => (b.onclick = () => send(b.dataset.q)));
@@ -669,7 +676,7 @@ function closeChat() {
     m.classList.add("hide");
     m.classList.remove("closing");
     const ch = $("#chathead");
-    ch.classList.remove("hide");
+    setChatHeadVisible(true);
     ch.classList.add("pop");
     ch.addEventListener("animationend", () => ch.classList.remove("pop"), { once: true });
   }, { once: true });
@@ -798,7 +805,7 @@ $$(".t2").forEach((b) => (b.onclick = () => setT2(b.dataset.t2)));
 $$("[data-tab]").forEach((b) => (b.onclick = () => {
   if (b.dataset.tab === "history") { show("s-history"); renderHistory(); setT2("tx"); }
 }));
-$("#tab-qr").onclick = () => openQR("scan");
+const tabQr = $("#tab-qr"); if (tabQr) tabQr.onclick = () => openQR("scan");
 $("#btn-bell").onclick = () => { openSub("s-notif"); renderNotifs(); };
 // Nút "ngày trước" chỉ tồn tại ở bản history cũ; bản home redesign không có nút này.
 const prevDayBtn = $("#btn-prev-day");
@@ -1769,11 +1776,6 @@ function openSheetHTML(html) {
   };
 })();
 
-function hideChatHead() {
-  const ch = $("#chathead");
-  if (ch) { ch.classList.add("hide"); const t = $("#ch-teaser"); if (t) t.classList.add("hide"); }
-}
-
 /* =========================================================
    INFORMATION CENTER — notifications (#s-notif)
    ========================================================= */
@@ -1887,7 +1889,14 @@ function tickClock() {
 }
 tickClock(); setInterval(tickClock, 20000);
 
-api("/api/session", {}).then((s) => { S = s; renderHome(); show("s-onboard"); });
+api("/api/session", {}).then((s) => {
+  S = s; renderHome();
+  // login screen is the default first screen; don't auto-show onboarding here
+  const login = $("#s-login");
+  if (!login || login.classList.contains("hide")) show("s-onboard");
+}).catch(() => {
+  // local static server has no API; keep the login screen visible
+});
 
 /* ---------- New home: arc menu + bottom nav5 + eye + chat pill ---------- */
 (function homeChrome(){
