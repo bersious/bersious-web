@@ -741,7 +741,7 @@ $$("[data-tab]").forEach((b) => (b.onclick = () => {
 }));
 $("#tab-qr").onclick = () => openQR("scan");
 $("#btn-bell").onclick = () => { openSub("s-notif"); renderNotifs(); };
-$("#btn-prev-day").onclick = () => showTeaser("Chế độ xem ngày trước sẽ có ở bản sau nhé.");
+{ const pd = $("#btn-prev-day"); if (pd) pd.onclick = () => showTeaser("Chế độ xem ngày trước sẽ có ở bản sau nhé."); }
 
 /* --- history: filter buckets + day grouping helpers (declared above) -------- */
 const TX_FILTERS = [
