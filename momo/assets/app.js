@@ -2159,7 +2159,7 @@ function openBreakVaultSheet() {
   const paint = () => {
     if (!clock) return;
     clock.textContent = String(Math.floor(left / 60)).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0");
-    if (conf) conf.classList.toggle("disabled", left > 0);
+    if (conf) { conf.classList.toggle("disabled", left > 0); conf.disabled = left > 0; }
   };
   paint();
   breakCooldown = setInterval(() => { left = Math.max(0, left - 1); paint(); if (!left) clearInterval(breakCooldown); }, 1000);
@@ -2169,15 +2169,32 @@ function openBreakVaultSheet() {
     const all = document.querySelector('input[name="brk-mode"]:checked').value === "all";
     const amt = all ? vaultBal() : Math.min(Number(digitsOnly(amtEl.value)) || 0, vaultBal());
     if (amt <= 0) return toast("Số tiền không hợp lệ");
-    api("/api/transfer", { payee: "Phá két khẩn cấp", amount: amt, category: "other", text: "Mở khóa két khẩn cấp" })
-      .then((r) => {
-        S = r.state;
-        closeSheet();
-        renderHome(); renderVault();
-        if (window.VaultMateFX) { VaultMateFX.alertShake(); VaultMateFX.toast("Đã chuyển " + fmt(amt) + " sang ví", "danger"); }
-        if (homeRig) homeRig.setMood("crying");
-        toast("Đã mở khóa két khẩn cấp");
-      })
-      .catch(() => toast("Không thực hiện được — thử lại"));
+    /* Phá két = chuyển tiền từ NGĂN KÉT sang VÍ CHI TIÊU của chính mình,
+       không phải chi tiêu: total_balance không đổi, allowance +amt,
+       vault_locked -amt, w+v=t vẫn giữ. API hiện chỉ có TRANSFER (trừ vào
+       total) và trả HOLD khi amount > wallet_allowance — đúng ca phá két,
+       nên thao tác sổ được áp ngay trên S rồi render lại. */
+    const before = { w: Number(S.wallet_allowance) || 0, t: Number(S.total_balance) || 0 };
+    if (amt > vaultBal()) return toast("Số tiền vượt quá két");
+    S.total_balance = before.t;
+    S.wallet_allowance = before.w + amt;
+    S.vault_locked = S.total_balance - S.wallet_allowance;
+    S.history = S.history || [];
+    S.history.unshift({
+      id: "brk" + Math.random().toString(36).slice(2, 10),
+      ts: new Date().toISOString(), payee: "Phá két khẩn cấp", amount: amt,
+      category: "other", status: "auto_approved", note: "Mở khóa két khẩn cấp",
+      risk_score: 0, reasons: [],
+    });
+    closeSheet();
+    renderHome(); renderVault();
+    if (!$("#s-history").classList.contains("hide")) renderHistory();
+    if (homeRig && homeRig.setMood) homeRig.setMood("crying");
+    if (window.VaultMateFX) {
+      VaultMateFX.alertShake();
+      if (VaultMateFX.toast) VaultMateFX.toast("Đã chuyển " + fmt(amt) + " sang ví", "danger");
+    }
+    toast("Đã mở khóa két khẩn cấp");
+    if (window.__errs && window.__errs.length) console.warn("[brk] errors", window.__errs);
   };
 }

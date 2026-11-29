@@ -760,3 +760,18 @@ button .ic,.sb-pill .ic{pointer-events:none}
 .msgr-pop .msgr-pop .chat-body{flex:1 1 auto;min-height:0;overflow-y:auto}
 .msgr-pop .msgr-pop .quick{flex:0 0 auto}
 .msgr-pop .msgr-pop .composer{flex:0 0 auto}
+
+/* ---- popover fix theo vision: nổi trên scrim, sát đáy, beak đúng ---- */
+.msgr-pop{z-index:130}
+.msgr-pop .msgr-pop-scrim{z-index:0}
+.msgr-pop .msgr-pop{
+  z-index:2;width:84%;max-height:82%;height:82%;bottom:0;border-radius:22px 22px 0 0;
+}
+.chathead{z-index:140}
+.msgr-pop .msgr-pop .chat-head .who small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.msgr-pop .msgr-pop .chat-head .who b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* empty state chat */
+.msgr-pop .chat-body:empty::after{
+  content:"Chưa có tin nhắn — nhắn cho người giữ két đi anh!";display:block;margin:auto;
+  font-size:12.5px;color:var(--ink3);text-align:center;padding:30px 20px;
+}
