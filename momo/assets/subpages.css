@@ -535,8 +535,8 @@
 
 /* 5. recent rows: uniform 2-line structure + consistent icon */
 .tf-recent .rc-row{gap:11px;padding:12px 0}
-.tf-recent .lg{width:38px;height:38px}
-.tf-recent .lg img{padding:6px}
+.tf-recent .lg{width:40px;height:40px}
+.tf-recent .lg img{padding:6.5px}
 .tf-recent .m b{font-size:13px;font-weight:700;line-height:1.25}
 .tf-recent .m small{display:block;font-size:11px;color:var(--ink3);margin-top:2px}
 .tf-recent .amt{font-weight:800;font-size:13px;font-variant-numeric:tabular-nums}
@@ -550,3 +550,21 @@
   content:attr(data-alt);font-size:13px;font-weight:800;color:#fff;
 }
 .lg.lg-fb img{display:none}
+
+/* ---- polish 2: fix text collision + bottom clipping ---- */
+/* recent rows: name and sub MUST be separate lines */
+.tf-recent .m{min-width:0;flex:1}
+.tf-recent .m b{display:block;font-size:13px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tf-recent .m small{display:block;font-size:11px;line-height:1.35;color:var(--ink3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tf-recent .amt{flex:0 0 auto;font-weight:800;font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink)}
+/* list container needs bottom breathing room above home indicator */
+#s-transfer .scroll{padding-bottom:26px}
+.card.list{padding:4px 14px 8px}
+/* section subtitles: readable */
+.sec-head small{color:var(--ink2);font-weight:600;opacity:.85}
+/* search chip label legibility */
+#tf-paste{letter-spacing:0;font-size:12px;font-weight:800;padding:8px 12px}
+/* template chips: logo + text, aligned */
+.hcards .hc b{font-weight:800}
+.hcards .hc small{color:var(--ink3)}
+.hcards .hc .hc-amt{font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
