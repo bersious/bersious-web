@@ -196,6 +196,13 @@ function setChatHeadVisible(visible) {
 function show(id) {
   $$(".screen").forEach((s) => s.classList.add("hide"));
   const el = $("#" + id);
+  // Subpages are currently authored inside #s-home; hiding the ancestor would
+  // collapse them to 0×0 (display:none). Un-hide any ancestor .screen so the
+  // target can lay out. Each .screen is absolutely positioned & opaque, so the
+  // active subpage still fully covers the home content behind it.
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    if (p.classList && p.classList.contains("screen")) p.classList.remove("hide");
+  }
   el.classList.remove("hide");
   el.style.animation = "none"; void el.offsetWidth; el.style.animation = "";
   // Single source of truth: chathead is visible on every screen, hidden only
@@ -649,6 +656,9 @@ function headCenter() {
 }
 
 function openChat() {
+  chOpenPopover();
+}
+function openChatLegacy() {
   chatOpen = true;
   const { x, y } = headCenter();
   const m = $("#msgr");
@@ -665,24 +675,8 @@ function openChat() {
   renderChat();
 }
 
-function closeChat() {
-  chatOpen = false;
-  const { x, y } = headCenter();
-  const m = $("#msgr");
-  m.style.setProperty("--cx", x + "px");
-  m.style.setProperty("--cy", y + "px");
-  m.classList.remove("opening");
-  m.classList.add("closing");
-  m.addEventListener("animationend", () => {
-    m.classList.add("hide");
-    m.classList.remove("closing");
-    const ch = $("#chathead");
-    setChatHeadVisible(true);
-    ch.classList.add("pop");
-    ch.addEventListener("animationend", () => ch.classList.remove("pop"), { once: true });
-  }, { once: true });
-}
-$("#msgr-close").onclick = closeChat;
+function closeChat() { chClosePopover(); }
+{ const mc = $("#msgr-close"); if (mc) mc.onclick = closeChat; }
 // #ask-open was replaced by #chat-open-pill in the home redesign (wired in
 // homeChrome); guard so a cached index.html without it can't throw at load.
 { const ask = $("#ask-open"); if (ask) ask.onclick = openChat; }
@@ -904,6 +898,20 @@ function renderHistory() {
       <div class="tx-day-h"><b>${txDayLabel(g.ts)}</b><small>${g.items.length} giao dịch</small></div>
       ${g.items.map((t) => txRowHTML(t)).join("")}
     </div>`).join("");
+  const rowOrder = [];
+  groups.forEach((g) => g.items.forEach((t) => rowOrder.push(t)));
+  $$("#tx-list .tx").forEach((row, i) => {
+    row.setAttribute("role", "button");
+    row.tabIndex = 0;
+    const open = () => {
+      const t = rowOrder[i]; if (!t) return;
+      showReceipt({ title: t.payee || t.note || "Giao dịch", amount: Math.abs(Number(t.amount) || 0),
+        payee: t.payee || t.note || "Người nhận", bank: t.bank, stk: t.stk, phone: t.phone,
+        id: t.id, ts: t.ts, category: t.category });
+    };
+    row.onclick = open;
+    row.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } };
+  });
   drawDonut();
 }
 
@@ -1022,66 +1030,156 @@ $$("[data-sptab]").forEach((b) => (b.onclick = () => {
 }));
 $("#sp-add").onclick = () => openCashExpenseSheet();
 
-/* ---------------- chat head: pointer drag, inertia, spring snap ---------------- */
-function positionHead(side, y) {
-  const el = $("#chathead");
+/* ---------------- chat head v2: Messenger-style popover ---------------- */
+const CH = { x: null, y: null, side: "right", unread: 0, hidden: false, open: false };
+function chPlace(x, y, animate) {
+  const el = $("#chathead"); if (!el) return;
   const ph = $("#phone").getBoundingClientRect();
-  const w = 56;
-  const x = side === "left" ? 12 : ph.width - w - 12;
+  const w = el.getBoundingClientRect().width || 56;
+  x = Math.min(Math.max(x, 10), ph.width - w - 10);
+  y = Math.min(Math.max(y, 60), ph.height - w - 20);
+  if (animate === false) el.style.transition = "none";
   el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+  if (animate === false) { void el.offsetWidth; el.style.transition = ""; }
+  CH.x = x; CH.y = y;
   el.dataset.x = x; el.dataset.y = y;
+  CH.side = (x + w / 2) < ph.width / 2 ? "left" : "right";
 }
+function chRest() {
+  const el = $("#chathead"); if (!el) return;
+  const ph = $("#phone").getBoundingClientRect();
+  const w = el.getBoundingClientRect().width || 56;
+  chPlace(CH.side === "left" ? 10 : ph.width - w - 10, CH.y == null ? ph.height - w - 110 : CH.y, true);
+}
+(function chatHeadEngine() {
+  const el = $("#chathead"); if (!el) return;
+  const zone = document.createElement("div");
+  zone.id = "ch-dismiss";
+  zone.innerHTML = '<span>\u00d7</span>';
+  $("#phone").appendChild(zone);
+  let sx = 0, sy = 0, ox = 0, oy = 0, moved = false, vx = 0, lastT = 0, dragging = false;
 
-(function drag() {
-  const el = $("#chathead");
-  let startX = 0, startY = 0, curX = 0, curY = 0, moved = false;
-  let vx = 0, lastT = 0;
-
-  const place = (x, y) => {
+  const nearDismiss = (x, y) => {
     const ph = $("#phone").getBoundingClientRect();
-    const w = el.getBoundingClientRect().width || 56;
-    x = Math.min(Math.max(x, 8), ph.width - w - 8);
-    y = Math.min(Math.max(y, 62), ph.height - w - 88);
-    curX = x; curY = y;
-    el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-    el.dataset.x = x; el.dataset.y = y;
+    const zr = zone.getBoundingClientRect();
+    const cx = x + 28, cy = y + 28;
+    return Math.hypot(cx - (zr.left + zr.width / 2), cy - (zr.top + zr.height / 2)) < 55;
   };
-
   el.addEventListener("pointerdown", (e) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
     el.setPointerCapture(e.pointerId);
-    moved = false;
-    startX = e.clientX; startY = e.clientY;
-    curX = Number(el.dataset.x) || 0; curY = Number(el.dataset.y) || 0;
+    dragging = true; moved = false;
+    sx = e.clientX; sy = e.clientY;
+    ox = Number(el.dataset.x) || 0; oy = Number(el.dataset.y) || 0;
     lastT = performance.now(); vx = 0;
     el.classList.add("dragging");
+    zone.classList.add("show");
   });
-
   el.addEventListener("pointermove", (e) => {
-    if (!el.classList.contains("dragging")) return;
-    const dx = e.clientX - startX, dy = e.clientY - startY;
+    if (!dragging) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
     if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
-    const t = performance.now();
-    const dt = Math.max(t - lastT, 1);
-    vx = (dx) / dt; lastT = t;
-    place(curX + dx, curY + dy);
-    startX = e.clientX; startY = e.clientY;
+    const t = performance.now(), dt = Math.max(t - lastT, 1);
+    vx = dx / dt; lastT = t;
+    chPlace(ox + dx, oy + dy, false);
+    const near = nearDismiss(CH.x, CH.y);
+    zone.classList.toggle("near", near);
+    el.style.scale = near ? "0.86" : (moved ? "1.08" : "1");
+    el.style.boxShadow = moved ? "0 0 0 2.5px #fff, 0 16px 34px rgba(15,23,42,.3)" : "";
+    sx = e.clientX; sy = e.clientY; ox = CH.x; oy = CH.y;
   });
-
   const up = () => {
-    if (!el.classList.contains("dragging")) return;
+    if (!dragging) return;
+    dragging = false;
     el.classList.remove("dragging");
-    if (!moved) { openChat(); return; }
-    const fling = Math.abs(vx) > 0.6;
+    el.style.scale = ""; el.style.boxShadow = "";
+    zone.classList.remove("show", "near");
+    if (!moved) { chTogglePopover(); return; }
+    if (nearDismiss(CH.x, CH.y)) {
+      CH.hidden = true; el.classList.add("hide");
+      chClosePopover(true);
+      return;
+    }
     const ph = $("#phone").getBoundingClientRect();
-    const w = el.getBoundingClientRect().width || 56;
-    const x = curX + Math.max(Math.min(vx * 180, 150), -150);
-    const goLeft = fling ? vx < 0 : (curX + w / 2) < ph.width / 2;
-    place(goLeft ? 12 : ph.width - w - 12, curY + Math.max(Math.min(vx * 0, 0), 0));
+    const w = 56;
+    const projected = CH.x + Math.max(Math.min(vx * 160, 140), -140);
+    CH.side = projected + w / 2 < ph.width / 2 ? "left" : "right";
+    chRest();
   };
   el.addEventListener("pointerup", up);
   el.addEventListener("pointercancel", up);
 })();
+
+/* popover Messenger */
+function chBuildPopover() {
+  if ($("#msgr-popover")) return;
+  const pop = document.createElement("div");
+  pop.id = "msgr-popover";
+  pop.className = "msgr-pop hide";
+  pop.innerHTML = `<div class="msgr-pop-scrim" id="mp-scrim"></div>
+    <div class="msgr-pop beak" id="msgr">
+      <div class="chat-head">
+        <button class="back" id="msgr-close" aria-label="Đóng"><svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+        <span class="av-wrap"><img id="m-emoji" alt=""></span>
+        <div class="who"><b id="m-name">Ngọc</b><small>Đang hoạt động</small></div>
+        <div class="ch-icons"><span><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg></span><span><svg class="ic" aria-hidden="true"><use href="#i-video"/></svg></span><span><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></span></div>
+      </div>
+      <div class="chat-body" id="m-body"></div>
+      <div class="quick" id="m-quick"></div>
+      <div class="composer"><input id="m-input" placeholder="Nhắn tin"><button class="like" id="m-send" aria-label="Gửi"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></button></div>
+    </div>`;
+  $("#phone").appendChild(pop);
+  $("#mp-scrim").onclick = () => chClosePopover();
+  $("#msgr-close").onclick = () => chClosePopover();
+  $("#m-send").onclick = () => send($("#m-input").value);
+  $("#m-input").onkeydown = (e) => { if (e.key === "Enter") send($("#m-input").value); };
+}
+function chTogglePopover() { CH.open ? chClosePopover() : chOpenPopover(); }
+function chOpenPopover() {
+  chBuildPopover();
+  CH.open = true; chatOpen = true;
+  CH.hidden = false; $("#chathead").classList.remove("hide");
+  const pop = $("#msgr-popover"), head = $("#chathead"), ph = $("#phone").getBoundingClientRect();
+  pop.classList.remove("hide", "closing");
+  // bay lên đỉnh
+  head.style.transition = "transform .42s cubic-bezier(.34,1.45,.64,1)";
+  const w = 52;
+  chPlace(CH.side === "left" ? 14 : ph.width - w - 14, 14, false);
+  head.style.width = head.style.height = "52px";
+  // beak chỉa vào tâm bong bóng
+  const popW = ph.width * 0.84;
+  const beakX = Math.max(30, Math.min(popW - 30, CH.x + 26));
+  pop.style.setProperty("--beak-x", beakX + "px");
+  pop.style.width = popW + "px";
+  pop.classList.add("open");
+  $("#m-emoji").src = pAv(S.persona);
+  $("#m-name").textContent = S.persona_name || "Ngọc";
+  $("#m-quick").innerHTML = [`${ico("check")} Hạn mức hôm nay`, `${ico("plus")} Xin thêm 100k`, `${ico("receipt")} Kiểm tra giao dịch`]
+    .map((q) => `<button data-q="${q.replace(/<[^>]+>/g, "")}">${q}</button>`).join("");
+  $$("#m-quick button").forEach((b) => (b.onclick = () => send(b.dataset.q)));
+  renderChat();
+}
+function chClosePopover(instant) {
+  CH.open = false; chatOpen = false;
+  const pop = $("#msgr-popover");
+  if (pop) { pop.classList.add("closing"); setTimeout(() => { pop.classList.add("hide"); pop.classList.remove("open", "closing"); }, instant ? 0 : 260); }
+  const head = $("#chathead");
+  head.style.width = head.style.height = "";
+  chRest();
+  setChatHeadVisible(!CH.hidden);
+}
+window.VaultMateChatHead = {
+  notify(text, mood) {
+    const el = $("#chathead"); if (!el || CH.hidden) { CH.hidden = false; el.classList.remove("hide"); }
+    el.classList.remove("jiggle"); void el.offsetWidth; el.classList.add("jiggle");
+    CH.unread += 1;
+    const b = $("#ch-badge"); b.textContent = Math.min(CH.unread, 9); b.classList.remove("hide");
+    showTeaser(text);
+    if (window.VaultMateFX) VaultMateFX.toast(text, "momo");
+  },
+  hide() { CH.hidden = true; $("#chathead").classList.add("hide"); },
+  show() { CH.hidden = false; $("#chathead").classList.remove("hide"); chRest(); },
+};
 
 /* =====================================================================
    SUBPAGES MODULE — QR / transfer / bank / P2P / receipt / phone-data /
@@ -1316,6 +1414,10 @@ async function moveMoney({ amount, payee, kind, receiver }) {
   const r = await api("/api/transfer", { payee: payee || kind, amount, category: info.category });
   S = r.state;
   closeSheet(); renderChat(); renderHome();
+  const ratioSp = S.daily_cap ? S.spent_today / S.daily_cap : 0;
+  if (ratioSp >= 1) VaultMateChatHead.notify('Đã dùng hết hạn mức hôm nay rồi nha!');
+  else if (ratioSp >= 0.8) VaultMateChatHead.notify('Sắp hết hạn mức hôm nay rồi đó!');
+  else if (ratioSp >= 0.5) VaultMateChatHead.notify('Đã chi hơn nửa hạn mức hôm nay rồi nha.');
   const last = S.history[0] || {};
   showReceipt({
     title: kind, amount, payee: info.payee || payee,
