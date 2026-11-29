@@ -65,6 +65,7 @@ function show(id) {
   const el = $("#" + id);
   el.classList.remove("hide");
   el.style.animation = "none"; void el.offsetWidth; el.style.animation = "";
+  if (id !== "s-home") hideChatHead();
 }
 
 /* ---------------- onboarding ---------------- */
@@ -1272,6 +1273,11 @@ function openSheetHTML(html) {
     sayType($("#vt-quote"), say(quoteCtx));
   };
 })();
+
+function hideChatHead() {
+  const ch = $("#chathead");
+  if (ch) { ch.classList.add("hide"); const t = $("#ch-teaser"); if (t) t.classList.add("hide"); }
+}
 
 /* ---------------- boot ---------------- */
 function tickClock() {
