@@ -38,5 +38,35 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/session",
+      "destination": "/api/momo-session?path=session"
+    },
+    {
+      "source": "/api/personas",
+      "destination": "/api/momo-session?path=personas"
+    },
+    {
+      "source": "/api/onboard",
+      "destination": "/api/momo-session?path=onboard"
+    },
+    {
+      "source": "/api/mode",
+      "destination": "/api/momo-session?path=mode"
+    },
+    {
+      "source": "/api/chat",
+      "destination": "/api/momo-session?path=chat"
+    },
+    {
+      "source": "/api/transfer",
+      "destination": "/api/momo-session?path=transfer"
+    },
+    {
+      "source": "/api/answer",
+      "destination": "/api/momo-session?path=answer"
+    }
   ]
 }
