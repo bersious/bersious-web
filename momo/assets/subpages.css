@@ -22,40 +22,81 @@ button .ic,.sb-pill .ic{pointer-events:none}
   display:block;width:100%;font-size:10.5px;font-weight:700;color:var(--ink2);
   line-height:1.25;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.lg,.bank-grid .lg,.tf-recent .lg{
+.lg,.bank-grid .lg,#tf-recent .lg{
   display:inline-flex;align-items:center;justify-content:center;
   width:46px;height:46px;min-width:46px;max-width:46px;
   border-radius:50%;background:#fff;flex:0 0 46px;
-  border:1px solid rgba(15,23,42,.07);box-shadow:0 3px 9px rgba(15,23,42,.07);
+  border:1px solid rgba(15,23,42,.08);box-shadow:0 3px 9px rgba(15,23,42,.07);
   overflow:hidden;position:relative;
 }
 .lg img,.bank-grid .lg img{width:100%;height:100%;object-fit:contain;padding:8px;display:block}
-.tf-recent .lg{width:40px;height:40px;min-width:40px;max-width:40px;flex:0 0 40px}
-.tf-recent .lg img{padding:6.5px}
-/* reset the legacy .bkimg rule so it can't interfere */
+#tf-recent .lg{width:40px;height:40px;min-width:40px;max-width:40px;flex:0 0 40px}
+#tf-recent .lg img{padding:6.5px}
 .bank-grid .bk .bkimg{width:46px;height:46px;border-radius:50%;padding:8px;flex:0 0 46px}
 
-/* ---- HARD FIX 2: recent row text must be 2 real lines ---- */
-.tf-recent .rc-row .m{display:block;min-width:0;flex:1 1 auto}
-.tf-recent .rc-row .m b,
-.tf-recent .rc-row .m strong{
+/* wordmark logos that get squeezed to mush inside a 46px circle: swap the image
+   for a coloured monogram circle. The letter comes from logoImg()'s data-alt,
+   the colour from the inline --bk-c the helper already sets from BANKS[].color. */
+.lg.mono{background:var(--bk-c,#334155);color:#fff;border:1px solid rgba(15,23,42,.08)}
+.lg.mono img{display:none}
+.lg.mono::before{
+  content:attr(data-alt);display:block;
+  font-size:21px;font-weight:800;line-height:1;
+  font-family:"Be Vietnam Pro",system-ui,-apple-system,sans-serif;
+  color:#fff;letter-spacing:.5px;
+}
+.bank-grid [data-bank="vpbank"] .lg.mono{--bk-c:#008446}
+.bank-grid [data-bank="sacombank"] .lg.mono{--bk-c:#004B8D}
+.bank-grid [data-bank="techcombank"] .lg.mono{--bk-c:#E30613}
+#tf-recent .lg.mono::before{font-size:18px}
+
+/* ---- recent rows: id-selectors are required — the container is #tf-recent (an id),
+   NOT .tf-recent (a class). Every prior .tf-recent rule below was dead code. ---- */
+#tf-recent .rc-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #F4F5F7}
+#tf-recent .rc-row:last-child{border-bottom:0}
+#tf-recent .rc-row .m{display:block;min-width:0;flex:1 1 auto;overflow:hidden}
+#tf-recent .rc-row .m b,
+#tf-recent .rc-row .m strong{
   display:block;width:100%;font-size:13px;font-weight:700;line-height:1.35;
   color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.tf-recent .rc-row .m small{
+#tf-recent .rc-row .m small{
   display:block;width:100%;font-size:11px;font-weight:500;line-height:1.4;
-  color:var(--ink3);margin-top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  color:var(--ink3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.tf-recent .rc-row .amt{
-  flex:0 0 auto;margin-left:8px;font-size:13px;font-weight:800;
+#tf-recent .rc-row .amt{
+  align-self:center;margin-left:auto;flex:0 0 auto;
+  font-size:13px;font-weight:800;text-align:right;
   font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap;
 }
-/* template chips: same treatment */
-.hcards .hc b{display:block;font-weight:800;line-height:1.3}
-.hcards .hc small{display:block;font-size:10.5px;color:var(--ink3);line-height:1.35;margin-top:1px}
-.hcards .hc .hc-amt{display:block;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;margin-top:2px}
-/* list bottom breathing room */
-#s-transfer .scroll{padding-bottom:30px}
+
+/* ---- template chips: single line, equal height ---- */
+#tf-templates .hcard,#tf-templates .hc{
+  flex:0 0 auto;width:158px;min-height:86px;box-sizing:border-box;
+  background:#fff;border-radius:16px;padding:12px;box-shadow:var(--sh-1);border:var(--hair);
+}
+#tf-templates .hc b,#tf-templates .hc strong{
+  display:block;font-size:12.5px;font-weight:800;line-height:1.3;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#tf-templates .hc small{
+  display:block;font-size:10.5px;color:var(--ink3);line-height:1.35;margin-top:1px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#tf-templates .hc .hc-amt{
+  display:block;font-weight:800;color:var(--accent);
+  font-variant-numeric:tabular-nums;margin-top:2px;white-space:nowrap;
+}
+
+/* paste chip: icon + text, no clipping */
+#tf-paste{
+  padding:8px 12px;font-size:12px;line-height:1.2;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;
+}
+
+/* last row must clear the home indicator */
+#s-transfer .scroll{padding-bottom:34px}
+#tf-recent{border-radius:var(--r-card)}
 
 /* ---- vault bottom bar: label and amount must not collide ---- */
 .card.two-col{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
@@ -68,3 +109,45 @@ button .ic,.sb-pill .ic{pointer-events:none}
 .vault-bubble .vb-text{display:flex;flex-direction:column;gap:2px;line-height:1.3}
 .vault-bubble .vb-text b{font-variant-numeric:tabular-nums;font-size:15px}
 .vault-bubble .vb-text span{font-size:11px;font-weight:600;opacity:.9}
+
+/* ---- per-context optical sizing for .ic (audit pass) ---- */
+.hi-wave .ic{width:15px;height:15px;color:#FFD166}
+.bell .ic{width:18px;height:18px}
+.swipe .ic{width:12px;height:12px}
+.bal-eye .ic{width:15px;height:15px}
+.lock-badge .ic{width:11px;height:11px}
+.ch-icons .ic{width:19px;height:19px}
+.c-ico .ic{width:19px;height:19px}
+.like .ic{width:16px;height:16px}
+.quick button .ic{width:13px;height:13px}
+.dotc .ic{width:15px;height:15px}
+.sci .ic{width:18px;height:18px}
+.mm-ico .ic{width:17px;height:17px}
+.album-tile .up-ico .ic{width:22px;height:22px}
+.sp-tabbar button span .ic,.qrtabs button span .ic{width:19px;height:19px}
+.sp-tabbar .sp-add .ic{width:22px;height:22px}
+.sp-month .ic{width:14px;height:14px}
+.sp-month #sp-prev .ic{transform:rotate(180deg)}
+#sp-tabbar .sp-add span .ic{color:#fff}
+.qpay-count .ic{width:13px;height:13px}
+.recv-actions .ic{width:13px;height:13px}
+.recv-add .ic{width:13px;height:13px}
+.sb-pill .ic{width:14px;height:14px}
+#bk-change .ic{width:12px;height:12px}
+.rc-id .ic{width:14px;height:14px}
+.rc-cat .ic{width:12px;height:12px}
+.ph-empty-ico .ic{width:30px;height:30px;color:var(--accent2)}
+.ph-phone-row .ic{width:16px;height:16px}
+.fab .ic{width:20px;height:20px}
+.fmark .ic{width:36px;height:36px}
+.cb-t .ic{width:14px;height:14px}
+.sh-warn .ic{width:15px;height:15px}
+.pc-safe .ic,.pc-badge .ic{width:13px;height:13px}
+.p2p-note .ic{width:15px;height:15px}
+.ok-dot .ic{width:13px;height:13px}
+.qpay-tip .ic,.sp-banner .ic{width:14px;height:14px}
+
+/* bell icon fix: white stroke on white bg was invisible */
+.bell{background:#fff;box-shadow:var(--sh-1)}
+.bell svg.ic,.bell svg{width:20px;height:20px;fill:none;stroke:var(--accent);color:var(--accent);display:block}
+.bell .reddot{background:#EF4444;border:2px solid #fff;top:6px;right:6px}

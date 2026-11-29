@@ -53,7 +53,8 @@ const PD = "/momo/assets/generated/personas/";
 const pAv = (id) => PD + (P_AVATAR[id] || "girlfriend") + "_128.png";
 const pFull = (id) => PD + (P_AVATAR[id] || "girlfriend") + ".png";
 
-const SVG_EYE = '<svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 5C5 5 2 12 2 12s3 7 10 7 10-7 10-7-3-7-10-7Zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg>';
+const SVG_EYE = '<svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg>';
+const SVG_EYE_OFF = '<svg class="ic" aria-hidden="true"><use href="#i-eye-off"/></svg>';
 
 async function api(path, body, method = "POST") {
   const res = await fetch(API + path, {
@@ -121,8 +122,8 @@ async function start(payload) {
   $("#greet-body").innerHTML = S.chat.filter((m) => m.from === "ai")
     .map((m) => `<div class="bub ai">${m.text}</div>`).join("");
   $("#cat-chips").innerHTML = S.categories
-    .map((c) => `<button style="background:${c.color}22;color:${c.color}">${c.icon} ${c.name}</button>`)
-    .join("") + `<button style="background:#F1F2F5;color:#667085">＋</button>`;
+    .map((c) => `<button style="background:${c.color}22;color:${c.color}">${catIco(c.id)} ${c.name}</button>`)
+    .join("") + `<button style="background:#F1F2F5;color:#667085" aria-label="Thêm danh mục">${ico("plus")}</button>`;
   show("s-greet");
 }
 $("#gr-go").onclick = () => {
@@ -155,7 +156,7 @@ function renderBalance() {
   $("#v-vault").textContent = h ? "••••••đ" : fmt(S.vault_locked);
   $("#v-total").textContent = h ? "••••••đ" : fmt(S.total_balance);
   const eye = $("#v-eye");
-  eye.innerHTML = SVG_EYE;
+  eye.innerHTML = h ? SVG_EYE_OFF : SVG_EYE;
   eye.style.opacity = h ? .4 : .9;
 }
 
@@ -291,7 +292,7 @@ function renderChat() {
     }
     if (m.kind === "hold") {
       return `<div class="bub card-b">
-        <div class="cb-t">⏸ Chờ người giữ két duyệt</div>
+        <div class="cb-t">${ico("pause")} Chờ người giữ két duyệt</div>
         <div class="cb-a">${fmt(m.amount)} → ${m.payee}</div>
         <div class="muted">Vượt hạn mức hôm nay (${fmt(S.wallet_allowance)}).</div>
         <button class="cb-act" data-act="ask">Xin duyệt</button></div>`;
@@ -408,7 +409,7 @@ function renderHistory() {
         const m = meta(t.category);
         const [cls, label] = st[t.status] || ["hold", t.status];
         return `<div class="tx">
-          <div class="dotc" style="background:${m.color}22">${m.icon}</div>
+          <div class="dotc" style="background:${m.color}22">${catIco(t.category)}</div>
           <div class="m"><b>${t.payee}</b><small>${m.name} ${t.note ? "· " + t.note : ""}</small>
             <span class="badge-s ${cls}">${label}</span></div>
           <div class="a">${fmt(t.amount)}</div></div>`;
@@ -511,7 +512,7 @@ function drawDonut() {
     : "Xem lại tháng trước để so sánh thói quen chi tiêu của bạn.";
   $("#sp-cats").innerHTML = data.map((d) => `
     <div class="sp-cat">
-      <div class="sci" style="background:${d.color}1F">${d.icon}</div>
+      <div class="sci" style="background:${d.color}1F">${catIco(d.id)}</div>
       <div class="scm"><b>${d.name}</b><div class="scbar"><i style="width:${Math.round(d.value / total * 100)}%;background:${d.color}"></i></div></div>
       <div class="sca"><b>${fmt(d.value)}</b><small>${Math.round(d.value / total * 100)}%</small></div>
     </div>`).join("");
@@ -612,8 +613,12 @@ const TELCOS = [
 ];
 const bankById = (id) => BANKS.find((b) => b.id === id) || BANKS[0];
 const ico = (name, cls) => `<svg class="ic ${cls || ""}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+/* server sends emoji per category (api/momo-vault.ts CATEGORIES) — map to line icons */
+const CAT_ICO = { food: "utensils", fun: "film", shopping: "shopping-bag", grocery: "shopping-bag", move: "car" };
+const catIco = (id) => ico(CAT_ICO[id] || "banknote");
+const WORDMARK_LOGOS = new Set(["vpbank.svg", "sacombank.png", "techcombank.png"]);
 const logoImg = (file, alt, cls, color) =>
-  `<span class="lg ${cls || ""}" data-alt="${(alt || "?").slice(0,1).toUpperCase()}" style="--bk-c:${color || "#F1F5F9"}"><img src="${LOGO + file}" alt="${alt || ""}" onerror="this.remove();this.parentNode.classList.add('lg-fb')"></span>`;
+  `<span class="lg ${cls || ""}${WORDMARK_LOGOS.has(file) ? " mono" : ""}" data-alt="${(alt || "?").slice(0,1).toUpperCase()}" style="--bk-c:${color || "#F1F5F9"}"><img src="${LOGO + file}" alt="${alt || ""}" onerror="this.remove();this.parentNode.classList.add('lg-fb')"></span>`;
 const telcoOf = (phone) => {
   const d = (phone || "").replace(/\D/g, "");
   const p3 = d.slice(0, 3);
@@ -726,7 +731,7 @@ $("#qr-album").onclick = () => openAlbumSheet();
 
 function laserFlash(done) {
   let f = $("#flash");
-  if (!f) { f = document.createElement("div"); f.id = "flash"; f.className = "flash"; f.innerHTML = '<div class="fmark">${ico("check")}</div>'; $("#s-qr").appendChild(f); }
+  if (!f) { f = document.createElement("div"); f.id = "flash"; f.className = "flash"; f.innerHTML = `<div class="fmark">${ico("check")}</div>`; $("#s-qr").appendChild(f); }
   f.classList.remove("go"); void f.offsetWidth; f.classList.add("go");
   setTimeout(done, 600);
 }
@@ -735,7 +740,7 @@ function openAlbumSheet() {
   openSheetHTML(`<h3 style="margin:0 0 4px;font-size:16px">Chọn ảnh QR</h3>
     <p class="muted" style="margin:0 0 14px">Chọn từ album hoặc tải ảnh từ máy.</p>
     <div class="album-grid">
-      <div class="album-tile upload" id="alb-upload"><span class="up-ico">⬆</span><span>Tải ảnh từ máy</span>
+      <div class="album-tile upload" id="alb-upload"><span class="up-ico">${ico("upload")}</span><span>Tải ảnh từ máy</span>
         <input type="file" accept="image/*" id="alb-file" style="display:none"></div>
       ${DEMO_QR.map((q, i) => `<div class="album-tile" data-alb="${i}"><canvas width="120" height="120" data-albcv="${i}"></canvas><span>${q.label}</span></div>`).join("")}
     </div>`);
@@ -1066,7 +1071,7 @@ function showReceipt(d) {
   $("#rc-time").textContent = dt.toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" });
   $("#rc-id").textContent = d.id ? (d.id + "48291").slice(0, 12).padEnd(12, "0") : String(Math.floor(Math.random() * 9e11) + 1e11);
   const cat = (S.categories || []).find((c) => c.id === d.category);
-  $("#rc-cat").textContent = (cat ? cat.name : "Khác") + " ▾";
+  $("#rc-cat").innerHTML = (cat ? cat.name : "Khác") + " " + ico("chevron-down");
   const b = d.bank ? bankById(d.bank) : null;
   const rows = [];
   rows.push(`<div class="rr-row"><span class="rr-av">${b ? logoImg(b.file, b.name, "", b.color) : (d.phone ? ico("smartphone") : ico("user"))}</span>
@@ -1082,14 +1087,14 @@ $("#rc-cat").onclick = () => {
   openSheetHTML(`<h3 style="margin:0 0 4px;font-size:16px">Chọn danh mục</h3>
     <p class="muted" style="margin:0 0 12px">Phân loại để ${S.persona_name} theo dõi chi tiêu.</p>
     <div class="mini-menu">${(S.categories || []).map((c) => `
-      <button data-cat="${c.id}"><span class="mm-ico" style="background:${c.color}22">${c.icon}</span><span>${c.name}</span></button>`).join("")}
+      <button data-cat="${c.id}"><span class="mm-ico" style="background:${c.color}22">${catIco(c.id)}</span><span>${c.name}</span></button>`).join("")}
       <button data-cat=""><span class="mm-ico">${ico("banknote")}</span><span>Khác</span></button></div>`);
   $$("#sheet-body [data-cat]").forEach((b) => (b.onclick = async () => {
     const cid = b.dataset.cat;
     const c = (S.categories || []).find((x) => x.id === cid);
     try { const r = await api("/api/answer", { text: cid, payee: lastReceipt ? lastReceipt.payee : "", category: cid || null }); S = r.state; } catch { /* ignore */ }
     closeSheet();
-    $("#rc-cat").textContent = (c ? c.name : "Khác") + " ▾";
+    $("#rc-cat").innerHTML = (c ? c.name : "Khác") + " " + ico("chevron-down");
     renderHome(); toast("Đã lưu danh mục");
   }));
 };
@@ -1240,7 +1245,7 @@ function openCashExpenseSheet() {
     <label class="fld">Số tiền (đ)<input id="ce-amt" inputmode="numeric" placeholder="0"></label>
     <div class="sh-chips">${[20000, 50000, 100000, 200000].map((a) => `<button data-cea="${a}">${a / 1000}k</button>`).join("")}</div>
     <label class="fld">Danh mục<select id="ce-cat" style="display:block;width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1px solid #E7E9EE;background:#FAFBFC;font-size:14px;font-weight:600">
-      ${(S.categories || []).map((c) => `<option value="${c.id}">${c.icon} ${c.name}</option>`).join("")}</select></label>
+      ${(S.categories || []).map((c) => `<option value="${c.id}">${c.name}</option>`).join("")}</select></label>
     <button class="btn primary" id="ce-go">Ghi nhận</button>`);
   const inp = $("#ce-amt");
   inp.oninput = () => { inp.value = groupThousand(digitsOnly(inp.value).slice(0, 9)); };
