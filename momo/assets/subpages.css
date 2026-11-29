@@ -240,3 +240,37 @@ button .ic,.sb-pill .ic{pointer-events:none}
 .nt-empty .nt-empty-ic .ic{width:30px;height:30px}
 .nt-empty b{font-size:14px;font-weight:800;color:var(--ink)}
 .nt-empty p{font-size:12px;font-weight:500;color:var(--ink3);max-width:240px;line-height:1.5}
+/* amount -> payee arrow inside chat cards */
+.cb-a{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cb-a .arw{width:14px;height:14px;opacity:.55}
+/* chat card arrow glyph sits inline with label text */
+.cb-t{display:inline-flex;align-items:center;gap:5px}
+.cb-t .ic{width:14px;height:14px}
+
+/* notif polish: no mid-number truncation, group spacing, bottom safe area */
+#s-notif .nt-row .nt-title{
+  white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  overflow:hidden;font-size:13px;font-weight:700;line-height:1.32;color:var(--ink);
+}
+#s-notif .nt-row .nt-body{
+  white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  overflow:hidden;font-size:11.5px;line-height:1.42;color:var(--ink2);
+}
+#s-notif .nt-row .nt-time{font-size:10.5px;color:var(--ink3);font-weight:600}
+#s-notif .nt-group-h{
+  margin:16px 0 10px;font-size:12px;font-weight:800;color:var(--ink2);
+  letter-spacing:.02em;text-transform:none;
+}
+#s-notif .nt-group-h:first-child{margin-top:6px}
+#s-notif .nt-scroll,#s-notif .scroll{padding-bottom:34px}
+#s-notif .nt-row{padding:12px 13px}
+#s-notif .nt-row .nt-amt{font-variant-numeric:tabular-nums;font-weight:800}
+
+#s-notif .nt-top{display:flex;flex-direction:column;gap:2px;min-width:0}
+#s-notif .nt-top .nt-title{max-width:100%}
+#s-notif .nt-top .nt-time{flex:0 0 auto}
+#s-notif .nt-main{min-width:0;flex:1 1 auto}
+#s-notif .nt-group-h span{
+  margin-left:6px;background:#FDF0F6;color:var(--accent);border-radius:999px;
+  padding:1px 7px;font-size:10.5px;font-weight:800;
+}

@@ -295,21 +295,21 @@ function renderChat() {
     if (m.kind === "scam_block") {
       return `<div class="bub card-b danger">
         <div class="cb-t">${ico("x")} Chặn giao dịch — nguy cơ lừa đảo</div>
-        <div class="cb-a">${fmt(m.amount)} → ${m.payee}</div>
+        <div class="cb-a"><span>${fmt(m.amount)}</span>${ico("arrow-up-right","arw")}<span>${m.payee}</span></div>
         <ul>${(m.reasons || []).map((r) => `<li>${r}</li>`).join("")}</ul>
         <button class="cb-act" data-act="risk">Xem chi tiết rủi ro</button></div>`;
     }
     if (m.kind === "hold") {
       return `<div class="bub card-b">
         <div class="cb-t">${ico("pause")} Chờ người giữ két duyệt</div>
-        <div class="cb-a">${fmt(m.amount)} → ${m.payee}</div>
+        <div class="cb-a"><span>${fmt(m.amount)}</span>${ico("arrow-up-right","arw")}<span>${m.payee}</span></div>
         <div class="muted">Vượt hạn mức hôm nay (${fmt(S.wallet_allowance)}).</div>
         <button class="cb-act" data-act="ask">Xin duyệt</button></div>`;
     }
     if (m.kind === "system_card") {
       return `<div class="bub card-b ok">
         <div class="cb-t">${ico("check")} ${m.status === "auto_approved" ? "Tự động duyệt" : "Đã giải trình"}</div>
-        <div class="cb-a">${fmt(m.amount)} → ${m.payee}</div>
+        <div class="cb-a"><span>${fmt(m.amount)}</span>${ico("arrow-up-right","arw")}<span>${m.payee}</span></div>
         <div class="muted">${m.text}</div></div>`;
     }
     return `<div class="bub ${m.from === "ai" ? "ai" : "me"}">${m.text}</div>`;
