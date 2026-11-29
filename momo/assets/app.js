@@ -607,7 +607,7 @@ const TELCOS = [
 ];
 const bankById = (id) => BANKS.find((b) => b.id === id) || BANKS[0];
 const logoImg = (file, alt, cls, color) =>
-  `<img class="${cls || ""}" style="--bk-c:${color || "#F1F5F9"}" src="${LOGO + file}" alt="${alt || ""}" onerror="this.style.display='none';this.parentNode.style.setProperty('--bk-c','${color || "#F1F5F9"}');this.parentNode.classList.add('lg-fb')">`;
+  `<span class="lg ${cls || ""}" data-alt="${(alt || "?").slice(0,1).toUpperCase()}" style="--bk-c:${color || "#F1F5F9"}"><img src="${LOGO + file}" alt="${alt || ""}" onerror="this.remove();this.parentNode.classList.add('lg-fb')"></span>`;
 const telcoOf = (phone) => {
   const d = (phone || "").replace(/\D/g, "");
   const p3 = d.slice(0, 3);
@@ -853,14 +853,14 @@ function renderTransfer() {
   $("#bank-grid").innerHTML = BANKS
     .filter((b) => !q || noAccent(b.name).toLowerCase().includes(noAccent(q).toLowerCase()) || b.short.toLowerCase().includes(q))
     .map((b) => `<div class="bk" data-bank="${b.id}">
-        <span class="bkimg">${logoImg(b.file, b.name, "", b.color)}</span><span>${b.name}</span></div>`).join("")
+        ${logoImg(b.file, b.name, "", b.color)}<span>${b.name}</span></div>`).join("")
     || `<p class="muted" style="grid-column:1/-1;text-align:center;padding:12px">Không tìm thấy ngân hàng.</p>`;
   $$("#bank-grid [data-bank]").forEach((el) => (el.onclick = () => openBank(bankById(el.dataset.bank))));
   $("#tf-templates").innerHTML = [
     { n: "Mẹ", s: "Vietcombank · ***6602", a: 500000, i: "🌷" },
     { n: "Tiền nhà tháng", s: "MB Bank · ***1180", a: 3500000, i: "🏠" },
     { n: "Bạn thân", s: "Viettel Money", a: 100000, i: "🧢" },
-  ].map((t, i) => `<div class="hcard" data-tpl="${i}"><b>${t.i} ${t.n}</b><small>${t.s}</small><div class="hc-amt">${fmt(t.a)}</div></div>`).join("");
+  ].map((t, i) => `<div class="hc" data-tpl="${i}"><b>${t.i} ${t.n}</b><small>${t.s}</small><div class="hc-amt">${fmt(t.a)}</div></div>`).join("");
   $$("#tf-templates [data-tpl]").forEach((el) => (el.onclick = () => {
     const t = [{ n: "Mẹ", b: "vcb", s: "0123456602", a: 500000 }, { n: "Tiền nhà", b: "mbbank", s: "0011001180", a: 3500000 }, { n: "Bạn thân", b: "viettel", s: "0981234567", a: 100000 }][+el.dataset.tpl];
     openP2P({ name: t.n, nickname: t.n, phone: t.s, bank: t.b, stk: t.s, amount: t.a, scam: false });
@@ -874,17 +874,17 @@ function renderTransfer() {
 }
 function renderRecent() {
   const all = [
-    { name: "Vietcombank", sub: "***6602", amount: 500000, cat: "Chuyển tiền", icon: "🏦", color: "#006B3E", file: "vcb.svg", bank: "vcb", stk: "0123456602" },
-    { name: "Shop Uy Tín", sub: "MB Bank · ***4321", amount: 120000, cat: "Mua sắm", icon: "🛍️", color: "#9B5DE5", bank: "mbbank", stk: "0987654321" },
-    { name: "Quán cơm Bình Minh", sub: "VietQR · ***6789", amount: 35000, cat: "Ăn uống", icon: "🍜", color: "#FF7A45", bank: "vcb", stk: "0123456789" },
-    { name: "Mẹ", sub: "VietinBank · ***9010", amount: 300000, cat: "Chuyển tiền", icon: "🌷", color: "#00BBF9", bank: "vietinbank", stk: "1122339010" },
+    { name: "Vietcombank", sub: "Chuyển tiền · ***6602", amount: 500000, cat: "Chuyển tiền", icon: "🏦", color: "#006B3E", file: "vcb.svg", file: "vcb.svg", bank: "vcb", stk: "0123456602" },
+    { name: "Shop Uy Tín", sub: "MB Bank · ***4321", amount: 120000, cat: "Mua sắm", icon: "🛍️", color: "#9B5DE5", file: "mbbank.png", bank: "mbbank", stk: "0987654321" },
+    { name: "Quán cơm Bình Minh", sub: "VietQR · ***6789", amount: 35000, cat: "Ăn uống", icon: "🍜", color: "#FF7A45", file: "vietqr.svg", bank: "vcb", stk: "0123456789" },
+    { name: "Mẹ", sub: "VietinBank · ***9010", amount: 300000, cat: "Chuyển tiền", icon: "🌷", color: "#00BBF9", file: "vietinbank.png", bank: "vietinbank", stk: "1122339010" },
   ];
   const list = tfFilter === "saved" ? all.slice(0, 2) : all;
   $("#tf-recent").innerHTML = list.map((r, i) => `
-    <div class="tx" data-rec="${i}">
-      <span class="dotc" style="background:${r.color}22">${r.icon}</span>
+    <div class="rc-row" data-rec="${i}">
+      ${logoImg(r.file, r.name, "", r.color)}
       <div class="m"><b>${r.name}</b><small>${r.sub}</small></div>
-      <div class="a">${fmt(r.amount)}</div></div>`).join("");
+      <div class="amt">${fmt(r.amount)}</div></div>`).join("");
   $$("#tf-recent [data-rec]").forEach((el) => (el.onclick = () => {
     const r = list[+el.dataset.rec];
     openP2P({ name: r.name, nickname: r.name, phone: r.sub, bank: r.bank, stk: r.stk, amount: r.amount, category: r.cat, scam: false });

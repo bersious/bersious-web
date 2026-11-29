@@ -496,3 +496,57 @@
 }
 /* teaser must never cover subpage controls */
 .subpage ~ .chathead .teaser{display:none}
+
+/* ---- polish pass: fix header scrim, tap targets, logo scale ---- */
+/* 1. header title must sit ABOVE the pink fade, never washed out */
+.subhead{position:relative;z-index:5}
+.subhead::after{content:none}
+.subhead h2{color:var(--ink);text-shadow:0 1px 0 rgba(255,255,255,.6);position:relative;z-index:2}
+.sb-back,.sb-pill{position:relative;z-index:2}
+.sb-back{color:var(--accent);box-shadow:0 2px 8px rgba(165,0,100,.14)}
+
+/* 2. search: breathing room before the chip, chip de-emphasised */
+.tf-search{padding:9px 10px 9px 12px;gap:9px}
+.tf-search input{padding-right:4px}
+#tf-paste{
+  background:#FDF0F6;color:var(--accent);box-shadow:none;
+  padding:7px 11px;font-weight:800;
+}
+#tf-album{box-shadow:none;background:#F7F8FA;color:var(--ink2)}
+
+/* 3. logo tiles: true circles, 46px, logo at 62% */
+.bank-grid{gap:14px 4px;padding:4px 0 6px}
+.bank-grid .bk{gap:7px}
+.bank-grid .lg,.lg{
+  width:46px;height:46px;border-radius:50%;
+  background:#fff;border:1px solid rgba(15,23,42,.07);
+  box-shadow:0 3px 9px rgba(15,23,42,.07);
+}
+.lg img{width:100%;height:100%;object-fit:contain;padding:8px}
+.bank-grid .bk span{font-size:10.5px;font-weight:700;color:var(--ink2)}
+
+/* 4. horizontal carousels: deliberate peek + edge fade, no mid-word cut */
+.hcards{
+  scroll-snap-type:x proximity;scroll-padding-left:2px;
+  -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 26px),transparent 100%);
+  mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 26px),transparent 100%);
+}
+.hcards .hc{scroll-snap-align:start;flex:0 0 auto;max-width:100%}
+
+/* 5. recent rows: uniform 2-line structure + consistent icon */
+.tf-recent .rc-row{gap:11px;padding:12px 0}
+.tf-recent .lg{width:38px;height:38px}
+.tf-recent .lg img{padding:6px}
+.tf-recent .m b{font-size:13px;font-weight:700;line-height:1.25}
+.tf-recent .m small{display:block;font-size:11px;color:var(--ink3);margin-top:2px}
+.tf-recent .amt{font-weight:800;font-size:13px;font-variant-numeric:tabular-nums}
+
+/* 6. back button contrast */
+.sb-back{color:#8A0050}
+
+/* logo fallback: coloured circle with initial */
+.lg.lg-fb{background:var(--bk-c,#F1F5F9)}
+.lg.lg-fb::after{
+  content:attr(data-alt);font-size:13px;font-weight:800;color:#fff;
+}
+.lg.lg-fb img{display:none}
