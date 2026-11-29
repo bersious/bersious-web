@@ -1958,3 +1958,19 @@ api("/api/session", {}).then((s) => { S = s; renderHome(); show("s-onboard"); })
   const cp = $("#chat-open-pill");
   if (cp) cp.onclick = () => openChat();
 })();
+
+/* ---- bottom 5-tab nav (ported design) ---- */
+(function nav5(){
+  document.querySelectorAll("#home-nav [data-nav5]").forEach((b) => {
+    b.onclick = () => {
+      document.querySelectorAll("#home-nav .nav-tab").forEach(x => x.classList.remove("active"));
+      if (b.classList.contains("nav-tab")) b.classList.add("active");
+      const k = b.dataset.nav5;
+      if (k === "home") return show("s-home");
+      if (k === "stats") { show("s-history"); setT2("sp"); return; }
+      if (k === "qr") return show("s-qr");
+      if (k === "history") { show("s-history"); return; }
+      if (k === "me") { show("s-vault"); return; }
+    };
+  });
+})();

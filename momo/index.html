@@ -611,198 +611,21 @@
       </div> <!-- /#character-stage -->
     </div> <!-- /#home-stage -->
 
-    <!-- ==================== OVERLAY SUB-SCREENS FOR OTHER 4 TABS ==================== -->
-
-    <!-- TAB 2: QUẢN LÝ CHI TIÊU (Donut Chart & Category Breakdown) -->
-    <span id="stats-spent-pill" class="px-2.5 py-1 rounded-full bg-pink-50 text-momo-dark text-[11.5px] font-extrabold tabular-nums">75.000 VND</span>
-      </div>
-      <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3.5">
-        <!-- Segmented Donut Card -->
-        <div class="bg-white rounded-[22px] p-4 shadow-sm border border-slate-100 flex flex-col items-center">
-          <div class="relative w-[190px] h-[190px] flex items-center justify-center">
-            <svg id="donut-svg" viewBox="0 0 200 200" class="w-full h-full -rotate-90"></svg>
-            <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-              <span class="text-[11px] font-semibold text-slate-400">Đã chi hôm nay</span>
-              <span id="donut-center-total" class="text-[16px] font-extrabold text-slate-900 tabular-nums mt-0.5">75.000 VND</span>
-            </div>
-          </div>
-          <div id="donut-legend" class="w-full grid grid-cols-2 gap-2 mt-3"></div>
-        </div>
-        <!-- Category Breakdown List -->
-        <div class="bg-white rounded-[22px] p-4 shadow-sm border border-slate-100">
-          <h4 class="text-[13px] font-extrabold text-slate-800 mb-2.5">Chi tiết danh mục</h4>
-          <div id="stats-category-list" class="space-y-2.5"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB 3: QUÉT QR (Simulated Live Camera + Laser Beam + Quick QR Demos) -->
-    <!-- Top Header -->
-      <div class="relative z-10 flex items-center justify-between px-5 pt-12 pb-3">
-        <button id="btn-close-qr" type="button" class="w-9 h-9 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center active:scale-90 transition-transform">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
-        </button>
-        <span class="text-[15px] font-extrabold">Quét mã QR</span>
-        <div class="w-9 h-9"></div>
-      </div>
-
-      <!-- MoMo QR Pill -->
-      <div class="relative z-10 flex justify-center mt-2">
-        <div class="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-momo-dark to-momo text-[11.5px] font-bold shadow-lg shadow-momo/30">
-          momo • Quét VietQR mọi ngân hàng
-        </div>
-      </div>
-
-      <!-- Scanner Reticle with Animated Pink Laser -->
-      <div class="relative z-10 flex-1 flex flex-col items-center justify-center px-6">
-        <div class="relative w-[220px] h-[220px] rounded-2xl">
-          <!-- 4 White Corners -->
-          <div class="absolute top-0 left-0 w-9 h-9 border-t-4 border-l-4 border-white rounded-tl-2xl"></div>
-          <div class="absolute top-0 right-0 w-9 h-9 border-t-4 border-r-4 border-white rounded-tr-2xl"></div>
-          <div class="absolute bottom-0 left-0 w-9 h-9 border-b-4 border-l-4 border-white rounded-bl-2xl"></div>
-          <div class="absolute bottom-0 right-0 w-9 h-9 border-b-4 border-r-4 border-white rounded-br-2xl"></div>
-
-          <!-- Animated Pink Laser Beam -->
-          <div class="qr-laser-beam absolute left-3 right-3 top-3 h-[3px] rounded-full bg-gradient-to-r from-transparent via-pink-400 to-transparent shadow-[0_0_14px_#EC4899]"></div>
-
-          <!-- Faint Stylized QR Target inside -->
-          <div class="absolute inset-8 border border-white/15 rounded-xl flex items-center justify-center">
-            <span class="text-[11px] font-semibold text-white/60 text-center px-3">Đưa mã QR vào khung<br/>hoặc chọn mã mẫu bên dưới</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Quick Demo QR Payment Options -->
-      <div class="relative z-10 bg-zinc-900/90 backdrop-blur-lg rounded-t-[28px] p-4 pb-7 border-t border-white/10">
-        <p class="text-[11.5px] font-bold text-pink-300 uppercase tracking-wider mb-2.5">⚡ Quét thử mã QR thanh toán nhanh</p>
-        <div class="grid grid-cols-3 gap-2">
-          <button type="button" class="qr-quick-pay bg-white/10 hover:bg-white/15 border border-white/15 rounded-2xl p-2.5 text-center active:scale-95 transition-all"
-                  data-cat="food" data-amount="45000" data-note="QR Phở Bò Hà Nội">
-            <div class="text-xl mb-1">🍜</div>
-            <div class="text-[11px] font-bold">Phở Bò</div>
-            <div class="text-[10.5px] text-amber-300 font-bold tabular-nums">45.000 VND</div>
+      <!-- BOTTOM 5-BUTTON TABBAR -->
+      <nav id="home-nav" style="position:relative;z-index:30;height:74px;background:rgba(255,255,255,.92);backdrop-filter:blur(24px);border-top:1px solid rgba(226,232,240,.7);display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:6px 6px 8px">
+        <button type="button" data-nav5="home" class="nav-tab active"><svg style="width:20px;height:20px" viewBox="0 0 24 24" fill="currentColor"><path d="M11.47 3.84a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.06l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 0 0 1.061 1.06l8.69-8.69Z"/><path d="m12 5.432 8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H5.625a1.875 1.875 0 0 1-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.43Z"/></svg><span style="font-size:9.5px;font-weight:700">Trang chủ</span></button>
+        <button type="button" data-nav5="stats" class="nav-tab"><svg style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg><span style="font-size:9.5px;font-weight:700;white-space:nowrap">Chi tiêu</span></button>
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end">
+          <button type="button" data-nav5="qr" id="nav-qr-btn" style="margin-top:-28px;width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#A50064,#D82D8B);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(216,45,139,.48);border:4px solid #fff;cursor:pointer">
+            <svg style="width:26px;height:26px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><path d="M15 15h2v2h-2zM19 15h2v2h-2zM15 19h2v2h-2zM19 19h2v2h-2z"/></svg>
           </button>
-          <button type="button" class="qr-quick-pay bg-white/10 hover:bg-white/15 border border-white/15 rounded-2xl p-2.5 text-center active:scale-95 transition-all"
-                  data-cat="drinks" data-amount="39000" data-note="QR Phúc Long Trà Đào">
-            <div class="text-xl mb-1">🧋</div>
-            <div class="text-[11px] font-bold">Phúc Long</div>
-            <div class="text-[10.5px] text-amber-300 font-bold tabular-nums">39.000 VND</div>
-          </button>
-          <button type="button" class="qr-quick-pay bg-white/10 hover:bg-white/15 border border-white/15 rounded-2xl p-2.5 text-center active:scale-95 transition-all"
-                  data-cat="shopping" data-amount="65000" data-note="QR Circle K Tiện lợi">
-            <div class="text-xl mb-1">🛍️</div>
-            <div class="text-[11px] font-bold">Circle K</div>
-            <div class="text-[10.5px] text-amber-300 font-bold tabular-nums">65.000 VND</div>
-          </button>
+          <span style="font-size:9.5px;font-weight:800;color:#A50064;margin-top:2px">Quét QR</span>
         </div>
-      </div>
-    </div>
+        <button type="button" data-nav5="history" class="nav-tab"><svg style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg><span style="font-size:9.5px;font-weight:700;white-space:nowrap">Lịch sử GD</span></button>
+        <button type="button" data-nav5="me" class="nav-tab"><svg style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg><span style="font-size:9.5px;font-weight:700">Tôi</span></button>
+      </nav>
 
-    <!-- TAB 4: LỊCH SỬ GIAO DỊCH -->
-    <span id="history-count-badge" class="px-2.5 py-1 rounded-full bg-purple-50 text-purple-700 text-[11px] font-bold">3 GD</span>
-      </div>
-      <div id="history-list" class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-2.5"></div>
-    </div>
-
-    <!-- TAB 5: TÔI (HỒ SƠ CÁ NHÂN & TỔNG QUỸ 1.700.000 VND) -->
-    <div>
-            <h3 class="text-[16px] font-extrabold">Thiện Nhân</h3>
-            <p class="text-[11.5px] text-pink-100">Chế độ Tiêu tiền Thụ động • Đang bật</p>
-          </div>
-        </div>
-      </div>
-      <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3.5">
-        <!-- Total Fund Breakdown Card (Total = Wallet + Vault) -->
-        <div class="bg-white rounded-[22px] p-4 shadow-sm border border-slate-100 space-y-3">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-            <span class="text-[12px] font-semibold text-slate-500">Tổng quỹ thực (khớp NH)</span>
-            <span id="prof-total" class="text-[16px] font-extrabold text-momo-dark tabular-nums">1.625.000 VND</span>
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div class="bg-pink-50/70 rounded-2xl p-3 border border-pink-100">
-              <div class="text-[11px] font-semibold text-slate-500">Ví của tôi</div>
-              <div id="prof-wallet" class="text-[14px] font-extrabold text-slate-900 tabular-nums mt-0.5">125.000 VND</div>
-            </div>
-            <div class="bg-purple-50/80 rounded-2xl p-3 border border-purple-100">
-              <div class="text-[11px] font-semibold text-purple-700">🔒 Két sắt giữ hộ</div>
-              <div id="prof-vault" class="text-[14px] font-extrabold text-purple-900 tabular-nums mt-0.5">1.500.000 VND</div>
-            </div>
-          </div>
-          <p class="text-[11px] text-slate-500 leading-relaxed">
-            💡 Tổng quỹ thực luôn bằng <b>Ví của tôi + Két sắt</b>. Hết hạn mức ngày, bạn cần thương lượng với bé giữ két để mở thêm tiền.
-          </p>
-        </div>
-
-        <!-- Daily Cap Adjuster Card -->
-        <div class="bg-white rounded-[22px] p-4 shadow-sm border border-slate-100">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-[13px] font-extrabold text-slate-800">Hạn mức tiêu mỗi ngày</span>
-            <span id="prof-cap-val" class="text-[13px] font-extrabold text-momo tabular-nums">200.000 VND</span>
-          </div>
-          <input id="prof-cap-slider" type="range" min="100000" max="500000" step="50000" value="200000"
-                 class="w-full accent-momo cursor-pointer" />
-          <div class="flex justify-between text-[10px] font-semibold text-slate-400 mt-1">
-            <span>100.000 VND</span>
-            <span>300.000 VND</span>
-            <span>500.000 VND</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ==================== 4. BOTTOM 5-BUTTON TABBAR (EXACT ORDER) ==================== -->
-    <nav class="relative z-30 h-[74px] bg-white/92 backdrop-blur-xl border-t border-slate-200/70 px-1.5 pb-2 pt-1.5 grid grid-cols-5 items-end shadow-[0_-8px_24px_rgba(15,23,42,0.05)]">
-      <!-- 1. Trang chủ -->
-      <button type="button" data-tab="home" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-momo active:scale-90 transition-all">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M11.47 3.84a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.06l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 0 0 1.061 1.06l8.69-8.69Z"/>
-          <path d="m12 5.432 8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H5.625a1.875 1.875 0 0 1-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.43Z"/>
-        </svg>
-        <span class="text-[9.5px] font-bold">Trang chủ</span>
-      </button>
-
-      <!-- 2. Quản lý chi tiêu -->
-      <button type="button" data-tab="stats" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-slate-600 active:scale-90 transition-all">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21.21 15.89A10 10 0 1 1 8 2.83"/>
-          <path d="M22 12A10 10 0 0 0 12 2v10z"/>
-        </svg>
-        <span class="text-[9.5px] font-bold whitespace-nowrap">Chi tiêu</span>
-      </button>
-
-      <!-- 3. Quét QR (CENTER RAISED PROMINENT BUTTON) -->
-      <div class="relative flex flex-col items-center justify-end">
-        <button type="button" data-tab="qr" id="nav-qr-btn"
-                class="nav-tab -mt-7 w-[58px] h-[58px] rounded-full bg-gradient-to-br from-momo to-momo-dark text-white flex items-center justify-center shadow-[0_8px_22px_rgba(216,45,139,0.48)] ring-4 ring-white active:scale-90 transition-all">
-          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="6" height="6" rx="1"/>
-            <rect x="15" y="3" width="6" height="6" rx="1"/>
-            <rect x="3" y="15" width="6" height="6" rx="1"/>
-            <path d="M15 15h2v2h-2zM19 15h2v2h-2zM15 19h2v2h-2zM19 19h2v2h-2z"/>
-          </svg>
-        </button>
-        <span class="text-[9.5px] font-extrabold text-momo-dark mt-0.5">Quét QR</span>
-      </div>
-
-      <!-- 4. Lịch sử GD -->
-      <button type="button" data-tab="history" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-slate-600 active:scale-90 transition-all">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="9"/>
-          <polyline points="12 7 12 12 15.5 14"/>
-        </svg>
-        <span class="text-[9.5px] font-bold whitespace-nowrap">Lịch sử GD</span>
-      </button>
-
-      <!-- 5. Tôi -->
-      <button type="button" data-tab="profile" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-slate-600 active:scale-90 transition-all">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="8" r="4"/>
-          <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
-        </svg>
-        <span class="text-[9.5px] font-bold">Tôi</span>
-      </button>
-    </nav>
-    </div>
+    <!-- ==============    </div>
 
     <!-- VAULT -->
     <div class="screen hide" id="s-vault">
