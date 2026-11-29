@@ -34,3 +34,25 @@ button .ic,.sb-pill .ic{pointer-events:none}
 .tf-recent .lg img{padding:6.5px}
 /* reset the legacy .bkimg rule so it can't interfere */
 .bank-grid .bk .bkimg{width:46px;height:46px;border-radius:50%;padding:8px;flex:0 0 46px}
+
+/* ---- HARD FIX 2: recent row text must be 2 real lines ---- */
+.tf-recent .rc-row .m{display:block;min-width:0;flex:1 1 auto}
+.tf-recent .rc-row .m b,
+.tf-recent .rc-row .m strong{
+  display:block;width:100%;font-size:13px;font-weight:700;line-height:1.35;
+  color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.tf-recent .rc-row .m small{
+  display:block;width:100%;font-size:11px;font-weight:500;line-height:1.4;
+  color:var(--ink3);margin-top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.tf-recent .rc-row .amt{
+  flex:0 0 auto;margin-left:8px;font-size:13px;font-weight:800;
+  font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap;
+}
+/* template chips: same treatment */
+.hcards .hc b{display:block;font-weight:800;line-height:1.3}
+.hcards .hc small{display:block;font-size:10.5px;color:var(--ink3);line-height:1.35;margin-top:1px}
+.hcards .hc .hc-amt{display:block;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;margin-top:2px}
+/* list bottom breathing room */
+#s-transfer .scroll{padding-bottom:30px}
