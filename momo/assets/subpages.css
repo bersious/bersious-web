@@ -584,3 +584,32 @@ button .ic,.sb-pill .ic{pointer-events:none}
 .hi-wave{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;
   vertical-align:-2px;margin-left:2px}
 .hi-wave .ic{width:15px;height:15px;display:block}
+
+/* CTA_FOOTER_FIX — ghim cứng nút hành động đáy mọi màn, không bị thanh điều hướng che */
+@media (max-width: 540px){
+  html, body{height:100dvh;height:-webkit-fill-available;overflow:hidden}
+  .stage{height:100dvh;height:-webkit-fill-available;min-height:0}
+  .phone{height:100dvh;height:-webkit-fill-available;max-height:none;border-radius:0;border:0;overflow:hidden}
+  .screen{overflow:hidden;inset:0 0 0 0}
+  /* ẩn khung giả lập trên mobile thật */
+  .island, .statusbar, .home-indicator, .phone-notch{display:none !important}
+}
+/* 3 tầng flex chuẩn app: header cố định / nội dung cuộn / CTA ghim đáy */
+.screen{display:flex;flex-direction:column;overflow:hidden}
+.screen > .hdr, .screen > .subhead, .screen > .app-head, .screen > .chat-head{flex-shrink:0}
+.screen > .scroll, .screen > .chat-body, .screen > .ph-panel{
+  flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding-bottom:24px;
+}
+.cta-footer, .sticky-cta, .bottom2, .screen > .composer{
+  flex-shrink:0;position:sticky;bottom:0;z-index:20;
+  background:rgba(255,255,255,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  box-shadow:0 -4px 16px rgba(15,23,42,.06);
+  padding:12px 16px calc(16px + env(safe-area-inset-bottom));
+}
+.cta-footer .btn, .sticky-cta .btn{margin:0}
+/* #s-greet: thẻ danh mục vào vùng cuộn, nút ra footer */
+#s-greet{display:flex;flex-direction:column;overflow:hidden}
+#s-greet .greet-stage{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:16px}
+#s-greet #cat-chips{flex-wrap:wrap}
+#s-greet .cta-footer{position:sticky;bottom:0}
