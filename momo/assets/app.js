@@ -1177,7 +1177,10 @@ function chOpenPopover() {
   head.style.width = head.style.height = "52px";
   // beak chỉa vào tâm bong bóng
   const popW = Math.min(ph.width * 0.84, 347);
-  const beakX = Math.max(26, Math.min(popW - 26, CH.x + 26 - (ph.width - popW) / 2));
+  // panel căn giữa (left:50%, translateX(-50%)) -> beak tính theo clientX thật của bong bóng
+  const headClientX = ph.left + CH.x + 26;
+  const panelLeft = ph.left + (ph.width - popW) / 2;
+  const beakX = Math.max(24, Math.min(popW - 24, headClientX - panelLeft));
   pop.style.setProperty("--beak-x", beakX + "px");
   pop.style.width = popW + "px";
   pop.classList.add("open");
