@@ -448,13 +448,14 @@ function renderHome() {
   renderHomeRecent();
   renderVault();
   renderCharacter();
+  HomeEngine.refresh();
   if (window.HomeEngine) { try { HomeEngine.boot(); } catch (e) { console.error("[HomeEngine]", e); } }
 }
 
 /* ---------- New home: mood canvas + chip + speech + budget segments ---------- */
 let homeRig = null;
 function homeMood() { return currentMood(); }
-const MOOD_LABEL = { happy: "Chi tiêu ổn", warning: "Sắp chạm hạn mức", angry: "Sắp vượt trần!", crying: "Hết sạch hôm nay" };
+const MOOD_LABEL = { happy: "Trong hạn mức", warning: "Sắp hết hạn mức", angry: "Sắp vượt trần!", crying: "Đã dùng hết hạn mức" };
 function renderHomeMood() {
   const m = homeMood();
   const map = { happy: "happy", warning: "careful", angry: "angry", crying: "sad" };
@@ -584,14 +585,14 @@ function renderIcons() {
   const pn = S.persona_name || "Ngọc";
   // All eight tiles use the inline Lucide sprite — no PNG/emoji shortcuts.
   const items = [
-    ["nap", `Nạp (cho ${pn})`, "wallet", ""],
-    ["rut", "Rút (từ ví tôi)", "arrow-down", "alt"],
+    ["nap", "Nạp vào két", "wallet", ""],
+    ["rut", "Rút tiền", "arrow-down", "alt"],
     ["chuyen", "Chuyển tiền", "send", ""],
     ["vault", "Két sắt", "lock", "hot"],
     ["data", "Nạp Data", "smartphone", "alt"],
     ["save", "Tiết kiệm", "star", ""],
     ["sp", "Quản lý chi tiêu", "trending-up", "alt"],
-    ["off", S.mode_on ? "Tắt chế độ" : "Bật chế độ", S.mode_on ? "pause" : "play", "off"],
+    ["off", S.mode_on ? "Tạm tắt bảo vệ" : "Bật bảo vệ", S.mode_on ? "pause" : "play", "off"],
   ];
   const grid = $("#icon-grid");
   if (!grid) return;
@@ -613,7 +614,7 @@ function renderIcons() {
 }
 
 function renderVault() {
-  $("#vt-name").textContent = `Két sắt của ${S.persona_name}`;
+  $("#vt-name").textContent = `Két do ${S.persona_name} giữ`;
   const vaultBalance = Number(S.vault_locked != null
     ? S.vault_locked
     : (Number(S.total_balance) || 0) - (Number(S.wallet_allowance) || 0));
@@ -765,7 +766,7 @@ function openSheet(kind) {
     <h3 style="margin:0 0 4px;font-size:16px">${titles[kind] || "Chi tiết"}</h3>
     <p class="muted" style="margin:0 0 14px">${kind === "risk"
       ? "Các tín hiệu bất thường được đối chiếu từ MCP Context Hub."
-      : "Thao tác chạy trên Single Core Ledger — số dư thực chỉ trừ một lần."}</p>
+      : "Số dư chỉ trừ một lần cho mỗi giao dịch."}</p>
     ${kind === "risk"
       ? `<div class="card" style="box-shadow:none;background:#FAFBFC">
            <b style="font-size:13px">Tín hiệu đã đối chiếu</b>
@@ -846,7 +847,7 @@ function txRowHTML(t) {
   const [cls, label] = st[t.status] || (t.status ? ["hold", t.status] : ["", ""]);
   const icon = TX_CAT_ICO[t.category]
     || (txBucket(t) === "topup" ? "plus" : txBucket(t) === "transfer" ? "send" : "banknote");
-  // Don't repeat the same word twice ("Chuyển tiền · Chuyển tiền").
+  // Don't repeat the same word twice ("Chuyển tiền").
   const sub = [m.name, t.note].filter(Boolean)
     .filter((v, i, arr) => arr.findIndex((x) => noAccent(x).toLowerCase() === noAccent(v).toLowerCase()) === i)
     .join(" · ");
@@ -1415,7 +1416,7 @@ function openBank(bank, stk) {
   $("#bk-account").classList.add("hide");
   $("#bk-lookup").classList.add("hide");
   paintBankHero();
-  $("#bk-hint").textContent = `Hạn mức ví hôm nay: ${fmt(S.wallet_allowance)}`;
+  $("#bk-hint").textContent = `Hạn mức hôm nay: ${fmt(S.wallet_allowance)}`;
   $("#bk-hint").classList.remove("over");
   if (bkState.stk) lookupHolder();
   validateBank();
@@ -1483,7 +1484,7 @@ $("#bk-amt").oninput = () => {
   $("#bk-hint").classList.toggle("over", over);
   $("#bk-hint").textContent = over
     ? `Vượt hạn mức ${fmt(bkState.amount - S.wallet_allowance)} — sẽ xin ${S.persona_name} duyệt`
-    : `Hạn mức ví hôm nay: ${fmt(S.wallet_allowance)}`;
+    : `Hạn mức hôm nay: ${fmt(S.wallet_allowance)}`;
   validateBank();
 };
 $$("#bk-chips [data-amt]").forEach((b) => (b.onclick = () => {
@@ -1700,8 +1701,8 @@ function openMoneySheet(kind) {
   const pn = S.persona_name;
   const cfg = {
     nap: { title: `Nạp tiền cho ${pn}`, hint: "Nạp thêm vào ví hôm nay", def: 100000 },
-    rut: { title: "Rút từ ví của tôi", hint: "Chuyển từ ví ra ngân hàng liên kết", def: 50000 },
-    save: { title: "Tiết kiệm", hint: "Chuyển vào mục tiêu tiết kiệm", def: 200000 },
+    rut: { title: "Rút từ ví của tôi", hint: "Chuyển từ ví tới ngân hàng liên kết", def: 50000 },
+    save: { title: "Tiết kiệm", hint: "Chuyển vào quỹ tiết kiệm", def: 200000 },
   }[kind];
   openSheetHTML(`<h3 style="margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:7px">${ico(kind === "rut" ? "arrow-up-right" : kind === "save" ? "wallet" : "plus")} ${cfg.title}</h3>
     <p class="muted" style="margin:0 0 12px">${cfg.hint}</p>

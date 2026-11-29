@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MoMo VaultMate — Chế độ Tiêu tiền Thụ động</title>
+<title>MoMo VaultMate — Chế độ bảo vệ ví</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -38,7 +38,7 @@
       <div class="ob-head">
         <div class="ob-logo">M</div>
         <h1>VaultMate</h1>
-        <p>Chế độ Tiêu tiền Thụ động</p>
+        <p>Chế độ bảo vệ ví</p>
       </div>
       <div class="scroll">
         <div class="card pad">
@@ -51,7 +51,7 @@
           <label class="fld">Tổng quỹ tháng (đ)<input id="ob-fund" type="number" value="1700000" step="100000"></label>
           <button class="btn primary" id="ob-go">Tiếp tục</button>
         </div>
-        <p class="footnote">Sản phẩm dùng dữ liệu mô phỏng, không kết nối tài khoản thật.</p>
+        <p class="footnote">Phiên bản mô phỏng — Dữ liệu không liên kết tài khoản ngân hàng thực.</p>
       </div>
     </div>
 
@@ -86,7 +86,7 @@
         <div class="chat-body" id="greet-body"></div>
         <div class="quick greet-quick" id="greet-quick"></div>
         <div class="card pad greet-cats">
-          <p class="muted">Chọn danh mục bạn hay chi:</p>
+          <p class="muted">Danh mục chi tiêu thường xuyên</p>
           <div class="chips" id="cat-chips"></div>
         </div>
       </div>
@@ -152,7 +152,7 @@
           <div class="flex items-center gap-2">
             <h2 class="text-[18px] font-extrabold text-slate-900 tracking-tight">Hôm nay</h2>
             <span id="mood-chip-mini" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-pink-50 text-momo-dark border border-pink-200/80 transition-colors duration-300">
-              Tiết kiệm tốt
+              Trong hạn mức
             </span>
           </div>
           <div class="text-right">
@@ -169,7 +169,7 @@
 
           <!-- Daily Cap Marker below right corner -->
           <div class="flex items-center justify-between mt-1 px-0.5">
-            <span class="text-[10px] font-medium text-slate-400">👆 Chạm vào từng màu để xem chi tiết</span>
+            <span class="text-[10px] font-medium text-slate-400">Chạm vào từng màu để xem chi tiết</span>
             <span id="daily-cap-label" class="text-[11px] font-bold text-slate-600 tabular-nums">200.000 VND</span>
           </div>
 
@@ -194,7 +194,7 @@
           </div>
         </div>
 
-        <!-- "Ví của tôi" Bar with Pink Wallet Vector Icon & Eye Privacy Toggle -->
+        <!-- "Ví chi tiêu" Bar with Pink Wallet Vector Icon & Eye Privacy Toggle -->
         <div class="mt-2.5 bg-[#F8F5FC] rounded-[16px] px-3 py-2 flex items-center justify-between border border-purple-100/80">
           <div class="flex items-center gap-2.5 min-w-0">
             <!-- Crisp Custom Pink MoMo Wallet SVG -->
@@ -207,7 +207,7 @@
               </svg>
             </div>
             <div class="truncate">
-              <span class="text-[11.5px] font-semibold text-slate-500">Ví của tôi: </span>
+              <span class="text-[11.5px] font-semibold text-slate-500">Ví chi tiêu: </span>
               <span id="wallet-balance-text" class="text-[14px] font-extrabold text-slate-900 tabular-nums">125.000 VND</span>
             </div>
           </div>
@@ -231,7 +231,7 @@
 
       <!-- két + tổng quỹ + giao dịch gần đây -->
         <div class="mt-2.5 flex flex-wrap items-center justify-between gap-x-2 text-[11px] font-semibold" style="padding:0 2px">
-          <span style="color:#64748B">Két của <b id="v-pname" style="color:#0F172A">Ngọc</b>: <b class="num" id="v-vault" style="color:#0F172A;font-variant-numeric:tabular-nums">1.500.000 VND</b></span>
+          <span style="color:#64748B">Két do <b id="v-pname" style="color:#0F172A">Ngọc</b>: <b class="num" id="v-vault" style="color:#0F172A;font-variant-numeric:tabular-nums">1.500.000 VND</b></span>
           <span style="color:#64748B">Tổng quỹ: <b class="num" id="v-total" style="color:#0F172A;font-variant-numeric:tabular-nums">1.700.000 VND</b></span>
           <input type="hidden" id="v-my">
         </div>
@@ -563,7 +563,7 @@
         <!-- Discreet Hint Below Feet (Fades out when Arc Menu is Open) -->
         <div id="tap-hint" class="relative z-20 -mt-2 px-3 py-1 rounded-full bg-white/75 backdrop-blur-sm border border-purple-200/70 text-[11px] font-semibold text-purple-800 shadow-xs flex items-center gap-1.5 pointer-events-none">
           <span class="w-1.5 h-1.5 rounded-full bg-momo animate-ping"></span>
-          <span>Chạm vào bé để mở menu</span>
+          <span>Chạm vào nhân vật để mở menu</span>
         </div>
 
         <!-- ==================== 3. TOGGLEABLE PURPLE CURVED ORBITAL ARC MENU ==================== -->
@@ -624,7 +624,7 @@
           </button>
           <span style="font-size:9.5px;font-weight:800;color:#A50064;margin-top:2px">Quét QR</span>
         </div>
-        <button type="button" data-nav5="history" class="nav-tab"><svg style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg><span style="font-size:9.5px;font-weight:700;white-space:nowrap">Lịch sử GD</span></button>
+        <button type="button" data-nav5="history" class="nav-tab"><svg style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg><span style="font-size:9.5px;font-weight:700;white-space:nowrap">Lịch sử</span></button>
         <button type="button" data-nav5="me" class="nav-tab"><svg style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg><span style="font-size:9.5px;font-weight:700">Tôi</span></button>
       </nav>
 
@@ -642,14 +642,14 @@
           </div>
           <div class="keeper-bubble" id="vt-quote">“Tốt! Cứ phát huy!”</div>
         </div>
-        <div class="card pad center"><div class="mini-row"><span>Tiền hằng ngày</span><b id="vt-cap">200.000 VND</b></div></div>
-        <div class="card two-col"><div><span class="muted">Ví của tôi</span><b class="num sm" id="vt-my">200.000 VND</b></div><div class="right"><span class="muted">Tổng chi tháng</span><b class="num sm" id="vt-spent">0 VND</b></div></div>
+        <div class="card pad center"><div class="mini-row"><span>Hạn mức ngày</span><b id="vt-cap">200.000 VND</b></div></div>
+        <div class="card two-col"><div><span class="muted">Ví chi tiêu</span><b class="num sm" id="vt-my">200.000 VND</b></div><div class="right"><span class="muted">Đã chi tháng này</span><b class="num sm" id="vt-spent">0 VND</b></div></div>
       </div>
     </div>
 
     <!-- HISTORY -->
     <div class="screen hide" id="s-history">
-      <div class="hdr"><button class="back" data-back="s-home"><svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg></button><h2>Lịch sử &amp; chi tiêu</h2></div>
+      <div class="hdr"><button class="back" data-back="s-home"><svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg></button><h2>Lịch sử & chi tiêu</h2></div>
       <div class="tx-tools">
         <div class="pills tx-filter" id="tx-filter">
           <button class="pill active" data-f="all" type="button">Tất cả</button>
@@ -803,7 +803,7 @@
             <div><span>Trạng thái</span><b><i class="rc-status" id="rc-status">Thành công</i></b></div>
             <div><span>Thời gian</span><b id="rc-time">—</b></div>
             <div><span>Mã GD</span><b class="rc-id"><span id="rc-id">000000000000</span><button id="rc-copy" title="Sao chép" aria-label="Sao chép"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg></button></b></div>
-            <div><span>Tài khoản</span><b>Ví của tôi</b></div>
+            <div><span>Tài khoản</span><b>Ví chi tiêu</b></div>
             <div><span>Tổng phí</span><b class="free">Miễn phí</b></div>
             <div><span>Danh mục</span><b><button class="rc-cat" id="rc-cat">Khác <svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></b></div>
           </div>
