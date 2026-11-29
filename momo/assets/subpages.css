@@ -478,6 +478,8 @@ button .ic,.sb-pill .ic{pointer-events:none}
 #s-home .hr-head>button .ic{width:13px;height:13px}
 #s-home .hr-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #F4F5F7}
 #s-home .hr-row:last-child{border-bottom:0}
+#s-home .hr-row.hr-empty .m b{color:var(--ink2);font-weight:600}
+#s-home .hr-row.hr-empty .m small{color:var(--ink3)}
 #s-home .hr-row .m{display:block;min-width:0;flex:1 1 auto;overflow:hidden}
 #s-home .hr-row .m b,#s-home .hr-row .m small{display:block;width:100%;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

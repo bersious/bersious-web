@@ -170,16 +170,17 @@ function renderPersonas() {
 }
 
 $("#ps-go").onclick = () => {
-  const nm = $("#ps-name").value.trim() || "Ngọc";
+  if (!persona) { toast("Chọn người giữ két trước đã nha!"); show("s-persona"); renderPersonas(); return; }
+  const go = $("#ps-go"); const oldTxt = go.textContent; go.textContent = "Đang mở két…"; go.disabled = true;
   start({
-    name: $("#ob-name").value.trim() || "Thện Nhân",
+    name: $("$ob-name") ? 0 : ($("#ob-name").value.trim() || "Thiện Nhân"),
     age: Number($("#ob-age").value) || 20,
     gender: "male",
     phone: $("#ob-phone").value.trim(),
     persona, persona_name: nm,
     daily_cap: Number($("#ob-cap").value) || 200000,
     month_fund: Number($("#ob-fund").value) || 1700000,
-  });
+  }).finally(() => { go.textContent = oldTxt; go.disabled = false; });
 };
 /* --- history helpers (declared early: renderHomeRecent uses txTime/txBucket) --- */
 const TX_CAT_ICO = { food: "utensils", fun: "film", shopping: "shopping-bag",
@@ -245,8 +246,14 @@ function renderHomeRecent() {
         inflow: txBucket(t) === "topup",
       };
     })
-    : seed;
-  box.innerHTML = rows.slice(0, 3).map((r) => `
+    : (S && Array.isArray(S.history) && S.history.length === 0
+      ? [{ name: "Chưa có giao dịch nào hôm nay", sub: "Giao dịch của bạn sẽ hiện ở đây", amount: 0, logo: "", icon: "receipt", color: "#98A2B3", empty: true }]
+      : seed);
+  box.innerHTML = rows.slice(0, 3).map((r) => r.empty ? `
+    <div class="hr-row hr-empty">
+      <span class="hr-ico" style="background:${r.color}1F;color:${r.color}">${ico(r.icon)}</span>
+      <div class="m"><b>${r.name}</b><small>${r.sub}</small></div>
+    </div>` : `
     <div class="hr-row">
       ${r.logo ? logoImg(r.logo, r.name, "", r.color) : `<span class="hr-ico" style="background:${r.color}1F;color:${r.color}">${ico(r.icon || "banknote")}</span>`}
       <div class="m"><b>${r.name}</b><small>${r.sub}</small></div>
@@ -257,7 +264,13 @@ function renderHomeRecent() {
 $$("[data-back]").forEach((b) => (b.onclick = () => show(b.dataset.back)));
 
 async function start(payload) {
-  S = await api("/api/onboard", payload);
+  try {
+    S = await api("/api/onboard", payload);
+  } catch (e) {
+    toast("Không kết nối được két — thử lại nhé!");
+    console.error("[onboard]", e);
+    return;
+  }
   renderHome();
   $("#greet-emoji").src = pAv(S.persona);
   $("#greet-name").textContent = S.persona_name;
@@ -741,7 +754,9 @@ $$("[data-tab]").forEach((b) => (b.onclick = () => {
 }));
 $("#tab-qr").onclick = () => openQR("scan");
 $("#btn-bell").onclick = () => { openSub("s-notif"); renderNotifs(); };
-{ const pd = $("#btn-prev-day"); if (pd) pd.onclick = () => showTeaser("Chế độ xem ngày trước sẽ có ở bản sau nhé."); }
+// Nút "ngày trước" chỉ tồn tại ở bản history cũ; bản home redesign không có nút này.
+const prevDayBtn = $("#btn-prev-day");
+if (prevDayBtn) prevDayBtn.onclick = () => showTeaser("Chế độ xem ngày trước sẽ có ở bản sau nhé.");
 
 /* --- history: filter buckets + day grouping helpers (declared above) -------- */
 const TX_FILTERS = [
