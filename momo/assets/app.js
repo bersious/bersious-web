@@ -148,15 +148,6 @@ function show(id) {
 
 /* ---------------- onboarding ---------------- */
 $("#ob-go").onclick = () => { show("s-persona"); renderPersonas(); };
-/* one-tap demo: skip the forms, land straight on the greet screen */
-$("#ob-demo").onclick = () => {
-  const p = document.querySelector("#persona-grid .p[data-id='girlfriend']");
-  start({
-    name: "Thiện Nhân", age: 20, gender: "male", phone: "0900000000",
-    persona: "girlfriend", persona_name: "Ngọc",
-    daily_cap: 200000, month_fund: 1700000,
-  });
-};
 
 function renderPersonas() {
   api("/api/personas", null, "GET").then((d) => {
@@ -441,7 +432,7 @@ function renderBudgetSegments() {
   $$("#budget-segs .budget-seg").forEach((el) => {
     el.onclick = (ev) => { ev.stopPropagation(); openSegmentPopover(el); };
   });
-  $("#segment-popover").classList.remove("open");
+  const segPop = $("#segment-popover"); if (segPop) segPop.classList.remove("open");
 }
 function openSegmentPopover(el) {
   const k = el.dataset.cat;
@@ -625,7 +616,9 @@ function closeChat() {
   }, { once: true });
 }
 $("#msgr-close").onclick = closeChat;
-$("#ask-open").onclick = openChat;
+// #ask-open was replaced by #chat-open-pill in the home redesign (wired in
+// homeChrome); guard so a cached index.html without it can't throw at load.
+{ const ask = $("#ask-open"); if (ask) ask.onclick = openChat; }
 
 function renderChat() {
   $("#m-body").className = "chat-body";
@@ -1029,6 +1022,10 @@ function positionHead(side, y) {
 
 /* ---------- shared helpers ---------- */
 const LOGO = "/momo/assets/logos/";
+const ico = (name, cls) => `<svg class="ic ${cls || ""}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const WORDMARK_LOGOS = new Set(["vpbank.svg", "sacombank.png", "techcombank.png"]);
+const logoImg = (file, alt, cls, color) =>
+  `<span class="lg ${cls || ""}${WORDMARK_LOGOS.has(file) ? " mono" : ""}" data-alt="${(alt || "?").slice(0,1).toUpperCase()}" style="--bk-c:${color || "#F1F5F9"}"><img src="${LOGO + file}" alt="${alt || ""}" onerror="this.remove();this.parentNode.classList.add('lg-fb')"></span>`;
 const BANKS = [
   { id: "vcb", name: "Vietcombank", short: "VCB", color: "#006B3E", file: "vcb.svg" },
   { id: "bidv", name: "BIDV", short: "BIDV", color: "#00529C", file: "bidv.svg" },
@@ -1045,13 +1042,9 @@ const TELCOS = [
   { id: "vinaphone", name: "VinaPhone", color: "#005596", file: "vinaphone.svg", prefixes: ["091", "094", "088", "081", "082", "083", "084", "085"] },
 ];
 const bankById = (id) => BANKS.find((b) => b.id === id) || BANKS[0];
-const ico = (name, cls) => `<svg class="ic ${cls || ""}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 /* server sends emoji per category (api/momo-vault.ts CATEGORIES) — map to line icons */
 const CAT_ICO = { food: "utensils", fun: "film", shopping: "shopping-bag", grocery: "shopping-bag", move: "car" };
 const catIco = (id) => ico(CAT_ICO[id] || "banknote");
-const WORDMARK_LOGOS = new Set(["vpbank.svg", "sacombank.png", "techcombank.png"]);
-const logoImg = (file, alt, cls, color) =>
-  `<span class="lg ${cls || ""}${WORDMARK_LOGOS.has(file) ? " mono" : ""}" data-alt="${(alt || "?").slice(0,1).toUpperCase()}" style="--bk-c:${color || "#F1F5F9"}"><img src="${LOGO + file}" alt="${alt || ""}" onerror="this.remove();this.parentNode.classList.add('lg-fb')"></span>`;
 const telcoOf = (phone) => {
   const d = (phone || "").replace(/\D/g, "");
   const p3 = d.slice(0, 3);

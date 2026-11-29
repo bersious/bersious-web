@@ -46,7 +46,6 @@
           <label class="fld">Hạn mức hằng ngày (đ)<input id="ob-cap" type="number" value="200000" step="10000"></label>
           <label class="fld">Tổng quỹ tháng (đ)<input id="ob-fund" type="number" value="1700000" step="100000"></label>
           <button class="btn primary" id="ob-go">Tiếp tục</button>
-          <button class="btn ghost" id="ob-demo"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg> Vào nhanh Demo 1 chạm</button>
         </div>
         <p class="footnote">Sản phẩm dùng dữ liệu mô phỏng, không kết nối tài khoản thật.</p>
       </div>
@@ -444,12 +443,13 @@
 </div>
 
 <script src="/momo/assets/persona-dialogues.js"></script>
-<!-- The home redesign loads character-rig.js + character-skins.js here, before
-     app.js. They are optional: app.js reads window.VaultCharacterRig /
+<!-- character rig + skins must load before app.js (after persona-dialogues.js).
+     Both are optional at runtime: app.js reads window.VaultCharacterRig /
      window.CHARACTER_SKINS and falls back to the static persona PNG
-     (assets/generated/personas/*_128.png) when they are absent. -->
+     (assets/generated/personas/*_128.png) when either is missing. -->
+<script src="/momo/assets/character-rig.js"></script>
+<script src="/momo/assets/character-skins.js"></script>
 <script src="/momo/assets/web-adapter.js"></script>
-<script src="/momo/_test_stub.js"></script>
 <script src="/momo/assets/app.js"></script>
 <script src="/momo/assets/screens-polish.js"></script>
 </body>
