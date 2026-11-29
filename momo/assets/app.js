@@ -171,13 +171,14 @@ function renderPersonas() {
 
 $("#ps-go").onclick = () => {
   if (!persona) { toast("Chọn người giữ két trước đã nha!"); show("s-persona"); renderPersonas(); return; }
+  const nm = $("#ps-name").value.trim() || "Ngọc";
   const go = $("#ps-go"); const oldTxt = go.textContent; go.textContent = "Đang mở két…"; go.disabled = true;
   start({
-    name: $("$ob-name") ? 0 : ($("#ob-name").value.trim() || "Thiện Nhân"),
+    name: $("#ob-name").value.trim() || "Thiện Nhân",
     age: Number($("#ob-age").value) || 20,
     gender: "male",
     phone: $("#ob-phone").value.trim(),
-    persona, persona_name: nm,
+    persona, persona_name: $("#ps-name").value.trim() || "Ngọc",
     daily_cap: Number($("#ob-cap").value) || 200000,
     month_fund: Number($("#ob-fund").value) || 1700000,
   }).finally(() => { go.textContent = oldTxt; go.disabled = false; });
