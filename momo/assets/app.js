@@ -1,8 +1,8 @@
 /* VaultMate 3.0 — super-app controller.
-const ico = (name, cls) => `<svg class="ic ${cls || ""}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
    AI-generated transparent PNG icons, spring-physics chat head with
    edge snap + inertia, clip-path morph-open Messenger, typing indicator.
    Keeps every id/data-* contract of the original build. */
+const ico = (name, cls) => `<svg class="ic ${cls || ""}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const API = "";
