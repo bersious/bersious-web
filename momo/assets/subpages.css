@@ -14,3 +14,23 @@ button .ic,.sb-pill .ic{pointer-events:none}
 .denom-grid .ic,.amt-chips .ic{width:13px;height:13px}
 .btn .ic{width:16px;height:16px}
 .rc-top .ic,.ph-empty-ico .ic{width:22px;height:22px}
+
+/* ---- HARD FIX: .lg must be a real 46px circle, grid cells must not stretch ---- */
+.bank-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 4px;align-items:start}
+.bank-grid .bk{min-width:0;width:100%;display:flex;flex-direction:column;align-items:center;gap:7px}
+.bank-grid .bk>span:last-child{
+  display:block;width:100%;font-size:10.5px;font-weight:700;color:var(--ink2);
+  line-height:1.25;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.lg,.bank-grid .lg,.tf-recent .lg{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:46px;height:46px;min-width:46px;max-width:46px;
+  border-radius:50%;background:#fff;flex:0 0 46px;
+  border:1px solid rgba(15,23,42,.07);box-shadow:0 3px 9px rgba(15,23,42,.07);
+  overflow:hidden;position:relative;
+}
+.lg img,.bank-grid .lg img{width:100%;height:100%;object-fit:contain;padding:8px;display:block}
+.tf-recent .lg{width:40px;height:40px;min-width:40px;max-width:40px;flex:0 0 40px}
+.tf-recent .lg img{padding:6.5px}
+/* reset the legacy .bkimg rule so it can't interfere */
+.bank-grid .bk .bkimg{width:46px;height:46px;border-radius:50%;padding:8px;flex:0 0 46px}
