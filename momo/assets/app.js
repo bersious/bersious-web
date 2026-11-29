@@ -1,4 +1,5 @@
 /* VaultMate 3.0 — super-app controller.
+const ico = (name, cls) => `<svg class="ic ${cls || ""}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
    AI-generated transparent PNG icons, spring-physics chat head with
    edge snap + inertia, clip-path morph-open Messenger, typing indicator.
    Keeps every id/data-* contract of the original build. */
@@ -57,6 +58,28 @@ function staticPersonaImg(id) {
     boyfriend:"boyfriend", secretary:"secretary", duck:"duck" };
   return PDIR + (map[id] || "girlfriend") + "_128.png";
 }
+/* Rig-backed persona surfaces: #home-character-svg (home stage) and the vault
+   keeper (an <img id="vt-keeper"> in index.html, swapped for an inline <svg>
+   with the same id when the persona ships svgLayers). Both reuse the shared
+   320x320 rig coordinate space, so one skin renders identically in both. */
+const RIG_SVG_NS = "http://www.w3.org/2000/svg";
+function rigSkin(id) {
+  const skins = window.CHARACTER_SKINS;
+  return (skins && (skins[id] || skins.pinkgirl)) || null;
+}
+function mountKeeperRig() {
+  const keeper = $("#vt-keeper");
+  if (!keeper || keeper.tagName.toLowerCase() === "svg") return keeper;
+  const skin = rigSkin(S && S.persona);
+  if (!skin || !skin.svgLayers) return keeper; // keep the PNG fallback
+  const svg = document.createElementNS(RIG_SVG_NS, "svg");
+  svg.id = "vt-keeper";
+  svg.setAttribute("viewBox", "0 0 320 320");
+  svg.setAttribute("class", "keeper-img keeper-svg");
+  svg.setAttribute("aria-label", "Người giữ két VaultMate");
+  keeper.replaceWith(svg);
+  return svg;
+}
 /* Point every persona <img> at the rig skin when available, else the PNG. */
 function applyCharacterSkins() {
   if (!S) return;
@@ -77,11 +100,34 @@ function applyCharacterSkins() {
       const el = $(sel);
       if (el && src && el.getAttribute("src") !== src) el.src = src;
     });
-    const keeper = $("#vt-keeper");
-    if (keeper && full && keeper.getAttribute("src") !== full) keeper.src = full;
+    const keeper = mountKeeperRig();
+    // only a leftover <img> (skin without svgLayers) needs the PNG swapped
+    if (keeper && keeper.tagName.toLowerCase() !== "svg" && full && keeper.getAttribute("src") !== full) keeper.src = full;
   }
+  ensureVaultRig();
   const stage = $("#s-home");
   if (stage) stage.dataset.mood = mood;
+}
+/* One rig instance per surface; rebuild (and re-inject layers) on persona change. */
+function mountPersonaRig(slot, el, persona, prev) {
+  if (!el || !window.VaultCharacterRig) return null;
+  const skin = rigSkin(persona);
+  if (!skin) return prev || null;
+  if (prev && prev._slot === slot && prev._persona === persona && prev.svg === el && el.querySelector("#rig-root")) return prev;
+  if (prev && prev.destroy) prev.destroy();
+  const rig = new VaultCharacterRig(el, skin);
+  rig._slot = slot; rig._persona = persona;
+  rig.mount().startIdle();
+  return rig;
+}
+/* Vault screen keeper: same rig, its own instance (own blinking/mood timers). */
+let vaultRig = null;
+function ensureVaultRig() {
+  const el = $("#vt-keeper");
+  if (!el || el.tagName.toLowerCase() !== "svg") { vaultRig = null; return null; }
+  vaultRig = mountPersonaRig("vault", el, S && S.persona, vaultRig);
+  if (vaultRig) vaultRig.setMood(currentMood());
+  return vaultRig;
 }
 /* Mood + speech for the home character stage (no-op safe if markup absent). */
 function renderCharacter() {
@@ -415,15 +461,13 @@ function renderHomeMood() {
   const w = $("#wallet-balance-text");
   if (w) w.textContent = balanceHidden ? "•••••• VND" : fmt(S.wallet_allowance);
   // character mood + speech
-  if (window.VaultCharacterRig && $("#home-character-svg")) {
-    if (!homeRig) {
-      homeRig = new VaultCharacterRig($("#home-character-svg"), window.CHARACTER_SKINS && (CHARACTER_SKINS[S.persona] || CHARACTER_SKINS.pinkgirl));
-      homeRig.mount().startIdle();
-    }
-    homeRig.setMood(m);
+  const svg = $("#home-character-svg");
+  if (window.VaultCharacterRig && svg) {
+    homeRig = mountPersonaRig("home", svg, S.persona, homeRig);
+    if (homeRig) homeRig.setMood(m);
     const ctx = moodCtx();
     const q = window.personaQuote ? personaQuote(S.persona, ctx, lastQuote) : "";
-    if (q) { lastQuote = q; if (homeRig.speak) homeRig.speak($("#speech-text"), q); }
+    if (q) { lastQuote = q; if (homeRig && homeRig.speak) homeRig.speak($("#speech-text"), q); }
   }
 }
 function renderBudgetSegments() {
@@ -1038,7 +1082,6 @@ function positionHead(side, y) {
 
 /* ---------- shared helpers ---------- */
 const LOGO = "/momo/assets/logos/";
-const ico = (name, cls) => `<svg class="ic ${cls || ""}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const WORDMARK_LOGOS = new Set(["vpbank.svg", "sacombank.png", "techcombank.png"]);
 const logoImg = (file, alt, cls, color) =>
   `<span class="lg ${cls || ""}${WORDMARK_LOGOS.has(file) ? " mono" : ""}" data-alt="${(alt || "?").slice(0,1).toUpperCase()}" style="--bk-c:${color || "#F1F5F9"}"><img src="${LOGO + file}" alt="${alt || ""}" onerror="this.remove();this.parentNode.classList.add('lg-fb')"></span>`;
