@@ -31,15 +31,15 @@ function spentRatio() {
   return spent > 0 ? 1 : 0;
 }
 function currentMood() {
-  const r = spentRatio();
+  if (!S) return "happy";
   const rig = window.VaultCharacterRig;
-  let m = null;
+  // VaultCharacterRig.moodFromRatio(spent, cap) is the single source of truth.
   if (rig && typeof rig.moodFromRatio === "function") {
-    m = rig.moodFromRatio(r);
-    if (!MOOD_LIST.includes(m)) m = null;
+    const m = rig.moodFromRatio(Number(S.spent_today) || 0, Number(S.daily_cap) || 0);
+    if (MOOD_LIST.includes(m)) return m;
   }
-  if (!m) m = r >= 1 ? "crying" : r >= 0.7 ? "angry" : r >= 0.5 ? "warning" : "happy";
-  return m;
+  const r = spentRatio();
+  return r >= 1 ? "crying" : r > 0.8 ? "angry" : r > 0.5 ? "warning" : "happy";
 }
 function moodCtx() { return MOOD_CTX[currentMood()] || "good"; }
 function walletCtx() { return moodCtx(); }
@@ -67,14 +67,19 @@ function applyCharacterSkins() {
     const set = s && (s[mood] || s.default);
     return (set && (set[size] || set[128] || set.full)) || staticPersonaImg(S.persona);
   };
+  // Skins are keyed by role (pinkgirl / girlfriend / mom / ...), not by mood,
+  // and the rig injects its own SVG layers — so only the static <img> surfaces
+  // need repointing, and only when a skin set actually exists.
   const small = pick(128), full = pick("full");
-  [["#ask-emoji", small], ["#m-emoji", small], ["#ch-emoji", small],
-   ["#greet-emoji", small], ["#recv-av", small]].forEach(([sel, src]) => {
-    const el = $(sel);
-    if (el && src && el.getAttribute("src") !== src) el.src = src;
-  });
-  const keeper = $("#vt-keeper");
-  if (keeper && full && keeper.getAttribute("src") !== full) keeper.src = full;
+  if (skins) {
+    [["#ask-emoji", small], ["#m-emoji", small], ["#ch-emoji", small],
+     ["#greet-emoji", small], ["#recv-av", small]].forEach(([sel, src]) => {
+      const el = $(sel);
+      if (el && src && el.getAttribute("src") !== src) el.src = src;
+    });
+    const keeper = $("#vt-keeper");
+    if (keeper && full && keeper.getAttribute("src") !== full) keeper.src = full;
+  }
   const stage = $("#s-home");
   if (stage) stage.dataset.mood = mood;
 }
@@ -184,6 +189,23 @@ $("#ps-go").onclick = () => {
     daily_cap: Number($("#ob-cap").value) || 200000,
     month_fund: Number($("#ob-fund").value) || 1700000,
   });
+};
+/* --- history helpers (declared early: renderHomeRecent uses txTime/txBucket) --- */
+const TX_CAT_ICO = { food: "utensils", fun: "film", shopping: "shopping-bag",
+  grocery: "shopping-bag", move: "car", transfer: "send", topup: "plus",
+  income: "arrow-down", save: "star" };
+const txBucket = (t) => {
+  const c = t.category || "";
+  if (t.kind === "topup" || c === "topup" || c === "income" || Number(t.amount) < 0) return "topup";
+  if (/chuyển tiền|chuyen tien|transfer|người nhận|stk|tài khoản/i.test(
+        `${t.note || ""} ${t.payee || ""} ${t.channel || ""}`)) return "transfer";
+  if (c === "transfer") return "transfer";
+  return "pay";
+};
+const txTime = (ts) => {
+  const d = new Date(ts);
+  if (isNaN(d)) return "";
+  return d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
 };
 const LOGO_BY_BANK = { vcb: "vcb.svg", vietcombank: "vcb.svg", mbbank: "mbbank.png",
   vietinbank: "vietinbank.png", bidv: "bidv.svg", acb: "acb.svg",
@@ -372,15 +394,7 @@ function renderHome() {
 
 /* ---------- New home: mood canvas + chip + speech + budget segments ---------- */
 let homeRig = null;
-function homeMood() {
-  const cap = S.daily_cap || 1;
-  const spent = S.spent_today || 0;
-  const ratio = spent / cap;
-  if (spent >= cap) return "crying";
-  if (ratio > 0.8) return "angry";
-  if (ratio > 0.5) return "warning";
-  return "happy";
-}
+function homeMood() { return currentMood(); }
 const MOOD_LABEL = { happy: "Chi tiêu ổn", warning: "Sắp chạm hạn mức", angry: "Sắp vượt trần!", crying: "Hết sạch hôm nay" };
 function renderHomeMood() {
   const m = homeMood();
@@ -401,8 +415,8 @@ function renderHomeMood() {
       homeRig = new VaultCharacterRig($("#home-character-svg"), window.CHARACTER_SKINS && (CHARACTER_SKINS[S.persona] || CHARACTER_SKINS.pinkgirl));
       homeRig.mount().startIdle();
     }
-    homeRig.setMood(m === "warning" ? "warning" : m);
-    const ctx = m === "happy" ? "good" : "overspent";
+    homeRig.setMood(m);
+    const ctx = moodCtx();
     const q = window.personaQuote ? personaQuote(S.persona, ctx, lastQuote) : "";
     if (q) { lastQuote = q; if (homeRig.speak) homeRig.speak($("#speech-text"), q); }
   }
@@ -498,9 +512,12 @@ function renderToday() {
     const w = Math.max(Math.min((v / total) * 100, 100), 0);
     if (w > 0) html += `<div class="bar-seg" style="width:${w}%;background:${m.color};opacity:.85"></div>`;
   });
-  $("#bar").innerHTML = html;
-  $("#t-amt").textContent = `Còn lại: ${fmt(left)}`;
-  $("#legend").innerHTML = cats.map(([k, v]) => {
+  const bar = $("#bar");
+  if (bar) bar.innerHTML = html;
+  const amt = $("#t-amt");
+  if (amt) amt.textContent = `Còn lại: ${fmt(left)}`;
+  const legend = $("#legend");
+  if (legend) legend.innerHTML = cats.map(([k, v]) => {
       const m = S.categories.find((c) => c.id === k) || { color: "#98A2B3", name: k };
       return `<span><i style="background:${m.color}"></i>${m.name} ${fmt(v)}</span>`;
     }).join("");
@@ -519,7 +536,9 @@ function renderIcons() {
     ["sp", "Quản lý chi tiêu", "trending-up", "alt"],
     ["off", S.mode_on ? "Tắt chế độ" : "Bật chế độ", S.mode_on ? "pause" : "play", "off"],
   ];
-  $("#icon-grid").innerHTML = items.map(([k, label, icon, cls]) =>
+  const grid = $("#icon-grid");
+  if (!grid) return;
+  grid.innerHTML = items.map(([k, label, icon, cls]) =>
     `<div class="gi ${cls}" data-k="${k}" role="button" tabindex="0">
       ${ico(icon)}<span>${label}</span></div>`).join("");
   $$("#icon-grid .gi").forEach((el) => {
@@ -559,7 +578,9 @@ async function toggleMode() {
 }
 
 [$("#v-eye"), $("#btn-toggle-eye")].filter(Boolean).forEach((b) => {
-  b.onclick = () => { balanceHidden = !balanceHidden; renderBalance(); };
+  // The eye toggle moved to #btn-toggle-eye in the redesign (wired in homeChrome);
+  // guard so an older cached index.html without it can't throw at load.
+  { const eye = $("#v-eye"); if (eye) eye.onclick = () => { balanceHidden = !balanceHidden; renderBalance(); }; }
 });
 
 /* ---------------- chat: morph open/close ---------------- */
@@ -729,21 +750,7 @@ $("#tab-qr").onclick = () => openQR("scan");
 $("#btn-bell").onclick = () => { openSub("s-notif"); renderNotifs(); };
 $("#btn-prev-day").onclick = () => showTeaser("Chế độ xem ngày trước sẽ có ở bản sau nhé.");
 
-/* --- history: category → filter bucket -------------------------------------
-   "Nạp tiền" is an inflow (money coming back into the wallet); everything
-   that is a plain outgoing with a category is a "Thanh toán"; a transfer
-   without a spending category is a "Chuyển tiền". */
-const TX_CAT_ICO = { food: "utensils", fun: "film", shopping: "shopping-bag",
-  grocery: "shopping-bag", move: "car", transfer: "send", topup: "plus",
-  income: "arrow-down", save: "star" };
-const txBucket = (t) => {
-  const c = t.category || "";
-  if (t.kind === "topup" || c === "topup" || c === "income" || Number(t.amount) < 0) return "topup";
-  if (/chuyển tiền|chuyen tien|transfer|người nhận|stk|tài khoản/i.test(
-        `${t.note || ""} ${t.payee || ""} ${t.channel || ""}`)) return "transfer";
-  if (c === "transfer") return "transfer";
-  return "pay";
-};
+/* --- history: filter buckets + day grouping helpers (declared above) -------- */
 const TX_FILTERS = [
   ["all", "Tất cả"],
   ["transfer", "Chuyển tiền"],
@@ -752,11 +759,6 @@ const TX_FILTERS = [
 ];
 let txFilter = "all";
 
-const txTime = (ts) => {
-  const d = new Date(ts);
-  if (isNaN(d)) return "";
-  return d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
-};
 const txDayKey = (ts) => {
   const d = new Date(ts);
   if (isNaN(d)) return "";
