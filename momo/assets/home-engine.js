@@ -32,6 +32,8 @@
   function getRemainingWallet() { return Math.max((window.S && S.wallet_allowance) || 0, 0); }
   function getTotalSpent() { return (window.S && S.spent_today) || 0; }
   function getCategoryTotals() {
+    // Ưu tiên cat_spend thật của app (mọi category id), fallback history
+    if (window.S && S.cat_spend && Object.keys(S.cat_spend).length) return { ...S.cat_spend };
     const t = {};
     AppState.transactions.filter(x => x.type === "spend").forEach(x => { t[x.cat] = (t[x.cat] || 0) + x.amount; });
     return t;
@@ -769,7 +771,7 @@ const MoodThemeConfig = {
         segments.push({ id: 'remaining', amount: remaining });
       }
       // Order spent categories from left-to-right on the right side
-      ['food', 'drinks', 'transport', 'shopping'].forEach(catId => {
+      Object.keys(totals).forEach(catId => {
         if (totals[catId] > 0) {
           segments.push({ id: catId, amount: totals[catId] });
         }
