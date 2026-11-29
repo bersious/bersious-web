@@ -844,7 +844,7 @@ const MoodThemeConfig = {
         if (a === "topup") openMoneySheet("nap");
         else if (a === "withdraw") openMoneySheet("rut");
         else if (a === "transfer") openTransfer();
-        else if (a === "savings") openMoneySheet("save");
+        else if (a === "savings") show("s-vault");
         else if (a === "data") openPhone("data");
         else if (a === "ask") openChat();
         arcMenu.toggle(false);
