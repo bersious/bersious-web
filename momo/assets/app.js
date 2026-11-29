@@ -70,10 +70,6 @@ function show(id) {
 
 /* ---------------- onboarding ---------------- */
 $("#ob-go").onclick = () => { show("s-persona"); renderPersonas(); };
-$("#ob-demo").onclick = () => start({
-  name: "Thiện Nhân", age: 20, gender: "male", phone: "0900 000 000",
-  persona: "girlfriend", persona_name: "Ngọc", daily_cap: 200000, month_fund: 1700000,
-});
 
 function renderPersonas() {
   api("/api/personas", null, "GET").then((d) => {
