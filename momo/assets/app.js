@@ -2193,7 +2193,12 @@ function openBreakVaultSheet() {
     closeSheet();
     renderHome(); renderVault();
     if (!$("#s-history").classList.contains("hide")) renderHistory();
+    /* Nhân vật phản ứng: engine rig dùng sad/angry (không phải 'crying'),
+       app rig dùng crying/angry — set cả để mọi lớp đều đổi mood. */
+    if (window.HomeEngine && HomeEngine.rig && HomeEngine.rig.setMood) HomeEngine.rig.setMood("sad");
+    if (window.charRig && charRig.setMood) charRig.setMood("sad");
     if (homeRig && homeRig.setMood) homeRig.setMood("crying");
+    if (vaultRig && vaultRig.setMood) vaultRig.setMood("crying");
     if (window.VaultMateFX) {
       VaultMateFX.alertShake();
       if (VaultMateFX.toast) VaultMateFX.toast("Đã chuyển " + fmt(amt) + " sang ví", "danger");
