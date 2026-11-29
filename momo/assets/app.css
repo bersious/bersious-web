@@ -644,7 +644,7 @@ button,.gi{transition:transform .14s var(--ease)}
 .safe-img.tap{animation:safeTap .5s ease}
 @keyframes safeTap{0%,100%{transform:none}25%{transform:translateX(-3px)}50%{transform:translateX(3px)}75%{transform:translateX(-2px)}}
 
-.keeper-bubble{position:relative;background:#fff;border-radius:16px;padding:10px 14px;font-weight:700;color:var(--accent);box-shadow:var(--sh-1);width:max-content;max-width:80%;margin:0 auto;animation:bubbleIn .3s var(--ease)}
+.keeper-bubble{position:relative;z-index:3;background:#fff;border-radius:16px;padding:10px 14px;font-weight:700;color:var(--accent);box-shadow:var(--sh-1);width:max-content;max-width:82%;margin:-6px auto 10px;animation:bubbleIn .3s var(--ease)}
 .keeper-bubble::after{content:"";position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);border:7px solid transparent;border-top-color:#fff;border-bottom:0}
 @keyframes bubbleIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
 
@@ -653,7 +653,7 @@ button,.gi{transition:transform .14s var(--ease)}
 .vb-icon{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#FFD166,#F59E0B);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .vb-text{font-size:13px;color:var(--ink2)} .vb-text b{display:block;font-size:19px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums} .vb-text span{font-size:11.5px;color:var(--ink3)}
 
-.vault-floor{position:relative;height:250px;margin-top:4px}
+.vault-floor{position:relative;height:238px;margin-top:0}
 .vault-floor .safe-img{position:absolute;left:4px;bottom:0;width:46%;filter:drop-shadow(0 14px 22px rgba(15,23,42,.18))}
 .vault-floor .keeper-img{position:absolute;right:2px;bottom:0;width:42%;z-index:2;filter:drop-shadow(0 12px 20px rgba(165,0,100,.20))}
 
