@@ -469,6 +469,7 @@ function syncHomeFrame() {
       wallet_allowance: S.wallet_allowance, vault_locked: S.vault_locked,
       total_balance: S.total_balance, persona: S.persona,
       persona_name: S.persona_name, user_name: S.user && S.user.name,
+      characterId: (window.__vmCharacter && window.__vmCharacter.characterId) || null,
     }
   }, "*");
 }
