@@ -7,7 +7,9 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 const BASE = '/api/momo-vault';
 
 async function call(req: VercelRequest, body: any, sid: string) {
-  const r = await fetch(`${BASE}`, {
+  const proto = (req.headers['x-forwarded-proto'] as string) || 'https';
+  const host = (req.headers.host as string) || 'bersious.io.vn';
+  const r = await fetch(`${proto}://${host}${BASE}`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -34,7 +36,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // ---- GET /api/session?session_id=... -> restore
     if (req.method === 'GET' && path === 'session') {
       const q = String((req.query as any).session_id || '');
-      const r = await fetch(`${BASE}`, { headers: { 'X-Session-Id': q } });
+      const proto = (req.headers['x-forwarded-proto'] as string) || 'https';
+      const host = (req.headers.host as string) || 'bersious.io.vn';
+      const r = await fetch(`${proto}://${host}${BASE}`, { headers: { 'X-Session-Id': q } });
       const t = await r.text();
       let j: any = null; try { j = t ? JSON.parse(t) : null; } catch { j = { raw: t }; }
       if (!r.ok || !j || !j.state) {
