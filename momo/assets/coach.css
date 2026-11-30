@@ -3,8 +3,9 @@
    Loaded AFTER app.css / subpages.css / screens-polish.css.
    Mọi icon là SVG stroke-width=2 từ sprite #i-*; không img, không emoji.
    ============================================================ */
-#s-greet.gc-on{position:relative;display:block;overflow:hidden;background:#FDF2F8}
+#s-greet.gc-on{position:absolute;display:flex;flex-direction:column;overflow:hidden;background:#FDF2F8}
 /* Legacy nền được giữ nguyên (ids cũ không xóa) nhưng phủ bởi layer coach. */
+#s-greet.gc-on > :not(.gc-root),
 #s-greet.gc-on > .greet-stage,
 #s-greet.gc-on > .composer,
 #s-greet.gc-on > .cta-footer{display:none !important}

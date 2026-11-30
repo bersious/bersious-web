@@ -15,7 +15,6 @@ window.VaultMateApp = {
   toggleMode: () => toggleMode(),
   renderIcons: () => renderIcons(),
 };
-const API = "";
 const IC = "/momo/assets/generated/icons/";
 const AV = "/momo/assets/generated/";
 const STORAGE_KEY = "momon_app_state";
@@ -261,14 +260,85 @@ const pFull = (id) => PD + (P_AVATAR[id] || "girlfriend") + ".png";
 const SVG_EYE = '<svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg>';
 const SVG_EYE_OFF = '<svg class="ic" aria-hidden="true"><use href="#i-eye-off"/></svg>';
 
-async function api(path, body, method = "POST") {
-  const res = await fetch(API + path, {
-    method,
-    headers: { "Content-Type": "application/json", "X-Session-Id": S ? S.session_id : "" },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  if (!res.ok) throw new Error(`${path} -> ${res.status} ${await res.text()}`);
-  return res.json();
+// This prototype stores simulated funds locally; no bank transfer is performed.
+function normalizeLedger(state) {
+  const n = value => Number.isFinite(Number(value)) ? Math.max(0, Math.round(Number(value))) : 0;
+  state.wallet_allowance = n(state.wallet_allowance);
+  state.vault_locked = state.vault_locked == null
+    ? Math.max(0, n(state.total_balance) - state.wallet_allowance) : n(state.vault_locked);
+  state.total_balance = state.wallet_allowance + state.vault_locked;
+  state.daily_cap = n(state.daily_cap); state.spent_today = n(state.spent_today);
+  state.user = state.user || {name: state.user_name || "Bạn", phone: ""};
+  state.chat = Array.isArray(state.chat) ? state.chat : [];
+  state.history = Array.isArray(state.history) ? state.history : [];
+  state.categories = Array.isArray(state.categories) ? state.categories : [];
+  state.cat_spend = state.cat_spend || {};
+  return state;
+}
+function persistLedger() {
+  if (!S || S._fresh) return;
+  normalizeLedger(S);
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch (_) {}
+}
+function recordLedgerTransaction(amount, payee, category, dir) {
+  const tx = {id: "tx" + Date.now() + Math.random().toString(36).slice(2,7),
+    amount, payee, category: category || "other", dir, status: "auto_approved", ts: new Date().toISOString()};
+  S.history.unshift(tx);
+  return tx;
+}
+async function api(path, body = {}) {
+  if (path === "/api/session") {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (saved && saved.user && !saved._fresh) return normalizeLedger(saved);
+    } catch (_) {}
+    return null;
+  }
+  if (path === "/api/onboard") {
+    const fund = Math.max(0, Math.round(Number(body.month_fund) || 0));
+    const cap = Math.max(0, Math.round(Number(body.daily_cap) || 0));
+    const wallet = Math.min(cap, fund);
+    return normalizeLedger({session_id: "local-" + Date.now(),
+      user: {name: body.name, age: body.age, phone: body.phone},
+      persona: body.persona, persona_name: body.persona_name, mode_on: true,
+      month_fund: fund, daily_cap: cap, wallet_allowance: wallet, vault_locked: fund-wallet,
+      spent_today: 0, history: [], cat_spend: {},
+      categories: [
+        {id:"food",name:"Ăn uống",color:"#F43F5E"},
+        {id:"shopping",name:"Mua sắm",color:"#9B5DE5"},
+        {id:"move",name:"Di chuyển",color:"#3B82F6"},
+        {id:"fun",name:"Giải trí",color:"#EC4899"},
+        {id:"grocery",name:"Chợ - Siêu thị",color:"#14B8A6"},
+        {id:"study",name:"Học tập",color:"#4F46E5"}],
+      chat: [{from:"ai",kind:"text",text:"Đã thiết lập két. Cùng bắt đầu nhé!"}]});
+  }
+  if (!S) throw new Error("Két chưa được thiết lập");
+  normalizeLedger(S);
+  if (path === "/api/transfer") {
+    const amount = Math.round(Number(body.amount));
+    if (!Number.isFinite(amount) || amount <= 0) throw new Error("Số tiền không hợp lệ");
+    if (amount > S.wallet_allowance) return {state: S, decision:"HOLD"};
+    S.wallet_allowance -= amount; S.spent_today += amount;
+    S.cat_spend[body.category || "other"] = (S.cat_spend[body.category || "other"] || 0) + amount;
+    recordLedgerTransaction(amount, body.payee, body.category, "out");
+    persistLedger();
+    return {state:S, decision:"APPROVE"};
+  }
+  if (path === "/api/chat") {
+    const reply = window.MomonEmotion
+      ? MomonEmotion.generateLocalReply(String(body.text || ""), vmEmotionCtx())
+      : {text:"Bạn có thể kiểm tra số dư hoặc trao đổi về hạn mức."};
+    vmApplyEmotionReply(String(body.text || ""), reply);
+    persistLedger();
+    return {state:S,reply};
+  }
+  if (path === "/api/mode") S.mode_on = !!body.on;
+  if (path === "/api/answer") {
+    const tx = S.history.find(t => t.payee === body.payee);
+    if (tx) tx.category = body.category || "other";
+  }
+  persistLedger();
+  return S;
 }
 
 function setChatHeadVisible(visible) {
@@ -284,6 +354,7 @@ function setChatHeadVisible(visible) {
 function show(id) {
   $$(".screen").forEach((s) => s.classList.add("hide"));
   const el = $("#" + id);
+  if (!el) return;
   // Subpages are currently authored inside #s-home; hiding the ancestor would
   // collapse them to 0×0 (display:none). Un-hide any ancestor .screen so the
   // target can lay out. Each .screen is absolutely positioned & opaque, so the
@@ -296,12 +367,15 @@ function show(id) {
   if (id === "s-home") syncHomeFrame();
   // Chathead: ẩn ở onboarding/login/persona/name (chưa chọn nhân vật xong);
   // hiện từ #s-greet trở đi. Messenger mở thì luôn ẩn.
-  const NO_CH = ["s-login","s-onboard","s-persona","s-name"];
+  const NO_CH = ["s-login","s-onboard","s-persona","s-name","s-greet"];
   setChatHeadVisible(!chatOpen && !NO_CH.includes(id));
 }
 
 /* ---------------- onboarding ---------------- */
-$("#ob-go").onclick = () => { show("s-persona"); renderPersonas(); };
+$("#ob-go").onclick = () => {
+  try { localStorage.removeItem("momon_coach_done"); } catch (_) {}
+  show("s-persona"); renderPersonas();
+};
 
 function renderPersonas() {
   // The persona screen is now the character-picker iframe (#picker-frame), so
@@ -355,7 +429,7 @@ const TX_CAT_ICO = { food: "utensils", fun: "film", shopping: "shopping-bag",
   income: "arrow-down", save: "star" };
 const txBucket = (t) => {
   const c = t.category || "";
-  if (t.kind === "topup" || c === "topup" || c === "income" || Number(t.amount) < 0) return "topup";
+  if (t.dir === "in" || t.kind === "topup" || c === "topup" || c === "income" || Number(t.amount) < 0) return "topup";
   if (/chuyển tiền|chuyen tien|transfer|người nhận|stk|tài khoản/i.test(
         `${t.note || ""} ${t.payee || ""} ${t.channel || ""}`)) return "transfer";
   if (c === "transfer") return "transfer";
@@ -431,6 +505,7 @@ function renderHomeRecent() {
 $$("[data-back]").forEach((b) => (b.onclick = () => show(b.dataset.back)));
 
 async function start(payload) {
+  try { localStorage.removeItem("momon_coach_done"); } catch (_) {}
   try {
     S = await api("/api/onboard", payload);
   } catch (e) {
@@ -555,6 +630,7 @@ $("#gr-go").onclick = () => {
 
 /* ---------------- home ---------------- */
 function syncHomeFrame() {
+  persistLedger();
   const f = $("#home-frame");
   // A fresh shell (pre-onboarding) has zeroed totals: never let it overwrite
   // the iframe's 200.000 VND demo default with 0/undefined -> "200 VND".
@@ -581,6 +657,8 @@ function syncHomeFrame() {
 
 function renderHome() {
   if (!S) return;
+  persistLedger();
+  renderChatHUD();
   const hn = $("#h-name"); if (hn) hn.textContent = S.user.name;
   const vp = $("#v-pname"); if (vp) vp.textContent = S.persona_name;
   renderBalance();
@@ -777,9 +855,7 @@ function renderVault() {
       relock.onclick = async () => {
         relock.disabled = true;
         try {
-          const r = await fetch("/api/mode", { method: "POST", headers: { "Content-Type": "application/json", "X-Session-Id": S ? S.session_id : "" }, body: JSON.stringify({ on: true }) });
-          if (!r.ok) throw new Error("mode " + r.status);
-          S = await r.json();
+          S = await api("/api/mode", { on: true });
           toast("Đã khóa két lại");
           renderVault(); renderHome();
         } catch (e) {
@@ -860,6 +936,8 @@ function closeChat() { chClosePopover(); }
 { const ask = $("#ask-open"); if (ask) ask.onclick = openChat; }
 
 function renderChat() {
+  if (!S) return;
+  renderChatHUD();
   const html = S.chat.map((m) => {
     if (m.kind === "scam_block") {
       return `<div class="bub card-b danger">
@@ -884,9 +962,9 @@ function renderChat() {
     return `<div class="bub ${m.from === "ai" ? "ai" : "me"}">${m.text}</div>`;
   }).join("");
   ["#m-body", "#mp-body"].forEach(sel => { const b = $(sel); if (b) { b.className = "chat-body"; b.innerHTML = html; b.scrollTop = b.scrollHeight; } });
-  $$("#m-body [data-act]").forEach((b) => {
+  $$("#m-body [data-act], #mp-body [data-act]").forEach((b) => {
     b.onclick = () => {
-      if (b.dataset.act === "ask") send("Em xin thêm hạn mức, anh cho em 500k nhé");
+      if (b.dataset.act === "ask") send("Xin thêm 500.000 VND hạn mức");
       else openSheet("risk");
     };
   });
@@ -913,8 +991,11 @@ function vmApplyEmotionReply(text, replyObj) {
   S.chat.push({ from: "user", kind: "text", text, ts: new Date().toISOString() });
   S.chat.push({ from: "ai", kind: "text", text: parsed.cleanText, ts: new Date().toISOString() });
   if (replyObj.grantAllowance && replyObj.grantAllowance > 0) {
-    S.wallet_allowance = (S.wallet_allowance || 0) + replyObj.grantAllowance;
-    if (typeof S.vault_locked === "number") S.vault_locked = Math.max(0, S.vault_locked - replyObj.grantAllowance);
+    normalizeLedger(S);
+    const grant = Math.min(S.vault_locked, Math.max(0, Math.round(replyObj.grantAllowance)));
+    S.wallet_allowance += grant;
+    S.vault_locked -= grant;
+    if (grant) recordLedgerTransaction(grant, "Duyệt thêm hạn mức", "allowance", "in");
     S.total_balance = (S.wallet_allowance || 0) + (S.vault_locked || 0);
   }
   const targetMood = parsed.mood || replyObj.mood || currentMood();
@@ -929,7 +1010,7 @@ function vmApplyEmotionReply(text, replyObj) {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch (e) {}
 }
 async function send(text) {
-  if (!text.trim()) return;
+  if (!text.trim() || !S) return;
   const body = (typeof CH!=="undefined" && CH.open && $("#mp-body")) ? $("#mp-body") : $("#m-body");
   body.insertAdjacentHTML("beforeend",
     `<div class="bub me">${text.replace(/</g, "&lt;")}</div><div class="bub typing"><i></i><i></i><i></i></div>`);
@@ -1306,7 +1387,7 @@ function chPlace(x, y, animate) {
   const w = (el.getBoundingClientRect().width || 56) / sc;
   const phw = ph.width / sc, phh = ph.height / sc;
   x = Math.min(Math.max(x, 12), phw - w - 12);
-  y = Math.min(Math.max(y, CH.open ? 58 : 64), phh - w - (CH.open ? 20 : 96));
+  y = Math.min(Math.max(y, CH.open ? 58 : 64), phh - w - (el.classList.contains("dragging") || CH.open ? 20 : 96));
   y = Math.min(Math.max(y, CH.open ? 58 : 64), phh - w - 20);
   if (animate === false) el.style.transition = "none";
   el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
@@ -1342,6 +1423,7 @@ function chRest() {
   };
   el.addEventListener("pointerdown", (e) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
+    el.classList.remove("jiggle", "pop");
     el.setPointerCapture(e.pointerId);
     dragging = true; moved = false;
     sx = e.clientX; sy = e.clientY;
@@ -1390,6 +1472,12 @@ function chRest() {
 })();
 
 /* popover Messenger */
+function renderChatHUD() {
+  const hud = document.getElementById("mp-hud");
+  if (!hud || !S) return;
+  const trust = window.MomonEmotion ? MomonEmotion.getState().trustScore : 70;
+  hud.innerHTML = `<span>Ví hôm nay<b>${fmt(S.wallet_allowance)}</b></span><span>Két sắt<b>${fmt(S.vault_locked)}</b></span><span>Tin cậy<b>${trust}%</b></span>`;
+}
 function chBuildPopover() {
   if ($("#msgr-popover")) return;
   const pop = document.createElement("div");
@@ -1403,6 +1491,7 @@ function chBuildPopover() {
         <div class="who"><b id="mp-name">?</b><small>Đang hoạt động</small></div>
         <div class="ch-icons"><span><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg></span><span><svg class="ic" aria-hidden="true"><use href="#i-video"/></svg></span><span><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></span></div>
       </div>
+      <div class="chat-hud" id="mp-hud" aria-live="polite"></div>
       <div class="chat-body" id="mp-body"></div>
       <div class="quick" id="mp-quick"></div>
       <div class="composer"><input id="mp-input" placeholder="Nhắn tin"><button class="like" id="mp-send" aria-label="Gửi"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></button></div>
@@ -1658,9 +1747,9 @@ $("#recv-add").onclick = () => {
   $("#recv-amt-go").onclick = () => { recvAmount = parseAmount(inp.value); closeSheet(); renderRecvQR(); toast(recvAmount ? "Đã thêm " + fmt(recvAmount) : "Đã xoá số tiền"); };
 };
 $("#recv-copy").onclick = () => copyText($("#recv-acc").textContent, "Đã sao chép số tài khoản");
-$("#recv-download").onclick = () => toast("Đã lưu mã QR vào máy (bản demo)");
+$("#recv-download").onclick = () => toast("Đã lưu mã QR vào máy");
 $("#recv-custom").onclick = () => toast("Tuỳ chỉnh màu & khung sẽ có ở bản sau");
-$("#recv-share").onclick = () => toast("Đã mở bảng chia sẻ (bản demo)");
+$("#recv-share").onclick = () => toast("Đã mở bảng chia sẻ");
 $("#qr-history").onclick = () => { show("s-history"); renderHistory(); setT2("tx"); };
 
 let payTimer = null;
@@ -1711,12 +1800,13 @@ async function moveMoney({ amount, payee, kind, receiver }) {
   const r = await api("/api/transfer", { payee: payee || kind, amount, category: info.category });
   // API có thể trả state rỗng/thiếu (mock, lỗi mạng) — không để undefined giết luồng.
   if (!r || !r.state) { toast("Két chưa trả lời được, thử lại nhé!"); return false; }
+  if (r.decision === "HOLD") { openLimitSheet(amount - S.wallet_allowance, amount, payee); return false; }
   var _brk = S.__vaultBroken, _brkHist = (S.history || []).filter(function(h){ return /phá két/i.test(h.payee); });
   S = r.state;
   S.chat = S.chat || []; S.history = S.history || []; S.categories = S.categories || [];
   if (typeof S.vault_locked !== "number") S.vault_locked = Math.max((S.total_balance || 0) - (S.wallet_allowance || 0), 0);
   if (_brk) {
-    S.__vaultBroken = true; S.vault_locked = S.__brkVault || S.vault_locked;
+    S.__vaultBroken = true; S.vault_locked = S.__brkVault ?? S.vault_locked;
     _brkHist.forEach(function(h){ if (!(S.history || []).some(function(x){ return x.id === h.id; })) S.history.unshift(h); });
     S.total_balance = (S.wallet_allowance || 0) + (S.vault_locked || 0);
   }
@@ -1981,7 +2071,7 @@ function showReceipt(d) {
   const b = d.bank ? bankById(d.bank) : null;
   const rows = [];
   rows.push(`<div class="rr-row"><span class="rr-av">${b ? logoImg(b.file, b.name, "", b.color) : (d.phone ? ico("smartphone") : ico("user"))}</span>
-    <div><b>${d.payee || "Người nhận"}</b><small>${d.phone || (b ? b.name + " · " + maskSTK(d.stk || "") : "Momon Wallet")}</small></div></div>`);
+    <div><b>${d.payee || "Người nhận"}</b><small>${d.phone || (b ? b.name + " · " + maskSTK(d.stk || "") : "Ví Momon")}</small></div></div>`);
   if (b && d.stk) rows.push(`<div class="rr-row"><span class="rr-av">${ico("banknote")}</span><div><b>${b.name}</b><small>Số tài khoản ${maskSTK(d.stk)}</small></div></div>`);
   $("#rc-receiver").innerHTML = rows.join("");
   $("#rc-save").textContent = "Lưu";
@@ -2015,7 +2105,7 @@ $("#rc-again").onclick = () => {
   openP2P({ name: lastReceipt.payee, nickname: lastReceipt.payee, phone: lastReceipt.phone || "", bank: lastReceipt.bank, stk: lastReceipt.stk, amount: lastReceipt.amount, scam: false, payee: lastReceipt.payee, category: lastReceipt.category });
 };
 $("#rc-support").onclick = () => { if (!chatOpen) openChat(); send("Em cần hỗ trợ giao dịch vừa rồi, anh kiểm tra giúp em nhé."); };
-$("#rc-share").onclick = () => toast("Đã tạo ảnh biên lai để chia sẻ (bản demo)");
+$("#rc-share").onclick = () => toast("Đã tạo ảnh biên lai để chia sẻ");
 
 /* ---------- F) phone / data ---------- */
 let phTab = "topup";
@@ -2023,7 +2113,7 @@ let phDenom = 0, phAddons = [], phTelco = TELCOS[0], phDataProvider = 0, phPack 
 const DENOMS = [10000, 20000, 30000, 50000, 100000, 200000, 300000, 500000];
 const ADDONS = [{ n: "Data 4G 1GB", p: 10000, i: ico("trending-up") }, { n: "Gói phút gọi", p: 20000, i: ico("smartphone") }, { n: "Bảo hiểm tai nạn", p: 15000, i: ico("shield-check") }];
 const PACKS = [
-  { n: "Data 30GB", price: 70000, old: 100000, ribbon: "-30%", benefits: ["30GB tốc độ cao", "Miễn phí TikTok", "Không giới hạn truy cập MoMo"], cycles: ["Ngày", "Tuần", "Tháng"] },
+  { n: "Data 30GB", price: 70000, old: 100000, ribbon: "-30%", benefits: ["30GB tốc độ cao", "Miễn phí TikTok", "Không giới hạn truy cập Momon"], cycles: ["Ngày", "Tuần", "Tháng"] },
   { n: "Data 60GB", price: 120000, old: 180000, ribbon: "HOT", benefits: ["60GB tốc độ cao", "Miễn phí YouTube", "Gọi nội mạng free"], cycles: ["Tuần", "Tháng", "3 tháng"] },
 ];
 function openPhone(tab) { openSub("s-phone"); setPhTab(tab || "topup"); }
@@ -2112,6 +2202,7 @@ $("#ph-history").onclick = () => { show("s-history"); renderHistory(); setT2("tx
 
 /* ---------- G) nap / rut / save sheets ---------- */
 function openMoneySheet(kind) {
+  if (!S) return;
   const pn = S.persona_name;
   const cfg = {
     nap: { title: `Nạp tiền cho ${pn}`, hint: "Nạp thêm vào ví hôm nay", def: 100000 },
@@ -2151,6 +2242,13 @@ function openMoneySheet(kind) {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch (e) {}
       closeSheet(); renderChat(); renderHome(); syncHomeFrame();
       return showReceipt({ title: "Nạp tiền thành công", amount: a, payee: `Nạp từ ${b.name}`, bank: b.id, id: S.history[0].id, ts: S.history[0].ts, category: "topup" });
+    }
+    if (kind === "save") {
+      if (!a || a > S.wallet_allowance) return toast("Số tiền vượt số dư ví");
+      S.wallet_allowance -= a; S.vault_locked += a;
+      recordLedgerTransaction(a, "Chuyển vào két", "save", "internal");
+      persistLedger(); closeSheet(); renderHome();
+      return;
     }
     moveMoney({ amount: a, kind: cfg.title, payee: kind === "rut" ? `Rút về ${b.name}` : "Tiết kiệm",
       receiver: { bank: b.id, stk: "0123456789", category: kind === "save" ? "shopping" : null } });
@@ -2318,7 +2416,7 @@ function tickClock() {
 tickClock(); setInterval(tickClock, 20000);
 
 api("/api/session", {}).catch(() => null).then((s) => {
-  S = s; renderHome();
+  if (s) { S = s; renderHome(); }
   // login screen is the default first screen; don't auto-show onboarding here
   const login = $("#s-login");
   if (!login || login.classList.contains("hide")) show("s-onboard");
@@ -2431,6 +2529,7 @@ window.addEventListener("message", (ev) => {
 /* ---------------- Phá két khẩn cấp ---------------- */
 let breakCooldown = null;
 function openBreakVaultSheet() {
+  if (!S) return;
   const vaultBal = () => Math.max((S.vault_locked != null ? S.vault_locked : (S.total_balance - S.wallet_allowance)), 0);
   if (window.VaultMateFX) VaultMateFX.alertShake();
   const html = `
@@ -2441,7 +2540,7 @@ function openBreakVaultSheet() {
       <div class="brk-amt"><input id="brk-amount" inputmode="numeric" placeholder="0"><span>VND</span></div>
       <div class="brk-avail">Khả dụng trong két: <b id="brk-avail">${fmt(vaultBal())}</b></div>
       <label class="brk-opt"><input type="radio" name="brk-mode" value="all"><span><b>Phá toàn bộ két</b><small>Chuyển toàn bộ số dư két sang ví chi tiêu.</small></span></label>
-      <div class="brk-cooldown"><span id="brk-clock">03:00</span><button id="brk-fast" class="brk-fast">${ico("zap")} Tua nhanh (Demo 5s)</button></div>
+      <div class="brk-cooldown"><span id="brk-clock">03:00</span><button id="brk-fast" class="brk-fast">${ico("zap")} Bỏ qua chờ</button></div>
       <button class="btn danger-brk disabled" id="brk-confirm">Xác nhận phá két</button>
     </div>`;
   openSheetHTML(html);
@@ -2462,7 +2561,7 @@ function openBreakVaultSheet() {
   };
   paint();
   breakCooldown = setInterval(() => { left = Math.max(0, left - 1); paint(); if (!left) clearInterval(breakCooldown); }, 1000);
-  if ($("#brk-fast")) $("#brk-fast").onclick = () => { left = 0; paint(); clearInterval(breakCooldown); toast("Đã bỏ qua chờ (Demo)"); };
+  if ($("#brk-fast")) $("#brk-fast").onclick = () => { left = 0; paint(); clearInterval(breakCooldown); toast("Đã bỏ qua thời gian chờ"); };
   if (conf) conf.onclick = () => {
     if (left > 0) return;
     const all = document.querySelector('input[name="brk-mode"]:checked').value === "all";
@@ -2511,7 +2610,7 @@ function openBreakVaultSheet() {
       if (VaultMateFX.toast) VaultMateFX.toast("Đã chuyển " + fmt(amt) + " sang ví", "danger");
     }
     toast("Đã mở khóa két khẩn cấp");
-    if (window.__errs && window.__errs.length) console.warn("[brk] errors", window.__errs);
+    persistLedger();
   };
 }
 
@@ -2627,7 +2726,7 @@ try {
     chong:        (n, r) => `Anh ${n} yên tâm, ${r} là trụ cột giữ két cho hai đứa mình.`,
     ban_trai:     (n, r) => `${n} thương nhất, ${r} sẵn sàng giữ két đến tận răng!`,
     ba:           (n, r) => `${n} ơi, ${r} đã kinh nghiệm giữ két mấy chục năm rồi.`,
-    co_van:       (n, r) => `Anh ${n} cứ hỏi ${r}, chi tiêu thông minh là két đầy.`,
+    co_van:       (n, r) => `Chào ${n}, ${r} sẽ giúp bạn kiểm soát hạn mức và bảo vệ két.`,
     meo_than_tai: (n, r) => `Meo meo! ${r} canh két cho ${n}, ai đụng vào là gấu nha!`
   };
   const FALLBACK = (n, r) => `Chào ${n}! Từ giờ ${r} sẽ giữ két thật chặt cho anh nha!`;
@@ -2715,31 +2814,14 @@ try {
     if (clearBtn()) clearBtn().classList.toggle("hide", !input.value);
   }
 
-  // Chạy sau app.js (đã gán #ob-go/#ps-go) để không đụng handler cũ.
-  // Dùng setInterval ngắn: #ps-name được mount lại mỗi lần vào #s-name
-  // (app.js gán .value theo nhân vật vừa chọn), nên chỉ bind 1 lần lúc load là trượt.
-  let lastRole = null, lastVal = null;
-  const tick = setInterval(() => {
-    const screen = document.querySelector("#s-name");
+  function refreshNameStage() {
+    const screen = document.getElementById("s-name");
     if (!screen || screen.classList.contains("hide")) return;
-    bindNameStage();
-    const role = currentRole();
-    const val = inp() ? inp().value : "";
-    if (role !== lastRole) { lastRole = role; lastVal = null; mountAvatar(); renderChips(); }
-    if (val !== lastVal) {
-      lastVal = val;
-      if (clearBtn()) clearBtn().classList.toggle("hide", !val);
-      updateBubble();
-    }
-  }, 120);
-  // Confetti khi bấm HOÀN TẤT & MỞ KÉT (listener riêng, không sửa handler cũ).
-  const psGo = document.querySelector("#ps-go");
-  if (psGo) psGo.addEventListener("click", () => {
-    if (window.VaultMateFX && typeof window.VaultMateFX.confetti === "function") {
-      try { window.VaultMateFX.confetti(); } catch (e) {}
-    }
-  });
-  window.__vmNameStage = { renderChips, updateBubble, mountAvatar, nudgeAvatar, stop: () => clearInterval(tick) };
+    bindNameStage(); mountAvatar(); renderChips(); updateBubble();
+  }
+  const nameScreen = document.getElementById("s-name");
+  if (nameScreen) new MutationObserver(refreshNameStage).observe(nameScreen, {attributes:true, attributeFilter:["class"]});
+  window.__vmNameStage = {mountAvatar, renderChips, updateBubble};
 })();
 
 
@@ -2755,13 +2837,13 @@ try {
     if (ce && ce.tagName === "IMG") { var d = document.createElement("div"); d.id = "ch-emoji"; d.className = "avatar-svg"; d.style.cssText = "width:30px;height:30px;border-radius:50%;background:#FCE7F3;display:flex;align-items:center;justify-content:center"; d.innerHTML = qSvg(); ce.replaceWith(d); }
   }
   document.addEventListener("DOMContentLoaded", fixNoChar);
-  setInterval(fixNoChar, 1500);
+
 })();
 
 /* ---- AUDIT FIX: Reset Demo xoá sạch localStorage ---- */
 (function(){
   function wipe(){
-    ["momon_custom_categories","momon_coach_done","vaultmate_selected_character","vm_display_name","momon_emotion_state"].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+    [STORAGE_KEY,"momon_custom_categories","momon_coach_done","vaultmate_selected_character","vm_display_name","momon_emotion_state"].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
     try { S = null; window.__vmCharacter = null; } catch(e){}
     location.reload();
   }
@@ -2795,7 +2877,7 @@ try {
       document.title = t.replace(/^[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]+\s*/u, "");
     }
   }
-  setInterval(cleanTitle, 2000);
+  new MutationObserver(cleanTitle).observe(document.querySelector("title"), {childList:true,subtree:true,characterData:true});
   document.addEventListener("DOMContentLoaded", cleanTitle);
 })();
 
@@ -2809,5 +2891,5 @@ try {
   }
   function pass(){ document.querySelectorAll("#s-onboard [data-set-cap], #sheet-body [data-msa], #sheet-body [data-cea], #s-bank [data-amt], #s-p2p [data-amt], #s-phone [data-pa], .sh-chips button").forEach(fmtChip); }
   document.addEventListener("DOMContentLoaded", pass);
-  setInterval(pass, 2500);
+  new MutationObserver(pass).observe(document.getElementById("sheet-body"), {childList:true});
 })();

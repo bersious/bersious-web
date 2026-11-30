@@ -39,7 +39,6 @@
 
       /* Tactile press feedback on buttons & interactive items */
       #phone button, #phone .btn, #phone .tab, #phone .t2, #phone .mini, #phone .chip {
-        position: relative;
         overflow: hidden;
         transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
                     filter 160ms ease,

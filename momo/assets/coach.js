@@ -103,7 +103,7 @@
     try { if (typeof S !== "undefined" && S) S.categories = out; } catch (e) {}
     try {
       if (st() && st().categories !== undefined) {
-        st().categories = out.map(function (c) { return c.id; });
+        st().categories = out;
       }
     } catch (e) {}
     /* home iframe draws its budget bar from its own palette; forward colors. */
@@ -244,7 +244,7 @@
     });
     $$(".gc-step-line i").forEach(function (line, i) { line.style.width = (step > i + 1 ? 100 : 0) + "%"; });
     $(".gc-step-label").textContent = "Bước " + step + "/3";
-    $("#gc-prev").style.visibility = step === 1 ? "hidden" : "visible";
+    $("#gc-prev").style.display = step === 1 ? "none" : "inline-flex";
     $("#gc-next span").textContent = step === 2 ? "Tiếp theo" : "Tiếp theo";
     $("#gc-foot").classList.toggle("final", step === 3);
     if (sc) sc.scrollTop = 0;
@@ -468,11 +468,14 @@
           if (!$(".gc-root")) boot();
           else {
             ensureRoot();
+            var screen = $("#s-greet");
+            screen.classList.add("gc-on");
+            $(".gc-root", screen).style.display = "flex";
             var av = $("#greet-emoji-coach");
             if (av) av.innerHTML = avatarSVG();
             var nm = $("#greet-name-coach");
             if (nm) { var k = keeperName(); nm.textContent = k; nm.classList.toggle("hint", k === "?"); }
-            goStep(step);
+            goStep(1);
           }
         }
       } catch (e) {}

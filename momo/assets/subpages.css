@@ -692,7 +692,7 @@ button .ic,.sb-pill .ic{pointer-events:none}
 #s-history .list .tx:focus-visible{outline:2px solid var(--accent,#A50064);outline-offset:2px}
 
 /* ============ Messenger Chat Head v2 ============ */
-.chathead{z-index:120;width:56px;height:56px;transition:transform .42s cubic-bezier(.34,1.45,.64,1),width .3s,height .3s}
+.chathead{top:0;left:0;z-index:120;width:56px;height:56px;transition:transform .42s cubic-bezier(.34,1.45,.64,1),width .3s,height .3s}
 .chathead.dragging{transition:none !important}
 .chathead.jiggle{animation:chJiggle .65s cubic-bezier(.36,.07,.19,.97)}
 @keyframes chJiggle{0%,100%{transform:translate3d(var(--jx,0),0,0) rotate(0)}15%{transform:translate3d(var(--jx,0),0,0) rotate(-12deg)}30%{transform:translate3d(var(--jx,0),-4px,0) rotate(12deg)}45%{transform:translate3d(var(--jx,0),0,0) rotate(-9deg)}60%{transform:translate3d(var(--jx,0),-3px,0) rotate(9deg)}80%{transform:translate3d(var(--jx,0),0,0) rotate(-4deg)}}
@@ -936,7 +936,7 @@ iframe::-webkit-scrollbar{display:none;width:0;height:0}
   .screen{inset:0 0 0 0}
   /* home-origin.css pins #s-home at inset:52px for the fake status bar; on a
      real phone that bar is hidden, so the 52px band would be dead space. */
-  #s-home{inset:0 0 0 0 !important}
+
   .tabbar,.cta-footer,.sticky-cta,.bottom2,.composer{
     padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 }
@@ -948,13 +948,13 @@ iframe::-webkit-scrollbar{display:none;width:0;height:0}
     radial-gradient(700px 520px at 100% 100%,#FDF2F8 0%,rgba(253,242,248,0) 55%),
     linear-gradient(160deg,#FFF6FA 0%,#FDF2F8 100%)}
   .phone{
-    width:min(412px,92vw);height:min(860px,94dvh);border-radius:44px;
+    border-radius:44px;
     box-shadow:0 32px 80px -18px rgba(45,10,68,.28),0 0 0 10px #18181b,0 0 0 12px #3f3f46}
   iframe#login-frame,iframe#home-frame,iframe#picker-frame{
     width:100%;height:100%;border:0;scrollbar-width:none;overflow:hidden}
   /* #s-home carries inset:52px for the fake status bar; cancel it here so
      the iframe rect equals the phone client rect on desktop as well. */
-  #s-home{inset:0 0 0 0 !important}
+
 }
 
 /* ---- Momon: text-free fallback marks + icon sizing ---- */
@@ -1368,39 +1368,6 @@ iframe::-webkit-scrollbar{display:none;width:0;height:0}
   transform:translateY(2px);box-shadow:0 1px 0 #D82D8B;
 }
 
-/* ============================================================
-   DEVICE_FRAME_393 — append-only. Khung 393x852 tự scale trên
-   desktop/tablet; mobile dọc tràn viền, không chrome giả.
-   ============================================================ */
-@media (min-width:541px){
-  .stage{
-    display:flex;align-items:center;justify-content:center;
-    width:100vw;height:100dvh;overflow:hidden;
-    background:
-      radial-gradient(120px at 20% 15%, rgba(216,45,139,.14), transparent 45%),
-      radial-gradient(120px at 80% 85%, rgba(124,58,237,.16), transparent 50%),
-      #F3F0F7;
-  }
-  .phone{
-    border-radius:46px!important;
-    box-shadow:0 32px 80px -18px rgba(45,10,68,.28),
-               0 0 0 10px #18181b,
-               0 0 0 12px #3f3f46!important;
-    flex-shrink:0;
-  }
-}
-@media (max-width:540px) and (orientation:portrait){
-  .phone{
-    width:100vw!important;
-    height:var(--app-height,100dvh)!important;
-    /* max-height:94vh của app.css vẫn cắt khung 393x852 trên desktop/tablet */
-    max-width:none!important;max-height:none!important;
-    border:0!important;border-radius:0!important;
-    box-shadow:none!important;transform:none!important;
-  }
-  .island,.home-indicator,.statusbar{display:none!important}
-}
-
 /* ---- COACH + LOGIN mobile fit (2026-11-30) ---- */
 @media(max-width:540px){
   .phone,.stage,.screen{padding-top:0!important;margin-top:0!important}
@@ -1443,48 +1410,9 @@ iframe::-webkit-scrollbar{display:none;width:0;height:0}
 #s-vault .vb-icon{font-size:0!important}
 #s-vault .vb-icon svg{width:18px;height:18px}
 
-/* persona confirm button không bị cắt trên desktop thấp */
-@media(min-width:541px){#picker-frame{max-height:calc(100dvh - 140px)!important}#s-persona{overflow-y:auto!important}}
 
 
-/* FIX: mobile cố định 393x852, scale đồng tỷ lệ (override rule transform:none!important cũ) */
-@media (max-width:540px) and (orientation:portrait){
-  #phone.phone{
-    width:393px!important;
-    height:852px!important;
-    transform:scale(var(--vm-phone-scale,1))!important;
-    transform-origin:top left!important;
-    position:absolute!important;
-    left:50%!important;
-    top:50%!important;
-    margin-left:calc(-393px * var(--vm-phone-scale,1) / 2)!important;
-    margin-top:calc(-852px * var(--vm-phone-scale,1) / 2)!important;
-  }
-}
 
-
-/* FIX: iframe con cao 852 local khi mobile scale */
-@media (max-width:540px) and (orientation:portrait){
-  iframe#login-frame,iframe#home-frame,iframe#picker-frame{height:852px!important;min-height:852px!important}
-}
-
-
-/* FIX: screen chứa iframe phải cao 852 local (không lấy 100% của phone scale) */
-@media (max-width:540px) and (orientation:portrait){
-  #s-home, #s-login, #s-persona{height:852px!important;min-height:852px!important;bottom:auto!important}
-  #s-home iframe,#s-login iframe,#s-persona iframe{height:852px!important}
-}
-
-
-/* AUDIT FIX batch2 (2026-11-30): khung chứa dùng viewport thật, #phone giữ 852 local */
-@media (max-width:540px) and (orientation:portrait){
-  html,body{height:100dvh!important;max-height:100dvh!important;min-height:0!important}
-  .stage{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:0!important}
-}
-@media (min-width:541px){
-  body{height:100dvh!important}
-  #phone.phone{transform-origin:top left!important;position:absolute!important;left:50%!important;top:50%!important;margin-left:calc(-393px * var(--vm-phone-scale,1) / 2)!important;margin-top:calc(-852px * var(--vm-phone-scale,1) / 2)!important}
-}
 /* QR scanframe căn giữa dọc mobile */
 @media(max-width:540px){#s-qr .scanframe{transform:translateY(14px)}}
 /* Custom category dài: ellipsis thay vì tràn */
@@ -1508,21 +1436,6 @@ iframe::-webkit-scrollbar{display:none;width:0;height:0}
 /* $ glyph trong budget bar -> ẩn (đã có svg thay ở #s-vault; budget-seg dùng $ text) */
 
 
-/* ===== MASTER UPGRADE: mobile portrait tràn viền 100% (không scale) ===== */
-@media (max-width:540px) and (orientation:portrait){
-  html,body{height:100dvh!important;max-height:100dvh!important}
-  .stage{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:0!important}
-  #phone.phone{width:100vw!important;height:var(--app-height,100dvh)!important;max-height:none!important;transform:none!important;position:relative!important;left:0!important;top:0!important;margin:0!important;border-radius:0!important;box-shadow:none!important;border:0!important}
-  .island,.statusbar,#phone-frame>div:has(#status-time){display:none!important}
-  .screen{inset:0!important}
-  #s-home,#s-login,#s-persona{height:100%!important;min-height:0!important}
-  iframe#login-frame,iframe#home-frame,iframe#picker-frame{width:100%!important;height:100%!important;min-height:0!important}
-}
-@media(min-width:541px){
-  #phone.phone{width:393px!important;height:852px!important;max-height:none!important;max-width:none!important;transform-origin:center center!important}
-  iframe#login-frame,iframe#home-frame,iframe#picker-frame{height:852px!important}
-}
-
 /* ==================== MOMON POLISH FIX (append-only) ==================== */
 /* #phone button{position:relative} (spec 1,0,1) THẮNG .nm-clear{position:absolute}
    (spec 0,1,0) -> nút × rơi ra ngoài mép trái ô nhập. Phải nâng specificity. */
@@ -1530,9 +1443,30 @@ iframe::-webkit-scrollbar{display:none;width:0;height:0}
 #phone #s-name .nm-inp-wrap .nm-clear.hide{display:none!important}
 
 /* Halo phải nằm đúng tâm avatar, không bay lên góc phải */
+.nm-orbit{position:relative;width:168px;height:168px;display:grid;place-items:center;flex:0 0 auto}
 #phone #s-name .nm-stage{position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;min-height:0!important}
-#phone #s-name .nm-halo{position:absolute!important;top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:168px!important;height:168px!important;margin:0!important;animation:nmBreathe 3.2s ease-in-out infinite!important}
+#phone #s-name .nm-halo{position:absolute!important;top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:168px!important;height:168px!important;margin:0!important;animation:none!important}
 #phone #s-name .nm-av{position:relative!important;z-index:1!important;width:124px!important;height:124px!important;flex:0 0 124px!important}
 
 /* Bong bóng chat nổi: ẩn ở màn Làm quen 3 bước */
 #phone:has(#s-greet:not(.hide)) #chathead{display:none!important}
+
+/* Device layout: one owner, driven by fitPhoneToViewport() body class. */
+body:not(.is-mobile-portrait) .stage{position:fixed;inset:0;display:grid;place-items:center;width:100vw;height:100dvh;overflow:hidden}
+body:not(.is-mobile-portrait) #phone.phone{position:relative!important;left:auto!important;top:auto!important;margin:0!important;width:393px!important;height:852px!important;min-height:0!important;max-height:none!important;max-width:none!important;transform-origin:center center!important}
+body:not(.is-mobile-portrait) #phone>.screen{inset:52px 0 0!important;height:auto!important;min-height:0!important;padding-top:0!important}
+body:not(.is-mobile-portrait) #phone>.island{display:block!important}
+body:not(.is-mobile-portrait) #phone>.statusbar{display:flex!important}
+body:not(.is-mobile-portrait) #phone>.home-indicator{display:block!important}
+body.is-mobile-portrait,body.is-mobile-portrait .stage{width:100vw!important;height:var(--app-height,100dvh)!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important}
+body.is-mobile-portrait .stage{position:fixed;inset:0;display:block}
+body.is-mobile-portrait #phone.phone{position:relative!important;inset:auto!important;margin:0!important;width:100vw!important;height:100%!important;max-height:none!important;max-width:none!important;min-height:0!important;transform:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+body.is-mobile-portrait #phone>.screen{inset:0!important;width:100%!important;height:100%!important;min-height:0!important;padding-top:0!important}
+body.is-mobile-portrait #phone>.island,body.is-mobile-portrait #phone>.statusbar,body.is-mobile-portrait #phone>.home-indicator{display:none!important}
+#phone .screen>iframe{flex:1 1 0;display:block;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;border:0}
+.chat-hud{display:grid;grid-template-columns:1fr 1fr .75fr;gap:8px;padding:10px 12px;background:#FDF2F8;border-bottom:1px solid #FCE7F3;flex:0 0 auto}
+.chat-hud span{font-size:10px;color:#64748B;min-width:0}
+.chat-hud b{display:block;font-size:11px;color:#831843;white-space:nowrap;font-variant-numeric:tabular-nums}
+#phone #s-name .nm-clear{min-width:40px!important;width:40px!important;height:40px!important}
+#phone #s-name .nm-chip{min-width:40px;min-height:40px}
+.num,.t-amt,.cb-a,.rc-amt,.rr-row b,.sh-bal b,.vb-text b{font-variant-numeric:tabular-nums;white-space:nowrap}

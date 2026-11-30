@@ -669,3 +669,8 @@ button,.gi{transition:transform .14s var(--ease)}
 
 .tw-caret::after{content:"▏";animation:blink .8s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
+
+/* Startup and browser autofill */
+
+body.is-booting *,body.is-booting *::before,body.is-booting *::after{transition:none!important;animation-play-state:paused!important}
+input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #fff inset!important;-webkit-text-fill-color:#1E293B!important}

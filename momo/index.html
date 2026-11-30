@@ -9,12 +9,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/momo/assets/app.css">
-<link rel="stylesheet" href="/momo/assets/subpages.css">
+<link rel="stylesheet" href="/momo/assets/subpages.css?v=20261201r1">
 <link rel="stylesheet" href="/momo/assets/home-redesign.css">
 <link rel="stylesheet" href="/momo/assets/home-origin.css">
 <link rel="stylesheet" href="/momo/assets/screens-polish.css">
 <!-- COACH: Guided Onboarding Coach cho #s-greet (append-only, giữ nguyên id cũ) -->
-<link rel="stylesheet" href="/momo/assets/coach.css?v=20261130e31">
+<link rel="stylesheet" href="/momo/assets/coach.css?v=20261201r1">
 <!-- GSAP must load before app.js (home character stage animations) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <!-- APP_HEIGHT_SYNC — thanh địa chỉ mobile làm 100dvh lệch; ghim --app-height đo từ visualViewport -->
@@ -74,7 +74,7 @@
       document.body.classList.add('is-mobile-portrait');
       window.__vmMobileFixed=false;
       window.__vmPhoneScaleValue=1;
-      document.documentElement.style.removeProperty('--vm-phone-scale');
+      document.documentElement.style.setProperty('--vm-phone-scale','1');
       phone.style.transform='none';
       phone.style.transformOrigin='';
       phone.style.position='relative';
@@ -109,9 +109,7 @@
   document.addEventListener('DOMContentLoaded',fitPhoneToViewport);
 })();
 </script>
-<style id="vm-frame-ratio">
-@media(min-width:541px){#phone.phone{height:852px!important;max-height:none!important;max-width:none!important}}
-</style>
+
 </head>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-alert-triangle" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m21.73 18l-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4m0 4h.01"/></symbol><symbol id="i-arrow-left" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m12 19l-7-7l7-7m7 7H5"/></symbol><symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10v10M7 17L17 7"/></symbol><symbol id="i-banknote" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></g></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.268 21a2 2 0 0 0 3.464 0m-10.47-5.674A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol><symbol id="i-car" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></g></symbol><symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 6L9 17l-5-5"/></symbol><symbol id="i-chevron-down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 9l6 6l6-6"/></symbol><symbol id="i-chevron-right" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 18l6-6l-6-6"/></symbol><symbol id="i-circle-help" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5m0 4h.01"/></g></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></g></symbol><symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></g></symbol><symbol id="i-credit-card" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20M6 14h2"/></g></symbol><symbol id="i-download" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 15V3m9 12v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10l5 5l5-5"/></g></symbol><symbol id="i-film" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18M3 7.5h4M3 12h18M3 16.5h4M17 3v18m0-13.5h4m-4 9h4"/></g></symbol><symbol id="i-gamepad-2" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 11h4M8 9v4m7-1h.01M18 10h.01m-.69-5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 7v14m8-10v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8m3.5-4a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5a1 1 0 0 1 0 5"/><rect width="18" height="4" x="3" y="7" rx="1"/></g></symbol><symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M3 15h18M9 3v18m6-18v18"/></g></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676a.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></g></symbol><symbol id="i-image" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15l-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></g></symbol><symbol id="i-info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/></g></symbol><symbol id="i-loader-circle" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 1 1-6.219-8.56"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></g></symbol><symbol id="i-unlock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></g></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7v14"/></symbol><symbol id="i-qr-code" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3m5 0v.01M12 7v3a2 2 0 0 1-2 2H7m-4 0h.01M12 3h.01M12 16v.01M16 12h1m4 0v.01M12 21v-1"/></g></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 17V7m4 1h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8"/><path d="M4 3a1 1 0 0 1 1-1a1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1a1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2a1 1 0 0 1-1-1z"/></g></symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 12a9 9 0 0 1 9-9a9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5m5 4a9 9 0 0 1-9 9a9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></g></symbol><symbol id="i-scan-line" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7V5a2 2 0 0 1 2-2h2m10 0h2a2 2 0 0 1 2 2v2m0 10v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2m4-5h10"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m21 21l-4.34-4.34"/><circle cx="11" cy="11" r="8"/></g></symbol><symbol id="i-send" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11zm7.318-19.539l-10.94 10.939"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0a2.34 2.34 0 0 0 3.319 1.915a2.34 2.34 0 0 1 2.33 4.033a2.34 2.34 0 0 0 0 3.831a2.34 2.34 0 0 1-2.33 4.033a2.34 2.34 0 0 0-3.319 1.915a2.34 2.34 0 0 1-4.659 0a2.34 2.34 0 0 0-3.32-1.915a2.34 2.34 0 0 1-2.33-4.033a2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></g></symbol><symbol id="i-shield-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12l2 2l4-4"/></g></symbol><symbol id="i-shirt" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23"/></symbol><symbol id="i-shopping-bag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M16 10a4 4 0 0 1-8 0M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/></g></symbol><symbol id="i-smartphone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="12" height="20" x="6" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></g></symbol><symbol id="i-sparkles" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594zM20 2v4m2-2h-4"/><circle cx="4" cy="20" r="2"/></g></symbol><symbol id="i-star" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 11v6m4-6v6m5-11v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-trending-up" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M16 7h6v6"/><path d="m22 7l-8.5 8.5l-5-5L2 17"/></g></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v12m5-7l-5-5l-5 5m14 7v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></g></symbol><symbol id="i-utensils" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20m14-7V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7"/></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></g></symbol><symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 6L6 18M6 6l12 12"/></symbol><symbol id="i-zap" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233a14 14 0 0 0 6.392 6.384"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m16 13l5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect width="14" height="12" x="2" y="6" rx="2"/></g></symbol><symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M2.062 12.348a1 1 0 0 1 0-.696a10.75 10.75 0 0 1 19.876 0a1 1 0 0 1 0 .696a10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></g></symbol><symbol id="i-eye-off" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575a1 1 0 0 1 0 .696a10.8 10.8 0 0 1-1.444 2.49m-6.41-.679a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151a1 1 0 0 1 0-.696a10.75 10.75 0 0 1 4.446-5.143M2 2l20 20"/></g></symbol><symbol id="i-smile" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2s4-2 4-2M9 9h.01M15 9h.01"/></g></symbol><symbol id="i-arrow-down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m7-7l-7 7l-7-7"/></symbol><symbol id="i-replace" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M14 4a1 1 0 0 1 1-1m0 7a1 1 0 0 1-1-1m7-5a1 1 0 0 0-1-1m1 6a1 1 0 0 1-1 1M3 7l3 3l3-3"/><path d="M6 10V5a2 2 0 0 1 2-2h2"/><rect width="7" height="7" x="3" y="14" rx="1"/></g></symbol><symbol id="i-ticket" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Zm11-4v2m0 10v2m0-8v2"/></symbol><symbol id="i-ellipsis" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></g></symbol><symbol id="i-circle-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m16 9l-5.5 5.5L8 12"/></g></symbol><symbol id="i-pause" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="5" height="18" x="14" y="3" rx="1"/><rect width="5" height="18" x="5" y="3" rx="1"/></g></symbol><symbol id="i-inbox" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></g></symbol><symbol id="i-coffee" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 2v2m4-2v2m2 4a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1M6 2v2"/></symbol><symbol id="i-shopping-cart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m2.05 2.05l1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"/><path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"/><circle cx="18" cy="20" r="2"/><circle cx="8" cy="20" r="2"/></g></symbol><symbol id="i-landmark" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 18v-7m1.119-8.795a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949zM14 18v-7m4 7v-7M3 22h18M6 18v-7"/></symbol></svg>
 <body>
@@ -129,7 +127,7 @@
     </div>
 
     <!-- LOGIN (animated, ported verbatim from momo_vaultmate_animated_login_screen.html) -->
-    <div class="screen" id="s-login"><iframe id="login-frame" src="/momo/login.html" style="width:100%; height:100%; border:none; display:block;"></iframe></div>
+    <div class="screen" id="s-login"><iframe id="login-frame" src="/momo/login.html?v=20261201r1" style="width:100%; height:100%; border:none; display:block;"></iframe></div>
 
     <!-- ONBOARD (3D Duolingo: stepper + member card + live split capsule) -->
     <div class="screen hide" id="s-onboard">
@@ -137,7 +135,7 @@
         <button type="button" class="ob-back" data-back="s-login" aria-label="Quay lại">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m12 19l-7-7l7-7m7 7H5"/></svg>
         </button>
-        <div class="ob-steps-mid"><img src="/momo/assets/momon-logo.png?v=20261130e31" alt="Momon" class="ob-logo" />
+        <div class="ob-steps-mid"><img src="/momo/assets/momon-logo.png?v=20261201r1" alt="Momon" class="ob-logo" />
           <div class="ob-steps-bar"><span class="ob-steps-fill" style="width:50%"></span></div>
           <p class="ob-steps-txt">Bước 1/2</p>
         </div>
@@ -231,8 +229,8 @@
 
       <div class="nm-scroll">
         <div class="nm-stage">
-          <div class="nm-halo" aria-hidden="true"></div>
-          <div class="nm-av" id="nm-avatar" aria-hidden="true"></div>
+          <div class="nm-orbit"><div class="nm-halo" aria-hidden="true"></div>
+          <div class="nm-av" id="nm-avatar" aria-hidden="true"></div></div>
           <div class="nm-bubble" id="nm-bubble">Bạn muốn gọi mình là gì nào?</div>
         </div>
         <div class="nm-form">
@@ -280,7 +278,7 @@
 
     <!-- HOME -->
     <div class="screen hide" id="s-home">
-  <iframe onload="try{this.contentWindow.postMessage({type:'VM_ENV',mode:window.innerWidth<=540?'mobile':'desktop-embed'},'*')}catch(e){}" id="home-frame" src="/momo/home-view.html?v=20261130clean" allowtransparency="true" style="width:100%;height:100%;border:none;display:block;overflow:hidden;background:transparent"></iframe>
+  <iframe onload="window.fitPhoneToViewport()" id="home-frame" src="/momo/home-view.html?v=20261130clean" allowtransparency="true" style="width:100%;height:100%;border:none;display:block;overflow:hidden;background:transparent"></iframe>
 </div>
 
     <!-- VAULT -->
@@ -290,8 +288,8 @@
         <div class="vault-stage">
           <div class="vault-bubble money"><span class="vb-icon">$</span><div class="vb-text">Còn lại: <b id="vt-left">1.500.000 VND</b><span id="vt-days">còn 2 ngày trong tháng</span></div></div>
           <div class="vault-floor">
-            <img class="safe-img" id="vt-img" src="/momo/assets/generated/personas/vault_safe.png?v=20261130e31" alt="Két sắt">
-            <img class="keeper-img" id="vt-keeper" src="/momo/assets/generated/personas/girlfriend.png?v=20261130e31" alt="Người giữ két">
+            <img class="safe-img" id="vt-img" src="/momo/assets/generated/personas/vault_safe.png?v=20261201r1" alt="Két sắt">
+            <img class="keeper-img" id="vt-keeper" src="/momo/assets/generated/personas/girlfriend.png?v=20261201r1" alt="Người giữ két">
           </div>
           <div class="keeper-bubble" id="vt-quote">“Tốt! Cứ phát huy!”</div>
         </div>
@@ -385,7 +383,7 @@
         <div class="recv-wrap">
           <div class="recv-head"><span class="recv-m">M</span><div><b id="recv-name">Thiện Nhân</b><small>Nhận tiền qua Momon QR</small></div></div>
           <div class="recv-card">
-            <div class="recv-logos"><img src="/momo/assets/logos/momo.svg?v=20261130e31" alt="Momon"><span>Momon</span><i></i><img src="/momo/assets/logos/vietqr.svg?v=20261130e31" alt="VietQR"><span>VIETQR</span><i></i><img src="/momo/assets/logos/napas247.png?v=20261130e31" alt="Napas 247"><span>napas 247</span></div>
+            <div class="recv-logos"><img src="/momo/assets/logos/momo.svg?v=20261201r1" alt="Momon"><span>Momon</span><i></i><img src="/momo/assets/logos/vietqr.svg?v=20261201r1" alt="VietQR"><span>VIETQR</span><i></i><img src="/momo/assets/logos/napas247.png?v=20261201r1" alt="Napas 247"><span>napas 247</span></div>
             <div class="recv-qrbox"><canvas id="recv-qr" width="220" height="220"></canvas><span class="recv-av"><img id="recv-av" alt=""></span></div>
             <button class="recv-add" id="recv-add"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Thêm số tiền</button>
             <div class="recv-actions"><button id="recv-download"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg> Tải xuống</button><button id="recv-custom"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg> Tuỳ chỉnh</button><button id="recv-share"><svg class="ic" aria-hidden="true"><use href="#i-arrow-up-right"/></svg> Chia sẻ</button></div>
@@ -451,7 +449,7 @@
       <div class="scroll">
         <div class="receipt" id="rc-card">
           <svg class="guilloche" viewBox="0 0 320 360" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="guil" width="46" height="46" patternUnits="userSpaceOnUse"><path d="M-8 23C8 -4 38 -4 54 23 38 50 8 50-8 23Zm0 0C8 50 38 50 54 23 38 -4 8 -4-8 23Z" fill="none" stroke="#A50064" stroke-width="1"/></pattern></defs><rect width="320" height="360" fill="url(#guil)" opacity=".04"/></svg>
-          <div class="rc-top"><img class="rc-logo" src="/momo/assets/momon-logo.png?v=20261130e31" alt="Momon" style="width:34px;height:34px;object-fit:contain" /><b id="rc-title">Chuyển tiền ngân hàng</b><small id="rc-sub">Giao dịch thành công</small><div class="rc-amt" id="rc-amt">0 VND</div></div>
+          <div class="rc-top"><img class="rc-logo" src="/momo/assets/momon-logo.png?v=20261201r1" alt="Momon" style="width:34px;height:34px;object-fit:contain" /><b id="rc-title">Chuyển tiền ngân hàng</b><small id="rc-sub">Giao dịch thành công</small><div class="rc-amt" id="rc-amt">0 VND</div></div>
           <div class="rc-table">
             <div><span>Trạng thái</span><b><i class="rc-status" id="rc-status">Thành công</i></b></div>
             <div><span>Thời gian</span><b id="rc-time">—</b></div>
@@ -536,23 +534,22 @@
   </div>
 </div>
 
-<script src="/momo/assets/persona-dialogues.js?v=20261130e31"></script>
+<script src="/momo/assets/persona-dialogues.js?v=20261201r1"></script>
 <!-- character rig + skins must load before app.js (after persona-dialogues.js).
      Both are optional at runtime: app.js reads window.VaultCharacterRig /
      window.CHARACTER_SKINS and falls back to the static persona PNG
      (assets/generated/personas/*_128.png) when either is missing. -->
-<script src="/momo/assets/character-rig.js?v=20261130e31"></script>
-<script src="/momo/assets/home-engine.js?v=20261130e31"></script>
-<script src="/momo/assets/character-skins.js?v=20261130e31"></script>
-<script src="/momo/assets/web-adapter.js?v=20261130e31"></script>
-<script src="/momo/assets/character-registry.js?v=20261130e31"></script>
-<script src="/momo/assets/emotion-engine.js?v=20261130e31"></script>
-<script src="/momo/assets/app.js?v=20261130e31"></script>
-<script src="/momo/assets/screens-polish.js?v=20261130e31"></script>
-<script src="/momo/assets/vaultmate-fx.js?v=20261130e31"></script>
-<script src="/momo/assets/vault-break-fx.js?v=20261130e31"></script>
+<script src="/momo/assets/character-rig.js?v=20261201r1"></script>
+<script src="/momo/assets/character-skins.js?v=20261201r1"></script>
+<script src="/momo/assets/web-adapter.js?v=20261201r1"></script>
+<script src="/momo/assets/character-registry.js?v=20261201r1"></script>
+<script src="/momo/assets/emotion-engine.js?v=20261201r1"></script>
+<script src="/momo/assets/app.js?v=20261201r1"></script>
+<script src="/momo/assets/screens-polish.js?v=20261201r1"></script>
+<script src="/momo/assets/vaultmate-fx.js?v=20261201r1"></script>
+<script src="/momo/assets/vault-break-fx.js?v=20261201r1"></script>
 <!-- COACH: phải chạy SAU app.js để wrap show() và giữ id #gr-go cũ -->
-<script src="/momo/assets/coach.js?v=20261130e31"></script>
+<script src="/momo/assets/coach.js?v=20261201r1"></script>
 <script src="/momo/assets/momon-realism.js?v=20261130pro"></script>
 <!-- OB_GLASS_V2: onboard input formatting + live allocation (không đụng app.js) -->
 <script>
@@ -654,10 +651,7 @@
   } else { boot(); }
 })();
 </script>
-<style id="anti-jitter-patch">
-body.is-booting *,body.is-booting *::before,body.is-booting *::after{transition:none!important;animation-play-state:paused!important}
-input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #fff inset!important;-webkit-text-fill-color:#1E293B!important}
-</style>
+
 <script id="anti-jitter-js">
 document.documentElement.classList.add('is-booting');
 document.addEventListener('DOMContentLoaded',function(){
@@ -671,10 +665,3 @@ document.addEventListener('DOMContentLoaded',function(){
 </script>
 </body>
 </html>
-<!-- ISLAND_SAFE_DESKTOP: desktop/iPad có Dynamic Island giả -> đẩy nội dung iframe xuống dưới vùng tai thỏ; mobile full-bleed giữ nguyên -->
-<style id="island-safe-desktop">
-@media (min-width: 541px) {
-  body:not(.is-mobile-portrait) #phone > .screen:not(.hide) { padding-top: 52px !important; }
-  body:not(.is-mobile-portrait) #phone > .screen:not(.hide) > iframe { height: 100% !important; }
-}
-</style>

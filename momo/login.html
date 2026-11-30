@@ -384,6 +384,15 @@ body.embedded .vm-status-bar,body.is-embedded .vm-status-bar{display:none!import
 @media(max-height:680px){#vm-char-stage{transform:scale(0.86);transform-origin:bottom center}}
 </style>
 <script>if(window.self!==window.top){document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('is-embedded');document.body.classList.add('is-booting');requestAnimationFrame(function(){setTimeout(function(){document.body.classList.remove('is-booting');},60);});});}</script>
+<style id="login-fullbleed">
+html,body{height:100%!important;min-height:100%!important;max-height:none!important;margin:0!important;padding:0!important;overflow:hidden!important}
+body.is-embedded,body.embedded{width:100vw!important;height:100dvh!important;height:100%!important}
+body.is-embedded .vm-phone-frame,body.embedded .vm-phone-frame{
+  width:100vw!important;height:100dvh!important;height:100%!important;
+  max-height:none!important;min-height:100%!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;background:#140724!important;
+}
+</style>
 </head>
 <body>
 
@@ -441,7 +450,7 @@ body.embedded .vm-status-bar,body.is-embedded .vm-status-bar{display:none!import
             <span class="text-[15px] font-extrabold text-white tracking-tight">Momon</span>
           </div>
           <p class="text-[12px] font-medium text-pink-100/85 tracking-tight">
-            Quản lý hạn mức &amp; Bảo vệ tài chính thông minh
+            Trợ lý giữ két thông minh
           </p>
         </header>
 
@@ -760,7 +769,7 @@ body.embedded .vm-status-bar,body.is-embedded .vm-status-bar{display:none!import
                 <polygon points="6 4 20 12 6 20 6 4"/>
               </svg>
               <span>Trải nghiệm tự động</span>
-              <span class="px-1.5 py-0.5 rounded-md bg-white/15 text-[9.5px] font-bold uppercase tracking-wider text-white/90">Demo</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-white/15 text-[9.5px] font-bold uppercase tracking-wider text-white/90">Dùng thử</span>
             </button>
           </div>
 
@@ -1649,19 +1658,3 @@ body.embedded .vm-status-bar,body.is-embedded .vm-status-bar{display:none!import
 
 </body>
 </html>
-<!-- LOGIN_FULLBLEED — iframe login phải cao bằng viewport thật, không 647px -->
-<style id="login-fullbleed">
-html,body{height:100%!important;min-height:100%!important;max-height:none!important;margin:0!important;padding:0!important;overflow:hidden!important}
-body.is-embedded,body.embedded{width:100vw!important;height:100dvh!important;height:100%!important}
-body.is-embedded .vm-phone-frame,body.embedded .vm-phone-frame{
-  width:100vw!important;height:100dvh!important;height:100%!important;
-  max-height:none!important;min-height:100%!important;
-  border:0!important;border-radius:0!important;box-shadow:none!important;background:#140724!important;
-}
-</style>
-
-<!-- LOGIN_FULLBLEED2 -->
-<style id="login-fullbleed2">
-html,body{height:100%!important;min-height:100%!important;max-height:none!important;margin:0!important;padding:0!important;overflow:hidden!important}
-body.is-embedded .vm-phone-frame,body.embedded .vm-phone-frame{width:100vw!important;height:100dvh!important;height:100%!important;max-height:none!important;min-height:100%!important;border:0!important;border-radius:0!important;box-shadow:none!important}
-</style>

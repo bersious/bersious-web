@@ -11,7 +11,7 @@
   function quake() {
     const phone = document.getElementById('phone') || document.querySelector('.phone');
     if (!phone || !window.gsap) return;
-    gsap.fromTo(phone, { x: 0 }, { x: 10, duration: 0.05, repeat: 5, yoyo: true, ease: 'power1.inOut', clearProps: 'transform' });
+    gsap.fromTo(phone, { x: 0 }, { x: 10, duration: 0.05, repeat: 5, yoyo: true, ease: 'power1.inOut', clearProps: 'transform', onComplete: () => { if (window.fitPhoneToViewport) window.fitPhoneToViewport(); } });
   }
   function lockBurst(layer) {
     if (!window.gsap) return;
