@@ -2424,12 +2424,16 @@
         if(typeof syncAllUI==='function')try{syncAllUI();}catch(e){}
       }
       if(s.characterId&&window.VaultMateCharacters&&typeof window.VaultMateCharacters.renderSVG==='function'){
-        var host=document.getElementById('home-stage')||document.body;
-        var old=host.querySelector('.vm-char-host');if(old)old.remove();
-        var d=document.createElement('div');d.className='vm-char-host';d.innerHTML=window.VaultMateCharacters.renderSVG(s.characterId);
-        var st=host.querySelector('.character-stage')||host;st.appendChild(d);
+        /* DUY NHẤT 1 nhân vật: xóa SVG mặc định + mọi host cũ, render vào đúng hit-area trung tâm */
+        var defSvg=document.getElementById('vault-character-svg');
+        if(defSvg&&defSvg.parentNode)defSvg.parentNode.removeChild(defSvg);
+        document.querySelectorAll('.vm-char-host').forEach(function(x){if(x.parentNode)x.parentNode.removeChild(x);});
+        var area=document.getElementById('character-hit-area');
+        if(!area){var stg=document.getElementById('character-stage')||document.getElementById('home-stage')||document.body;area=document.createElement('div');area.id='character-hit-area';area.style.cssText='position:relative;z-index:20;width:235px;height:235px;display:flex;align-items:center;justify-content:center;cursor:pointer';stg.appendChild(area);}
+        var d=document.createElement('div');d.className='vm-char-host';d.style.cssText='width:100%;height:100%;display:flex;align-items:center;justify-content:center';d.innerHTML=window.VaultMateCharacters.renderSVG(s.characterId);
+        area.innerHTML='';area.appendChild(d);
         if(typeof charRig!=='undefined'&&charRig&&charRig.kill)try{charRig.kill();}catch(e){}
-        if(typeof VaultCharacterRig==='function'&&d.querySelector('.vm-char-host svg')){try{var hostSvg=d.querySelector('.vm-char-host svg');if(window.__vmRig&&window.__vmRig.destroy)window.__vmRig.destroy();window.__vmRig=new VaultCharacterRig(hostSvg);window.__vmRig.setMood(s.mood||'happy');window.__vmRig.playEntrancePop();}catch(e){}}
+        if(typeof VaultCharacterRig==='function'&&d.querySelector('svg')){try{if(window.__vmRig&&window.__vmRig.destroy)window.__vmRig.destroy();window.__vmRig=new VaultCharacterRig(d.querySelector('svg'));window.__vmRig.setMood(s.mood||'happy');window.__vmRig.playEntrancePop();}catch(e){}}
         post('VM_CHARACTER_CHANGED',{characterId:s.characterId});
       }
       if(s.characterName){var n=document.querySelector('.character-name-label')||document.querySelector('#char-name');if(n)n.textContent=s.characterName;}
