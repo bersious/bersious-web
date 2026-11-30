@@ -1499,3 +1499,10 @@ iframe::-webkit-scrollbar{display:none;width:0;height:0}
 @media(min-width:541px){
   #msgr-popover .msgr-pop{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:320px!important;max-width:calc(100vw - 48px)!important;margin:0 auto!important}
 }
+
+/* AUDIT FIX: coach header safe-area trên + CTA safe-area đáy */
+@media(max-width:540px){
+  .gc-head{padding-top:calc(10px + env(safe-area-inset-top, 8px))!important}
+  .gc-foot{padding-bottom:calc(12px + env(safe-area-inset-bottom, 8px))!important}
+}
+/* $ glyph trong budget bar -> ẩn (đã có svg thay ở #s-vault; budget-seg dùng $ text) */
