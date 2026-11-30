@@ -1649,3 +1649,13 @@ body.embedded .vm-status-bar,body.is-embedded .vm-status-bar{display:none!import
 
 </body>
 </html>
+<!-- LOGIN_FULLBLEED — iframe login phải cao bằng viewport thật, không 647px -->
+<style id="login-fullbleed">
+html,body{height:100%!important;min-height:100%!important;max-height:none!important;margin:0!important;padding:0!important;overflow:hidden!important}
+body.is-embedded,body.embedded{width:100vw!important;height:100dvh!important;height:100%!important}
+body.is-embedded .vm-phone-frame,body.embedded .vm-phone-frame{
+  width:100vw!important;height:100dvh!important;height:100%!important;
+  max-height:none!important;min-height:100%!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;background:#140724!important;
+}
+</style>
