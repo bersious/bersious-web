@@ -1373,7 +1373,8 @@ body,#phone-frame{height:100%!important;max-height:100%!important;overflow:hidde
 
     function closeSegmentPopover() {
       AppState.activeSegmentId = null;
-      document.getElementById('segment-popover').classList.add('hidden');
+      const _sp = document.getElementById('segment-popover');
+      if (_sp) _sp.classList.add('hidden');
       document.querySelectorAll('.budget-seg').forEach(el => el.classList.remove('seg-active'));
     }
 
