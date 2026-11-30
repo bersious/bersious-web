@@ -720,7 +720,8 @@ const MoodThemeConfig = {
 
     function closeSegmentPopover() {
       AppState.activeSegmentId = null;
-      document.getElementById('segment-popover').classList.add('hidden');
+      const sp = document.getElementById('segment-popover');
+      if (sp) sp.classList.add('hidden');
       document.querySelectorAll('.budget-seg').forEach(el => el.classList.remove('seg-active'));
     }
 

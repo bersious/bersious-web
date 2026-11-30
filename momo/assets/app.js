@@ -1708,8 +1708,11 @@ async function moveMoney({ amount, payee, kind, receiver }) {
     return false;
   }
   const r = await api("/api/transfer", { payee: payee || kind, amount, category: info.category });
+  // API có thể trả state rỗng/thiếu (mock, lỗi mạng) — không để undefined giết luồng.
+  if (!r || !r.state) { toast("Két chưa trả lời được, thử lại nhé!"); return false; }
   var _brk = S.__vaultBroken, _brkHist = (S.history || []).filter(function(h){ return /phá két/i.test(h.payee); });
   S = r.state;
+  S.chat = S.chat || []; S.history = S.history || []; S.categories = S.categories || [];
   if (typeof S.vault_locked !== "number") S.vault_locked = Math.max((S.total_balance || 0) - (S.wallet_allowance || 0), 0);
   if (_brk) {
     S.__vaultBroken = true; S.vault_locked = S.__brkVault || S.vault_locked;
@@ -2420,6 +2423,8 @@ window.addEventListener("message", (ev) => {
   const fresh = !S || !S.persona;
   show(fresh ? "s-onboard" : "s-home");
   if (!fresh) renderHome();
+  // Chathead: ẩn ở login/onboarding/persona/name; hiện lại TỪ #s-greet trở đi.
+  setChatHeadVisible(!chatOpen && !["s-login","s-onboard","s-persona","s-name"].includes(fresh ? "s-onboard" : "s-home"));
 });
 
 /* ---------------- Phá két khẩn cấp ---------------- */
