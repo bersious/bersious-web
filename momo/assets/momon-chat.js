@@ -5,37 +5,30 @@
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const money = v => Math.round(v || 0).toLocaleString('vi-VN') + ' VND';
   const icon = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
-  function amount(text) {
-    const m = text.match(/(\d[\d.,]*)\s*(triệu|tr|k|nghìn|ngàn|vnd)?/i);
-    if (!m) return 100000;
-    const unit = (m[2] || '').toLowerCase();
-    const n = /triệu|tr|k/.test(unit) ? Number(m[1].replace(',', '.')) : Number(m[1].replace(/[.,]/g, ''));
-    return Math.min(100000000, Math.max(1000, Math.round(n * (/triệu|tr/.test(unit) ? 1000000 : /k|nghìn|ngàn/.test(unit) ? 1000 : 1))));
-  }
   function feedback(success = false) {
     const r = window.MomonRealism;
     if (r && r.sfx) { const fn = success ? r.sfx.success : r.sfx.tap; if (typeof fn === 'function') fn.call(r.sfx); }
   }
   function decorate(text, reply, state) {
-    const scam = reply.isScam || window.MomonEmotion?.detectScamKeywords(text)?.isScam;
+    const scam = reply.isScam;
     if (scam) {
       state.chat.push({from:'ai',kind:'security',score:94,reasons:['Dấu hiệu mạo danh hoặc yêu cầu cung cấp thông tin nhạy cảm.','Không chia sẻ OTP, mật khẩu hoặc chuyển tiền theo hướng dẫn chưa xác minh.'],ts:new Date().toISOString()});
       return;
     }
-    const grant = Math.max(0, Math.round(reply.grantAllowance || 0));
-    const asking = /xin thêm|thêm hạn mức|xin.{0,12}(k|nghìn|vnd)|mở thêm/i.test(text);
+    const grant = Math.max(0, Math.round(reply.approved_amount || 0));
+    const asking = ["approve","partial","deny","clarify"].includes(reply.decision) && reply.requested_amount > 0;
     if (grant || asking) {
       // A newer proposal supersedes old ones; an old card cannot unlock again.
       state.chat.filter(m => m.kind === 'negotiation' && !m.done).forEach(m => { m.expired = true; });
-      const requested = amount(text);
+      const requested = reply.requested_amount || grant;
       state.chat.push({from:'ai',kind:'negotiation',id:'offer-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),requested,approved:grant,selected:Math.min(grant || requested,state.vault_locked),done:false});
-    } else if (/số dư|hạn mức|chi tiêu hôm nay|kiểm tra giao dịch/i.test(text)) {
+    } else if (reply.show_balance) {
       state.chat.push({from:'ai',kind:'balance_summary',wallet:state.wallet_allowance,vault:state.vault_locked,spent:state.spent_today,cap:state.daily_cap});
     }
   }
   function render(m, s) {
     if (m.kind === 'negotiation') {
-      const ceiling = Math.max(0, Math.min(s.vault_locked, m.approved || m.requested));
+      const ceiling = Math.max(0, Math.min(s.vault_locked, m.approved || 0));
       const selected = Math.min(ceiling, Math.max(0,m.selected || 0));
       const locked = m.done || m.expired || !ceiling;
       return `<article class="mc-card mc-offer" data-offer="${esc(m.id)}"><div class="mc-eyebrow">${icon('lock')} THƯƠNG LƯỢNG KÉT SẮT</div><h3>${m.done ? 'Đã mở thêm hạn mức' : m.expired ? 'Đề xuất đã được thay thế' : 'Một khoảng linh hoạt, có kiểm soát'}</h3><p>${m.done ? 'Tiền đã chuyển nội bộ từ két sang ví. Tổng quỹ không đổi.' : m.approved ? 'Người giữ két đã duyệt. Bạn chọn số tiền muốn mở.' : 'Chưa được duyệt. Hãy giải thích mục đích chi tiêu trước khi mở khóa.'}</p><strong class="mc-amount" data-value>${money(m.done ? m.confirmed : selected)}</strong>${!locked ? `<input class="mc-range" type="range" min="0" max="${ceiling}" step="1000" value="${selected}" aria-label="Số tiền xin mở thêm"><div class="mc-presets">${[30000,50000,100000].map(v=>`<button type="button" data-amount="${v}" ${v>ceiling?'disabled':''}>${v/1000}k</button>`).join('')}</div>` : ''}<div class="mc-ledger"><span>Két trước<b data-before>${money(m.done ? m.before : s.vault_locked)}</b></span>${icon('arrow-right')}<span>Két sau<b data-after>${money(m.done ? m.after : s.vault_locked-selected)}</b></span></div><button class="mc-confirm" type="button" ${m.done || m.expired || (m.approved && !ceiling)?'disabled':''} data-confirm>${icon(m.done?'check':'lock')} ${m.done?'Đã chuyển vào ví':m.expired?'Đề xuất cũ':m.approved?'Xác nhận mở khóa':'Bổ sung lý do chi tiêu'}</button><small>Chuyển nội bộ trong ứng dụng mô phỏng, không phải giao dịch ngân hàng.</small></article>`;
@@ -54,7 +47,8 @@
     const panel = document.getElementById('msgr-pop'); if (!panel) return;
     const trust = Math.max(0,Math.min(100,window.MomonEmotion?.getState().trustScore ?? 70));
     const emotion = window.MomonEmotion?.getState();
-    const mood = emotion?.currentMood || bridge.mood(); panel.dataset.mood = mood;
+    const mood = emotion?.currentMood || bridge.mood();
+    if (panel.dataset.mood !== mood) { panel.dataset.mood = mood; window.renderAllCharacterAvatars?.(); }
     panel.style.setProperty('--mc-glow', String(.08 + (100-trust)/500));
     panel.style.setProperty('--mc-trust',trust+'%');
     const labels={happy:'Cùng giữ nhịp chi tiêu',warning:'Chậm một nhịp, cân nhắc kỹ',angry:'Đang bảo vệ hạn mức',crying:'Cần thời gian để bình tâm'};
@@ -76,6 +70,20 @@
   function mount(adapter) {
     bridge=adapter;
     document.getElementById('msgr-pop').setAttribute('role','dialog');
+    const exportButton=document.createElement('button');
+    exportButton.type='button'; exportButton.className='mc-export';
+    exportButton.setAttribute('aria-label','Tải lịch sử trò chuyện dạng Markdown');
+    exportButton.title='Tải lịch sử .md'; exportButton.innerHTML=icon('receipt');
+    exportButton.addEventListener('click',()=>{
+      const s=bridge.state();
+      const lines=['# Hội thoại Momon', '', 'Nhân vật: '+s.persona_name, '',
+        ...s.chat.filter(m=>m.kind==='text'&&m.text).flatMap(m=>[
+          '## '+(m.from==='user'?'Bạn':s.persona_name)+' · '+(m.ts||''),'',m.text,''])];
+      const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/markdown;charset=utf-8'}));
+      const a=document.createElement('a');a.href=url;a.download='momon-hoi-thoai-'+new Date().toISOString().slice(0,10)+'.md';a.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+    });
+    document.querySelector('#msgr-pop .chat-head').appendChild(exportButton);
     document.getElementById('mp-body').setAttribute('aria-label','Cuộc trò chuyện');
     document.getElementById('mp-input').setAttribute('aria-label','Tin nhắn gửi người giữ két');
     const root=document.getElementById('msgr-popover');

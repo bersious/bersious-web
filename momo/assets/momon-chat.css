@@ -11,10 +11,20 @@
 #msgr-pop[data-mood=crying]{--mc-rgb:85,110,170;--mc-ink:#465f9b;--mc-soft:#edf2ff}
 #msgr-pop .chat-head{padding:16px 14px 12px;gap:9px;background:linear-gradient(120deg,rgba(var(--mc-rgb),.12),#ffffffc9);border-bottom:1px solid rgba(var(--mc-rgb),.1);min-height:72px;flex:0 0 auto}
 #msgr-pop .chat-head .back{width:36px;height:36px;min-width:36px;background:#ffffffb3;border-radius:12px;color:var(--mc-ink)}
-#msgr-pop .av-wrap{width:38px;height:38px;flex:0 0 38px}
+#msgr-pop .av-wrap{width:58px;height:58px;flex:0 0 58px}
+#msgr-pop #mp-emoji{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;background:#fceafa;transform-origin:50% 85%;animation:mc-avatar-happy 3.5s ease-in-out infinite}
+#msgr-pop #mp-emoji svg{display:block;width:100%;height:100%}
+#msgr-pop[data-mood=warning] #mp-emoji{animation:mc-avatar-warning 3s ease-in-out infinite}
+#msgr-pop[data-mood=angry] #mp-emoji{animation:mc-avatar-angry 2.8s ease-in-out infinite}
+#msgr-pop[data-mood=crying] #mp-emoji{animation:mc-avatar-crying 3.8s ease-in-out infinite}
+@keyframes mc-avatar-happy{50%{transform:translateY(-3px) rotate(3deg)}}
+@keyframes mc-avatar-warning{50%{transform:rotate(-6deg)}}
+@keyframes mc-avatar-angry{10%,30%{transform:rotate(-3deg)}20%,40%{transform:rotate(3deg)}}
+@keyframes mc-avatar-crying{50%{transform:translateY(3px) rotate(-3deg)}}
 #msgr-pop .who{min-width:0;flex:1}
 #msgr-pop .who b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.3px}
 #msgr-pop .who small{display:block;font-size:10px;color:var(--mc-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+#msgr-pop .mc-export{width:32px;height:32px;min-width:32px;padding:7px;border-radius:10px;color:var(--mc-ink);background:#ffffffb3;box-shadow:none}
 #msgr-pop .ch-icons{display:none}
 #msgr-pop .chat-hud{display:grid;grid-template-columns:1fr 1fr .65fr;gap:8px;padding:12px 14px 15px;position:relative;background:#ffffffa8;border-bottom:1px solid rgba(var(--mc-rgb),.08);flex:0 0 auto}
 #msgr-pop .chat-hud:after{content:"";position:absolute;bottom:0;left:14px;right:14px;height:2px;background:linear-gradient(90deg,rgba(var(--mc-rgb),.6) var(--mc-trust,70%),rgba(var(--mc-rgb),.09) 0);border-radius:4px}

@@ -73,15 +73,17 @@ function say(ctx) {
 }
 /* Avatar vector 10 linh vật: registry SVG cho mọi bề mặt avatar nhỏ.
    Trả null khi registry chưa nạp -> caller dùng PNG fallback. */
-window.getCharacterAvatarSVG = function (charId) {
+window.getCharacterAvatarSVG = function (charId, mood) {
   const reg = window.VaultMateCharacters;
   if (!reg || typeof reg.getAvatarSVG !== "function") return null;
   const key = "av" + Math.random().toString(36).slice(2, 9);
-  return reg.getAvatarSVG(charId || "ban_gai", "happy", key);
+  return reg.getAvatarSVG(charId || "ban_gai", mood || currentMood(), key);
 };
 function vmCharSvgOrNull() {
   const vc = window.__vmCharacter;
-  return vc && vc.characterId ? window.getCharacterAvatarSVG(vc.characterId) : null;
+  const aliases = {mom:"me",dad:"ba",wife:"vo",husband:"chong",girlfriend:"ban_gai",boyfriend:"ban_trai",secretary:"thu_ky",duck:"con_vit",ai_advisor:"co_van",lucky_cat:"meo_than_tai"};
+  const id = vc?.characterId || (S && !S._fresh && S.persona ? aliases[S.persona] || S.persona : null);
+  return id ? window.getCharacterAvatarSVG(id) : null;
 }
 /* Trạng thái chưa chọn nhân vật: dấu ? SVG tím trên nền hồng phấn. */
 const VM_QUESTION_SVG = '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="#FCE7F3"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.8" stroke="#7C3AED" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17" r="1.4" fill="#7C3AED"/></svg>';
@@ -130,6 +132,7 @@ function renderChatHead() {
 /* Mọi bề mặt avatar (trừ chathead) + re-render khi persona/nhân vật đổi. */
 function renderAllCharacterAvatars() {
   mountAvatarSvg("#m-emoji");
+  mountAvatarSvg("#mp-emoji");
   mountAvatarSvg("#greet-emoji");
   mountAvatarSvg("#vt-keeper");
   mountAvatarSvg("#recv-av");
@@ -1019,50 +1022,14 @@ async function sendCore(text) {
   body.scrollTop = body.scrollHeight;
   const ai = vmActiveInput(); if (ai) ai.value = "";
   const mi = $("#m-input"); if (mi && ai !== mi) mi.value = "";
-  const emo = window.MomonEmotion;
-  const ctx = vmEmotionCtx();
-  let handledLocally = false;
   try {
-    if (emo) {
-      const est = emo.getState();
-      const now = Date.now();
-      const inCooldown = est.cooldownUntil && now < est.cooldownUntil;
-      const hasPending = est.pendingFriction && (now - (est.pendingFriction.askedAt || 0)) < 15 * 60 * 1000;
-      const scamCheck = emo.detectScamKeywords(text);
-      const lower = text.toLowerCase();
-      const hasExcuse = ["đổ xăng","mua thuốc","ăn uống","học phí","gấp","mượn","công việc","shipper","quà"].some(k => lower.includes(k));
-      if (scamCheck.isScam || inCooldown || hasPending || hasExcuse) {
-        const local = emo.generateLocalReply(text, ctx);
-        vmApplyEmotionReply(text, local);
-        handledLocally = true;
-      }
-    }
-    if (!handledLocally) {
-      const sysPrompt = emo ? emo.buildSystemPrompt(ctx.persona, ctx) : "";
-      const r = await api("/api/chat", { text, system_prompt: sysPrompt });
-      const apiReply = r && r.reply;
-      if (apiReply && apiReply.risk_reasons && apiReply.risk_reasons.includes("llm_unavailable") && emo) {
-        const local = emo.generateLocalReply(text, ctx);
-        vmApplyEmotionReply(text, local);
-      } else {
-        S = r.state;
-        if (emo && S && Array.isArray(S.chat) && S.chat.length) {
-          const lastAi = S.chat[S.chat.length - 1];
-          if (lastAi && lastAi.from === "ai" && typeof lastAi.text === "string") {
-            const parsed = emo.parseMoodTag(lastAi.text);
-            lastAi.text = parsed.cleanText;
-            if (parsed.mood) {
-              const em = emo.getState(); em.currentMood = parsed.mood; emo.saveState(em);
-            }
-          }
-        }
-      }
-    }
+    const reply = await requestMomonReply(text);
+    vmApplyEmotionReply(text, reply);
+    persistLedger();
   } catch (err) {
-    if (emo) {
-      const local = emo.generateLocalReply(text, ctx);
-      vmApplyEmotionReply(text, local);
-    }
+    // Transport errors are not character dialogue and never grant money.
+    toast(err.message || "Không kết nối được người giữ két. Chưa có tiền nào được chuyển.");
+    if (ai) ai.value = text;
   } finally {
     const t = body.querySelector(".typing"); if (t) t.remove();
   }
@@ -1437,20 +1404,20 @@ function chPlace(x, y, animate) {
   const ph = $("#phone").getBoundingClientRect();
   /* Frame có thể đang scale (desktop/tablet) -> khoảng kẹp phải quy về đơn vị local. */
   const sc = (window.__vmPhoneScale && window.__vmPhoneScale()) || 1;
-  const w = (el.getBoundingClientRect().width || 56) / sc;
+  const w = el.offsetWidth || 40;
   const phw = ph.width / sc, phh = ph.height / sc;
   x = Math.min(Math.max(x, 12), phw - w - 12);
   y = Math.min(Math.max(y, CH.open ? 58 : 64), phh - w - (el.classList.contains("dragging") || CH.open ? 20 : 96));
   y = Math.min(Math.max(y, CH.open ? 58 : 64), phh - w - 20);
   if (animate === false) el.style.transition = "none";
   el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-  if (animate === false) { void el.offsetWidth; el.style.transition = ""; }
+  if (animate !== false) el.style.transition = "";
   CH.x = x; CH.y = y;
   el.dataset.x = x; el.dataset.y = y;
   CH.side = (x + w / 2) < phw / 2 ? "left" : "right";
   if (!CH.open) {
     CH.restX = x; CH.restY = y;
-    try { localStorage.setItem("momon_chathead_position", JSON.stringify({x, y, side:CH.side})); } catch (_) {}
+    if (!CH.dragging && !CH.springing) chSavePosition();
   }
 }
 function chRest() {
@@ -1458,74 +1425,63 @@ function chRest() {
   /* toạ độ local: rect client đã gồm scale của frame -> chia lại cho scale. */
   const sc = (window.__vmPhoneScale && window.__vmPhoneScale()) || 1;
   const ph = $("#phone").getBoundingClientRect();
-  const w = (el.getBoundingClientRect().width || 56) / sc;
+  const w = el.offsetWidth || 40;
   const phw = ph.width / sc, phh = ph.height / sc;
   chPlace(CH.restX == null ? (CH.side === "left" ? 12 : phw - w - 14) : CH.restX, CH.restY == null ? phh - w - 96 : CH.restY, true);
 }
+function chSavePosition() {
+  try { localStorage.setItem("momon_chathead_position", JSON.stringify({x:CH.restX,y:CH.restY,side:CH.side})); } catch (_) {}
+}
+let chSpringFrame = 0;
+function chDragStart() {
+  cancelAnimationFrame(chSpringFrame); CH.springing = false; CH.dragging = true;
+  const el = $("#chathead"); el.classList.add("dragging"); el.style.scale = ".94";
+}
+function chDragMove(x,y) { chPlace(x,y,false); $("#chathead").style.scale = "1.06"; }
+function chDragRelease(vx=0, vy=0) {
+  const el = $("#chathead"); CH.dragging = false; el.classList.remove("dragging"); el.style.scale = "";
+  const w = el.offsetWidth, phw = $("#phone").clientWidth, phh = $("#phone").clientHeight;
+  const projected = CH.x + Math.max(-140,Math.min(140,vx*.16));
+  const tx = projected + w/2 < phw/2 ? 12 : phw-w-12;
+  const ty = Math.max(64, Math.min(phh-w-96, CH.y + Math.max(-70,Math.min(70,vy*.10))));
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { chPlace(tx,ty,false); chSavePosition(); return; }
+  // Damped spring: direct drag has zero lag; velocity is carried only into release.
+  CH.springing = true; let last=performance.now(), elapsed=0;
+  vx=Math.max(-1800,Math.min(1800,vx)); vy=Math.max(-1800,Math.min(1800,vy));
+  function step(now) {
+    const dt=Math.min((now-last)/1000,.025);last=now;elapsed+=dt;
+    vx += ((tx-CH.x)*240-vx*25)*dt; vy += ((ty-CH.y)*240-vy*25)*dt;
+    chPlace(CH.x+vx*dt,CH.y+vy*dt,false);
+    if (elapsed<1.2 && (Math.hypot(tx-CH.x,ty-CH.y)>.3 || Math.hypot(vx,vy)>3)) chSpringFrame=requestAnimationFrame(step);
+    else {CH.springing=false;chPlace(tx,ty,false);chSavePosition();}
+  }
+  chSpringFrame=requestAnimationFrame(step);
+}
 (function chatHeadEngine() {
-  const el = $("#chathead"); if (!el) return;
-  const zone = document.createElement("div");
-  zone.id = "ch-dismiss";
-  zone.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><use href="#i-x"/></svg>';
-  $("#phone").appendChild(zone);
-  let sx = 0, sy = 0, ox = 0, oy = 0, moved = false, vx = 0, lastT = 0, dragging = false;
-
-  const nearDismiss = (x, y) => {
-    /* x/y là toạ độ local -> quy về client bằng scale + rect của frame. */
-    const sc = (window.__vmPhoneScale && window.__vmPhoneScale()) || 1;
-    const ph = $("#phone").getBoundingClientRect();
-    const zr = zone.getBoundingClientRect();
-    const cx = ph.left + (x + 28) * sc, cy = ph.top + (y + 28) * sc;
-    return Math.hypot(cx - (zr.left + zr.width / 2), cy - (zr.top + zr.height / 2)) < 55 * sc;
-  };
-  el.addEventListener("pointerdown", (e) => {
-    if (e.pointerType === "mouse" && e.button !== 0) return;
-    el.classList.remove("jiggle", "pop");
-    el.setPointerCapture(e.pointerId);
-    dragging = true; moved = false;
-    sx = e.clientX; sy = e.clientY;
-    ox = Number(el.dataset.x) || 0; oy = Number(el.dataset.y) || 0;
-    lastT = performance.now(); vx = 0;
-    el.classList.add("dragging");
-    zone.classList.add("show");
+  const el=$("#chathead");if(!el)return;
+  let pointer=null,sx=0,sy=0,ox=0,oy=0,lx=0,ly=0,last=0,vx=0,vy=0,moved=false;
+  el.addEventListener("pointerdown",e=>{
+    if(pointer!==null||e.button!==0)return;
+    pointer=e.pointerId;el.setPointerCapture(pointer);chDragStart();
+    sx=lx=e.clientX;sy=ly=e.clientY;ox=CH.x;oy=CH.y;last=performance.now();vx=vy=0;moved=false;
   });
-  el.addEventListener("pointermove", (e) => {
-    if (!dragging) return;
-    /* Phone frame có thể bị scale (desktop/tablet): chia delta con trỏ cho scale
-       để bong bóng bám đúng vị trí ngón tay/con trỏ. */
-    const sc = (window.__vmPhoneScale && window.__vmPhoneScale()) || 1;
-    const dx = (e.clientX - sx) / sc, dy = (e.clientY - sy) / sc;
-    if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
-    const t = performance.now(), dt = Math.max(t - lastT, 1);
-    vx = dx / dt; lastT = t;
-    chPlace(ox + dx, oy + dy, false);
-    const near = nearDismiss(CH.x, CH.y);
-    zone.classList.toggle("near", near);
-    el.style.scale = near ? "0.86" : (moved ? "1.08" : "1");
-    el.style.boxShadow = moved ? "0 0 0 2.5px #fff, 0 16px 34px rgba(15,23,42,.3)" : "";
-    sx = e.clientX; sy = e.clientY; ox = CH.x; oy = CH.y;
+  el.addEventListener("pointermove",e=>{
+    if(e.pointerId!==pointer)return;
+    const sc=window.__vmPhoneScale(),dx=(e.clientX-sx)/sc,dy=(e.clientY-sy)/sc;
+    if(Math.hypot(dx,dy)>6)moved=true;
+    const now=performance.now(),dt=Math.max(8,now-last);
+    vx=.65*vx+.35*(e.clientX-lx)/sc/dt*1000;vy=.65*vy+.35*(e.clientY-ly)/sc/dt*1000;
+    lx=e.clientX;ly=e.clientY;last=now;
+    if(moved)chDragMove(ox+dx,oy+dy);
   });
-  const up = () => {
-    if (!dragging) return;
-    dragging = false;
-    el.classList.remove("dragging");
-    el.style.scale = ""; el.style.boxShadow = "";
-    zone.classList.remove("show", "near");
-    if (!moved) { chTogglePopover(); return; }
-    if (nearDismiss(CH.x, CH.y)) {
-      CH.hidden = true; el.classList.add("hide");
-      chClosePopover(true);
-      return;
-    }
-    const sc = (window.__vmPhoneScale && window.__vmPhoneScale()) || 1;
-    const phw = $("#phone").getBoundingClientRect().width / sc;
-    const w = 56;
-    const projected = CH.x + Math.max(Math.min(vx * 160, 140), -140);
-    CH.side = projected + w / 2 < phw / 2 ? "left" : "right";
-    chRest();
-  };
-  el.addEventListener("pointerup", up);
-  el.addEventListener("pointercancel", up);
+  function finish(e,cancelled=false){
+    if(e.pointerId!==pointer)return;pointer=null;
+    if(cancelled||moved){if(performance.now()-last>90)vx=vy=0;chDragRelease(vx,vy);}
+    else {CH.dragging=false;el.classList.remove("dragging");el.style.scale="";chTogglePopover();}
+  }
+  el.addEventListener("pointerup",e=>finish(e));
+  el.addEventListener("pointercancel",e=>finish(e,true));
+  el.addEventListener("lostpointercapture",e=>finish(e,true));
 })();
 
 /* popover Messenger */
@@ -1578,6 +1534,7 @@ function chBuildPopover() {
 }
 function chTogglePopover() { CH.open ? chClosePopover() : chOpenPopover(); }
 function chOpenPopover() {
+  cancelAnimationFrame(chSpringFrame); CH.springing=false; CH.dragging=false;
   if (!S) { vmChatEmptyState(); return; }
   setTimeout(vmChatEmptyState, 60);
   chBuildPopover();
@@ -1624,12 +1581,13 @@ window.MomonChatHeadState = {
   get() {
     const avatar = $("#ch-emoji"), badge = $("#ch-badge"), teaser = $("#ch-teaser");
     return {baseX: $("#chathead").offsetLeft, baseY: $("#chathead").offsetTop, size: $("#chathead").offsetWidth || 40, x: CH.restX ?? CH.x, y: CH.restY ?? CH.y, hidden: CH.hidden,
-      open: CH.open, avatar: avatar ? avatar.innerHTML : "?",
+      dragging:!!CH.dragging, springing:!!CH.springing, open: CH.open, avatar: avatar ? avatar.innerHTML : "?",
       badge: badge && !badge.classList.contains("hide") ? badge.textContent : "",
       teaser: teaser && !teaser.classList.contains("hide") ? teaser.textContent : "",
       name: S?.persona_name || "người giữ két", ready: !!S && !S._fresh && !!S.persona};
   },
   place(x, y) { if (Number.isFinite(x) && Number.isFinite(y) && !CH.open) chPlace(x, y, false); },
+  dragStart: chDragStart, dragMove: chDragMove, dragRelease: chDragRelease,
   open: () => chOpenPopover(),
   close: () => chClosePopover(true)
 };
@@ -1865,32 +1823,39 @@ const SCAM_REASONS = [
   "Tên chủ tài khoản không khớp với nội dung giao dịch.",
   "Mẫu giao dịch giống các vụ mạo danh thương hiệu đã bị chặn.",
 ];
-const momonSituations = {
-  exhausted: ["Hạn mức hôm nay vừa hết rồi. Khoản tiếp theo có gấp không? Mình cùng xem trước nhé.", "Ví hôm nay đã dùng hết hạn mức. Còn việc gì thực sự cần chi không?", "Hết hạn mức rồi nha. Kể tôi nghe khoản nào còn cần, mình cùng cân nhắc."],
-  night: ["Muộn rồi mà vẫn có khoản chuyển tiền. Bạn kiểm tra lại người nhận giúp tôi nhé?", "Giờ này vẫn đang chi tiền à? Khoản vừa rồi là cho việc gì vậy?", "Đêm khuya dễ quyết định vội. Giao dịch vừa rồi có đúng người nhận không?"],
-  spending: ["Khoản vừa rồi bạn dùng vào việc gì vậy? Tôi muốn hiểu để cùng bạn giữ ngân sách.", "Hôm nay khoản chi này thuộc việc gì nhỉ? Kể tôi nghe một chút nhé.", "Bạn vừa chi một khoản. Đó là nhu cầu thiết yếu hay chuyện vui bất ngờ vậy?", "Tiền vừa đi đâu thế? Kể tôi nghe, không phán xét đâu."],
-  checkin: ["Hôm nay bạn thế nào? Có khoản nào sắp tới đang làm bạn băn khoăn không?", "Tôi ghé hỏi thăm một chút: hôm nay bạn có ổn không?", "Mọi việc hôm nay ổn chứ? Khi nào cần xem lại chi tiêu thì nhắn tôi nhé.", "Một ngày của bạn thế nào rồi? Nhớ nghỉ ngơi nữa nhé."],
-  half: ["Hôm nay đã dùng hơn nửa hạn mức rồi. Những khoản còn lại có đủ cho việc cần thiết không?", "Ví đã vơi quá nửa rồi nha. Mình thử để dành phần còn lại cho những việc quan trọng nhé."],
-  low: ["Hạn mức sắp hết rồi, bạn có dự định chi thêm gì không?", "Ví hôm nay còn ít rồi. Có khoản nào mình nên ưu tiên không?"]
-};
-function momonSituation(type) {
-  if (!S || S._fresh || !momonSituations[type]) return;
+let momonRequestBusy = false;
+async function requestMomonReply(text, event = "") {
+  if (momonRequestBusy) throw new Error("Người giữ két đang trả lời, vui lòng đợi một chút.");
+  momonRequestBusy = true;
+  try {
+    const response = await fetch("/api/momon-llm", {
+      method: "POST", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({text, event, context: {...vmEmotionCtx(),
+        vault_locked:S.vault_locked, total_balance:S.total_balance,
+        history:(S.history || []).slice(0,8), emotion:window.MomonEmotion?.getState(),
+        local_time:new Date().toString()},
+        messages:(S.chat || []).filter(m => m.kind === "text" && typeof m.text === "string")
+          .slice(-12).map(m => ({role:m.from === "user" ? "user" : "assistant", content:m.text.slice(0,1200)}))})
+    });
+    const result = await response.json();
+    if (!response.ok || typeof result.text !== "string") throw new Error(result.error || "Người giữ két chưa kết nối được. Hãy thử lại sau.");
+    return result;
+  } finally { momonRequestBusy = false; }
+}
+async function momonSituation(type) {
+  if (!S || S._fresh || momonRequestBusy || !["exhausted","night","spending","checkin","half","low","vault_break","limit","scam"].includes(type)) return;
   const now = Date.now(), key = "momon_situation_" + type;
   const cooldown = type === "checkin" ? 24 * 60 * 60 * 1000 : 3 * 60 * 60 * 1000;
-  try { if (now - Number(localStorage.getItem(key) || 0) < cooldown) return; localStorage.setItem(key, String(now)); } catch (_) {}
-  const options = momonSituations[type];
-  let text = options[Math.floor(Math.random() * options.length)];
-  const role = (window.__vmCharacter && window.__vmCharacter.characterId) || S.persona;
-  if (role === "me" || role === "mom") text = "Mẹ hỏi nhé: " + text;
-  else if (role === "ba" || role === "dad") text = "Ba hỏi nhé: " + text;
-  else if (role === "thu_ky" || role === "secretary") text = "Báo cáo: " + text;
-  else if (role === "con_vit" || role === "duck") text = "Quạc! " + text;
-  else if (role === "meo_than_tai" || role === "lucky_cat") text = "Meo! " + text;
-  S.chat = S.chat || [];
-  S.chat.push({from: "ai", kind: "text", text, ts: new Date().toISOString()});
-  persistLedger();
-  if (window.VaultMateChatHead) window.VaultMateChatHead.notify(text);
-  if (typeof CH !== "undefined" && CH.open) renderChat();
+  try { if (now - Number(localStorage.getItem(key) || 0) < cooldown) return; } catch (_) {}
+  try {
+    const reply = await requestMomonReply("", type);
+    S.chat.push({from:"ai",kind:"text",text:reply.text,ts:new Date().toISOString()});
+    const em = window.MomonEmotion?.getState();
+    if (em) { em.currentMood = reply.mood; MomonEmotion.saveState(em); }
+    localStorage.setItem(key,String(now)); persistLedger();
+    window.VaultMateChatHead?.notify(reply.text,reply.mood);
+    renderAllCharacterAvatars(); renderChat(); syncHomeFrame();
+  } catch (_) { /* No scripted response pretending to be an LLM. */ }
 }
 setInterval(() => {
   if (document.visibilityState === "visible" && S && !S._fresh && !chatOpen && !document.querySelector("#s-home.hide")) momonSituation("checkin");
@@ -2781,7 +2746,7 @@ window.addEventListener("resize", () => {
     if (!ph.width) return;
     const sc = (window.__vmPhoneScale && window.__vmPhoneScale()) || 1;
     const phw = ph.width / sc, phh = ph.height / sc;
-    const w = (el.getBoundingClientRect().width || 56) / sc;
+    const w = el.offsetWidth || 40;
     chPlace(Math.min(CH.x == null ? phw - w - 10 : CH.x, phw - w - 10),
             Math.min(CH.y == null ? phh - w - 96 : CH.y, phh - w - 140), false);
   }, 120);
