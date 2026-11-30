@@ -1659,9 +1659,11 @@ input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #fff inset!important;-webki
 @media(max-width:540px) and (orientation:portrait){
   html,body{height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;margin:0!important;padding:0!important}
   #phone-frame,.vm-phone-frame{width:100vw!important;height:100dvh!important;max-height:100dvh!important;border:0!important;border-radius:0!important;box-shadow:none!important}
-  .vm-login-wrap,#vm-login-card{display:flex!important;flex-direction:column!important;justify-content:space-between!important;height:100dvh!important;padding:12px 16px calc(12px + env(safe-area-inset-bottom,8px))!important}
-  #vm-char-stage{height:clamp(120px,24dvh,195px)!important;min-height:0!important}
-  .vm-field,.vm-input-wrap{margin-bottom:8px!important}
+  .vm-login-root{display:flex!important;flex-direction:column!important;justify-content:space-between!important;height:100dvh!important;padding:10px 16px calc(10px + env(safe-area-inset-bottom,8px))!important;gap:6px!important}
+  .vm-login-root .vm-glass-card{padding-top:10px!important;padding-bottom:10px!important}
+  #vm-char-stage{height:clamp(96px,18dvh,150px)!important;min-height:0!important;margin-bottom:0!important}
+  .vm-field,.vm-input-wrap{margin-bottom:6px!important}
+  .vm-login-root button{padding-top:11px!important;padding-bottom:11px!important}
 }
 </style>
 </body>
