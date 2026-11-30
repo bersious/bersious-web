@@ -74,6 +74,12 @@
       phone.style.marginTop=(-852*sc/2)+'px';
       window.__vmPhoneScaleValue=sc;
       document.documentElement.style.setProperty('--vm-phone-scale', sc);
+      document.documentElement.style.setProperty('--app-height', '852px');
+      /* iframe con phải cao 852 (local) — 100% sẽ lấy viewport thật 560 và bị cắt */
+      ['login-frame','home-frame','picker-frame'].forEach(function(id){
+        var fr=document.getElementById(id);
+        if(fr){fr.style.height='852px';fr.style.minHeight='852px';}
+      });
       return;
     }
     var scale=Math.min(1,(vw-MARGIN)/BASE_W,(vh-MARGIN)/BASE_H);
