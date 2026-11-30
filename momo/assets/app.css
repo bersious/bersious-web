@@ -248,17 +248,20 @@ button,.gi{transition:transform .14s var(--ease)}
 .chathead.pop{animation:chPop .45s var(--spring)}
 @keyframes chPop{0%{transform:scale(.7)}55%{transform:scale(1.12)}100%{transform:scale(1)}}
 .teaser{
-  position:absolute;top:50%;transform:translateY(-50%);
-  background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border:1px solid rgba(15,23,42,.06);
-  border-radius:16px;padding:9px 13px;font-size:12px;color:var(--ink);
-  box-shadow:0 8px 22px rgba(15,23,42,.14);max-width:180px;line-height:1.35;
-  animation:teaserIn .3s var(--ease);white-space:normal;
+  position:absolute;box-sizing:border-box;top:0;z-index:3;
+  background:#fff;border:1px solid #eee6f2;border-radius:16px;padding:12px 14px;
+  color:#3f354b;font-size:12px;font-weight:500;line-height:1.4;text-align:left;
+  box-shadow:0 8px 24px rgba(28,12,42,.16);white-space:nowrap;text-overflow:ellipsis;
+  animation:teaserIn .25s var(--ease);pointer-events:none;
 }
-.teaser.right{left:66px}
-.teaser.left{right:66px}
-.teaser.right::after{content:"";position:absolute;right:-5px;top:50%;transform:translateY(-50%);border:6px solid transparent;border-left-color:rgba(255,255,255,.92)}
-.teaser.left::after{content:"";position:absolute;left:-5px;top:50%;transform:translateY(-50%);border:6px solid transparent;border-right-color:rgba(255,255,255,.92)}
-@keyframes teaserIn{from{opacity:0;transform:translateY(-50%) scale(.9)}to{opacity:1;transform:translateY(-50%) scale(1)}}
+.teaser.left{right:calc(100% + 12px)}
+.teaser.right{left:calc(100% + 12px)}
+.teaser::after{content:"";position:absolute;top:var(--tail-y,50%);width:10px;height:10px;background:#fff;transform:translateY(-50%) rotate(45deg)}
+.teaser.left::after{right:-6px;border-top:1px solid #eee6f2;border-right:1px solid #eee6f2}
+.teaser.right::after{left:-6px;border-bottom:1px solid #eee6f2;border-left:1px solid #eee6f2}
+.teaser{overflow:visible}
+.teaser-text{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@keyframes teaserIn{from{opacity:0;scale:.95}to{opacity:1;scale:1}}
 
 /* ---------- vault ---------- */
 .vault-stage{position:relative;padding-top:6px}

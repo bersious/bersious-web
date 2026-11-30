@@ -187,7 +187,11 @@ export async function callVilao(system, validated, fetchImpl = globalThis.fetch,
       }),
       signal: controller.signal,
     });
-    if (!response.ok) return { ok: false, status: 502, reason: 'upstream_error' };
+    if (!response.ok) {
+      // Never log request headers, keys, prompts or the provider response body.
+      console.error('[momon-llm] upstream HTTP failure', { status: response.status, model });
+      return { ok: false, status: 502, reason: 'upstream_error' };
+    }
     let payload;
     try {
       payload = await response.json();

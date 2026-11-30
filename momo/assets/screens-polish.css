@@ -293,8 +293,8 @@
    The chathead is a sibling AFTER all .screen nodes, so a plain `.screen.subpage
    ~ .chathead` rule would hide it everywhere during subpage navigation.
    Only hide the teaser bubble there; JS owns chathead visibility. */
-.subpage ~ .chathead .teaser,
-.screen.subpage ~ .chathead .teaser{display:none !important}
+.subpage:not(.hide) ~ .chathead .teaser,
+.screen.subpage:not(.hide) ~ .chathead .teaser{display:none !important}
 
 /* Safe offsets: keep the draggable head clear of sticky CTAs / bottom rows.
    Only applies before the user drags (transform is set inline by the engine). */

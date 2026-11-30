@@ -1021,6 +1021,17 @@
       animation: shellChatBreathe 3.8s ease-in-out infinite;
     }
     .shell-chat:active { cursor: grabbing; }
+    .shell-chat-preview[hidden]{display:none}
+    .shell-chat-preview{position:absolute;box-sizing:border-box;background:#fff;border:1px solid #eee6f2;border-radius:16px;padding:12px 14px;color:#3f354b;font-size:12px;font-weight:500;line-height:1.4;text-align:left;box-shadow:0 8px 24px #1c0c2a29;pointer-events:none;animation:shellPreviewIn .25s ease-out}
+    .shell-chat-preview.left{right:calc(100% + 12px)}
+    .shell-chat-preview.right{left:calc(100% + 12px)}
+    .shell-chat-preview span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+    .shell-chat-preview::after{content:"";position:absolute;top:var(--tail-y,50%);width:10px;height:10px;background:#fff;transform:translateY(-50%) rotate(45deg)}
+    .shell-chat-preview.left::after{right:-6px;border-top:1px solid #eee6f2;border-right:1px solid #eee6f2}
+    .shell-chat-preview.right::after{left:-6px;border-bottom:1px solid #eee6f2;border-left:1px solid #eee6f2}
+    @keyframes shellPreviewIn{from{opacity:0;scale:.95}to{opacity:1;scale:1}}
+    @media(prefers-reduced-motion:reduce){.shell-chat,.shell-chat-preview{animation:none}}
+
     .shell-chat-dot[hidden] { display: none; }
     .shell-chat-av svg { width:100%; height:100%; pointer-events:none; }
     .shell-chat-av {
@@ -1848,6 +1859,10 @@
         if (av.innerHTML !== state.avatar) av.innerHTML = state.avatar;
         const badge = b.querySelector(".shell-chat-dot");
         badge.hidden = !state.badge; badge.textContent = state.badge;
+        const preview=b.querySelector(".shell-chat-preview"), layout=state.previewLayout;
+        preview.hidden = !state.teaser || state.dragging;
+        if (preview.firstElementChild.textContent !== state.teaser) preview.firstElementChild.textContent=state.teaser;
+        if (layout) { preview.className="shell-chat-preview "+layout.direction; preview.style.width=layout.width; preview.style.top=layout.top; preview.style.setProperty("--tail-y",layout.tail); }
         b.title = state.teaser || "Nhắn tin với " + state.name;
         b.setAttribute("aria-label", b.title);
       }
@@ -1858,7 +1873,7 @@
         const b = document.createElement("button");
         b.type = "button"; b.id = "shell-chat"; b.className = "shell-chat";
         b.addEventListener("dragstart", e => e.preventDefault());
-        b.innerHTML = '<span class="shell-chat-av"></span><span class="shell-chat-dot" hidden></span>';
+        b.innerHTML = '<span class="shell-chat-av"></span><span class="shell-chat-dot" hidden></span><span class="shell-chat-preview" hidden><span></span></span>';
         el.iphone.appendChild(b);
         let sx=0,sy=0,ox=0,oy=0,lx=0,ly=0,last=0,vx=0,vy=0,moved=false,activePointer=null;
         b.addEventListener("pointerdown", e => {

@@ -22,6 +22,7 @@ let S = null;
 let persona = null;
 let chatOpen = false;
 let teaserTimer = null;
+let chatIntroTimer = null, chatCloseTimer = null;
 let balanceHidden = false;
 let lastQuote = "";
 let quoteCtx = "good";
@@ -347,7 +348,7 @@ async function api(path, body = {}) {
 function setChatHeadVisible(visible) {
   const ch = $("#chathead");
   if (!ch) return;
-  ch.classList.toggle("hide", !visible);
+  ch.classList.toggle("hide", !visible || !!chatIntroTimer);
   if (!visible) {
     const t = $("#ch-teaser");
     if (t) t.classList.add("hide");
@@ -371,7 +372,9 @@ function show(id) {
   // Chathead: ẩn ở onboarding/login/persona/name (chưa chọn nhân vật xong);
   // hiện từ #s-greet trở đi. Messenger mở thì luôn ẩn.
   const NO_CH = ["s-login","s-onboard","s-persona","s-name","s-greet"];
-  setChatHeadVisible(!chatOpen && !NO_CH.includes(id));
+  if (id !== "s-home" && chatIntroTimer) { clearTimeout(chatIntroTimer); chatIntroTimer = null; }
+  if (id === "s-home") scheduleChatIntroduction();
+  setChatHeadVisible(!chatOpen && !NO_CH.includes(id) && !CH.hidden);
 }
 
 /* ---------------- onboarding ---------------- */
@@ -621,14 +624,7 @@ $("#chat-input").onkeydown = (e) => {
 $("#gr-go").onclick = () => {
   show("s-home");
   renderHome();
-  if (typeof positionHead === "function") positionHead("right", 548);
-  else {
-    const sc = (window.__vmPhoneScale && window.__vmPhoneScale()) || 1;
-    const ph = $("#phone").getBoundingClientRect();
-    chPlace(ph.width / sc - 56 - 10, Math.min(548, ph.height / sc - 76), false);
-  }
-  setChatHeadVisible(true);
-  showTeaser("Anh cần thêm hạn mức thì nhắn em nhé!");
+
 };
 
 /* ---------------- home ---------------- */
@@ -1008,14 +1004,29 @@ function vmApplyEmotionReply(text, replyObj) {
     }
   }
   const hs = $("#s-home"); if (hs && targetMood) hs.dataset.mood = targetMood;
+  if (!chatOpen) window.VaultMateChatHead?.notify(parsed.cleanText,targetMood);
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch (e) {}
 }
 async function send(text) {
   if (window.MomonChat) return MomonChat.submit(text, sendCore);
   return sendCore(text);
 }
+let momonSendError = null;
+function renderMomonSendError() {
+  document.querySelectorAll('[data-chat-error]').forEach(e => e.remove());
+  if (!momonSendError) return;
+  const body = CH.open ? $("#mp-body") : $("#m-body");
+  if (!body) return;
+  const alert = document.createElement("div");
+  alert.dataset.chatError = ""; alert.className = "mc-transport-error"; alert.setAttribute("role", "alert");
+  const message = document.createElement("p"); message.textContent = momonSendError.message;
+  const retry = document.createElement("button"); retry.type = "button"; retry.dataset.chatRetry = ""; retry.textContent = "Thử gửi lại";
+  retry.onclick = () => send(momonSendError.text);
+  alert.append(message, retry); body.appendChild(alert); body.scrollTop = body.scrollHeight;
+}
 async function sendCore(text) {
   if (!text.trim() || !S) return;
+  momonSendError = null; renderMomonSendError();
   const body = (typeof CH!=="undefined" && CH.open && $("#mp-body")) ? $("#mp-body") : $("#m-body");
   body.insertAdjacentHTML("beforeend",
     `<div class="bub me">${text.replace(/</g, "&lt;")}</div><div class="bub typing"><i></i><i></i><i></i></div>`);
@@ -1027,31 +1038,57 @@ async function sendCore(text) {
     vmApplyEmotionReply(text, reply);
     persistLedger();
   } catch (err) {
-    // Transport errors are not character dialogue and never grant money.
-    toast(err.message || "Không kết nối được người giữ két. Chưa có tiền nào được chuyển.");
+    momonSendError = {text, message:err.message || "Không kết nối được người giữ két. Chưa có tiền nào được chuyển."};
     if (ai) ai.value = text;
   } finally {
     const t = body.querySelector(".typing"); if (t) t.remove();
   }
-  renderChat(); renderHome();
+  renderChat(); renderHome(); renderMomonSendError();
 }
 function vmActiveInput(){ return (typeof CH!=="undefined" && CH.open) ? $("#mp-input") : $("#m-input"); }
 $("#m-send").onclick = () => { const i=vmActiveInput(); if(i) send(i.value); };
 $("#m-input").onkeydown = (e) => { if (e.key === "Enter") send($("#m-input").value); };
 
-/* ---------------- teaser (direction aware) ---------------- */
+/* ---------------- chat preview, one geometry owner ---------------- */
+function scheduleChatIntroduction() {
+  if (!S || S._fresh || chatIntroTimer) return;
+  chRest();
+  if (S.chatIntroSeen) return;
+  chatIntroTimer = setTimeout(() => {
+    chatIntroTimer = null;
+    if (!S || $("#s-home").classList.contains("hide")) return;
+    S.chatIntroSeen = true;
+    const text = "Nhắn tin với tớ ở bong bóng chat này nhé!";
+    S.chat.push({from:"ai",kind:"text",text,ts:new Date().toISOString()});
+    persistLedger();
+    setChatHeadVisible(!CH.hidden && !CH.open);
+    if (!CH.open) window.VaultMateChatHead.notify(text,"happy");
+  }, 4000);
+}
+function positionChatPreview() {
+  const t = $("#ch-teaser"), head = $("#chathead"), phone = $("#phone");
+  if (!t || !head || t.classList.contains("hide")) return;
+  const size = head.offsetWidth || 40, pw = phone.clientWidth, ph = phone.clientHeight;
+  const right = pw - CH.x - size, left = CH.x;
+  const direction = left >= right ? "left" : "right";
+  const room = Math.max(left,right)-18;
+  t.className = "teaser " + direction;
+  t.style.width = Math.min(220,Math.max(0,room)) + "px";
+  const height = t.offsetHeight;
+  const top = Math.max(10-CH.y,Math.min(size/2-height/2,ph-10-CH.y-height));
+  t.style.top = top + "px";
+  t.style.setProperty("--tail-y", Math.max(8,Math.min(height-8,size/2-top))+"px");
+}
 function showTeaser(text) {
   const t = $("#ch-teaser");
-  const el = $("#chathead");
-  const ph = $("#phone").getBoundingClientRect();
-  const r = el.getBoundingClientRect();
-  const onLeft = (r.left - ph.left) < ph.width / 2;
-  t.className = onLeft ? "teaser left" : "teaser right";
-  t.textContent = text;
+  if (!t || !text || CH.open) return;
+  t.replaceChildren(); const label=document.createElement("span"); label.className="teaser-text"; label.textContent=text; t.appendChild(label); t.title = text;
   t.classList.remove("hide");
+  positionChatPreview();
   clearTimeout(teaserTimer);
-  teaserTimer = setTimeout(() => t.classList.add("hide"), 4200);
+  teaserTimer = setTimeout(() => t.classList.add("hide"), 6000);
 }
+window.addEventListener("resize", positionChatPreview);
 
 /* ---------------- sheet ---------------- */
 function openSheet(kind) {
@@ -1406,7 +1443,7 @@ function chPlace(x, y, animate) {
   const sc = (window.__vmPhoneScale && window.__vmPhoneScale()) || 1;
   const w = el.offsetWidth || 40;
   const phw = ph.width / sc, phh = ph.height / sc;
-  x = Math.min(Math.max(x, 12), phw - w - 12);
+  x = Math.min(Math.max(x, 0), phw - w);
   y = Math.min(Math.max(y, CH.open ? 58 : 64), phh - w - (el.classList.contains("dragging") || CH.open ? 20 : 96));
   y = Math.min(Math.max(y, CH.open ? 58 : 64), phh - w - 20);
   if (animate === false) el.style.transition = "none";
@@ -1415,6 +1452,7 @@ function chPlace(x, y, animate) {
   CH.x = x; CH.y = y;
   el.dataset.x = x; el.dataset.y = y;
   CH.side = (x + w / 2) < phw / 2 ? "left" : "right";
+  positionChatPreview();
   if (!CH.open) {
     CH.restX = x; CH.restY = y;
     if (!CH.dragging && !CH.springing) chSavePosition();
@@ -1427,7 +1465,7 @@ function chRest() {
   const ph = $("#phone").getBoundingClientRect();
   const w = el.offsetWidth || 40;
   const phw = ph.width / sc, phh = ph.height / sc;
-  chPlace(CH.restX == null ? (CH.side === "left" ? 12 : phw - w - 14) : CH.restX, CH.restY == null ? phh - w - 96 : CH.restY, true);
+  chPlace(CH.restX == null ? (CH.side === "left" ? 0 : phw - w) : CH.restX, CH.restY == null ? (phh - w) / 2 : CH.restY, true);
 }
 function chSavePosition() {
   try { localStorage.setItem("momon_chathead_position", JSON.stringify({x:CH.restX,y:CH.restY,side:CH.side})); } catch (_) {}
@@ -1442,7 +1480,7 @@ function chDragRelease(vx=0, vy=0) {
   const el = $("#chathead"); CH.dragging = false; el.classList.remove("dragging"); el.style.scale = "";
   const w = el.offsetWidth, phw = $("#phone").clientWidth, phh = $("#phone").clientHeight;
   const projected = CH.x + Math.max(-140,Math.min(140,vx*.16));
-  const tx = projected + w/2 < phw/2 ? 12 : phw-w-12;
+  const tx = projected + w/2 < phw/2 ? 0 : phw-w;
   const ty = Math.max(64, Math.min(phh-w-96, CH.y + Math.max(-70,Math.min(70,vy*.10))));
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) { chPlace(tx,ty,false); chSavePosition(); return; }
   // Damped spring: direct drag has zero lag; velocity is carried only into release.
@@ -1534,11 +1572,13 @@ function chBuildPopover() {
 }
 function chTogglePopover() { CH.open ? chClosePopover() : chOpenPopover(); }
 function chOpenPopover() {
+  clearTimeout(chatCloseTimer);
   cancelAnimationFrame(chSpringFrame); CH.springing=false; CH.dragging=false;
   if (!S) { vmChatEmptyState(); return; }
   setTimeout(vmChatEmptyState, 60);
   chBuildPopover();
-  CH.restX = CH.x; CH.restY = CH.y;
+  if (!CH.open) { CH.restX = CH.x; CH.restY = CH.y; }
+  clearTimeout(teaserTimer); $("#ch-teaser").classList.add("hide");
   CH.open = true; chatOpen = true;
   $("#chathead").style.pointerEvents = "none";
   CH.hidden = false; $("#chathead").classList.remove("hide");
@@ -1571,7 +1611,7 @@ function chClosePopover(instant) {
   CH.open = false; chatOpen = false;
   $("#chathead").style.pointerEvents = "";
   const pop = $("#msgr-popover");
-  if (pop) { pop.classList.add("closing"); setTimeout(() => { pop.classList.add("hide"); pop.classList.remove("open", "closing"); }, instant ? 0 : 260); }
+  if (pop) { pop.classList.add("closing"); clearTimeout(chatCloseTimer); chatCloseTimer = setTimeout(() => { if (CH.open) return; pop.classList.add("hide"); pop.classList.remove("open", "closing"); }, instant ? 0 : 380); }
   const head = $("#chathead");
   head.style.width = head.style.height = "";
   chPlace(CH.restX ?? CH.x, CH.restY ?? CH.y, true);
@@ -1580,10 +1620,11 @@ function chClosePopover(instant) {
 window.MomonChatHeadState = {
   get() {
     const avatar = $("#ch-emoji"), badge = $("#ch-badge"), teaser = $("#ch-teaser");
-    return {baseX: $("#chathead").offsetLeft, baseY: $("#chathead").offsetTop, size: $("#chathead").offsetWidth || 40, x: CH.restX ?? CH.x, y: CH.restY ?? CH.y, hidden: CH.hidden,
+    return {baseX: $("#chathead").offsetLeft, baseY: $("#chathead").offsetTop, size: $("#chathead").offsetWidth || 40, x: CH.restX ?? CH.x, y: CH.restY ?? CH.y, hidden: CH.hidden || !!chatIntroTimer || $("#chathead").classList.contains("hide"),
       dragging:!!CH.dragging, springing:!!CH.springing, open: CH.open, avatar: avatar ? avatar.innerHTML : "?",
       badge: badge && !badge.classList.contains("hide") ? badge.textContent : "",
       teaser: teaser && !teaser.classList.contains("hide") ? teaser.textContent : "",
+      previewLayout: teaser ? {direction:teaser.classList.contains("left")?"left":"right",width:teaser.style.width,top:teaser.style.top,tail:teaser.style.getPropertyValue("--tail-y")} : null,
       name: S?.persona_name || "người giữ két", ready: !!S && !S._fresh && !!S.persona};
   },
   place(x, y) { if (Number.isFinite(x) && Number.isFinite(y) && !CH.open) chPlace(x, y, false); },
@@ -1597,7 +1638,7 @@ window.VaultMateChatHead = {
     el.classList.remove("jiggle"); void el.offsetWidth; el.classList.add("jiggle");
     CH.unread += 1;
     const b = $("#ch-badge"); b.textContent = Math.min(CH.unread, 9); b.classList.remove("hide");
-    showTeaser(text);
+    if (!CH.open) showTeaser(text);
     if (window.VaultMateFX) VaultMateFX.toast(text, "momo");
   },
   hide() { CH.hidden = true; $("#chathead").classList.add("hide"); },
@@ -1829,6 +1870,7 @@ async function requestMomonReply(text, event = "") {
   momonRequestBusy = true;
   try {
     const response = await fetch("/api/momon-llm", {
+      signal: AbortSignal.timeout(55000),
       method: "POST", headers: {"Content-Type":"application/json"},
       body: JSON.stringify({text, event, context: {...vmEmotionCtx(),
         vault_locked:S.vault_locked, total_balance:S.total_balance,
@@ -1838,7 +1880,17 @@ async function requestMomonReply(text, event = "") {
           .slice(-12).map(m => ({role:m.from === "user" ? "user" : "assistant", content:m.text.slice(0,1200)}))})
     });
     const result = await response.json();
-    if (!response.ok || typeof result.text !== "string") throw new Error(result.error || "Người giữ két chưa kết nối được. Hãy thử lại sau.");
+    if (!response.ok || typeof result.text !== "string") {
+      const errors = {
+        upstream_error:"Máy chủ chưa kết nối được dịch vụ AI. Tin nhắn chưa được gửi thành công; chưa có tiền nào được chuyển.",
+        upstream_not_configured:"Máy chủ chưa được cấu hình kết nối AI.",
+        malformed_model_output:"Dịch vụ AI trả về nội dung chưa hợp lệ. Bạn có thể thử lại.",
+        rate_limiter_unavailable:"Dịch vụ đang tạm gián đoạn. Bạn có thể thử lại sau.",
+        minute:"Bạn đang gửi quá nhanh. Vui lòng chờ một phút.",
+        daily:"Ứng dụng đã chạm giới hạn trò chuyện hôm nay."
+      };
+      throw new Error(errors[result.error] || "Chưa gửi được tin nhắn. Vui lòng thử lại.");
+    }
     return result;
   } finally { momonRequestBusy = false; }
 }

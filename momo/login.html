@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Momon — Trợ lý giữ két thông minh</title>
 
+  <script>if(window.self!==window.top)document.documentElement.classList.add("is-embedded");</script>
   <!-- Google Fonts: Be Vietnam Pro -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -378,16 +379,16 @@ body.is-booting *,body.is-booting *::before,body.is-booting *::after{transition:
 input:-webkit-autofill{-webkit-box-shadow:0 0 0 50px #F8F7FC inset!important;-webkit-text-fill-color:#1E1B4B!important}
 .vm-input:-webkit-autofill ~ .vm-floating-label,.vm-input:not(:placeholder-shown) ~ .vm-floating-label{top:13px!important;transform:translateY(-50%) scale(0.76)!important;color:#A50064!important;font-weight:700!important}
 /* Trong iframe: ẩn vỏ bezel giả */
-body.embedded .vm-phone-frame,body.is-embedded .vm-phone-frame{width:100%!important;height:100%!important;max-height:none!important;border-radius:0!important;box-shadow:none!important;border:0!important}
-body.embedded .vm-status-bar,body.is-embedded .vm-status-bar{display:none!important}
+body.embedded .vm-phone-frame,html.is-embedded .vm-phone-frame{width:100%!important;height:100%!important;max-height:none!important;border-radius:0!important;box-shadow:none!important;border:0!important}
+body.embedded .vm-status-bar,html.is-embedded .vm-status-bar{display:none!important}
 #vm-char-stage{margin:0 auto -22px;width:216px;height:162px;flex-shrink:0;contain:layout style}
 @media(max-height:680px){#vm-char-stage{transform:scale(0.86);transform-origin:bottom center}}
 </style>
 <script>if(window.self!==window.top){document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('is-embedded');document.body.classList.add('is-booting');requestAnimationFrame(function(){setTimeout(function(){document.body.classList.remove('is-booting');},60);});});}</script>
 <style id="login-fullbleed">
 html,body{height:100%!important;min-height:100%!important;max-height:none!important;margin:0!important;padding:0!important;overflow:hidden!important}
-body.is-embedded,body.embedded{width:100vw!important;height:100dvh!important;height:100%!important}
-body.is-embedded .vm-phone-frame,body.embedded .vm-phone-frame{
+html.is-embedded body,body.embedded{width:100vw!important;height:100dvh!important;height:100%!important}
+html.is-embedded .vm-phone-frame,body.embedded .vm-phone-frame{
   width:100vw!important;height:100dvh!important;height:100%!important;
   max-height:none!important;min-height:100%!important;
   border:0!important;border-radius:0!important;box-shadow:none!important;background:#140724!important;
