@@ -1021,6 +1021,8 @@
       animation: shellChatBreathe 3.8s ease-in-out infinite;
     }
     .shell-chat:active { cursor: grabbing; }
+    .shell-chat-dot[hidden] { display: none; }
+    .shell-chat-av svg { width:100%; height:100%; pointer-events:none; }
     .shell-chat-av {
       width: 40px;
       height: 40px;
@@ -1038,8 +1040,11 @@
       position: absolute;
       top: -2px;
       right: -2px;
-      width: 14px;
-      height: 14px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 3px;
+      font-size: 10px;
+      color: white;
       border-radius: 50%;
       background: #EF4444;
       border: 2px solid #FFFFFF;
@@ -1616,7 +1621,7 @@
 
       // Đổi đường dẫn này nếu bạn đặt file ios-shell.html cùng cấp với index.html
       const CONFIG = {
-        momonUrl: "/momo/app?ios_shell=1&v=20261201frame2",
+        momonUrl: "/momo/app?ios_shell=1&v=20261201chat-sync1",
         defaultSacombankBalance: 15500000
       };
 
@@ -1825,59 +1830,63 @@
       }
 
       /* ---------------- 4b. SHELL CHAT BUBBLE (works on iOS home screen) ---------------- */
+      function chatBridge() {
+        try { return el.momonIframe.contentWindow.MomonChatHeadState; } catch (_) { return null; }
+      }
+      function syncShellChat() {
+        const bridge = chatBridge(), b = document.getElementById("shell-chat");
+        if (!bridge || !b) return;
+        const state = bridge.get();
+        b.hidden = !!State.activeApp || state.open || state.hidden || !state.ready;
+        const left = el.windows.momon.offsetLeft + el.momonIframe.offsetLeft;
+        const top = el.windows.momon.offsetTop + el.momonIframe.offsetTop;
+        b.style.width = state.size + "px"; b.style.height = state.size + "px";
+        b.style.left = (left + state.baseX + (state.x || 0)) + "px";
+        b.style.top = (top + state.baseY + (state.y || 0)) + "px";
+        const av = b.querySelector(".shell-chat-av");
+        if (av.innerHTML !== state.avatar) av.innerHTML = state.avatar;
+        const badge = b.querySelector(".shell-chat-dot");
+        badge.hidden = !state.badge; badge.textContent = state.badge;
+        b.title = state.teaser || "Nhắn tin với " + state.name;
+        b.setAttribute("aria-label", b.title);
+      }
       function mountShellChat() {
-        const existing = document.getElementById("shell-chat");
-        if (existing) { existing.hidden = false; return; }
-        try {
-          const inner = el.momonIframe.contentWindow;
-          if (!inner || !inner.document.querySelector("#s-home:not(.hide)")) return;
-        } catch (_) { return; }
+        if (document.getElementById("shell-chat")) { syncShellChat(); return; }
+        const bridge = chatBridge();
+        if (!bridge || !bridge.get().ready) return;
         const b = document.createElement("button");
-        b.type = "button";
-        b.id = "shell-chat";
-        b.className = "shell-chat";
-        b.setAttribute("aria-label", "Mở tin nhắn Momon");
-        b.addEventListener("dragstart", (e) => e.preventDefault());
-        b.innerHTML = '<span class="shell-chat-av">?</span><span class="shell-chat-dot"></span>';
-        b.style.left = (State.shellChatX == null ? 18 : State.shellChatX) + "px";
-        b.style.top = (State.shellChatY == null ? 120 : State.shellChatY) + "px";
-        $("#iphone").appendChild(b);
+        b.type = "button"; b.id = "shell-chat"; b.className = "shell-chat";
+        b.addEventListener("dragstart", e => e.preventDefault());
+        b.innerHTML = '<span class="shell-chat-av"></span><span class="shell-chat-dot" hidden></span>';
+        el.iphone.appendChild(b);
         let sx = 0, sy = 0, ox = 0, oy = 0, moved = false, activePointer = null;
-        b.addEventListener("pointerdown", (e) => {
+        b.addEventListener("pointerdown", e => {
           if (activePointer !== null || e.button !== 0) return;
-          activePointer = e.pointerId;
-          sx = e.clientX; sy = e.clientY; moved = false;
-          ox = parseFloat(b.style.left) || 0; oy = parseFloat(b.style.top) || 0;
+          activePointer = e.pointerId; sx = e.clientX; sy = e.clientY; moved = false;
+          const state = bridge.get(); ox = state.x; oy = state.y;
           b.setPointerCapture(e.pointerId);
         });
-        b.addEventListener("pointermove", (e) => {
+        b.addEventListener("pointermove", e => {
           if (e.pointerId !== activePointer) return;
-          const scale = $("#iphone").getBoundingClientRect().width / $("#iphone").offsetWidth || 1;
+          const scale = el.iphone.getBoundingClientRect().width / el.iphone.offsetWidth || 1;
           const dx = (e.clientX - sx) / scale, dy = (e.clientY - sy) / scale;
           if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
-          if (!moved) return;
-          const nx = Math.max(8, Math.min($("#iphone").clientWidth - 64, ox + dx));
-          const ny = Math.max(60, Math.min($("#iphone").clientHeight - 80, oy + dy));
-          b.style.left = nx + "px";
-          b.style.top = ny + "px";
-          State.shellChatX = nx; State.shellChatY = ny;
+          if (moved) { bridge.place(ox + dx, oy + dy); syncShellChat(); }
         });
         b.addEventListener("pointercancel", () => { activePointer = null; });
         b.addEventListener("lostpointercapture", () => { activePointer = null; });
-        b.addEventListener("pointerup", (e) => {
+        b.addEventListener("pointerup", e => {
           if (e.pointerId !== activePointer) return;
           activePointer = null;
           if (moved) return;
-          try {
-            const inner = el.momonIframe.contentWindow;
-            if (!inner || typeof inner.chOpenPopover !== "function") return;
-            el.windows.momon.classList.add("shell-chat-open");
-            inner.document.documentElement.classList.add("shell-chat-mode");
-            inner.chOpenPopover();
-            b.hidden = true;
-          } catch (_) {}
+          el.windows.momon.classList.add("shell-chat-open");
+          el.momonIframe.contentDocument.documentElement.classList.add("shell-chat-mode");
+          bridge.open(); syncShellChat();
         });
+        syncShellChat();
       }
+      // Mirror the same live state (including persona/badge) even during proactive messages.
+      setInterval(() => { if (!State.activeApp) { mountShellChat(); syncShellChat(); } }, 150);
 
       window.addEventListener("message", (event) => {
         if (event.origin !== location.origin || event.source !== el.momonIframe.contentWindow) return;

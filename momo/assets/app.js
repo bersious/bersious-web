@@ -1424,7 +1424,14 @@ window.__vmPhoneScale = function () {
   if (m3) { const a = parseFloat(m3[1].split(",")[0]); if (a > 0) return a; }
   return 1;
 };
-const CH = { x: null, y: null, side: "right", unread: 0, hidden: false, open: false };
+const CH = { x: null, y: null, side: "right", unread: 0, hidden: false, open: false, restX: null, restY: null };
+try {
+  const saved = JSON.parse(localStorage.getItem("momon_chathead_position") || "null");
+  if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+    CH.x = CH.restX = saved.x; CH.y = CH.restY = saved.y;
+    CH.side = saved.side === "left" ? "left" : "right";
+  }
+} catch (_) {}
 function chPlace(x, y, animate) {
   const el = $("#chathead"); if (!el) return;
   const ph = $("#phone").getBoundingClientRect();
@@ -1441,6 +1448,10 @@ function chPlace(x, y, animate) {
   CH.x = x; CH.y = y;
   el.dataset.x = x; el.dataset.y = y;
   CH.side = (x + w / 2) < phw / 2 ? "left" : "right";
+  if (!CH.open) {
+    CH.restX = x; CH.restY = y;
+    try { localStorage.setItem("momon_chathead_position", JSON.stringify({x, y, side:CH.side})); } catch (_) {}
+  }
 }
 function chRest() {
   const el = $("#chathead"); if (!el) return;
@@ -1449,7 +1460,7 @@ function chRest() {
   const ph = $("#phone").getBoundingClientRect();
   const w = (el.getBoundingClientRect().width || 56) / sc;
   const phw = ph.width / sc, phh = ph.height / sc;
-  chPlace(CH.side === "left" ? 12 : phw - w - 14, CH.y == null ? phh - w - 96 : CH.y, true);
+  chPlace(CH.restX == null ? (CH.side === "left" ? 12 : phw - w - 14) : CH.restX, CH.restY == null ? phh - w - 96 : CH.restY, true);
 }
 (function chatHeadEngine() {
   const el = $("#chathead"); if (!el) return;
@@ -1570,7 +1581,9 @@ function chOpenPopover() {
   if (!S) { vmChatEmptyState(); return; }
   setTimeout(vmChatEmptyState, 60);
   chBuildPopover();
+  CH.restX = CH.x; CH.restY = CH.y;
   CH.open = true; chatOpen = true;
+  $("#chathead").style.pointerEvents = "none";
   CH.hidden = false; $("#chathead").classList.remove("hide");
   const pop = $("#msgr-popover"), head = $("#chathead");
   pop.classList.remove("hide", "closing");
@@ -1599,13 +1612,27 @@ function chOpenPopover() {
 }
 function chClosePopover(instant) {
   CH.open = false; chatOpen = false;
+  $("#chathead").style.pointerEvents = "";
   const pop = $("#msgr-popover");
   if (pop) { pop.classList.add("closing"); setTimeout(() => { pop.classList.add("hide"); pop.classList.remove("open", "closing"); }, instant ? 0 : 260); }
   const head = $("#chathead");
   head.style.width = head.style.height = "";
-  chRest();
+  chPlace(CH.restX ?? CH.x, CH.restY ?? CH.y, true);
   setChatHeadVisible(!CH.hidden);
 }
+window.MomonChatHeadState = {
+  get() {
+    const avatar = $("#ch-emoji"), badge = $("#ch-badge"), teaser = $("#ch-teaser");
+    return {baseX: $("#chathead").offsetLeft, baseY: $("#chathead").offsetTop, size: $("#chathead").offsetWidth || 40, x: CH.restX ?? CH.x, y: CH.restY ?? CH.y, hidden: CH.hidden,
+      open: CH.open, avatar: avatar ? avatar.innerHTML : "?",
+      badge: badge && !badge.classList.contains("hide") ? badge.textContent : "",
+      teaser: teaser && !teaser.classList.contains("hide") ? teaser.textContent : "",
+      name: S?.persona_name || "người giữ két", ready: !!S && !S._fresh && !!S.persona};
+  },
+  place(x, y) { if (Number.isFinite(x) && Number.isFinite(y) && !CH.open) chPlace(x, y, false); },
+  open: () => chOpenPopover(),
+  close: () => chClosePopover(true)
+};
 window.VaultMateChatHead = {
   notify(text, mood) {
     const el = $("#chathead"); if (!el || CH.hidden) { CH.hidden = false; el.classList.remove("hide"); }
