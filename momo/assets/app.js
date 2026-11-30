@@ -73,12 +73,25 @@ function vmCharSvgOrNull() {
   const vc = window.__vmCharacter;
   return vc && vc.characterId ? window.getCharacterAvatarSVG(vc.characterId) : null;
 }
+/* Trạng thái chưa chọn nhân vật: dấu ? SVG tím trên nền hồng phấn. */
+const VM_QUESTION_SVG = '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="#FCE7F3"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.8" stroke="#7C3AED" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17" r="1.4" fill="#7C3AED"/></svg>';
+function vmChatEmptyState() {
+  const box = document.querySelector("#m-body") || document.querySelector(".msgr-pop .msg-list");
+  if (!box || (window.__vmCharacter && window.__vmCharacter.characterId)) return;
+  if (box.querySelector(".vm-empty-keeper")) return;
+  const d = document.createElement("div");
+  d.className = "vm-empty-keeper";
+  d.style.cssText = "text-align:center;padding:18px 12px;color:var(--ink3);font-size:13px";
+  d.innerHTML = 'Bạn chưa chọn người giữ két <button type="button" class="btn ghost sm" style="margin-top:8px" onclick="show(\'s-persona\')">Chọn nhân vật ngay</button>';
+  box.prepend(d);
+}
+function vmNameOrQuestion() { const vc = window.__vmCharacter; return (vc && vc.name) || "?"; }
 /* Repoint một <img id> sang container div.avatar-svg (giữ nguyên id/class/style).
    Trả node hiện tại: div.avatar-svg nếu có SVG, <img> cũ nếu không. */
 function mountAvatarSvg(sel) {
   const els = $$(sel);
   if (!els.length) return null;
-  const svg = vmCharSvgOrNull();
+  const svg = vmCharSvgOrNull() || VM_QUESTION_SVG;
   if (!svg) return els[0];
   let first = null;
   els.forEach((el) => {
@@ -102,18 +115,6 @@ function mountAvatarSvg(sel) {
 function renderChatHead() {
   const el = $("#ch-emoji");
   if (!el) return;
-  const svg = vmCharSvgOrNull();
-  if (!svg) {
-    if (el.tagName.toLowerCase() !== "img") {
-      const img = document.createElement("img");
-      img.id = "ch-emoji";
-      img.alt = "";
-      el.replaceWith(img);
-    }
-    const src = pAv(S ? S.persona : "girlfriend");
-    if (el.getAttribute("src") !== src) el.src = src;
-    return;
-  }
   mountAvatarSvg("#ch-emoji");
 }
 /* Mọi bề mặt avatar (trừ chathead) + re-render khi persona/nhân vật đổi. */
@@ -324,14 +325,14 @@ const moneyVal = (sel, fallback) => {
 };
 $("#ps-go").onclick = () => {
   if (!persona) { toast("Chọn người giữ két trước đã nha!"); show("s-persona"); renderPersonas(); return; }
-  const nm = $("#ps-name").value.trim() || "Ngọc";
+  const nm = $("#ps-name").value.trim() || "?";
   const go = $("#ps-go"); const oldTxt = go.textContent; go.textContent = "Đang mở két…"; go.disabled = true;
   start({
     name: $("#ob-name").value.trim() || "Thiện Nhân",
     age: Number($("#ob-age").value) || 20,
     gender: "male",
     phone: $("#ob-phone").value.trim(),
-    persona, persona_name: $("#ps-name").value.trim() || "Ngọc",
+    persona, persona_name: $("#ps-name").value.trim() || "?",
     daily_cap: moneyVal("#ob-cap", 200000),
     month_fund: moneyVal("#ob-fund", 1700000),
   }).finally(() => { go.textContent = oldTxt; go.disabled = false; });
@@ -702,7 +703,7 @@ function renderToday() {
 }
 
 function renderIcons() {
-  const pn = S.persona_name || "Ngọc";
+  const pn = S.persona_name || "?";
   // All eight tiles use the inline Lucide sprite — no PNG/emoji shortcuts.
   const items = [
     ["nap", "Nạp vào két", "wallet", ""],
@@ -1280,6 +1281,7 @@ function chBuildPopover() {
 }
 function chTogglePopover() { CH.open ? chClosePopover() : chOpenPopover(); }
 function chOpenPopover() {
+  setTimeout(vmChatEmptyState, 60);
   chBuildPopover();
   CH.open = true; chatOpen = true;
   CH.hidden = false; $("#chathead").classList.remove("hide");
@@ -1300,7 +1302,7 @@ function chOpenPopover() {
   const mAv = $("#m-emoji");
   if (mAv && mAv.tagName.toLowerCase() === "img" && !mAv.classList.contains("avatar-svg")) mAv.src = pAv(S.persona);
   renderAllCharacterAvatars();
-  $("#m-name").textContent = S.persona_name || "Ngọc";
+  $("#m-name").textContent = S.persona_name || "?";
   $("#m-quick").innerHTML = [`${ico("check")} Hạn mức hôm nay`, `${ico("plus")} Xin thêm 100k`, `${ico("receipt")} Kiểm tra giao dịch`]
     .map((q) => `<button data-q="${q.replace(/<[^>]+>/g, "")}">${q}</button>`).join("");
   $$("#m-quick button").forEach((b) => (b.onclick = () => send(b.dataset.q)));
@@ -2385,7 +2387,7 @@ window.addEventListener("message", (e) => {
   if (!f || e.source !== f.contentWindow) return;
   if (e.data?.type === "VAULTMATE_CHARACTER_SELECTED") {
     const cid = e.data.characterId || "ban_gai";
-    window.__vmCharacter = { characterId: cid, id: PICKER_MAP[cid] || "girlfriend", name: e.data.name || "Ngọc", avatarDataUrl: e.data.avatarDataUrl || "", avatarSvg: e.data.avatarSvg || "", theme: e.data.theme || null };
+    window.__vmCharacter = { characterId: cid, id: PICKER_MAP[cid] || "girlfriend", name: e.data.name || "?", avatarDataUrl: e.data.avatarDataUrl || "", avatarSvg: e.data.avatarSvg || "", theme: e.data.theme || null };
     try { localStorage.setItem("vaultmate_selected_character", JSON.stringify(window.__vmCharacter)); } catch (err) {}
     persona = window.__vmCharacter.id;
     const nm = $("#ps-name"); if (nm) nm.value = window.__vmCharacter.name;
