@@ -1416,3 +1416,14 @@ iframe::-webkit-scrollbar{display:none;width:0;height:0}
 .gc-cat{position:relative!important}
 /* avatar coach đồng bộ */
 .gc-av svg{width:100%;height:100%;display:block}
+
+/* POPOVER MOBILE FIX (2026-11-30): căn 12px hai mép, hết cắt trái */
+@media(max-width:540px){
+  #phone .msgr-pop .msgr-pop,#msgr-popover .msgr-pop{
+    left:12px!important;right:12px!important;width:calc(100vw - 24px)!important;
+    max-width:none!important;transform:translateY(105%)!important;
+    margin:0 auto!important;
+  }
+  #phone .msgr-pop.open .msgr-pop,#msgr-popover.open .msgr-pop{transform:translateY(0)!important}
+  #phone .msgr-pop.closing .msgr-pop{transform:translateY(105%)!important}
+}
