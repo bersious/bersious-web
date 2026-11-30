@@ -2421,5 +2421,12 @@
   post('VM_HOME_READY',{});
 })();
 </script>
+<style id="vm-logo-add">/* logo Momon chính chủ */
+#vm-momon-logo{position:absolute;top:14px;left:18px;width:64px;height:64px;object-fit:contain;z-index:60;pointer-events:none;filter:drop-shadow(0 4px 10px rgba(45,10,68,.25))}
+@media(max-width:380px){#vm-momon-logo{width:54px;height:54px;top:10px;left:12px}}
+</style>
+<script id="vm-logo-add">
+(function(){var im=new Image();im.id='vm-momon-logo';im.src='/momo/assets/momon-logo.png';im.alt='Momon';document.getElementById('phone-frame').appendChild(im);})();
+</script>
 </body>
 </html>

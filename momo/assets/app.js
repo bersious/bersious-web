@@ -2402,3 +2402,140 @@ try {
   const saved = JSON.parse(localStorage.getItem("vaultmate_selected_character") || "null");
   if (saved && saved.characterId) window.__vmCharacter = saved;
 } catch (e) {}
+
+
+/* ============================================================
+   OB_3D_V1 — live naming stage (append-only, không sửa handler cũ)
+   Chỉ đụng #s-name + chip onboard; không đụng home/login/picker.
+   ============================================================ */
+(function () {
+  const NICKNAMES = {
+    ban_gai:      ["Bé Yêu", "Công Chúa", "Nóc Nhà"],
+    con_vit:      ["Vịt Vàng", "Quạc Quạc", "Tổng Tài Vịt"],
+    thu_ky:       ["Trợ Lý Minh", "Thư Ký Riêng"],
+    vo:           ["Vợ Yêu", "Bà Xã", "Nội Trợ"],
+    me:           ["Mẹ Yêu", "Mẹ Hiền"],
+    chong:        ["Chồng Yêu"],
+    ban_trai:     ["Người Yêu"],
+    ba:           ["Ba", "Gia Trưởng"],
+    co_van:       ["Cố Vấn"],
+    meo_than_tai: ["Mèo Vàng"]
+  };
+  // 10 vai: mỗi vai một câu khi đã gõ tên. {name} = tên người dùng gõ.
+  const ROLE_LINES = {
+    ban_gai:      (n, r) => `${n} ơi, ${r} sẽ ôm két thật chặt cho anh nha!`,
+    con_vit:      (n, r) => `Quạc quạc! ${r} sẽ mớm tiền vào két, không để sót một đồng!`,
+    thu_ky:       (n, r) => `Đã rõ anh ${n}! ${r} ghi sổ từng đồng, két lúc nào cũng khớp.`,
+    vo:           (n, r) => `${n} ơi, ${r} giữ két này kỹ hơn cả ví riêng nha!`,
+    me:           (n, r) => `Con ơi, ${r} để dành từng chút cho ${n}, chi tiêu ở đâu cũng được.`,
+    chong:        (n, r) => `Anh ${n} yên tâm, ${r} là trụ cột giữ két cho hai đứa mình.`,
+    ban_trai:     (n, r) => `${n} thương nhất, ${r} sẵn sàng giữ két đến tận răng!`,
+    ba:           (n, r) => `${n} ơi, ${r} đã kinh nghiệm giữ két mấy chục năm rồi.`,
+    co_van:       (n, r) => `Anh ${n} cứ hỏi ${r}, chi tiêu thông minh là két đầy.`,
+    meo_than_tai: (n, r) => `Meo meo! ${r} tr canh két cho ${n}, ai đụng vào là gấu nha!`
+  };
+  const FALLBACK = (n, r) => `Chào ${n}! Từ giờ ${r} sẽ giữ két thật chặt cho anh nha!`;
+  const EMPTY_LINE = "Bạn muốn gọi mình là gì nào?";
+
+  const $nm = (s) => document.querySelector(s);
+  const bubble = () => $nm("#nm-bubble");
+  const inp = () => $nm("#ps-name");
+  const clearBtn = () => $nm("#nm-clear");
+  const avBox = () => $nm("#nm-avatar");
+  const chipBox = () => $nm("#nm-chips");
+  const currentRole = () => {
+    const vc = window.__vmCharacter;
+    return (vc && (vc.characterId || vc.id)) || "";
+  };
+
+  function mountAvatar() {
+    const box = avBox();
+    if (!box) return;
+    const vc = window.__vmCharacter;
+    const cid = vc && vc.characterId;
+    const svg = cid && typeof window.getCharacterAvatarSVG === "function"
+      ? window.getCharacterAvatarSVG(cid) : null;
+    if (svg) box.innerHTML = svg;
+    else if (vc && vc.avatarSvg && /<svg/i.test(vc.avatarSvg)) box.innerHTML = vc.avatarSvg;
+    else if (window.VM_QUESTION_SVG) box.innerHTML = window.VM_QUESTION_SVG;
+    else box.innerHTML = '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="#FCE7F3"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.8" stroke="#7C3AED" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17" r="1.4" fill="#7C3AED"/></svg>';
+  }
+
+  function renderChips() {
+    const box = chipBox();
+    if (!box) return;
+    const role = currentRole();
+    const list = NICKNAMES[role] || NICKNAMES.ban_gai;
+    box.innerHTML = list.map((n) => `<button type="button" class="nm-chip" data-nickname="${n.replace(/"/g, "")}">${n}</button>`).join("");
+  }
+
+  function updateBubble() {
+    const b = bubble();
+    if (!b) return;
+    const name = (inp() && inp().value.trim()) || "";
+    if (!name) { b.textContent = EMPTY_LINE; return; }
+    const role = name;
+    const user = ($nm("#ob-name") && $nm("#ob-name").value.trim()) || "bạn";
+    const fn = ROLE_LINES[currentRole()] || FALLBACK;
+    b.textContent = fn(user, role);
+    if (clearBtn()) clearBtn().classList.toggle("hide", false);
+  }
+
+  function nudgeAvatar() {
+    const box = avBox();
+    if (!box) return;
+    box.classList.remove("nm-nudge");
+    void box.offsetWidth;
+    box.classList.add("nm-nudge");
+    setTimeout(() => box.classList.remove("nm-nudge"), 480);
+  }
+
+  function bindNameStage() {
+    const input = inp();
+    if (!input || input.__ob3dBound) return;
+    input.__ob3dBound = true;
+    input.addEventListener("input", () => {
+      if (clearBtn()) clearBtn().classList.toggle("hide", !input.value);
+      updateBubble();
+    });
+    if (clearBtn()) clearBtn().onclick = () => {
+      input.value = "";
+      clearBtn().classList.add("hide");
+      updateBubble();
+      nudgeAvatar();
+      input.focus();
+    };
+    if (chipBox()) chipBox().onclick = (e) => {
+      const btn = e.target.closest("[data-nickname]");
+      if (!btn) return;
+      input.value = btn.getAttribute("data-nickname");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      chipBox().querySelectorAll(".nm-chip").forEach((c) => c.classList.toggle("on", c === btn));
+      nudgeAvatar();
+    };
+    mountAvatar();
+    renderChips();
+    updateBubble();
+    if (clearBtn()) clearBtn().classList.toggle("hide", !input.value);
+  }
+
+  // Chạy sau app.js (đã gán #ob-go/#ps-go) để không đụng handler cũ.
+  const goPs = () => { mountAvatar(); renderChips(); bindNameStage(); };
+  const oldOb = document.querySelector("#ob-go");
+  if (oldOb) oldOb.addEventListener("click", () => setTimeout(goPs, 0));
+  const oldPs = document.querySelector("#ps-go");
+  if (oldPs) oldPs.addEventListener("click", () => {
+    if (window.VaultMateFX && typeof window.VaultMateFX.confetti === "function") {
+      try { window.VaultMateFX.confetti(); } catch (e) {}
+    }
+  });
+  window.addEventListener("message", (e) => {
+    const f = document.querySelector("#picker-frame");
+    if (f && e.source === f.contentWindow && e.data && e.data.type === "VAULTMATE_CHARACTER_SELECTED") {
+      setTimeout(goPs, 0);
+    }
+  });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", goPs);
+  else goPs();
+  window.__vmNameStage = { renderChips, updateBubble, mountAvatar, nudgeAvatar };
+})();

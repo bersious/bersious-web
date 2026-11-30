@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" href="/momo/assets/momon-logo-64.png" />
 <title>Momon — Trợ lý giữ két thông minh</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -64,93 +65,81 @@
     <!-- LOGIN (animated, ported verbatim from momo_vaultmate_animated_login_screen.html) -->
     <div class="screen" id="s-login"><iframe id="login-frame" src="/momo/login.html" style="width:100%; height:100%; border:none; display:block;"></iframe></div>
 
-    <!-- ONBOARD -->
+    <!-- ONBOARD (3D Duolingo: stepper + member card + live split capsule) -->
     <div class="screen hide" id="s-onboard">
-      <header class="ob-head">
-        <div class="ob-logo" aria-hidden="true">
-          <svg viewBox="0 0 58 58" width="58" height="58">
-            <defs>
-              <linearGradient id="obLogoGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#A50064"/>
-                <stop offset="1" stop-color="#D82D8B"/>
-              </linearGradient>
-            </defs>
-            <rect x="0" y="0" width="58" height="58" rx="16" fill="url(#obLogoGrad)"/>
-            <path d="M15 41V19.5c0-.9 1.1-1.3 1.7-.6L29 33l12.3-14.1c.6-.7 1.7-.3 1.7.6V41" fill="none" stroke="#fff" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+      <div class="ob-stepper">
+        <button type="button" class="ob-back" data-back="s-login" aria-label="Quay lại">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m12 19l-7-7l7-7m7 7H5"/></svg>
+        </button>
+        <div class="ob-steps-mid">
+          <div class="ob-steps-bar"><span class="ob-steps-fill" style="width:50%"></span></div>
+          <p class="ob-steps-txt">Bước 1/2</p>
         </div>
-        <div class="ob-title">
-          <div class="ob-title-row">
-            <h1>Momon</h1>
-            <svg class="ob-shield" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12l2 2l4-4"/></g></svg>
-          </div>
-          <p>Thiết lập lớp bảo vệ tài chính cá nhân</p>
-        </div>
-      </header>
+        <span class="ob-steps-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="19" height="19"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12l2 2l4-4"/></g></svg>
+        </span>
+      </div>
       <div class="scroll">
-        <div class="ob-card">
-          <div class="ob-fields">
-            <div class="ob-float">
-              <input id="ob-name" value="Thiện Nhân" autocomplete="off" placeholder=" ">
-              <label for="ob-name">Tên của bạn</label>
-              <svg class="ob-fld-ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></g></svg>
-            </div>
-            <div class="ob-float">
+        <div class="ob-card ob-card-member">
+          <div class="ob-field">
+            <input id="ob-name" value="Thiện Nhân" autocomplete="off" placeholder=" ">
+            <label for="ob-name">Tên của bạn</label>
+            <svg class="ob-fld-ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></g></svg>
+          </div>
+          <div class="ob-row">
+            <div class="ob-field ob-field-age">
               <input id="ob-age" type="number" value="20" placeholder=" ">
               <label for="ob-age">Tuổi</label>
             </div>
-            <div class="ob-float">
+            <div class="ob-field ob-field-phone">
               <input id="ob-phone" value="0900 000 000" inputmode="numeric" autocomplete="off" placeholder=" ">
               <label for="ob-phone">Số điện thoại</label>
               <svg class="ob-fld-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233a14 14 0 0 0 6.392 6.384"/></svg>
             </div>
           </div>
+        </div>
 
-          <div class="ob-quota">
-            <div class="ob-money">
-              <div class="ob-float">
-                <input id="ob-cap" type="text" inputmode="numeric" value="200.000" placeholder=" " autocomplete="off">
-                <label for="ob-cap">Hạn mức hằng ngày</label>
-                <span class="ob-unit">VND</span>
-              </div>
-              <div class="ob-chips" id="ob-cap-chips">
-                <button type="button" data-set-cap="100000">100K</button>
-                <button type="button" data-set-cap="200000">200K</button>
-                <button type="button" data-set-cap="300000">300K</button>
-                <button type="button" data-set-cap="500000">500K</button>
-              </div>
+        <div class="ob-card ob-card-quota">
+          <div class="ob-money">
+            <div class="ob-money-in">
+              <input id="ob-cap" type="text" inputmode="numeric" value="200.000" autocomplete="off" aria-label="Hạn mức hằng ngày">
+              <span class="ob-unit">VND</span>
+              <span class="ob-edit" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="15" height="15"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></g></svg>
+              </span>
             </div>
-            <div class="ob-money">
-              <div class="ob-float">
-                <input id="ob-fund" type="text" inputmode="numeric" value="1.700.000" placeholder=" " autocomplete="off">
-                <label for="ob-fund">Tổng quỹ tháng</label>
-                <span class="ob-unit">VND</span>
-              </div>
-              <div class="ob-chips" id="ob-fund-chips">
-                <button type="button" data-set-fund="1000000">1M</button>
-                <button type="button" data-set-fund="1700000">1.7M</button>
-                <button type="button" data-set-fund="2000000">2M</button>
-              </div>
+            <p class="ob-money-lbl">Hạn mức chi mỗi ngày</p>
+            <div class="ob-chips chip-3d" id="ob-cap-chips">
+              <button type="button" data-set-cap="100000">100K</button>
+              <button type="button" data-set-cap="200000">200K</button>
+              <button type="button" data-set-cap="300000">300K</button>
+              <button type="button" data-set-cap="500000">500K</button>
             </div>
           </div>
+          <div class="ob-money ob-money-fund">
+            <div class="ob-money-in">
+              <input id="ob-fund" type="text" inputmode="numeric" value="1.700.000" autocomplete="off" aria-label="Tổng quỹ tháng">
+              <span class="ob-dot" id="ob-fund-dot" aria-hidden="true"></span>
+            </div>
+            <p class="ob-money-lbl">Tổng quỹ tháng <span class="ob-unit-inline">VND</span></p>
+          </div>
+        </div>
 
-          <div class="ob-alloc" id="ob-alloc">
-            <div class="ob-alloc-labels">
-              <span class="ob-al-lbl ob-al-pink">Khả dụng hôm nay: <b id="ob-alloc-cap">200.000 VND</b></span>
-              <span class="ob-al-lbl ob-al-violet">Khóa an toàn: <b id="ob-alloc-lock">1.500.000 VND</b></span>
-            </div>
-            <div class="ob-alloc-bar" role="img" aria-label="Phân bổ quỹ">
-              <span class="ob-seg ob-seg-pink" id="ob-seg-pink" style="width:11.76%"></span>
-              <span class="ob-seg ob-seg-violet" id="ob-seg-violet" style="width:88.24%"></span>
-            </div>
-            <p class="ob-alloc-note">Momon tự chia quỹ mỗi ngày — két giữ phần còn lại.</p>
+        <div class="ob-alloc" id="ob-alloc">
+          <div class="ob-alloc-bar" role="img" aria-label="Phân bổ quỹ">
+            <span class="ob-seg ob-seg-pink" id="ob-seg-pink" style="width:11.76%"></span>
+            <span class="ob-seg ob-seg-violet" id="ob-seg-violet" style="width:88.24%"></span>
+          </div>
+          <div class="ob-alloc-legend">
+            <span class="ob-al-lbl ob-al-pink"><i></i><span>Khả dụng hôm nay<b id="ob-alloc-cap">200.000 VND</b></span></span>
+            <span class="ob-al-lbl ob-al-violet"><i></i><span>Khóa trong két<b id="ob-alloc-lock">1.500.000 VND</b></span></span>
           </div>
         </div>
         <p class="footnote">Phiên bản mô phỏng — Dữ liệu không liên kết tài khoản ngân hàng thực.</p>
       </div>
       <footer class="cta-footer">
-        <button class="btn primary ob-cta" id="ob-go">
-          <span>Bắt đầu bảo vệ ví</span>
+        <button class="btn primary btn-3d-primary ob-cta" id="ob-go">
+          <span>TIẾP TỤC</span>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 12h14m-6-6l6 6l-6 6"/></svg>
         </button>
       </footer>
@@ -159,16 +148,44 @@
     <!-- PERSONA -->
     <div class="screen hide" id="s-persona"><iframe id="picker-frame" src="/momo/character-picker.html" style="width:100%;height:100%;border:none;display:block;overflow:hidden"></iframe></div>
 
-    <!-- NAME -->
+    <!-- NAME (live stage: halo avatar + speech bubble + nickname chips) -->
     <div class="screen hide" id="s-name">
-      <div class="hdr"><button class="back" data-back="s-persona"><svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg></button><h2>Đặt tên</h2></div>
-      <div class="scroll">
-        <div class="card pad">
-          <p class="muted">Bạn muốn gọi người này là gì?</p>
-          <input id="ps-name" class="fld" placeholder="VD: Ngọc, Mẹ yêu, Vịt Đại Ca">
+      <div class="ob-stepper nm-stepper">
+        <button type="button" class="ob-back" data-back="s-persona" aria-label="Quay lại">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m12 19l-7-7l7-7m7 7H5"/></svg>
+        </button>
+        <div class="ob-steps-mid">
+          <div class="ob-steps-bar"><span class="ob-steps-fill" style="width:100%"></span></div>
+          <p class="ob-steps-txt">Bước 2/2</p>
+        </div>
+        <span class="ob-steps-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="19" height="19"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 6L9 17l-5-5"/></svg>
+        </span>
+      </div>
+
+      <div class="nm-scroll">
+        <div class="nm-stage">
+          <div class="nm-halo" aria-hidden="true"></div>
+          <div class="nm-av" id="nm-avatar" aria-hidden="true"></div>
+          <div class="nm-bubble" id="nm-bubble">Bạn muốn gọi mình là gì nào?</div>
+        </div>
+        <div class="nm-form">
+          <div class="nm-inp-wrap">
+            <input id="ps-name" class="nm-inp" autocomplete="off" spellcheck="false" placeholder="Nhập biệt danh…" aria-label="Tên gọi cho người giữ két">
+            <button type="button" class="nm-clear hide" id="nm-clear" aria-label="Xóa tên">
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div class="nm-chips chip-3d" id="nm-chips"></div>
         </div>
       </div>
-      <div class="cta-footer"><button class="btn primary" id="ps-go">Xác nhận</button></div>
+
+      <div class="cta-footer">
+        <button class="btn primary btn-3d-primary nm-cta" id="ps-go">
+          <span>HOÀN TẤT &amp; MỞ KÉT</span>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></g></svg>
+        </button>
+      </div>
     </div>
 
     <!-- GREET -->
