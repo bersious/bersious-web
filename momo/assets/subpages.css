@@ -1522,3 +1522,17 @@ iframe::-webkit-scrollbar{display:none;width:0;height:0}
   #phone.phone{width:393px!important;height:852px!important;max-height:none!important;max-width:none!important;transform-origin:center center!important}
   iframe#login-frame,iframe#home-frame,iframe#picker-frame{height:852px!important}
 }
+
+/* ==================== MOMON POLISH FIX (append-only) ==================== */
+/* #phone button{position:relative} (spec 1,0,1) THẮNG .nm-clear{position:absolute}
+   (spec 0,1,0) -> nút × rơi ra ngoài mép trái ô nhập. Phải nâng specificity. */
+#phone #s-name .nm-inp-wrap .nm-clear{position:absolute!important;right:10px!important;left:auto!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;width:28px!important;height:28px!important;min-width:28px!important;flex:0 0 28px!important;margin:0!important;padding:0!important;z-index:3!important}
+#phone #s-name .nm-inp-wrap .nm-clear.hide{display:none!important}
+
+/* Halo phải nằm đúng tâm avatar, không bay lên góc phải */
+#phone #s-name .nm-stage{position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;min-height:0!important}
+#phone #s-name .nm-halo{position:absolute!important;top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:168px!important;height:168px!important;margin:0!important;animation:nmBreathe 3.2s ease-in-out infinite!important}
+#phone #s-name .nm-av{position:relative!important;z-index:1!important;width:124px!important;height:124px!important;flex:0 0 124px!important}
+
+/* Bong bóng chat nổi: ẩn ở màn Làm quen 3 bước */
+#phone:has(#s-greet:not(.hide)) #chathead{display:none!important}
