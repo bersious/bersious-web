@@ -2407,10 +2407,43 @@
     /* 3. Fake iOS status bar + dynamic island.
           NOTE: #phone-frame > div:first-of-type is #bg-layer-happy in this file,
           so we target the real status-bar wrapper (un-id'd z-30 div) instead. */
-    #phone-frame > div.z-30:not([id]),
-    .vm-status-bar,
-    #status-time,
-    .w-\[96px\] { display: none !important; }
+    /* Ẩn Tuyệt Đối status bar giả + dynamic island + home indicator (mọi selector dự phòng) */
+    #phone-frame > div:nth-child(5),
+    #phone-frame > div:has(#status-time),
+    #phone-frame > div:has(.w-\[96px\]),
+    .vm-status-bar, #status-time, .w-\[96px\], .ios-home-bar,
+    #phone-frame > div.absolute.bottom-1\.5 { display: none !important; visibility: hidden !important; height: 0 !important; padding: 0 !important; margin: 0 !important; overflow: hidden !important; }
+
+    /* --- MOBILE 390: kill fake iOS chrome + fake bezel, 5-even tabs (append-only) --- */
+    #phone-frame > div:nth-child(n+1):has(#status-time),
+    #phone-frame > div:nth-child(n+1):has(.w-\[96px\]),
+    #phone-frame > div[class*='z-30']:has(span),
+    #phone-frame > div[class*='z-30']:has(#status-time),
+    #phone-frame > div[class*='z-30']:has(.w-\[96px\]),
+    #phone-frame > div.absolute.bottom-1\.5,
+    #phone-frame > div:has(> div.w-\[114px\]),
+    div.absolute.bottom-1\.5.w-\[112px\],
+    div.absolute.bottom-1\.5.w-\[114px\],
+    .w-\[114px\] {
+      display: none !important; visibility: hidden !important; height: 0 !important;
+      min-height: 0 !important; padding: 0 !important; margin: 0 !important;
+      overflow: hidden !important; pointer-events: none !important;
+    }
+    @media (max-width:540px){
+      #phone-frame > div:first-of-type ~ div:has(#status-time){display:none!important;visibility:hidden!important;height:0!important;padding:0!important;margin:0!important;overflow:hidden!important}
+      #phone-frame > div:first-of-type ~ div[class*='z-30']:has(span){display:none!important;visibility:hidden!important;height:0!important;padding:0!important;margin:0!important;overflow:hidden!important}
+    }
+    /* Bottom tabbar: 5 equal columns, centred raised QR, safe-area clearance */
+    nav.grid > .nav-tab,
+    #phone-frame nav.grid { grid-template-columns: repeat(5,1fr) !important; }
+    #phone-frame nav.grid { padding-left:4px !important; padding-right:4px !important;
+      padding-bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+      height: calc(74px + env(safe-area-inset-bottom)) !important; }
+    #nav-qr-btn {
+      width: 52px !important; height: 52px !important; min-width: 52px !important;
+      margin-top: -22px !important; flex: 0 0 52px !important;
+    }
+    #phone-frame nav.grid span.text-\[9\.5px\] { font-size: 9.5px !important; line-height: 1.2 !important; }
 
     /* 4. Hidden scrollbars */
     * { scrollbar-width: none; -ms-overflow-style: none; }

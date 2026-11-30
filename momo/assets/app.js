@@ -61,6 +61,65 @@ function say(ctx) {
   lastQuote = q;
   return q;
 }
+/* Avatar vector 10 linh vật: registry SVG cho mọi bề mặt avatar nhỏ.
+   Trả null khi registry chưa nạp -> caller dùng PNG fallback. */
+window.getCharacterAvatarSVG = function (charId) {
+  const reg = window.VaultMateCharacters;
+  if (!reg || typeof reg.getAvatarSVG !== "function") return null;
+  const key = "av" + Math.random().toString(36).slice(2, 9);
+  return reg.getAvatarSVG(charId || "ban_gai", "happy", key);
+};
+function vmCharSvgOrNull() {
+  const vc = window.__vmCharacter;
+  return vc && vc.characterId ? window.getCharacterAvatarSVG(vc.characterId) : null;
+}
+/* Repoint một <img id> sang container div.avatar-svg (giữ nguyên id/class/style).
+   Trả node hiện tại: div.avatar-svg nếu có SVG, <img> cũ nếu không. */
+function mountAvatarSvg(sel) {
+  const el = $(sel);
+  if (!el) return null;
+  const svg = vmCharSvgOrNull();
+  if (!svg) return el;
+  let box = el;
+  if (el.tagName.toLowerCase() === "img") {
+    box = document.createElement("div");
+    for (const a of el.attributes) box.setAttribute(a.name, a.value);
+    el.replaceWith(box);
+  }
+  // Node vừa thay thế: dataset còn trống -> luôn vẽ lần đầu.
+  if (box.classList.contains("avatar-svg") && box.dataset.vmAvatarSvg === svg) return box;
+  box.classList.add("avatar-svg");
+  box.innerHTML = svg;
+  box.dataset.vmAvatarSvg = svg;
+  return box;
+}
+/* Chathead: bong bóng nổi #ch-emoji (div svg hoặc img PNG). */
+function renderChatHead() {
+  const el = $("#ch-emoji");
+  if (!el) return;
+  const svg = vmCharSvgOrNull();
+  if (!svg) {
+    if (el.tagName.toLowerCase() !== "img") {
+      const img = document.createElement("img");
+      img.id = "ch-emoji";
+      img.alt = "";
+      el.replaceWith(img);
+    }
+    const src = pAv(S ? S.persona : "girlfriend");
+    if (el.getAttribute("src") !== src) el.src = src;
+    return;
+  }
+  mountAvatarSvg("#ch-emoji");
+}
+/* Mọi bề mặt avatar (trừ chathead) + re-render khi persona/nhân vật đổi. */
+function renderAllCharacterAvatars() {
+  mountAvatarSvg("#m-emoji");
+  mountAvatarSvg("#greet-emoji");
+  mountAvatarSvg("#vt-keeper");
+  mountAvatarSvg("#recv-av");
+  renderChatHead();
+  ensureVaultRig();
+}
 /* Static fallback used whenever character-rig.js / character-skins.js are absent. */
 function staticPersonaImg(id) {
   const PDIR = "/momo/assets/generated/personas/";
@@ -105,16 +164,17 @@ function applyCharacterSkins() {
   // need repointing, and only when a skin set actually exists.
   const small = pick(128), full = pick("full");
   if (skins) {
-    [["#ask-emoji", small], ["#m-emoji", small], ["#ch-emoji", small],
-     ["#greet-emoji", small], ["#recv-av", small]].forEach(([sel, src]) => {
+    // Vector avatar surfaces own <img> sources; never repoint them to PNG.
+    [["#ask-emoji", small]].forEach(([sel, src]) => {
       const el = $(sel);
       if (el && src && el.getAttribute("src") !== src) el.src = src;
     });
-    const keeper = mountKeeperRig();
+    const keeper = $("#vt-keeper");
     // only a leftover <img> (skin without svgLayers) needs the PNG swapped
-    if (keeper && keeper.tagName.toLowerCase() !== "svg" && full && keeper.getAttribute("src") !== full) keeper.src = full;
+    if (keeper && keeper.tagName.toLowerCase() !== "svg" && !keeper.classList.contains("avatar-svg") && full && keeper.getAttribute("src") !== full) keeper.src = full;
   }
   ensureVaultRig();
+  renderAllCharacterAvatars();
   const stage = $("#s-home");
   if (stage) stage.dataset.mood = mood;
 }
@@ -245,6 +305,14 @@ function renderPersonas() {
   });
 }
 
+/* Money inputs are formatted as "200.000" — Number("200.000") is 200, which is
+   exactly how a 200.000 VND cap became "200 VND" end to end. Always strip
+   the thousand separators before parsing. */
+const moneyVal = (sel, fallback) => {
+  const el = $(sel);
+  const digits = String((el && el.value) || "").replace(/[^\d]/g, "");
+  return Number(digits) || fallback;
+};
 $("#ps-go").onclick = () => {
   if (!persona) { toast("Chọn người giữ két trước đã nha!"); show("s-persona"); renderPersonas(); return; }
   const nm = $("#ps-name").value.trim() || "Ngọc";
@@ -255,8 +323,8 @@ $("#ps-go").onclick = () => {
     gender: "male",
     phone: $("#ob-phone").value.trim(),
     persona, persona_name: $("#ps-name").value.trim() || "Ngọc",
-    daily_cap: Number($("#ob-cap").value) || 200000,
-    month_fund: Number($("#ob-fund").value) || 1700000,
+    daily_cap: moneyVal("#ob-cap", 200000),
+    month_fund: moneyVal("#ob-fund", 1700000),
   }).finally(() => { go.textContent = oldTxt; go.disabled = false; });
 };
 /* --- history helpers (declared early: renderHomeRecent uses txTime/txBucket) --- */
@@ -349,7 +417,7 @@ async function start(payload) {
     return;
   }
   renderHome();
-  $("#greet-emoji").src = pAv(S.persona);
+  renderAllCharacterAvatars();
   $("#greet-name").textContent = S.persona_name;
   quoteCtx = "greeting";
   sayType($("#greet-quote"), say("greeting"));
@@ -462,9 +530,16 @@ $("#gr-go").onclick = () => {
 /* ---------------- home ---------------- */
 function syncHomeFrame() {
   const f = $("#home-frame");
-  if (f && f.contentWindow && S) f.contentWindow.postMessage({
+  // A fresh shell (pre-onboarding) has zeroed totals: never let it overwrite
+  // the iframe's 200.000 VND demo default with 0/undefined -> "200 VND".
+  const fresh = !S || S._fresh;
+  if (f && f.contentWindow && (S || fresh)) f.contentWindow.postMessage({
     type: "VM_SYNC_STATE",
-    state: {
+    state: fresh ? {
+      daily_cap: 200000, spent_today: 0, wallet_allowance: 200000,
+      vault_locked: 1500000, total_balance: 1700000,
+      persona: null, persona_name: null, user_name: null, characterId: null,
+    } : {
       daily_cap: S.daily_cap, spent_today: S.spent_today,
       wallet_allowance: S.wallet_allowance, vault_locked: S.vault_locked,
       total_balance: S.total_balance, persona: S.persona,
@@ -482,6 +557,7 @@ function renderHome() {
   renderHomeRecent();
   renderVault();
   renderCharacter();
+  renderAllCharacterAvatars();
   // Home is now #home-frame (/momo/home-view.html); its own engine boots
   // inside the iframe, so only the ledger state crosses the boundary.
   syncHomeFrame();
@@ -689,7 +765,9 @@ function renderVault() {
     relock.classList.remove("hide");
   } else if (relock) relock.classList.add("hide");
   const kp = $("#vt-keeper");
-  if (kp && kp.getAttribute("src") !== pFull(S.persona)) kp.src = pFull(S.persona);
+  // Chỉ còn <img> (chưa có nhân vật / registry) mới cần đổi src PNG.
+  if (kp && kp.tagName.toLowerCase() === "img" && !kp.classList.contains("avatar-svg") && kp.getAttribute("src") !== pFull(S.persona)) kp.src = pFull(S.persona);
+  renderAllCharacterAvatars();
   quoteCtx = walletCtx();
   sayType($("#vt-quote"), say(quoteCtx));
 }
@@ -1177,7 +1255,7 @@ function chBuildPopover() {
     <div class="msgr-pop beak" id="msgr-pop">
       <div class="chat-head">
         <button class="back" id="msgr-close" aria-label="Đóng"><svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
-        <span class="av-wrap"><img id="m-emoji" alt=""></span>
+        <span class="av-wrap"><div id="m-emoji" class="avatar-svg"></div></span>
         <div class="who"><b id="m-name">Ngọc</b><small>Đang hoạt động</small></div>
         <div class="ch-icons"><span><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg></span><span><svg class="ic" aria-hidden="true"><use href="#i-video"/></svg></span><span><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></span></div>
       </div>
@@ -1210,7 +1288,9 @@ function chOpenPopover() {
   chPlace(headLocalX - 26, 14, true);
   pop.style.setProperty("--beak-x", (CH.side === "left" ? 26 : popW - 26) + "px");
   pop.classList.add("open");
-  $("#m-emoji").src = pAv(S.persona);
+  const mAv = $("#m-emoji");
+  if (mAv && mAv.tagName.toLowerCase() === "img" && !mAv.classList.contains("avatar-svg")) mAv.src = pAv(S.persona);
+  renderAllCharacterAvatars();
   $("#m-name").textContent = S.persona_name || "Ngọc";
   $("#m-quick").innerHTML = [`${ico("check")} Hạn mức hôm nay`, `${ico("plus")} Xin thêm 100k`, `${ico("receipt")} Kiểm tra giao dịch`]
     .map((q) => `<button data-q="${q.replace(/<[^>]+>/g, "")}">${q}</button>`).join("");
@@ -1413,7 +1493,9 @@ function openAlbumSheet() {
 let recvAmount = 0;
 function renderRecvQR() {
   $("#recv-name").textContent = (S && S.user && S.user.name) || "Thiện Nhân";
-  $("#recv-av").src = pAv(S ? S.persona : "girlfriend");
+  const rAv = $("#recv-av");
+  if (rAv && rAv.tagName.toLowerCase() === "img" && !rAv.classList.contains("avatar-svg")) rAv.src = pAv(S ? S.persona : "girlfriend");
+  mountAvatarSvg("#recv-av");
   $("#recv-acc").textContent = (S && S.user && S.user.phone) || "0900000000";
   drawQR($("#recv-qr"), "recv" + ((S && S.session_id) || "") + recvAmount);
 }
@@ -2298,6 +2380,8 @@ window.addEventListener("message", (e) => {
     try { localStorage.setItem("vaultmate_selected_character", JSON.stringify(window.__vmCharacter)); } catch (err) {}
     persona = window.__vmCharacter.id;
     const nm = $("#ps-name"); if (nm) nm.value = window.__vmCharacter.name;
+    // Nhân vật đổi -> vẽ lại toàn bộ avatar vector (chathead/popover/vault/QR).
+    renderAllCharacterAvatars();
     show("s-name");
   }
   if (e.data?.type === "VM_PICKER_BACK") show("s-onboard");

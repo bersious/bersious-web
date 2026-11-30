@@ -963,3 +963,20 @@ iframe::-webkit-scrollbar{display:none;width:0;height:0}
 .brk-fast .ic{width:13px;height:13px}
 #pop-title{display:inline-flex;align-items:center;gap:6px}
 #pop-title .ic{width:14px;height:14px;color:currentColor}
+
+/* ---- Momon mobile 390: full-bleed (no fake frame/island/indicator), even 5-tab nav ---- */
+@media (max-width:540px){
+  .phone,.stage{border-radius:0!important;box-shadow:none!important;border:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;overflow:hidden!important}
+  .home-indicator,.island,.statusbar{display:none!important}
+  .tabbar.bnav5{grid-template-columns:repeat(5,1fr)}
+  .tabbar.bnav5 .tab.qr.raised{flex:0 0 56px}
+  .tabbar.bnav5 .tab.qr.raised .ic{width:40px;height:40px;padding:9px;margin-top:-16px}
+  #s-home{inset:0 0 0 0!important}
+}
+
+
+/* ---- Avatar vector 10 linh vật (registry SVG) ---- */
+.avatar-svg{width:100%;height:100%;border-radius:50%;overflow:hidden;background:#FDF2F8}
+.avatar-svg svg{width:100%;height:100%;display:block}
+/* Bỏ hiệu ứng hít thở của <img> cũ trên bề mặt đã thành vector. */
+.av-wrap .avatar-svg,.recv-av .avatar-svg,.chathead .avatar-svg{animation:none}
