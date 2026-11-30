@@ -532,7 +532,11 @@ $("#gr-go").onclick = () => {
   show("s-home");
   renderHome();
   if (typeof positionHead === "function") positionHead("right", 548);
-  else { const ph = $("#phone").getBoundingClientRect(); chPlace(ph.width - 56 - 10, Math.min(548, ph.height - 76), false); }
+  else {
+    const sc = (window.__vmPhoneScale && window.__vmPhoneScale()) || 1;
+    const ph = $("#phone").getBoundingClientRect();
+    chPlace(ph.width / sc - 56 - 10, Math.min(548, ph.height / sc - 76), false);
+  }
   setChatHeadVisible(true);
   showTeaser("Anh cần thêm hạn mức thì nhắn em nhé!");
 };
@@ -1193,21 +1197,27 @@ const CH = { x: null, y: null, side: "right", unread: 0, hidden: false, open: fa
 function chPlace(x, y, animate) {
   const el = $("#chathead"); if (!el) return;
   const ph = $("#phone").getBoundingClientRect();
-  const w = el.getBoundingClientRect().width || 56;
-  x = Math.min(Math.max(x, 10), ph.width - w - 10);
-  y = Math.min(Math.max(y, CH.open ? 14 : 60), ph.height - w - 20);
+  /* Frame có thể đang scale (desktop/tablet) -> khoảng kẹp phải quy về đơn vị local. */
+  const sc = (window.__vmPhoneScale && window.__vmPhoneScale()) || 1;
+  const w = (el.getBoundingClientRect().width || 56) / sc;
+  const phw = ph.width / sc, phh = ph.height / sc;
+  x = Math.min(Math.max(x, 10), phw - w - 10);
+  y = Math.min(Math.max(y, CH.open ? 14 : 60), phh - w - 20);
   if (animate === false) el.style.transition = "none";
   el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
   if (animate === false) { void el.offsetWidth; el.style.transition = ""; }
   CH.x = x; CH.y = y;
   el.dataset.x = x; el.dataset.y = y;
-  CH.side = (x + w / 2) < ph.width / 2 ? "left" : "right";
+  CH.side = (x + w / 2) < phw / 2 ? "left" : "right";
 }
 function chRest() {
   const el = $("#chathead"); if (!el) return;
+  /* toạ độ local: rect client đã gồm scale của frame -> chia lại cho scale. */
+  const sc = (window.__vmPhoneScale && window.__vmPhoneScale()) || 1;
   const ph = $("#phone").getBoundingClientRect();
-  const w = el.getBoundingClientRect().width || 56;
-  chPlace(CH.side === "left" ? 10 : ph.width - w - 10, CH.y == null ? ph.height - w - 110 : CH.y, true);
+  const w = (el.getBoundingClientRect().width || 56) / sc;
+  const phw = ph.width / sc, phh = ph.height / sc;
+  chPlace(CH.side === "left" ? 10 : phw - w - 10, CH.y == null ? phh - w - 110 : CH.y, true);
 }
 (function chatHeadEngine() {
   const el = $("#chathead"); if (!el) return;
@@ -1218,10 +1228,12 @@ function chRest() {
   let sx = 0, sy = 0, ox = 0, oy = 0, moved = false, vx = 0, lastT = 0, dragging = false;
 
   const nearDismiss = (x, y) => {
+    /* x/y là toạ độ local -> quy về client bằng scale + rect của frame. */
+    const sc = (window.__vmPhoneScale && window.__vmPhoneScale()) || 1;
     const ph = $("#phone").getBoundingClientRect();
     const zr = zone.getBoundingClientRect();
-    const cx = x + 28, cy = y + 28;
-    return Math.hypot(cx - (zr.left + zr.width / 2), cy - (zr.top + zr.height / 2)) < 55;
+    const cx = ph.left + (x + 28) * sc, cy = ph.top + (y + 28) * sc;
+    return Math.hypot(cx - (zr.left + zr.width / 2), cy - (zr.top + zr.height / 2)) < 55 * sc;
   };
   el.addEventListener("pointerdown", (e) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -1261,10 +1273,11 @@ function chRest() {
       chClosePopover(true);
       return;
     }
-    const ph = $("#phone").getBoundingClientRect();
+    const sc = (window.__vmPhoneScale && window.__vmPhoneScale()) || 1;
+    const phw = $("#phone").getBoundingClientRect().width / sc;
     const w = 56;
     const projected = CH.x + Math.max(Math.min(vx * 160, 140), -140);
-    CH.side = projected + w / 2 < ph.width / 2 ? "left" : "right";
+    CH.side = projected + w / 2 < phw / 2 ? "left" : "right";
     chRest();
   };
   el.addEventListener("pointerup", up);
@@ -1301,16 +1314,18 @@ function chOpenPopover() {
   chBuildPopover();
   CH.open = true; chatOpen = true;
   CH.hidden = false; $("#chathead").classList.remove("hide");
-  const pop = $("#msgr-popover"), head = $("#chathead"), ph = $("#phone").getBoundingClientRect();
+  const pop = $("#msgr-popover"), head = $("#chathead");
   pop.classList.remove("hide", "closing");
   // bay lên đỉnh
   head.style.width = head.style.height = "52px";
-  // beak chỉa vào tâm bong bóng
-  const popW = Math.min(ph.width * 0.84, 347);
+  // beak chỉa vào tâm bong bóng. Frame có thể scale -> mọi số đo phải ở đơn vị local.
+  const sc = (window.__vmPhoneScale && window.__vmPhoneScale()) || 1;
+  const phw = $("#phone").getBoundingClientRect().width / sc;
+  const popW = Math.min(phw * 0.84, 347);
   pop.style.width = popW + "px";
-  // panel left:50% translateX(-50%) -> panelLeft local = (ph.width-popW)/2.
+  // panel left:50% translateX(-50%) -> panelLeft local = (phw-popW)/2.
   // Bong bóng bay vào mép panel gần nó nhất (đúng Messenger: head neo trên panel).
-  const panelLeftLocal = (ph.width - popW) / 2;
+  const panelLeftLocal = (phw - popW) / 2;
   const headLocalX = CH.side === "left" ? panelLeftLocal + 26 : panelLeftLocal + popW - 26;
   chPlace(headLocalX - 26, 14, true);
   pop.style.setProperty("--beak-x", (CH.side === "left" ? 26 : popW - 26) + "px");
@@ -2326,6 +2341,7 @@ function openBreakVaultSheet() {
       risk_score: 0, reasons: [],
     });
     closeSheet();
+    if (window.VaultBreakFX) try { VaultBreakFX.play(); } catch (e) {}
     renderHome(); renderVault();
     if (!$("#s-history").classList.contains("hide")) renderHistory();
     /* Nhân vật phản ứng: engine rig dùng sad/angry (không phải 'crying'),
@@ -2377,9 +2393,11 @@ window.addEventListener("resize", () => {
     if (CH.open) return;                       // popover anchors the head itself
     const ph = $("#phone").getBoundingClientRect();
     if (!ph.width) return;
-    const w = el.getBoundingClientRect().width || 56;
-    chPlace(Math.min(CH.x == null ? ph.width - w - 10 : CH.x, ph.width - w - 10),
-            Math.min(CH.y == null ? ph.height - w - 110 : CH.y, ph.height - w - 20), false);
+    const sc = (window.__vmPhoneScale && window.__vmPhoneScale()) || 1;
+    const phw = ph.width / sc, phh = ph.height / sc;
+    const w = (el.getBoundingClientRect().width || 56) / sc;
+    chPlace(Math.min(CH.x == null ? phw - w - 10 : CH.x, phw - w - 10),
+            Math.min(CH.y == null ? phh - w - 110 : CH.y, phh - w - 20), false);
   }, 120);
 }, { passive: true });
 
