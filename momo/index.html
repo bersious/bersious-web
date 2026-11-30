@@ -1,723 +1,2048 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="icon" type="image/png" href="/momo/assets/momon-logo-64.png" />
-<title>Momon — Trợ lý giữ két thông minh</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/momo/assets/app.css?v=20261201ios1">
-<link rel="stylesheet" href="/momo/assets/subpages.css?v=20261201ios1">
-<link rel="stylesheet" href="/momo/assets/home-redesign.css">
-<link rel="stylesheet" href="/momo/assets/home-origin.css">
-<link rel="stylesheet" href="/momo/assets/screens-polish.css">
-<!-- COACH: Guided Onboarding Coach cho #s-greet (append-only, giữ nguyên id cũ) -->
-<link rel="stylesheet" href="/momo/assets/coach.css?v=20261201ios1">
-<link rel="stylesheet" href="/momo/assets/momon-chat.css?v=20261201room1">
-<!-- GSAP must load before app.js (home character stage animations) -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<!-- APP_HEIGHT_SYNC — thanh địa chỉ mobile làm 100dvh lệch; ghim --app-height đo từ visualViewport -->
-<script>
-(function(){
-  var raf=null, late=null;
-  function syncAppHeight(){
-    /* Khi mobile đã cố định 393x852 + scale, --app-height phải là 852 local,
-       không phải chiều cao viewport thật (nếu không nội dung bị cắt ngắn). */
-    if(window.__vmMobileFixed){return;}
-    var vv=window.visualViewport;
-    var h=(vv&&vv.height)||window.innerHeight||document.documentElement.clientHeight||0;
-    if(h>0){document.documentElement.style.setProperty('--app-height',Math.round(h)+'px');}
-  }
-  function schedule(){
-    if(raf)return;
-    raf=(window.requestAnimationFrame||function(f){return setTimeout(f,16);})(function(){raf=null;syncAppHeight();});
-    /* Chrome iOS/Android animates the URL bar collapse ~250ms after resize; re-measure late. */
-    if(late)clearTimeout(late);
-    late=setTimeout(syncAppHeight,260);
-  }
-  syncAppHeight();
-  window.addEventListener('resize',schedule,{passive:true});
-  window.addEventListener('orientationchange',schedule,{passive:true});
-  if(window.visualViewport){
-    window.visualViewport.addEventListener('resize',schedule,{passive:true});
-  }
-  /* ResizeObserver: bắt cả trường hợp layout đổi mà không có event resize (iOS keyboard). */
-  if(window.ResizeObserver){
-    try{new ResizeObserver(schedule).observe(document.documentElement);}catch(_){}
-  }
-  document.addEventListener('visibilitychange',syncAppHeight);
-  document.addEventListener('DOMContentLoaded',syncAppHeight);
-  window.addEventListener('load',syncAppHeight);
-})();
-</script>
-<!-- FIT_PHONE_TO_VIEWPORT — 2 chế độ: mobile dọc tràn viền (100vw x --app-height),
-     desktop/tablet giữ khung 393x852 và scale(min) cho vừa vùng an toàn 32px. -->
-<script>
-(function(){
-  var BASE_W=393, BASE_H=852, MARGIN=32;
-  function fitPhoneToViewport(){
-    var phone=document.getElementById('phone');
-    if(!phone)return;
-    var vw=window.innerWidth||document.documentElement.clientWidth||0;
-    var vh=window.innerHeight||document.documentElement.clientHeight||0;
-    var mobilePortrait = vw<=540 && vh>=vw;
-    /* VM_ENV: cho iframe biết đang ở chế độ nào */
-    try{
-      ['login-frame','home-frame','picker-frame'].forEach(function(id){
-        var fr=document.getElementById(id);
-        if(fr&&fr.contentWindow) fr.contentWindow.postMessage({type:'VM_ENV',mode:mobilePortrait?'mobile':'desktop-embed'},'*');
-      });
-    }catch(e){}
-    if(mobilePortrait){
-      /* Mobile portrait: tràn viền 100%, KHÔNG scale */
-      document.body.classList.add('is-mobile-portrait');
-      window.__vmMobileFixed=false;
-      window.__vmPhoneScaleValue=1;
-      document.documentElement.style.setProperty('--vm-phone-scale','1');
-      phone.style.transform='none';
-      phone.style.transformOrigin='';
-      phone.style.position='relative';
-      phone.style.left='0';phone.style.top='0';phone.style.margin='0';
-      phone.style.width='100vw';
-      phone.style.height='var(--app-height,100dvh)';
-      return;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>iOS — Momon &amp; Sacombank</title>
+
+  <!-- Google Fonts: Be Vietnam Pro (dự phòng sắc nét bên cạnh SF Pro của iOS) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+     * 1. DESIGN TOKENS & IPHONE 15/16 PRO CHASSIS (EXACT 393 x 852)
+     * ========================================================================= */
+    :root {
+      --ios-w: 393px;
+      --ios-h: 852px;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --bounce: cubic-bezier(0.34, 1.45, 0.64, 1);
+      --font-ios: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Be Vietnam Pro", system-ui, sans-serif;
+      --sacom-blue: #0054A6;
+      --sacom-dark: #003B75;
+      --sacom-gold: #FBB03B;
+      --momo-pink: #D82D8B;
+      --momo-dark: #A50064;
     }
-    /* Desktop/Tablet/Landscape: khung 393x852 scale đồng tỷ lệ */
-    document.body.classList.remove('is-mobile-portrait');
-    var scale=Math.min(1,(vw-32)/393,(vh-32)/852);
-    if(!(scale>0))scale=1;
-    phone.style.width='393px';
-    phone.style.height='852px';
-    phone.style.transformOrigin='center center';
-    phone.style.transform='scale('+scale+')';
-    phone.style.position='relative';
-    phone.style.left='0';phone.style.top='0';phone.style.margin='0';
-    window.__vmPhoneScaleValue=scale;
-    window.__vmMobileFixed=false;
-    document.documentElement.style.setProperty('--vm-phone-scale',scale);
-  }
-  window.fitPhoneToViewport=fitPhoneToViewport;
-  window.__vmPhoneScaleValue=1;
-  fitPhoneToViewport();
-  window.addEventListener('load',fitPhoneToViewport);
-  window.addEventListener('resize',fitPhoneToViewport,{passive:true});
-  window.addEventListener('orientationchange',fitPhoneToViewport,{passive:true});
-  if(window.visualViewport){
-    window.visualViewport.addEventListener('resize',fitPhoneToViewport,{passive:true});
-  }
-  document.addEventListener('DOMContentLoaded',fitPhoneToViewport);
-})();
-</script>
 
-<script>
-/* iOS shell: hide the duplicate in-app device chrome when embedded in /momo/ios.html */
-(function(){
-  var embedded = false;
-  try { embedded = new URLSearchParams(location.search).get('ios_shell') === '1' || window.self !== window.top; } catch (_) {}
-  if (embedded) document.documentElement.classList.add('in-ios-shell');
-})();
-</script>
-<style id="in-ios-shell">
-html.in-ios-shell body{background:#F4F5F8}
-html.in-ios-shell .stage{display:block;width:100vw;height:var(--app-height,100dvh);overflow:hidden}
-html.in-ios-shell .phone{position:relative!important;left:auto!important;top:auto!important;margin:0!important;width:100vw!important;height:100%!important;min-height:0!important;max-height:none!important;max-width:none!important;transform:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
-html.in-ios-shell .phone>.island,html.in-ios-shell .phone>.statusbar,html.in-ios-shell .phone>.home-indicator{display:none!important}
-html.in-ios-shell .phone>.screen{inset:0!important;height:100%!important;min-height:0!important}
-html.in-ios-shell .phone .chathead{top:auto!important}
-html.shell-chat-mode body,html.shell-chat-mode .phone{background:transparent!important}
-html.shell-chat-mode .phone > .screen,html.shell-chat-mode #chathead{visibility:hidden!important}
-html.shell-chat-mode #msgr-popover{visibility:visible!important}
-html.shell-chat-mode #msgr-popover .msgr-pop-scrim{background:rgba(15,23,42,.35)}
-</style>
-</head>
-<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6Z"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol><symbol id="i-alert-triangle" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m21.73 18l-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4m0 4h.01"/></symbol><symbol id="i-arrow-left" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m12 19l-7-7l7-7m7 7H5"/></symbol><symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10v10M7 17L17 7"/></symbol><symbol id="i-banknote" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></g></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.268 21a2 2 0 0 0 3.464 0m-10.47-5.674A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol><symbol id="i-car" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></g></symbol><symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 6L9 17l-5-5"/></symbol><symbol id="i-chevron-down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 9l6 6l6-6"/></symbol><symbol id="i-chevron-right" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 18l6-6l-6-6"/></symbol><symbol id="i-circle-help" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5m0 4h.01"/></g></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></g></symbol><symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></g></symbol><symbol id="i-credit-card" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20M6 14h2"/></g></symbol><symbol id="i-download" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 15V3m9 12v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10l5 5l5-5"/></g></symbol><symbol id="i-film" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18M3 7.5h4M3 12h18M3 16.5h4M17 3v18m0-13.5h4m-4 9h4"/></g></symbol><symbol id="i-gamepad-2" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 11h4M8 9v4m7-1h.01M18 10h.01m-.69-5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 7v14m8-10v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8m3.5-4a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5a1 1 0 0 1 0 5"/><rect width="18" height="4" x="3" y="7" rx="1"/></g></symbol><symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M3 15h18M9 3v18m6-18v18"/></g></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676a.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></g></symbol><symbol id="i-image" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15l-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></g></symbol><symbol id="i-info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/></g></symbol><symbol id="i-loader-circle" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 1 1-6.219-8.56"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></g></symbol><symbol id="i-unlock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></g></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7v14"/></symbol><symbol id="i-qr-code" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3m5 0v.01M12 7v3a2 2 0 0 1-2 2H7m-4 0h.01M12 3h.01M12 16v.01M16 12h1m4 0v.01M12 21v-1"/></g></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 17V7m4 1h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8"/><path d="M4 3a1 1 0 0 1 1-1a1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1a1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2a1 1 0 0 1-1-1z"/></g></symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 12a9 9 0 0 1 9-9a9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5m5 4a9 9 0 0 1-9 9a9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></g></symbol><symbol id="i-scan-line" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7V5a2 2 0 0 1 2-2h2m10 0h2a2 2 0 0 1 2 2v2m0 10v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2m4-5h10"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m21 21l-4.34-4.34"/><circle cx="11" cy="11" r="8"/></g></symbol><symbol id="i-send" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11zm7.318-19.539l-10.94 10.939"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0a2.34 2.34 0 0 0 3.319 1.915a2.34 2.34 0 0 1 2.33 4.033a2.34 2.34 0 0 0 0 3.831a2.34 2.34 0 0 1-2.33 4.033a2.34 2.34 0 0 0-3.319 1.915a2.34 2.34 0 0 1-4.659 0a2.34 2.34 0 0 0-3.32-1.915a2.34 2.34 0 0 1-2.33-4.033a2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></g></symbol><symbol id="i-shield-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12l2 2l4-4"/></g></symbol><symbol id="i-shirt" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23"/></symbol><symbol id="i-shopping-bag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M16 10a4 4 0 0 1-8 0M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/></g></symbol><symbol id="i-smartphone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="12" height="20" x="6" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></g></symbol><symbol id="i-sparkles" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594zM20 2v4m2-2h-4"/><circle cx="4" cy="20" r="2"/></g></symbol><symbol id="i-star" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 11v6m4-6v6m5-11v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-trending-up" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M16 7h6v6"/><path d="m22 7l-8.5 8.5l-5-5L2 17"/></g></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v12m5-7l-5-5l-5 5m14 7v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></g></symbol><symbol id="i-utensils" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20m14-7V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7"/></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></g></symbol><symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 6L6 18M6 6l12 12"/></symbol><symbol id="i-zap" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233a14 14 0 0 0 6.392 6.384"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m16 13l5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect width="14" height="12" x="2" y="6" rx="2"/></g></symbol><symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M2.062 12.348a1 1 0 0 1 0-.696a10.75 10.75 0 0 1 19.876 0a1 1 0 0 1 0 .696a10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></g></symbol><symbol id="i-eye-off" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575a1 1 0 0 1 0 .696a10.8 10.8 0 0 1-1.444 2.49m-6.41-.679a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151a1 1 0 0 1 0-.696a10.75 10.75 0 0 1 4.446-5.143M2 2l20 20"/></g></symbol><symbol id="i-smile" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2s4-2 4-2M9 9h.01M15 9h.01"/></g></symbol><symbol id="i-arrow-down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m7-7l-7 7l-7-7"/></symbol><symbol id="i-replace" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M14 4a1 1 0 0 1 1-1m0 7a1 1 0 0 1-1-1m7-5a1 1 0 0 0-1-1m1 6a1 1 0 0 1-1 1M3 7l3 3l3-3"/><path d="M6 10V5a2 2 0 0 1 2-2h2"/><rect width="7" height="7" x="3" y="14" rx="1"/></g></symbol><symbol id="i-ticket" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Zm11-4v2m0 10v2m0-8v2"/></symbol><symbol id="i-ellipsis" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></g></symbol><symbol id="i-circle-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m16 9l-5.5 5.5L8 12"/></g></symbol><symbol id="i-pause" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="5" height="18" x="14" y="3" rx="1"/><rect width="5" height="18" x="5" y="3" rx="1"/></g></symbol><symbol id="i-inbox" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></g></symbol><symbol id="i-coffee" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 2v2m4-2v2m2 4a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1M6 2v2"/></symbol><symbol id="i-shopping-cart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m2.05 2.05l1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"/><path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"/><circle cx="18" cy="20" r="2"/><circle cx="8" cy="20" r="2"/></g></symbol><symbol id="i-landmark" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 18v-7m1.119-8.795a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949zM14 18v-7m4 7v-7M3 22h18M6 18v-7"/></symbol></svg>
-<body>
-
-<div class="stage">
-  <div class="phone" id="phone">
-    <div class="island"></div>
-    <div class="statusbar">
-      <span class="sb-time" id="sb-time">15:49</span>
-      <span class="sb-right">
-        <svg width="17" height="11" viewBox="0 0 17 11" aria-hidden="true"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="currentColor"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="currentColor" opacity=".35"/></svg>
-        <span class="sb-5g">5G</span>
-        <svg width="25" height="12" viewBox="0 0 25 12" aria-hidden="true"><rect x="0.5" y="0.5" width="20" height="11" rx="3" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="14" height="8" rx="2" fill="currentColor"/><rect x="22" y="4" width="2.5" height="4" rx="1" fill="currentColor" opacity=".45"/></svg>
-      </span>
-    </div>
-
-    <!-- LOGIN (animated, ported verbatim from momo_vaultmate_animated_login_screen.html) -->
-    <div class="screen" id="s-login"><iframe id="login-frame" src="/momo/login.html?v=20261201r1" style="width:100%; height:100%; border:none; display:block;"></iframe></div>
-
-    <!-- ONBOARD (3D Duolingo: stepper + member card + live split capsule) -->
-    <div class="screen hide" id="s-onboard">
-      <div class="ob-stepper">
-        <button type="button" class="ob-back" data-back="s-login" aria-label="Quay lại">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m12 19l-7-7l7-7m7 7H5"/></svg>
-        </button>
-        <div class="ob-steps-mid"><img src="/momo/assets/momon-logo.png?v=20261201r1" alt="Momon" class="ob-logo" />
-          <div class="ob-steps-bar"><span class="ob-steps-fill" style="width:50%"></span></div>
-          <p class="ob-steps-txt">Bước 1/2</p>
-        </div>
-        <span class="ob-steps-badge" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="19" height="19"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12l2 2l4-4"/></g></svg>
-        </span>
-      </div>
-      <div class="scroll">
-        <div class="ob-card ob-card-member">
-          <div class="ob-field">
-            <input id="ob-name" value="Thiện Nhân" autocomplete="off" placeholder=" ">
-            <label for="ob-name">Tên của bạn</label>
-            <svg class="ob-fld-ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></g></svg>
-          </div>
-          <div class="ob-row">
-            <div class="ob-field ob-field-age">
-              <input id="ob-age" type="number" value="20" placeholder=" ">
-              <label for="ob-age">Tuổi</label>
-            </div>
-            <div class="ob-field ob-field-phone">
-              <input id="ob-phone" value="0900 000 000" inputmode="numeric" autocomplete="off" placeholder=" ">
-              <label for="ob-phone">Số điện thoại</label>
-              <svg class="ob-fld-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233a14 14 0 0 0 6.392 6.384"/></svg>
-            </div>
-          </div>
-        </div>
-
-        <div class="ob-card ob-card-quota">
-          <div class="ob-money">
-            <div class="ob-money-in">
-              <input id="ob-cap" type="text" inputmode="numeric" value="200.000" autocomplete="off" aria-label="Hạn mức hằng ngày">
-              <span class="ob-unit">VND</span>
-              <span class="ob-edit" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="15" height="15"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></g></svg>
-              </span>
-            </div>
-            <p class="ob-money-lbl">Hạn mức chi mỗi ngày</p>
-            <div class="ob-chips chip-3d" id="ob-cap-chips">
-              <button type="button" data-set-cap="100000">100K</button>
-              <button type="button" data-set-cap="200000">200K</button>
-              <button type="button" data-set-cap="300000">300K</button>
-              <button type="button" data-set-cap="500000">500K</button>
-            </div>
-          </div>
-          <div class="ob-money ob-money-fund">
-            <div class="ob-money-in">
-              <input id="ob-fund" type="text" inputmode="numeric" value="1.700.000" autocomplete="off" aria-label="Tổng quỹ tháng">
-              <span class="ob-dot" id="ob-fund-dot" aria-hidden="true"></span>
-            </div>
-            <p class="ob-money-lbl">Tổng quỹ tháng <span class="ob-unit-inline">VND</span></p>
-          </div>
-        </div>
-
-        <div class="ob-alloc" id="ob-alloc">
-          <div class="ob-alloc-bar" role="img" aria-label="Phân bổ quỹ">
-            <span class="ob-seg ob-seg-pink" id="ob-seg-pink" style="width:11.76%"></span>
-            <span class="ob-seg ob-seg-violet" id="ob-seg-violet" style="width:88.24%"></span>
-          </div>
-          <div class="ob-alloc-legend">
-            <span class="ob-al-lbl ob-al-pink"><i></i><span>Khả dụng hôm nay<b id="ob-alloc-cap">200.000 VND</b></span></span>
-            <span class="ob-al-lbl ob-al-violet"><i></i><span>Khóa trong két<b id="ob-alloc-lock">1.500.000 VND</b></span></span>
-          </div>
-        </div>
-        <p class="footnote">Phiên bản mô phỏng — Dữ liệu không liên kết tài khoản ngân hàng thực.</p>
-      </div>
-      <footer class="cta-footer">
-        <button class="btn primary btn-3d-primary ob-cta" id="ob-go">
-          <span>TIẾP TỤC</span>
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 12h14m-6-6l6 6l-6 6"/></svg>
-        </button>
-      </footer>
-    </div>
-
-    <!-- PERSONA -->
-    <div class="screen hide" id="s-persona"><iframe id="picker-frame" src="/momo/character-picker.html" style="width:100%;height:100%;border:none;display:block;overflow:hidden"></iframe></div>
-
-    <!-- NAME (live stage: halo avatar + speech bubble + nickname chips) -->
-    <div class="screen hide" id="s-name">
-      <div class="ob-stepper nm-stepper">
-        <button type="button" class="ob-back" data-back="s-persona" aria-label="Quay lại">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m12 19l-7-7l7-7m7 7H5"/></svg>
-        </button>
-        <div class="ob-steps-mid">
-          <div class="ob-steps-bar"><span class="ob-steps-fill" style="width:100%"></span></div>
-          <p class="ob-steps-txt">Bước 2/2</p>
-        </div>
-        <span class="ob-steps-badge" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="19" height="19"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 6L9 17l-5-5"/></svg>
-        </span>
-      </div>
-
-      <div class="nm-scroll">
-        <div class="nm-stage">
-          <div class="nm-orbit"><div class="nm-halo" aria-hidden="true"></div>
-          <div class="nm-av" id="nm-avatar" aria-hidden="true"></div></div>
-          <div class="nm-bubble" id="nm-bubble">Bạn muốn gọi mình là gì nào?</div>
-        </div>
-        <div class="nm-form">
-          <div class="nm-inp-wrap">
-            <input id="ps-name" class="nm-inp" autocomplete="off" spellcheck="false" placeholder="Nhập biệt danh…" aria-label="Tên gọi cho người giữ két">
-            <button type="button" class="nm-clear hide" id="nm-clear" aria-label="Xóa tên">
-              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 6L6 18M6 6l12 12"/></svg>
-            </button>
-          </div>
-          <div class="nm-chips chip-3d" id="nm-chips"></div>
-        </div>
-      </div>
-
-      <div class="cta-footer">
-        <button class="btn primary btn-3d-primary nm-cta" id="ps-go">
-          <span>HOÀN TẤT &amp; MỞ KÉT</span>
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></g></svg>
-        </button>
-      </div>
-    </div>
-
-    <!-- GREET -->
-    <div class="screen hide" id="s-greet">
-      <div class="greet-stage" id="greet-scroll">
-        <div class="chat-head">
-          <button class="back" data-back="s-name"><svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
-          <span class="av-wrap"><img id="greet-emoji" alt=""></span>
-          <div class="who"><b id="greet-name">?</b><small>Đang hoạt động</small></div>
-          <div class="ch-icons"><span><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg></span><span><svg class="ic" aria-hidden="true"><use href="#i-video"/></svg></span><span><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></span></div>
-        </div>
-        <div class="greet-quote" id="greet-quote"></div>
-        <div class="chat-body" id="greet-body"></div>
-        <div class="quick greet-quick" id="greet-quick"></div>
-        <div class="card pad greet-cats">
-          <p class="muted">Danh mục chi tiêu thường xuyên</p>
-          <div class="chips" id="cat-chips"></div>
-        </div>
-      </div>
-      <div class="composer">
-        <input id="chat-input" placeholder="Nhắn cho người giữ két" aria-label="Tin nhắn">
-        <button class="like" id="chat-send" aria-label="Gửi"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></button>
-      </div>
-      <div class="cta-footer"><button class="btn primary" id="gr-go">Đồng ý</button></div>
-    </div>
-
-    <!-- HOME -->
-    <div class="screen hide" id="s-home">
-  <iframe onload="window.fitPhoneToViewport()" id="home-frame" src="/momo/home-view.html?v=20261201exit1" allowtransparency="true" style="width:100%;height:100%;border:none;display:block;overflow:hidden;background:transparent"></iframe>
-</div>
-
-    <!-- VAULT -->
-    <div class="screen hide" id="s-vault">
-      <div class="hdr"><button class="back" data-back="s-home"><svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg></button><h2 id="vt-name">Két sắt</h2></div>
-      <div class="scroll">
-        <div class="vault-stage">
-          <div class="vault-bubble money"><span class="vb-icon">$</span><div class="vb-text">Còn lại: <b id="vt-left">1.500.000 VND</b><span id="vt-days">còn 2 ngày trong tháng</span></div></div>
-          <div class="vault-floor">
-            <img class="safe-img" id="vt-img" src="/momo/assets/generated/personas/vault_safe.png?v=20261201r1" alt="Két sắt">
-            <img class="keeper-img" id="vt-keeper" src="/momo/assets/generated/personas/girlfriend.png?v=20261201r1" alt="Người giữ két">
-          </div>
-          <div class="keeper-bubble" id="vt-quote">“Tốt! Cứ phát huy!”</div>
-        </div>
-        <div class="card pad center"><div class="mini-row"><span>Hạn mức ngày</span><b id="vt-cap">200.000 VND</b></div></div>
-        <div class="card two-col"><div><span class="muted">Ví chi tiêu</span><b class="num sm" id="vt-my">200.000 VND</b></div><div class="right"><span class="muted">Đã chi tháng này</span><b class="num sm" id="vt-spent">0 VND</b></div></div>
-        <button type="button" class="vault-emergency" id="vt-emergency"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><span><b>Mở khóa két khẩn cấp</b><small>Chỉ dùng khi thực sự cần. Bạn sẽ xác nhận trước khi mở.</small></span><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
-      </div>
-    </div>
-
-    <!-- HISTORY -->
-    <div class="screen hide" id="s-history">
-      <div class="hdr"><button class="back" data-back="s-home"><svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg></button><h2>Lịch sử & chi tiêu</h2></div>
-      <div class="tx-tools">
-        <div class="pills tx-filter" id="tx-filter">
-          <button class="pill active" data-f="all" type="button">Tất cả</button>
-          <button class="pill" data-f="transfer" type="button">Chuyển tiền</button>
-          <button class="pill" data-f="pay" type="button">Thanh toán</button>
-          <button class="pill" data-f="topup" type="button">Nạp tiền</button>
-        </div>
-      </div>
-      <div class="tabs2">
-        <button class="t2 active" data-t2="tx">Lịch sử giao dịch</button>
-        <button class="t2" data-t2="sp">Quản lý chi tiêu</button>
-      </div>
-      <div class="scroll">
-        <div class="card list" id="tx-list"></div>
-        <div class="hide" id="donut-card">
-          <div class="sp-month"><button id="sp-prev" aria-label="Tháng trước"><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg></button><b id="sp-month">Tháng này</b><button id="sp-next" aria-label="Tháng sau"><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></div>
-          <div class="sp-compare">
-            <div class="sp-cmp"><span>Chi tiêu</span><b class="num" id="sp-out">0 VND</b><small id="sp-out-sub">so với tháng trước</small></div>
-            <div class="sp-cmp"><span>Thu nhập</span><b class="num pos" id="sp-in">0 VND</b><small id="sp-in-sub">hạn mức tháng</small></div>
-          </div>
-          <div class="sp-banner"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg> <span id="sp-banner-text">Chi tiêu tháng này thấp hơn tháng trước 12%. Bạn đang giữ nhịp tốt!</span></div>
-          <div class="card sp-chart">
-            <div class="sp-donut-wrap"><canvas id="donut" width="420" height="420"></canvas></div>
-          </div>
-          <div class="sp-cats" id="sp-cats"></div>
-        </div>
-      </div>
-      <div class="sp-tabbar" id="sp-tabbar">
-        <button class="active" data-sptab="overview"><span><svg class="ic" aria-hidden="true"><use href="#i-circle-check"/></svg></span>Tổng quan</button>
-        <button data-sptab="cal"><span><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg></span>Lịch</button>
-        <button class="sp-add" id="sp-add"><span><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></span></button>
-        <button data-sptab="rec"><span><svg class="ic" aria-hidden="true"><use href="#i-refresh-cw"/></svg></span>GD định kỳ</button>
-        <button data-sptab="util"><span><svg class="ic" aria-hidden="true"><use href="#i-ellipsis"/></svg></span>Tiện ích</button>
-      </div>
-    </div>
-
-    <!-- ================= SUBPAGES (QR / TRANSFER / BANK / P2P / RECEIPT / PHONE) ================= -->
-    <!-- QR -->
-    <div class="screen hide subpage" id="s-qr">
-      <div class="subhead pink">
-        <button class="sb-back" data-navback aria-label="Quay lại"><svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
-        <h2>Momon QR</h2>
-        <button class="sb-pill" id="qr-history">Lịch sử QR</button>
-      </div>
-
-      <!-- QR thanh toán -->
-      <div class="qr-body hide" id="qr-pay-panel">
-        <div class="qpay-grad">
-          <div class="qpay-top"><span class="qpay-m">M</span><div><b>Thanh toán bằng Momon</b><small>Quét mã tại điểm chấp nhận thanh toán</small></div></div>
-          <div class="barcode" id="qpay-barcode"></div>
-          <div class="qpay-code" id="qpay-code">0123 4567 8901 2345</div>
-        </div>
-        <div class="card center qpay-card">
-          <canvas id="pay-qr" width="196" height="196"></canvas>
-          <p class="muted">Đưa mã QR cho nhân viên thu ngân để quét</p>
-          <div class="qpay-count">Mã mới sau <b id="pay-count">60</b>s <button id="pay-refresh"><svg class="ic" aria-hidden="true"><use href="#i-refresh-cw"/></svg> Làm mới</button></div>
-        </div>
-        <div class="card qpay-tip"><b><svg class="ic" aria-hidden="true"><use href="#i-sparkles"/></svg> Mẹo</b><p class="muted">Bật độ sáng màn hình để quét nhanh hơn. Mã tự cập nhật mỗi 60 giây.</p></div>
-      </div>
-
-      <!-- Quét mã QR -->
-      <div class="qr-body" id="qr-scan-panel">
-        <div class="cam">
-          <div class="cam-pill"><span class="cam-m">momon</span><i></i>Quét QR từ mọi tài khoản ngân hàng</div>
-          <div class="cam-noise"></div>
-          <div class="scanframe">
-            <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
-            <div class="laser"></div>
-            <span class="scan-hint">Đặt mã QR vào khung này</span>
-          </div>
-          <div class="cam-fabs">
-            <button id="qr-quick" class="fab"><span><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg></span><small>Quét thử nhanh</small></button>
-            <button id="qr-album" class="fab"><span><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg></span><small>Chọn ảnh QR</small></button>
-          </div>
-        </div>
-      </div>
-
-      <!-- QR nhận tiền -->
-      <div class="qr-body hide" id="qr-recv-panel">
-        <div class="recv-wrap">
-          <div class="recv-head"><span class="recv-m">M</span><div><b id="recv-name">Thiện Nhân</b><small>Nhận tiền qua Momon QR</small></div></div>
-          <div class="recv-card">
-            <div class="recv-logos"><img src="/momo/assets/logos/momo.svg?v=20261201r1" alt="Momon"><span>Momon</span><i></i><img src="/momo/assets/logos/vietqr.svg?v=20261201r1" alt="VietQR"><span>VIETQR</span><i></i><img src="/momo/assets/logos/napas247.png?v=20261201r1" alt="Napas 247"><span>napas 247</span></div>
-            <div class="recv-qrbox"><canvas id="recv-qr" width="220" height="220"></canvas><span class="recv-av"><img id="recv-av" alt=""></span></div>
-            <button class="recv-add" id="recv-add"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Thêm số tiền</button>
-            <div class="recv-actions"><button id="recv-download"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg> Tải xuống</button><button id="recv-custom"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg> Tuỳ chỉnh</button><button id="recv-share"><svg class="ic" aria-hidden="true"><use href="#i-arrow-up-right"/></svg> Chia sẻ</button></div>
-          </div>
-        </div>
-        <div class="card recv-account"><div><span class="muted">Số tài khoản Momon</span><b class="num" id="recv-acc">0900000000</b></div><button id="recv-copy">Sao chép</button></div>
-      </div>
-
-      <div class="qrtabs">
-        <button data-qrtab="pay"><span><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg></span>QR Thanh toán</button>
-        <button data-qrtab="scan" class="active"><span><svg class="ic" aria-hidden="true"><use href="#i-scan-line"/></svg></span>Quét mã QR</button>
-        <button data-qrtab="recv"><span><svg class="ic" aria-hidden="true"><use href="#i-arrow-down"/></svg></span>QR nhận tiền</button>
-      </div>
-    </div>
-
-    <!-- TRANSFER -->
-    <div class="screen hide subpage" id="s-transfer">
-      <div class="subhead"><button class="sb-back" data-navback aria-label="Quay lại"><svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg></button><h2>Chuyển tiền ngân hàng</h2><button class="sb-pill" id="tf-help"><svg class="ic" aria-hidden="true"><use href="#i-circle-help"/></svg> Hỗ trợ</button></div>
-      <div class="scroll">
-        <div class="tf-search"><span><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span><input id="tf-search" placeholder="Tìm ngân hàng, người nhận" autocomplete="off"><button id="tf-paste"><svg class="ic" aria-hidden="true"><use href="#i-clipboard"/></svg> Dán</button><button id="tf-album" title="Chọn ảnh QR"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg></button></div>
-        <div class="sec-head"><h4>Ngân hàng phổ biến</h4><small>Chạm để chuyển tiền</small></div>
-        <div class="bank-grid" id="bank-grid"></div>
-        <div class="sec-head"><h4>Lưu mẫu giao dịch</h4><small>Chuyển nhanh hơn</small></div>
-        <div class="hcards" id="tf-templates"></div>
-        <div class="pills" id="tf-filters"><button class="pill active" data-tf="all">Đề xuất</button><button class="pill" data-tf="saved">Đã lưu</button></div>
-        <div class="card list" id="tf-recent"></div>
-      </div>
-    </div>
-
-    <!-- BANK FORM -->
-    <div class="screen hide subpage" id="s-bank">
-      <div class="subhead"><button class="sb-back" data-navback aria-label="Quay lại"><svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg></button><h2>Đến ngân hàng</h2><button class="sb-pill" id="bk-help"><svg class="ic" aria-hidden="true"><use href="#i-circle-help"/></svg> Trợ giúp</button></div>
-      <div class="scroll">
-        <div class="bank-hero card" id="bk-hero">
-          <div class="bk-top" id="bk-top"><img id="bk-logo" alt=""><b id="bk-name">Vietcombank</b><button id="bk-change">Đổi ngân hàng <svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></div>
-          <div class="bk-bottom"><label class="bk-stk-label">Số tài khoản người nhận<input id="bk-stk" inputmode="numeric" placeholder="Nhập số tài khoản" autocomplete="off"></label><button class="bk-pick" id="bk-pick">Chọn STK</button></div>
-        </div>
-        <div class="bk-lookup hide" id="bk-lookup"><span class="spin"></span><span id="bk-lookup-text">Đang tra cứu chủ tài khoản…</span></div>
-        <div class="bk-account hide" id="bk-account"><span class="ok-dot"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><b id="bk-holder">NGUYEN VAN A</b><small id="bk-bank-sub">Vietcombank</small></div>
-        <div class="card amt-card"><span class="muted">Số tiền chuyển</span><div class="amt-big"><input id="bk-amt" inputmode="numeric" placeholder="0"><span>VND</span></div><div class="amt-chips" id="bk-chips"><button data-amt="50000">50k</button><button data-amt="100000">100k</button><button data-amt="200000">200k</button><button data-amt="500000">500k</button></div><div class="amt-hint" id="bk-hint">Hạn mức ví hôm nay: 200.000 VND</div></div>
-        <div class="card"><label class="msg-label">Nội dung chuyển tiền<div class="msg-box" id="bk-msg" contenteditable="true" data-placeholder="Nhập nội dung">chuyen tien qua Momon</div></label><div class="msg-count"><span id="bk-count">0</span>/120 ký tự</div></div>
-        <p class="note-line">Giao dịch được bảo mật bởi Momon · Không thu phí chuyển tiền nội bộ</p>
-      </div>
-      <div class="sticky-cta"><button class="btn primary disabled" id="bk-next">Tiếp tục</button></div>
-    </div>
-
-    <!-- P2P -->
-    <div class="screen hide subpage" id="s-p2p">
-      <div class="subhead"><button class="sb-back" data-navback aria-label="Quay lại"><svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg></button><h2>Chuyển tiền tới</h2><button class="sb-pill" id="p2p-shield"><svg class="ic" aria-hidden="true"><use href="#i-shield-check"/></svg> An toàn</button></div>
-      <div class="scroll">
-        <div class="card p2p-card" id="p2p-card"></div>
-        <div class="p2p-amount"><span id="p2p-amount">0 VND</span><i></i></div>
-        <div class="p2p-section"><span class="muted">Nội dung nhanh</span><div class="chips" id="p2p-msg-chips"></div></div>
-        <div class="p2p-section"><span class="muted">Chọn số tiền</span><div class="chips" id="p2p-amt-chips"></div></div>
-        <div class="card p2p-note"><span><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg></span><p class="muted" id="p2p-note-text">Giao dịch được Momon kiểm tra theo thời gian thực. Nếu vượt hạn mức, bạn sẽ nhắn cho người giữ két để xin duyệt.</p></div>
-      </div>
-      <div class="sticky-cta"><button class="btn primary disabled" id="p2p-next">Chuyển tiền</button></div>
-    </div>
-
-    <!-- RECEIPT -->
-    <div class="screen hide subpage" id="s-receipt">
-      <div class="subhead"><button class="sb-back" data-navback aria-label="Quay lại"><svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg></button><h2>Chi tiết giao dịch</h2><button class="sb-pill" id="rc-share">Chia sẻ</button></div>
-      <div class="scroll">
-        <div class="receipt" id="rc-card">
-          <svg class="guilloche" viewBox="0 0 320 360" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="guil" width="46" height="46" patternUnits="userSpaceOnUse"><path d="M-8 23C8 -4 38 -4 54 23 38 50 8 50-8 23Zm0 0C8 50 38 50 54 23 38 -4 8 -4-8 23Z" fill="none" stroke="#A50064" stroke-width="1"/></pattern></defs><rect width="320" height="360" fill="url(#guil)" opacity=".04"/></svg>
-          <div class="rc-top"><img class="rc-logo" src="/momo/assets/momon-logo.png?v=20261201r1" alt="Momon" style="width:34px;height:34px;object-fit:contain" /><b id="rc-title">Chuyển tiền ngân hàng</b><small id="rc-sub">Giao dịch thành công</small><div class="rc-amt" id="rc-amt">0 VND</div></div>
-          <div class="rc-table">
-            <div><span>Trạng thái</span><b><i class="rc-status" id="rc-status">Thành công</i></b></div>
-            <div><span>Thời gian</span><b id="rc-time">—</b></div>
-            <div><span>Mã GD</span><b class="rc-id"><span id="rc-id">000000000000</span><button id="rc-copy" title="Sao chép" aria-label="Sao chép"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg></button></b></div>
-            <div><span>Tài khoản</span><b>Ví chi tiêu</b></div>
-            <div><span>Tổng phí</span><b class="free">Miễn phí</b></div>
-            <div><span>Danh mục</span><b><button class="rc-cat" id="rc-cat">Khác <svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></b></div>
-          </div>
-        </div>
-        <div class="card rc-receiver"><h4>Thông tin người nhận</h4><div id="rc-receiver"></div><div class="rc-save"><span id="rc-save-label">Lưu người nhận để chuyển lại lần sau</span><button id="rc-save">Lưu</button></div></div>
-      </div>
-      <div class="bottom2"><button class="btn outline" id="rc-support">Liên hệ CSKH</button><button class="btn primary" id="rc-again">Chuyển lại</button></div>
-    </div>
-
-    <!-- PHONE / DATA -->
-    <div class="screen hide subpage" id="s-phone">
-      <div class="subhead"><button class="sb-back" data-navback aria-label="Quay lại"><svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg></button><h2>Điện thoại - Data</h2><button class="sb-pill" id="ph-history">Lịch sử nạp</button></div>
-      <div class="top-tabs" id="ph-tabs"><button data-phtab="card">Mã thẻ</button><button data-phtab="fun">Giải trí</button><button data-phtab="topup" class="active">Nạp điện thoại</button><button data-phtab="data">Nạp data <i class="km">KM</i></button></div>
-      <div class="ph-panel hide" id="ph-card-panel"><div class="card center ph-empty"><div class="ph-empty-ico"><svg class="ic" aria-hidden="true"><use href="#i-ticket"/></svg></div><b>Mã thẻ game &amp; dịch vụ</b><p class="muted">Chọn nhà phát hành để mua mã thẻ, nạp game hoặc streaming.</p><button class="mini" data-gotab="fun">Xem giải trí</button></div></div>
-      <div class="ph-panel hide" id="ph-fun-panel"><div class="card center ph-empty"><div class="ph-empty-ico"><svg class="ic" aria-hidden="true"><use href="#i-film"/></svg></div><b>Giải trí</b><p class="muted">Netflix, Spotify, YouTube Premium và nhiều gói giải trí khác.</p><button class="mini" data-gotab="topup">Nạp điện thoại</button></div></div>
-      <div class="ph-panel" id="ph-topup-panel">
-        <div class="card ph-phone-card"><label class="muted">Số điện thoại cần nạp</label><div class="ph-phone-row"><img id="ph-telco-logo" class="telco-logo" alt=""><input id="ph-phone" inputmode="tel" placeholder="Nhập số điện thoại" autocomplete="off"><button id="ph-telco-switch" title="Đổi nhà mạng" aria-label="Đổi nhà mạng"><svg class="ic" aria-hidden="true"><use href="#i-replace"/></svg></button></div><div class="chips" id="ph-quick"><button data-phone="0900000000">Tôi</button><button data-phone="0981234567">Bạn thân</button></div><div class="ph-telco-name" id="ph-telco-name">MobiFone · 090xxxxxxx</div></div>
-        <div class="sec-head"><h4>Chọn mệnh giá</h4><small>Nhận thưởng nạp tiền</small></div>
-        <div class="denom-grid" id="ph-denoms"></div>
-        <div class="sec-head"><h4>Gói thường mua kèm</h4><small>Tuỳ chọn</small></div>
-        <div class="hcards" id="ph-addons"></div>
-      </div>
-      <div class="ph-panel hide" id="ph-data-panel">
-        <div class="card ph-phone-card"><label class="muted">Số điện thoại cần nạp data</label><div class="ph-phone-row"><img id="ph-data-logo" class="telco-logo" alt=""><input id="ph-data-phone" inputmode="tel" placeholder="Nhập số điện thoại" autocomplete="off"><button id="ph-data-switch" title="Đổi nhà mạng" aria-label="Đổi nhà mạng"><svg class="ic" aria-hidden="true"><use href="#i-replace"/></svg></button></div><div class="ph-provider" id="ph-providers"></div></div>
-        <div class="sec-head"><h4>Gói data</h4><small>Ưu đãi trong tháng</small></div>
-        <div class="data-packs" id="ph-packs"></div>
-      </div>
-      <div class="sticky-cta ph-cta"><div><span class="muted">Tổng thanh toán</span><b class="num" id="ph-total">0 VND</b></div><button class="btn primary" id="ph-next">Nạp ngay</button></div>
-    </div>
-
-    <!-- NOTIFICATION CENTER -->
-    <div class="screen hide subpage" id="s-notif">
-      <div class="subhead">
-        <button class="sb-back" data-navback aria-label="Quay lại"><svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
-        <h2>Thông báo</h2>
-        <button class="nt-mark" id="nt-markall">Đánh dấu đã đọc</button>
-      </div>
-      <div class="nt-tabs" id="nt-tabs">
-        <button class="nt-tab on" data-nttab="all">Tất cả</button>
-        <button class="nt-tab" data-nttab="unread">Chưa đọc</button>
-        <button class="nt-tab" data-nttab="transaction">Giao dịch</button>
-        <button class="nt-tab" data-nttab="alert">Cảnh báo</button>
-      </div>
-      <div class="nt-scroll" id="notif-list"></div>
-    </div>
-
-    <!-- floating round chat head -->
-    <div class="chathead hide" id="chathead" role="button" tabindex="0" aria-label="Mở tin nhắn" style="display:flex;align-items:center;justify-content:center">
-      <img id="ch-emoji" alt="">
-      <i class="dot"></i>
-      <span class="badge hide" id="ch-badge">1</span>
-      <span class="teaser hide" id="ch-teaser"></span>
-    </div>
-
-    <!-- messenger -->
-    <div class="msgr hide" id="msgr">
-      <div class="chat-head">
-        <button class="back" id="msgr-close"><svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
-        <span class="av-wrap"><img id="m-emoji" alt=""></span>
-        <div class="who"><b id="m-name">?</b><small>Đang hoạt động</small></div>
-        <div class="ch-icons"><span><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg></span><span><svg class="ic" aria-hidden="true"><use href="#i-video"/></svg></span><span><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></span></div>
-                </div>
-              <div class="chat-body" id="m-body"></div>
-      <div class="quick" id="m-quick"></div>
-      <div class="composer">
-        <span class="c-ico"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></span>
-        <input id="m-input" placeholder="Nhắn tin">
-        <span class="c-ico"><svg class="ic" aria-hidden="true"><use href="#i-smile"/></svg></span>
-        <button class="like" id="m-send" aria-label="Gửi"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></button>
-      </div>
-    </div>
-
-    <div class="scrim hide" id="scrim"></div>
-    <div class="sheet hide" id="sheet"><div class="grabber"></div><div id="sheet-body"></div></div>
-
-    <div class="home-indicator"></div>
-  </div>
-</div>
-
-<script src="/momo/assets/persona-dialogues.js?v=20261201r1"></script>
-<!-- character rig + skins must load before app.js (after persona-dialogues.js).
-     Both are optional at runtime: app.js reads window.VaultCharacterRig /
-     window.CHARACTER_SKINS and falls back to the static persona PNG
-     (assets/generated/personas/*_128.png) when either is missing. -->
-<script src="/momo/assets/character-rig.js?v=20261201r1"></script>
-<script src="/momo/assets/character-skins.js?v=20261201r1"></script>
-<script src="/momo/assets/web-adapter.js?v=20261201r1"></script>
-<script src="/momo/assets/character-registry.js?v=20261201r1"></script>
-<script src="/momo/assets/emotion-engine.js?v=20261201r1"></script>
-<script src="/momo/assets/momon-chat.js?v=20261201room1"></script>
-<script src="/momo/assets/app.js?v=20261201exit-scenarios1"></script>
-<script src="/momo/assets/screens-polish.js?v=20261201r1"></script>
-<script src="/momo/assets/vaultmate-fx.js?v=20261201r1"></script>
-<script src="/momo/assets/vault-break-fx.js?v=20261201r1"></script>
-<!-- COACH: phải chạy SAU app.js để wrap show() và giữ id #gr-go cũ -->
-<script src="/momo/assets/coach.js?v=20261201r1"></script>
-<script src="/momo/assets/momon-loop.js?v=20261201loop2"></script>
-<script src="/momo/assets/momon-realism.js?v=20261130pro"></script>
-<!-- OB_GLASS_V2: onboard input formatting + live allocation (không đụng app.js) -->
-<script>
-(function(){
-  function boot(){
-    var cap = document.getElementById('ob-cap');
-    var fund = document.getElementById('ob-fund');
-    var phone = document.getElementById('ob-phone');
-    if(!cap || !fund) return;
-
-    function digits(v){ return (v||'').replace(/\D/g,''); }
-    function group(str){ return str.replace(/\B(?=(\d{3})+(?!\d))/g,'.'); }
-    function num(v){ return Number(digits(v)) || 0; }
-    function fmtMoney(n){ return group(String(n||0)) + ' VND'; }
-
-    var segP = document.getElementById('ob-seg-pink');
-    var segV = document.getElementById('ob-seg-violet');
-    var lblCap = document.getElementById('ob-alloc-cap');
-    var lblLock = document.getElementById('ob-alloc-lock');
-
-    function renderAlloc(){
-      var c = num(cap.value);
-      var f = num(fund.value);
-      var avail = c;
-      var locked = Math.max(0, f - c);
-      var total = c + locked;
-      var pPct = total > 0 ? (avail/total*100) : 0;
-      var vPct = total > 0 ? (locked/total*100) : 0;
-      if(segP) segP.style.width = pPct + '%';
-      if(segV) segV.style.width = vPct + '%';
-      if(lblCap) lblCap.textContent = fmtMoney(avail);
-      if(lblLock) lblLock.textContent = fmtMoney(locked);
-      syncChip('ob-cap-chips','data-set-cap',c);
-      syncChip('ob-fund-chips','data-set-fund',f);
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
     }
-    function syncChip(wrapId, attr, val){
-      var wrap = document.getElementById(wrapId);
-      if(!wrap) return;
-      var btns = wrap.querySelectorAll('['+attr+']');
-      for(var i=0;i<btns.length;i++){
-        btns[i].classList.toggle('on', Number(btns[i].getAttribute(attr)) === val);
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-ios);
+      background:
+        radial-gradient(900px 620px at 50% -12%, #FFEFF7 0%, rgba(255, 239, 247, 0) 60%),
+        radial-gradient(700px 520px at 100% 100%, #EDE9FE 0%, rgba(237, 233, 254, 0) 55%),
+        linear-gradient(160deg, #FFF7FB 0%, #F4F1F8 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    button {
+      font-family: inherit;
+      border: 0;
+      background: none;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Outer Stage */
+    .ios-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* iPhone Chassis */
+    .iphone {
+      position: relative;
+      width: var(--ios-w);
+      height: var(--ios-h);
+      border-radius: 52px;
+      background: #000000;
+      border: 10px solid #18181B;
+      box-shadow:
+        0 34px 80px -16px rgba(45, 10, 68, 0.34),
+        0 0 0 1.5px #3F3F46 inset,
+        0 0 0 2px rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      transform-origin: center center;
+    }
+
+    /* Hardware side buttons (subtle realism on Desktop) */
+    .hw-btn {
+      position: absolute;
+      background: #27272A;
+      border-radius: 3px;
+      z-index: -1;
+    }
+
+    /* Full-bleed edge-to-edge on real Mobile Portrait */
+    @media (max-width: 540px) and (orientation: portrait) {
+      html, body { background: #000; }
+      .desktop-hint { display: none !important; }
+      .iphone {
+        width: 100vw !important;
+        height: 100dvh !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        transform: none !important;
       }
     }
 
-    function _caretFix(el, digitsBefore){
-      var pos = 0, seen = 0;
-      while (pos < el.value.length && seen < digitsBefore){ if (/\d/.test(el.value.charAt(pos))) seen++; pos++; }
-      try { el.setSelectionRange(pos, pos); } catch(e){}
+    /* =========================================================================
+     * 2. WALLPAPERS (iOS 18 MESH GRADIENTS)
+     * ========================================================================= */
+    .wallpaper {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      transition: background 0.55s ease, transform 0.45s var(--spring), filter 0.4s ease;
     }
-    function fmtCap(){
-      var d = digits(cap.value), before = digits(cap.value.slice(0, cap.selectionStart)).length;
-      cap.value = d ? group(d) : '';
-      if (document.activeElement === cap) _caretFix(cap, Math.max(0, before));
-      renderAlloc();
+    .wallpaper.app-active {
+      transform: scale(1.06);
+      filter: brightness(0.75);
     }
-    function fmtFund(){
-      var d = digits(fund.value), before = digits(fund.value.slice(0, fund.selectionStart)).length;
-      fund.value = d ? group(d) : '';
-      if (document.activeElement === fund) _caretFix(fund, Math.max(0, before));
-      renderAlloc();
-    }
-    cap.addEventListener('input', fmtCap);
-    fund.addEventListener('input', fmtFund);
 
-    // phone: nhóm 0900 000 000
-    if(phone){
-      phone.addEventListener('input', function(){
-        var d = digits(phone.value).slice(0,10);
-        var out = d;
-        if(d.length > 3) out = d.slice(0,3) + ' ' + d.slice(3,6);
-        if(d.length > 6) out = d.slice(0,3) + ' ' + d.slice(3,6) + ' ' + d.slice(6,9);
-        if(d.length > 9) out = d.slice(0,3) + ' ' + d.slice(3,6) + ' ' + d.slice(6,9) + ' ' + d.slice(9,10);
-        phone.value = out;
+    .wallpaper[data-wp="aurora"] {
+      background:
+        radial-gradient(circle at 18% 16%, rgba(244, 114, 182, 0.85) 0%, transparent 46%),
+        radial-gradient(circle at 86% 24%, rgba(129, 140, 248, 0.85) 0%, transparent 48%),
+        radial-gradient(circle at 76% 80%, rgba(56, 189, 248, 0.78) 0%, transparent 52%),
+        radial-gradient(circle at 16% 84%, rgba(192, 132, 252, 0.78) 0%, transparent 50%),
+        linear-gradient(168deg, #1E1B4B 0%, #312E81 48%, #4C1D95 100%);
+    }
+    .wallpaper[data-wp="sunset"] {
+      background:
+        radial-gradient(circle at 22% 18%, rgba(251, 146, 60, 0.88) 0%, transparent 48%),
+        radial-gradient(circle at 82% 32%, rgba(236, 72, 153, 0.86) 0%, transparent 52%),
+        radial-gradient(circle at 50% 88%, rgba(99, 102, 241, 0.84) 0%, transparent 58%),
+        linear-gradient(170deg, #4A044E 0%, #9D174D 50%, #1E1B4B 100%);
+    }
+    .wallpaper[data-wp="midnight"] {
+      background:
+        radial-gradient(circle at 25% 22%, rgba(14, 165, 233, 0.65) 0%, transparent 50%),
+        radial-gradient(circle at 80% 76%, rgba(20, 184, 166, 0.58) 0%, transparent 52%),
+        linear-gradient(170deg, #020617 0%, #0F172A 55%, #1E293B 100%);
+    }
+    .wallpaper[data-wp="rose"] {
+      background:
+        radial-gradient(circle at 20% 20%, #FBCFE8 0%, transparent 50%),
+        radial-gradient(circle at 84% 28%, #DDD6FE 0%, transparent 52%),
+        radial-gradient(circle at 50% 86%, #BAE6FD 0%, transparent 56%),
+        linear-gradient(168deg, #FDF2F8 0%, #F5F3FF 52%, #EFF6FF 100%);
+    }
+
+    /* =========================================================================
+     * 3. STATUS BAR & INTERACTIVE DYNAMIC ISLAND
+     * ========================================================================= */
+    .ios-statusbar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 52px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      z-index: 95;
+      pointer-events: none;
+      transition: color 0.25s ease;
+    }
+    .ios-statusbar.dark {
+      color: #0F172A;
+    }
+
+    .sb-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .sb-hidden {
+      display: none !important;
+    }
+
+    /* Dynamic Island */
+    .dynamic-island {
+      position: absolute;
+      top: 11px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 116px;
+      height: 31px;
+      border-radius: 999px;
+      background: #050507;
+      z-index: 98;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 10px;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+      transition: width 0.38s var(--bounce), height 0.34s var(--bounce), padding 0.3s ease;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .di-camera {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #2E3A59 0%, #0F172A 55%, #020617 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+    .di-content {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .dynamic-island.expanded {
+      width: 248px;
+      height: 38px;
+      padding: 0 14px;
+      justify-content: space-between;
+    }
+    .dynamic-island.expanded .di-camera {
+      display: none;
+    }
+    .dynamic-island.expanded .di-content {
+      display: flex;
+    }
+    .di-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34D399;
+      box-shadow: 0 0 8px #34D399;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+     * 4. IOS HOME SCREEN (WIDGET + APP GRID + SEARCH PILL + GLASS DOCK)
+     * ========================================================================= */
+    .homescreen {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 64px 20px 18px;
+      transition: transform 0.38s var(--spring), opacity 0.3s ease;
+    }
+    .homescreen.hidden-behind {
+      transform: scale(0.91);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .home-top-area {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Row 1+2: Weather Widget (Left 2x2) + 4 Key Apps (Right 2x2) */
+    .top-cluster {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .weather-widget {
+      border-radius: 24px;
+      padding: 14px 14px 12px;
+      background: linear-gradient(160deg, rgba(56, 189, 248, 0.42) 0%, rgba(30, 58, 138, 0.62) 100%);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 14px 28px -10px rgba(15, 23, 42, 0.32);
+    }
+    .w-city {
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      letter-spacing: -0.01em;
+    }
+    .w-temp {
+      font-size: 42px;
+      font-weight: 300;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      margin: 4px 0;
+    }
+    .w-cond {
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.92;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .w-hl {
+      font-size: 10.5px;
+      font-weight: 600;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .mini-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px 12px;
+      align-content: space-between;
+    }
+
+    /* Main 4-Column App Grid */
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px 12px;
+    }
+
+    /* Individual App Icon Item */
+    .app-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      position: relative;
+      outline: none;
+    }
+    .app-item.interactive {
+      cursor: pointer;
+    }
+    .app-item.decorative {
+      cursor: default;
+    }
+
+    .app-squircle {
+      position: relative;
+      width: 60px;
+      height: 60px;
+      border-radius: 15px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.36);
+      transition: transform 0.16s var(--bounce), filter 0.16s ease;
+    }
+
+    .app-item.interactive:active .app-squircle {
+      transform: scale(0.86);
+      filter: brightness(0.92);
+    }
+
+    /* Subtle visual polish on decorative tap (no opening) */
+    .app-item.decorative:active .app-squircle {
+      transform: scale(0.95);
+    }
+
+    .app-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #FFFFFF;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+      max-width: 72px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: -0.01em;
+    }
+    .wallpaper[data-wp="rose"] ~ .homescreen .app-label {
+      color: #1E1B4B;
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.7);
+    }
+
+    /* Unread Red iOS Badge */
+    .ios-badge {
+      position: absolute;
+      top: -5px;
+      right: 2px;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #FF3B30;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* Spotlight Search Pill & Dock */
+    .home-bottom-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .search-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .ios-dock {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 30px;
+      background: rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      justify-items: center;
+      gap: 10px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+    }
+
+    /* Calendar Dynamic Icon */
+    .cal-icon {
+      width: 100%;
+      height: 100%;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-top: 2px;
+    }
+    .cal-day {
+      font-size: 9px;
+      font-weight: 800;
+      color: #FF3B30;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    .cal-num {
+      font-size: 27px;
+      font-weight: 400;
+      color: #0F172A;
+      line-height: 1;
+      margin-top: 1px;
+    }
+
+    /* =========================================================================
+     * 5. FULL-SCREEN APP WINDOWS (MOMON, SACOMBANK, SETTINGS)
+     * ========================================================================= */
+    .app-window {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: #FFFFFF;
+      border-radius: 42px;
+      overflow: hidden;
+      transform: scale(0.84) translateY(24px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.36s var(--spring), opacity 0.26s ease, border-radius 0.36s var(--spring);
+      display: flex;
+      flex-direction: column;
+    }
+    .app-window.open {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+      border-radius: 0;
+      pointer-events: auto;
+    }
+
+    /* Momon Iframe Window */
+    #app-momon {
+      top: 54px;
+      bottom: 28px;
+      background: #F4F5F8;
+    }
+    .momon-iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #F4F5F8;
+    }
+
+    /* ==================== SACOMBANK PAY APP ==================== */
+    #app-sacombank {
+      background: #F2F5F9;
+      color: #0F172A;
+    }
+    .sb-header {
+      background: linear-gradient(155deg, #003B75 0%, #0054A6 62%, #0072CE 100%);
+      color: #FFFFFF;
+      padding: 58px 18px 22px;
+      border-radius: 0 0 28px 28px;
+      position: relative;
+      overflow: hidden;
+      flex: 0 0 auto;
+    }
+    .sb-header::after {
+      content: "";
+      position: absolute;
+      right: -36px;
+      top: -20px;
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(251, 176, 59, 0.28) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .sb-brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      position: relative;
+      z-index: 1;
+    }
+    .sb-brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .sb-brand-logo span {
+      color: var(--sacom-gold);
+    }
+    .sb-user-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .sb-account-card {
+      position: relative;
+      z-index: 1;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 20px;
+      padding: 14px 15px;
+    }
+    .sb-acc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      opacity: 0.88;
+      font-weight: 600;
+    }
+    .sb-bal-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+    }
+    .sb-bal-val {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .sb-eye-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sb-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 14px 16px 38px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scrollbar-width: none;
+    }
+    .sb-scroll::-webkit-scrollbar { width: 0; }
+
+    /* Highlighted Bridge Card: Gửi tiền sang Két Momon cho Vợ giữ */
+    .sb-momon-bridge {
+      background: linear-gradient(135deg, #FFFFFF 0%, #FDF2F8 100%);
+      border: 1.5px solid rgba(216, 45, 139, 0.28);
+      border-radius: 22px;
+      padding: 14px;
+      box-shadow: 0 10px 26px -10px rgba(165, 0, 100, 0.2);
+    }
+    .sb-bridge-top {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 12px;
+    }
+    .sb-bridge-ico {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #A50064, #D82D8B);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 19px;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px -4px rgba(165, 0, 100, 0.45);
+    }
+    .sb-bridge-meta b {
+      display: block;
+      font-size: 14px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    .sb-bridge-meta small {
+      display: block;
+      font-size: 11.5px;
+      color: #64748B;
+      margin-top: 2px;
+    }
+
+    .sb-amt-chips {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .sb-chip {
+      padding: 8px 4px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border: 1.5px solid #E2E8F0;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #0054A6;
+      transition: all 0.16s ease;
+    }
+    .sb-chip.on {
+      background: #EFF6FF;
+      border-color: #0054A6;
+      color: #003B75;
+    }
+
+    .sb-input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .sb-input {
+      flex: 1;
+      height: 44px;
+      border-radius: 13px;
+      border: 1.5px solid #CBD5E1;
+      background: #FFFFFF;
+      padding: 0 12px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #0F172A;
+      outline: none;
+    }
+    .sb-input:focus {
+      border-color: #0054A6;
+    }
+
+    .sb-cta {
+      width: 100%;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(115deg, #003B75 0%, #0054A6 55%, #0284C7 100%);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: 0 10px 20px -6px rgba(0, 84, 166, 0.45);
+      transition: transform 0.14s ease;
+    }
+    .sb-cta:active { transform: scale(0.97); }
+
+    .sb-quick-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 13px 8px;
+      border: 1px solid rgba(15, 23, 42, 0.05);
+    }
+    .sb-qitem {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #334155;
+      text-align: center;
+    }
+    .sb-qico {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: #EFF6FF;
+      color: #0054A6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sb-history {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 14px;
+      border: 1px solid rgba(15, 23, 42, 0.05);
+    }
+    .sb-history h4 {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0F172A;
+      margin-bottom: 10px;
+    }
+    .sb-tx {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 0;
+      border-bottom: 1px solid #F1F5F9;
+    }
+    .sb-tx:last-child { border-bottom: 0; }
+    .sb-tx-l b {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .sb-tx-l small {
+      font-size: 10.5px;
+      color: #64748B;
+    }
+    .sb-tx-amt {
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .sb-tx-amt.out { color: #E11D48; }
+    .sb-tx-amt.in  { color: #059669; }
+
+    /* ==================== IOS SETTINGS APP ==================== */
+    #app-settings {
+      background: #F2F2F7;
+      color: #000000;
+    }
+    .set-header {
+      padding: 58px 18px 10px;
+      background: #F2F2F7;
+      flex: 0 0 auto;
+    }
+    .set-header h1 {
+      font-size: 29px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    .set-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 8px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scrollbar-width: none;
+    }
+    .set-scroll::-webkit-scrollbar { width: 0; }
+
+    .set-group {
+      background: #FFFFFF;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .set-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+    }
+    .set-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #A50064, #7C3AED);
+      color: #FFFFFF;
+      font-size: 19px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .set-profile b {
+      display: block;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .set-profile small {
+      display: block;
+      font-size: 12px;
+      color: #64748B;
+      margin-top: 2px;
+    }
+
+    .set-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border-bottom: 0.5px solid #E5E5EA;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .set-row:last-child { border-bottom: 0; }
+    .set-row-l {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .set-ico {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Authentic iOS Green Switch */
+    .ios-switch {
+      position: relative;
+      width: 46px;
+      height: 28px;
+      border-radius: 999px;
+      background: #E5E5EA;
+      transition: background 0.24s ease;
+      flex-shrink: 0;
+    }
+    .ios-switch.on {
+      background: #34C759;
+    }
+    .ios-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+      transition: transform 0.24s var(--bounce);
+    }
+    .ios-switch.on::after {
+      transform: translateX(18px);
+    }
+
+    /* Wallpaper Swatches inside Settings */
+    .wp-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      padding: 12px 14px 14px;
+    }
+    .wp-swatch {
+      height: 76px;
+      border-radius: 12px;
+      border: 2.5px solid transparent;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.16s ease, border-color 0.2s ease;
+    }
+    .wp-swatch.on {
+      border-color: #007AFF;
+      transform: scale(1.04);
+    }
+    .wp-swatch[data-pick="aurora"]   { background: linear-gradient(160deg, #EC4899, #4F46E5, #38BDF8); }
+    .wp-swatch[data-pick="sunset"]   { background: linear-gradient(160deg, #FB923C, #DB2777, #312E81); }
+    .wp-swatch[data-pick="midnight"] { background: linear-gradient(160deg, #020617, #0F172A, #0EA5E9); }
+    .wp-swatch[data-pick="rose"]     { background: linear-gradient(160deg, #FBCFE8, #DDD6FE, #BAE6FD); }
+
+    .set-sec-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #6E6E73;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 0 10px -4px;
+      margin-bottom: -10px;
+    }
+
+    /* =========================================================================
+     * 6. IOS NOTIFICATION BANNER & HOME INDICATOR (SWIPE UP TO EXIT APP)
+     * ========================================================================= */
+    .ios-banner {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      top: 54px;
+      z-index: 99;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-radius: 20px;
+      padding: 11px 13px;
+      box-shadow: 0 18px 40px -8px rgba(0, 0, 0, 0.28);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transform: translateY(-135%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.4s var(--spring), opacity 0.24s ease;
+      cursor: pointer;
+    }
+    .ios-banner.show {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .ios-banner-ico {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #A50064, #D82D8B);
+      color: #FFFFFF;
+      font-weight: 900;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .ios-banner-txt {
+      flex: 1;
+      min-width: 0;
+    }
+    .ios-banner-txt b {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    .ios-banner-txt small {
+      display: block;
+      font-size: 11.5px;
+      color: #475569;
+      margin-top: 1px;
+    }
+
+    #app-momon.shell-chat-open { opacity: 1; transform: none; pointer-events: auto; background: transparent; }
+    #app-momon.shell-chat-open .momon-iframe { background: transparent; }
+    .shell-chat[hidden] { display: none; }
+    /* Floating chat bubble that lives on the iOS home screen */
+    .shell-chat {
+      position: absolute;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      z-index: 60;
+      background: linear-gradient(140deg, #FFE9F3, #FFD3E7);
+      box-shadow: 0 0 0 2.5px #FFFFFF, 0 10px 24px rgba(15, 23, 42, 0.22), 0 3px 8px rgba(165, 0, 100, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      cursor: grab;
+      animation: shellChatBreathe 3.8s ease-in-out infinite;
+    }
+    .shell-chat:active { cursor: grabbing; }
+    .shell-chat-av {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #FDF2F8;
+      color: #7C3AED;
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .shell-chat-dot {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #EF4444;
+      border: 2px solid #FFFFFF;
+    }
+    @keyframes shellChatBreathe {
+      50% { box-shadow: 0 0 0 5px rgba(183, 121, 206, 0.1), 0 10px 26px rgba(112, 42, 119, 0.16); }
+    }
+
+    /* Floating Home button revealed from the bottom gesture zone */
+    .ios-home-btn {
+      position: absolute;
+      left: 50%;
+      bottom: 34px;
+      transform: translate(-50%, 16px) scale(0.86);
+      width: 60px;
+      height: 32px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 10px 26px -8px rgba(0, 0, 0, 0.35);
+      z-index: 101;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      color: #0F172A;
+      font-size: 10.5px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.26s ease, transform 0.34s var(--bounce);
+    }
+    .ios-home-btn.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, 0) scale(1);
+    }
+    .ios-home-btn svg { width: 13px; height: 13px; }
+
+    /* Interactive Home Indicator Zone (Swipe UP or Tap to go Home) */
+    .home-bar-zone {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 26px;
+      z-index: 100;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 7px;
+      cursor: pointer;
+      touch-action: none;
+    }
+    .home-bar-pill {
+      width: 132px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      transition: transform 0.2s ease, background 0.25s ease, width 0.2s ease;
+    }
+    .home-bar-zone.dark .home-bar-pill {
+      background: rgba(15, 23, 42, 0.42);
+      box-shadow: none;
+    }
+    .home-bar-zone:hover .home-bar-pill,
+    .home-bar-zone:active .home-bar-pill {
+      width: 146px;
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ios-stage">
+    <div class="iphone" id="iphone">
+
+      <!-- Wallpaper Layer -->
+      <div class="wallpaper" id="wallpaper" data-wp="aurora"></div>
+
+      <!-- Status Bar -->
+      <div class="ios-statusbar" id="ios-statusbar">
+        <span id="ios-clock" class="tabular">01:40</span>
+        <div class="sb-right">
+          <!-- Airplane icon (shown when Airplane mode is ON) -->
+          <svg id="sb-plane" class="sb-hidden" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+          <!-- Signal Bars -->
+          <svg id="sb-signal" width="17" height="11" viewBox="0 0 17 11" fill="currentColor">
+            <rect x="0" y="7" width="3" height="4" rx="1"/>
+            <rect x="4.5" y="5" width="3" height="6" rx="1"/>
+            <rect x="9" y="2.5" width="3" height="8.5" rx="1"/>
+            <rect x="13.5" y="0" width="3" height="11" rx="1"/>
+          </svg>
+          <span id="sb-5g">5G</span>
+          <!-- Wi-Fi icon -->
+          <svg id="sb-wifi" width="14" height="11" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <path d="M2 7a14 14 0 0 1 20 0"/><path d="M6 11.5a8.5 8.5 0 0 1 12 0"/><circle cx="12" cy="16" r="1.5" fill="currentColor" stroke="none"/>
+          </svg>
+          <!-- Battery -->
+          <svg width="25" height="12" viewBox="0 0 25 12">
+            <rect x="0.5" y="0.5" width="20" height="11" rx="3" fill="none" stroke="currentColor" opacity="0.45"/>
+            <rect x="2" y="2" width="16" height="8" rx="1.8" fill="currentColor"/>
+            <rect x="22" y="4" width="2.2" height="4" rx="1" fill="currentColor" opacity="0.45"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Dynamic Island -->
+      <div class="dynamic-island" id="dynamic-island">
+        <div class="di-camera"></div>
+        <div class="di-content">
+          <span style="display:flex;align-items:center;gap:6px"><i class="di-dot"></i><span id="di-label">Momon Két sắt</span></span>
+          <span id="di-value" class="tabular" style="color:#F472B6">+2.000.000đ</span>
+        </div>
+      </div>
+
+      <!-- iOS Push Notification Banner -->
+      <div class="ios-banner" id="ios-banner">
+        <div class="ios-banner-ico" id="banner-ico">M</div>
+        <div class="ios-banner-txt">
+          <b id="banner-title">Momon • Đã nhận tiền từ Sacombank</b>
+          <small id="banner-desc">Chạm để mở Momon xem Két sắt vừa cập nhật</small>
+        </div>
+      </div>
+
+      <!-- ===================================================================
+           IOS HOME SCREEN
+           =================================================================== -->
+      <main class="homescreen" id="homescreen">
+        <div class="home-top-area">
+
+          <!-- Top Cluster: Weather Widget + 4 Priority Apps (Momon, Sacombank, Settings, Calendar) -->
+          <div class="top-cluster">
+            <div class="weather-widget">
+              <div class="w-city">
+                <span>TP. Hồ Chí Minh</span>
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+              </div>
+              <div class="w-temp tabular">29°</div>
+              <div>
+                <div class="w-cond">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="#FDE047"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1M1 12h3m16 0h3M4.2 19.8l2.1-2.1m11.4-11.4 2.1-2.1" stroke="#FDE047" stroke-width="2" stroke-linecap="round"/></svg>
+                  <span>Ít mây</span>
+                </div>
+                <div class="w-hl tabular">C:33°  T:25°</div>
+              </div>
+            </div>
+
+            <div class="mini-2x2">
+              <!-- 1. MOMON (INTERACTIVE) -->
+              <button type="button" class="app-item interactive" data-open="momon">
+                <span class="ios-badge" id="momon-badge">1</span>
+                <div class="app-squircle" style="background:linear-gradient(145deg,#D82D8B 0%,#A50064 60%,#7C3AED 100%)">
+                  <img id="momon-app-icon" src="/momo/assets/momon-logo-64.png" alt="Momon" width="60" height="60" style="width:100%;height:100%;object-fit:contain;padding:6px;background:transparent" onerror="this.style.display='none';document.getElementById('momo-icon-fallback').style.display='block'">
+                  <svg id="momo-icon-fallback" width="38" height="38" viewBox="0 0 48 48" fill="none" style="display:none">
+                    <rect x="6" y="10" width="36" height="28" rx="9" fill="rgba(255,255,255,0.16)" stroke="#FFFFFF" stroke-width="2.4"/>
+                    <path d="M14 30V18l10 8 10-8v12" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="37" cy="13" r="4.5" fill="#FACC15" stroke="#A50064" stroke-width="1.5"/>
+                  </svg>
+                </div>
+                <span class="app-label">Momon</span>
+              </button>
+
+              <!-- 2. SACOMBANK (INTERACTIVE) -->
+              <button type="button" class="app-item interactive" data-open="sacombank">
+                <div class="app-squircle" style="background:linear-gradient(155deg,#0066CC 0%,#004B97 65%,#00346B 100%)">
+                  <svg width="42" height="42" viewBox="0 0 48 48" fill="none">
+                    <path d="M11 20c0-5 5-8 13-8 6 0 11 2 13 5l-5 3c-2-2-5-3-8-3-4 0-7 1.3-7 3.2 0 1.8 2 2.6 8 3.6 7.5 1.2 12 3.5 12 8.8 0 5.5-5.2 9.4-13.5 9.4-6.8 0-12-2.4-14.2-6l5.2-3.2c1.8 2.4 5 3.8 9.2 3.8 4.4 0 7.3-1.4 7.3-3.6 0-2-2-2.9-8.2-4-7.4-1.2-11.8-3.6-11.8-9z" fill="#FFFFFF"/>
+                    <path d="M12 10.5c7-3 17-3 24 0" stroke="#FBB03B" stroke-width="3.2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <span class="app-label">Sacombank</span>
+              </button>
+
+              <!-- 3. CÀI ĐẶT / SETTINGS (INTERACTIVE) -->
+              <button type="button" class="app-item interactive" data-open="settings">
+                <div class="app-squircle" style="background:linear-gradient(180deg,#E5E5EA 0%,#8E8E93 100%)">
+                  <svg width="40" height="40" viewBox="0 0 48 48" fill="none">
+                    <circle cx="24" cy="24" r="15" stroke="#2C2C2E" stroke-width="4.5" stroke-dasharray="5 3.8"/>
+                    <circle cx="24" cy="24" r="10" fill="#52525B" stroke="#E5E5EA" stroke-width="2.2"/>
+                    <circle cx="24" cy="24" r="4.5" fill="#18181B"/>
+                  </svg>
+                </div>
+                <span class="app-label">Cài đặt</span>
+              </button>
+
+              <!-- 4. LỊCH (DECORATIVE - LIVE DATE) -->
+              <div class="app-item decorative">
+                <div class="app-squircle">
+                  <div class="cal-icon">
+                    <span class="cal-day" id="cal-day">TH 3</span>
+                    <span class="cal-num tabular" id="cal-num">1</span>
+                  </div>
+                </div>
+                <span class="app-label">Lịch</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4-Column Decorative App Grid (Real-style Vietnam & iOS Icons) -->
+          <div class="app-grid">
+            <!-- Ảnh (iOS Photos) -->
+            <div class="app-item decorative">
+              <div class="app-squircle" style="background:#FFFFFF">
+                <svg width="42" height="42" viewBox="0 0 48 48">
+                  <ellipse cx="24" cy="14" rx="5.5" ry="9" fill="#FF9500" opacity="0.88"/>
+                  <ellipse cx="31" cy="17" rx="5.5" ry="9" fill="#FFCC00" opacity="0.88" transform="rotate(45 31 17)"/>
+                  <ellipse cx="34" cy="24" rx="9" ry="5.5" fill="#34C759" opacity="0.88"/>
+                  <ellipse cx="31" cy="31" rx="5.5" ry="9" fill="#30B0C7" opacity="0.88" transform="rotate(-45 31 31)"/>
+                  <ellipse cx="24" cy="34" rx="5.5" ry="9" fill="#007AFF" opacity="0.88"/>
+                  <ellipse cx="17" cy="31" rx="5.5" ry="9" fill="#AF52DE" opacity="0.88" transform="rotate(45 17 31)"/>
+                  <ellipse cx="14" cy="24" rx="9" ry="5.5" fill="#FF2D55" opacity="0.88"/>
+                  <ellipse cx="17" cy="17" rx="5.5" ry="9" fill="#FF3B30" opacity="0.88" transform="rotate(-45 17 17)"/>
+                </svg>
+              </div>
+              <span class="app-label">Ảnh</span>
+            </div>
+
+            <!-- Camera -->
+            <div class="app-item decorative">
+              <div class="app-squircle" style="background:linear-gradient(180deg,#E2E8F0 0%,#94A3B8 100%)">
+                <svg width="38" height="38" viewBox="0 0 48 48" fill="none">
+                  <path d="M16 14l2.5-3.5h11L32 14h6a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4h6z" fill="#1E293B"/>
+                  <circle cx="24" cy="26" r="8.5" fill="#0F172A" stroke="#CBD5E1" stroke-width="2.2"/>
+                  <circle cx="24" cy="26" r="4.2" fill="#38BDF8" opacity="0.5"/>
+                  <circle cx="35.5" cy="18.5" r="2" fill="#FACC15"/>
+                </svg>
+              </div>
+              <span class="app-label">Camera</span>
+            </div>
+
+            <!-- Zalo -->
+            <div class="app-item decorative">
+              <span class="ios-badge">3</span>
+              <div class="app-squircle" style="background:#0068FF">
+                <svg width="42" height="42" viewBox="0 0 48 48" fill="none">
+                  <path d="M24 9C14.6 9 7 15.6 7 23.8c0 4.5 2.4 8.6 6.2 11.3L11 41l7-2.6c1.9.5 3.9.8 6 .8 9.4 0 17-6.6 17-14.8S33.4 9 24 9z" fill="#FFFFFF"/>
+                  <text x="24" y="28" text-anchor="middle" fill="#0068FF" font-size="12.5" font-weight="900" font-family="system-ui">Zalo</text>
+                </svg>
+              </div>
+              <span class="app-label">Zalo</span>
+            </div>
+
+            <!-- Facebook -->
+            <div class="app-item decorative">
+              <div class="app-squircle" style="background:linear-gradient(180deg,#1877F2 0%,#0E5FD8 100%)">
+                <svg width="36" height="42" viewBox="0 0 36 42" fill="none">
+                  <path d="M25.5 24l1.1-7.2h-6.9v-4.7c0-2 .9-3.9 4.1-3.9H27V2.1S24.1 1.6 21.3 1.6c-5.8 0-9.6 3.5-9.6 9.9v5.3H5.3V24h6.4v18h8V24h5.8z" fill="#FFFFFF"/>
+                </svg>
+              </div>
+              <span class="app-label">Facebook</span>
+            </div>
+
+            <!-- TikTok -->
+            <div class="app-item decorative">
+              <div class="app-squircle" style="background:#09090B">
+                <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
+                  <path d="M23.5 6v14.8a6.2 6.2 0 1 1-4.8-6v4.4a2.2 2.2 0 1 0 1.6 2.1V6h3.2c.6 3.1 2.9 5.4 6 5.9v3.4c-2.4-.2-4.6-1.2-6-2.8z" fill="#25F4EE" transform="translate(-1.2,-1)"/>
+                  <path d="M23.5 6v14.8a6.2 6.2 0 1 1-4.8-6v4.4a2.2 2.2 0 1 0 1.6 2.1V6h3.2c.6 3.1 2.9 5.4 6 5.9v3.4c-2.4-.2-4.6-1.2-6-2.8z" fill="#FE2C55" transform="translate(1.2,1)"/>
+                  <path d="M23.5 6v14.8a6.2 6.2 0 1 1-4.8-6v4.4a2.2 2.2 0 1 0 1.6 2.1V6h3.2c.6 3.1 2.9 5.4 6 5.9v3.4c-2.4-.2-4.6-1.2-6-2.8z" fill="#FFFFFF"/>
+                </svg>
+              </div>
+              <span class="app-label">TikTok</span>
+            </div>
+
+            <!-- Shopee -->
+            <div class="app-item decorative">
+              <div class="app-squircle" style="background:linear-gradient(180deg,#FF6533 0%,#EE4D2D 100%)">
+                <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
+                  <path d="M14 14v-2a6 6 0 0 1 12 0v2" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+                  <rect x="8" y="14" width="24" height="20" rx="4" fill="#FFFFFF"/>
+                  <text x="20" y="29" text-anchor="middle" fill="#EE4D2D" font-size="14" font-weight="900" font-family="system-ui">S</text>
+                </svg>
+              </div>
+              <span class="app-label">Shopee</span>
+            </div>
+
+            <!-- Grab -->
+            <div class="app-item decorative">
+              <div class="app-squircle" style="background:#00B14F">
+                <svg width="46" height="26" viewBox="0 0 60 28">
+                  <text x="30" y="20" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="900" letter-spacing="-0.5" font-family="system-ui">Grab</text>
+                </svg>
+              </div>
+              <span class="app-label">Grab</span>
+            </div>
+
+            <!-- YouTube -->
+            <div class="app-item decorative">
+              <div class="app-squircle" style="background:#FFFFFF">
+                <svg width="40" height="28" viewBox="0 0 40 28" fill="none">
+                  <rect x="1" y="1" width="38" height="26" rx="7" fill="#FF0000"/>
+                  <polygon points="16,9 28,14 16,19" fill="#FFFFFF"/>
+                </svg>
+              </div>
+              <span class="app-label">YouTube</span>
+            </div>
+
+            <!-- Ghi chú (Notes) -->
+            <div class="app-item decorative">
+              <div class="app-squircle" style="background:#FFFFFF;flex-direction:column;justify-content:flex-start">
+                <div style="width:100%;height:17px;background:linear-gradient(180deg,#FFD60A,#F59E0B)"></div>
+                <div style="width:76%;height:2px;background:#E5E7EB;margin-top:9px;border-radius:2px"></div>
+                <div style="width:76%;height:2px;background:#E5E7EB;margin-top:7px;border-radius:2px"></div>
+                <div style="width:52%;height:2px;background:#E5E7EB;margin-top:7px;border-radius:2px;align-self:flex-start;margin-left:7px"></div>
+              </div>
+              <span class="app-label">Ghi chú</span>
+            </div>
+
+            <!-- Bản đồ (Maps) -->
+            <div class="app-item decorative">
+              <div class="app-squircle" style="background:#E2F2D5">
+                <svg width="60" height="60" viewBox="0 0 60 60" fill="none">
+                  <rect width="60" height="60" fill="#B7E4C7"/>
+                  <path d="M0 40L60 15" stroke="#FFFFFF" stroke-width="8"/>
+                  <path d="M22 0L42 60" stroke="#FDE047" stroke-width="7"/>
+                  <circle cx="32" cy="30" r="10" fill="#007AFF" stroke="#FFFFFF" stroke-width="2.8"/>
+                  <polygon points="32,24 36,34 32,32 28,34" fill="#FFFFFF"/>
+                </svg>
+              </div>
+              <span class="app-label">Bản đồ</span>
+            </div>
+
+            <!-- App Store -->
+            <div class="app-item decorative">
+              <div class="app-squircle" style="background:linear-gradient(180deg,#38BDF8 0%,#007AFF 100%)">
+                <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
+                  <path d="M20 8L10 29M20 8L30 29M11 23h18" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <span class="app-label">App Store</span>
+            </div>
+
+            <!-- Đồng hồ (Live Analog Clock) -->
+            <div class="app-item decorative">
+              <div class="app-squircle" style="background:#18181B">
+                <svg width="52" height="52" viewBox="0 0 52 52">
+                  <circle cx="26" cy="26" r="23" fill="#FFFFFF"/>
+                  <line id="clk-h" x1="26" y1="26" x2="26" y2="14" stroke="#0F172A" stroke-width="2.6" stroke-linecap="round"/>
+                  <line id="clk-m" x1="26" y1="26" x2="36" y2="26" stroke="#0F172A" stroke-width="2" stroke-linecap="round"/>
+                  <line id="clk-s" x1="26" y1="26" x2="26" y2="9" stroke="#FF9500" stroke-width="1.2" stroke-linecap="round"/>
+                  <circle cx="26" cy="26" r="2.2" fill="#FF9500"/>
+                </svg>
+              </div>
+              <span class="app-label">Đồng hồ</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Area: Spotlight Pill + Frosted Glass Dock -->
+        <div class="home-bottom-area">
+          <div class="search-pill">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span>Tìm kiếm</span>
+          </div>
+
+          <div class="ios-dock">
+            <!-- Phone -->
+            <div class="app-item decorative">
+              <div class="app-squircle" style="background:linear-gradient(180deg,#4ADE80 0%,#16A34A 100%)">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M20 15.5c-1.2 0-2.4-.2-3.6-.6-.3-.1-.7 0-1 .2l-2.2 2.2c-2.8-1.4-5.1-3.8-6.6-6.6l2.2-2.2c.3-.3.4-.7.2-1-.3-1.1-.5-2.3-.5-3.5 0-.6-.4-1-1-1H4c-.6 0-1 .4-1 1 0 9.4 7.6 17 17 17 .6 0 1-.4 1-1v-3.5c0-.6-.4-1-1-1z"/></svg>
+              </div>
+            </div>
+            <!-- Safari -->
+            <div class="app-item decorative">
+              <div class="app-squircle" style="background:#FFFFFF">
+                <svg width="46" height="46" viewBox="0 0 46 46">
+                  <circle cx="23" cy="23" r="20" fill="url(#saf-g)"/>
+                  <defs><linearGradient id="saf-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#007AFF"/></linearGradient></defs>
+                  <polygon points="23,9 27,23 23,21 19,23" fill="#FF3B30" transform="rotate(38 23 23)"/>
+                  <polygon points="23,37 27,23 23,25 19,23" fill="#FFFFFF" transform="rotate(38 23 23)"/>
+                </svg>
+              </div>
+            </div>
+            <!-- Messages -->
+            <div class="app-item decorative">
+              <div class="app-squircle" style="background:linear-gradient(180deg,#4ADE80 0%,#22C55E 100%)">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M12 3C6.5 3 2 6.8 2 11.5c0 2.5 1.3 4.8 3.4 6.3L4 21l4.4-1.5c1.1.3 2.3.5 3.6.5 5.5 0 10-3.8 10-8.5S17.5 3 12 3z"/></svg>
+              </div>
+            </div>
+            <!-- Apple Music -->
+            <div class="app-item decorative">
+              <div class="app-squircle" style="background:linear-gradient(180deg,#FB7185 0%,#E11D48 100%)">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- ===================================================================
+           APP 1: MOMON (IFRAME LINKED TO /momo/index.html)
+           =================================================================== -->
+      <section class="app-window" id="app-momon" aria-label="Ứng dụng Momon">
+        <iframe id="momon-iframe" class="momon-iframe" src="about:blank" allow="clipboard-write"></iframe>
+      </section>
+
+      <!-- ===================================================================
+           APP 2: SACOMBANK PAY (CHUYỂN TIỀN VÀO KÉT MOMON CHO VỢ GIỮ)
+           =================================================================== -->
+      <section class="app-window" id="app-sacombank" aria-label="Ứng dụng Sacombank">
+        <div class="sb-header">
+          <div class="sb-brand-row">
+            <div class="sb-brand-logo">Sacombank<span>Pay</span></div>
+            <span class="sb-user-chip">NGUYEN THIEN NHAN</span>
+          </div>
+          <div class="sb-account-card">
+            <div class="sb-acc-top">
+              <span>Tài khoản thanh toán • VND</span>
+              <span class="tabular">0602 8841 9920</span>
+            </div>
+            <div class="sb-bal-row">
+              <div class="sb-bal-val tabular" id="sb-balance">15.500.000 VND</div>
+              <button type="button" class="sb-eye-btn" id="sb-eye" aria-label="Ẩn hiện số dư">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sb-scroll">
+          <!-- Main Action Card: Chuyển lương / tiền vào Két Momon -->
+          <div class="sb-momon-bridge">
+            <div class="sb-bridge-top">
+              <div class="sb-bridge-ico">M</div>
+              <div class="sb-bridge-meta">
+                <b>Gửi tiền vào Két sắt Momon</b>
+                <small>Đưa tiền cho người giữ két (Vợ / Trợ lý Momon) giữ hộ</small>
+              </div>
+            </div>
+
+            <div class="sb-amt-chips" id="sb-chips">
+              <button type="button" class="sb-chip" data-amt="500000">500k</button>
+              <button type="button" class="sb-chip" data-amt="1000000">1 triệu</button>
+              <button type="button" class="sb-chip on" data-amt="2000000">2 triệu</button>
+              <button type="button" class="sb-chip" data-amt="5000000">5 triệu</button>
+            </div>
+
+            <div class="sb-input-row">
+              <input id="sb-amt-input" class="sb-input tabular" type="text" inputmode="numeric" value="2.000.000" aria-label="Số tiền chuyển" />
+            </div>
+
+            <button type="button" class="sb-cta" id="sb-send-momon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4 20-7z"/></svg>
+              <span>Chuyển ngay vào Két Momon</span>
+            </button>
+          </div>
+
+          <!-- Sacombank Standard Quick Actions (Visual) -->
+          <div class="sb-quick-grid">
+            <div class="sb-qitem">
+              <div class="sb-qico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></div>
+              <span>Chuyển 24/7</span>
+            </div>
+            <div class="sb-qitem">
+              <div class="sb-qico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><path d="M15 15h3v3h-3z"/></svg></div>
+              <span>Quét VietQR</span>
+            </div>
+            <div class="sb-qitem">
+              <div class="sb-qico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>
+              <span>Quản lý thẻ</span>
+            </div>
+            <div class="sb-qitem">
+              <div class="sb-qico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+              <span>Tiết kiệm</span>
+            </div>
+          </div>
+
+          <!-- Sacombank Recent Ledger -->
+          <div class="sb-history">
+            <h4>Biến động tài khoản Sacombank</h4>
+            <div id="sb-tx-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           APP 3: CÀI ĐẶT (IOS SETTINGS)
+           =================================================================== -->
+      <section class="app-window" id="app-settings" aria-label="Cài đặt iOS">
+        <div class="set-header">
+          <h1>Cài đặt</h1>
+        </div>
+
+        <div class="set-scroll">
+          <!-- Apple ID Profile -->
+          <div class="set-group">
+            <div class="set-profile">
+              <div class="set-avatar">TN</div>
+              <div>
+                <b>Thiện Nhân</b>
+                <small>Tài khoản Apple, iCloud+, Momon Pay</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Connectivity Toggles (Live Status Bar Updates) -->
+          <div class="set-group">
+            <div class="set-row">
+              <div class="set-row-l">
+                <span class="set-ico" style="background:#FF9500"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span>
+                <span>Chế độ máy bay</span>
+              </div>
+              <button type="button" class="ios-switch" id="sw-airplane" aria-label="Chế độ máy bay"></button>
+            </div>
+            <div class="set-row">
+              <div class="set-row-l">
+                <span class="set-ico" style="background:#007AFF"><svg width="15" height="15" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M2 7a14 14 0 0 1 20 0"/><path d="M6 11.5a8.5 8.5 0 0 1 12 0"/><circle cx="12" cy="16" r="1.5" fill="currentColor" stroke="none"/></svg></span>
+                <span>Wi-Fi</span>
+              </div>
+              <button type="button" class="ios-switch on" id="sw-wifi" aria-label="Wi-Fi"></button>
+            </div>
+            <div class="set-row">
+              <div class="set-row-l">
+                <span class="set-ico" style="background:#34C759"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.2 19.1 19.1"/></svg></span>
+                <span>Di động (5G)</span>
+              </div>
+              <button type="button" class="ios-switch on" id="sw-5g" aria-label="Di động 5G"></button>
+            </div>
+          </div>
+
+          <!-- Wallpaper Picker -->
+          <div class="set-sec-title">Hình nền Màn hình chính</div>
+          <div class="set-group">
+            <div class="wp-grid" id="wp-grid">
+              <button type="button" class="wp-swatch on" data-pick="aurora" aria-label="Cực quang"></button>
+              <button type="button" class="wp-swatch" data-pick="sunset" aria-label="Hoàng hôn"></button>
+              <button type="button" class="wp-swatch" data-pick="midnight" aria-label="Đêm sâu"></button>
+              <button type="button" class="wp-swatch" data-pick="rose" aria-label="Hồng phấn"></button>
+            </div>
+          </div>
+
+          <!-- Momon & Sacombank Integration Info -->
+          <div class="set-sec-title">Liên kết mô phỏng Momon</div>
+          <div class="set-group">
+            <div class="set-row">
+              <span style="color:#475569;font-size:13px">Đường dẫn Momon</span>
+              <span style="color:#007AFF;font-size:12.5px;font-weight:700">/momo/index.html</span>
+            </div>
+            <div class="set-row">
+              <span style="color:#475569;font-size:13px">Khôi phục số dư Sacombank</span>
+              <button type="button" id="set-reset-sb" style="color:#FF3B30;font-size:13px;font-weight:700">Đặt lại 15,5tr</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           IOS HOME INDICATOR BAR (SWIPE UP OR TAP TO EXIT ANY APP)
+           =================================================================== -->
+      <button type="button" class="ios-home-btn" id="ios-home-btn" aria-label="Về Màn hình chính">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>
+        <span>Home</span>
+      </button>
+
+      <div class="home-bar-zone" id="home-bar-zone" title="Vuốt lên hoặc chạm để về Màn hình chính">
+        <div class="home-bar-pill"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * IOS SHELL CONTROLLER — EASY PLUG-AND-PLAY WRAPPER FOR MOMON & SACOMBANK
+     * =========================================================================
+     */
+    (function () {
+      "use strict";
+
+      // Đổi đường dẫn này nếu bạn đặt file ios-shell.html cùng cấp với index.html
+      const CONFIG = {
+        momonUrl: "/momo/app?ios_shell=1&v=20261201frame2",
+        defaultSacombankBalance: 15500000
+      };
+
+      const State = {
+        activeApp: null, // null | 'momon' | 'sacombank' | 'settings'
+        momonLoaded: false,
+        wallpaper: "aurora",
+        airplane: false,
+        wifi: true,
+        cell5g: true,
+        sbBalance: CONFIG.defaultSacombankBalance,
+        sbHide: false,
+        shellChatX: null,
+        shellChatY: null,
+        sbHistory: [
+          { title: "Nhận lương tháng 12", sub: "Công ty TNHH Công Nghệ • Hôm qua", amount: 15500000, type: "in" }
+        ]
+      };
+
+      const $ = (s) => document.querySelector(s);
+      const fmtVND = (n) => Math.max(0, Math.round(Number(n) || 0)).toLocaleString("vi-VN") + " VND";
+      const fmtDots = (n) => String(Math.max(0, Math.round(Number(n) || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+      const digitsOnly = (s) => String(s || "").replace(/\D/g, "");
+
+      const el = {
+        iphone: $("#iphone"),
+        wallpaper: $("#wallpaper"),
+        statusbar: $("#ios-statusbar"),
+        clock: $("#ios-clock"),
+        sbPlane: $("#sb-plane"),
+        sbSignal: $("#sb-signal"),
+        sb5g: $("#sb-5g"),
+        sbWifi: $("#sb-wifi"),
+        island: $("#dynamic-island"),
+        diLabel: $("#di-label"),
+        diValue: $("#di-value"),
+        banner: $("#ios-banner"),
+        bannerTitle: $("#banner-title"),
+        bannerDesc: $("#banner-desc"),
+        homescreen: $("#homescreen"),
+        homeBar: $("#home-bar-zone"),
+        momonIframe: $("#momon-iframe"),
+        momonBadge: $("#momon-badge"),
+        windows: {
+          momon: $("#app-momon"),
+          sacombank: $("#app-sacombank"),
+          settings: $("#app-settings")
+        }
+      };
+
+      /* ---------------- 1. DESKTOP AUTO-SCALE (EXACT 393x852) ---------------- */
+      function fitChassis() {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        if (vw <= 540 && vh >= vw) {
+          el.iphone.style.transform = "none";
+          return;
+        }
+        const scale = Math.min(1, (vw - 36) / 393, (vh - 64) / 852);
+        el.iphone.style.transform = `scale(${scale.toFixed(4)})`;
+      }
+
+      /* ---------------- 2. LIVE CLOCK, CALENDAR & ANALOG HANDS ---------------- */
+      function tickTime() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        el.clock.textContent = `${hh}:${mm}`;
+
+        // Vietnamese Calendar Icon
+        const days = ["CN", "TH 2", "TH 3", "TH 4", "TH 5", "TH 6", "TH 7"];
+        $("#cal-day").textContent = days[now.getDay()];
+        $("#cal-num").textContent = String(now.getDate());
+
+        // Analog Clock Hands
+        const s = now.getSeconds();
+        const m = now.getMinutes() + s / 60;
+        const h = (now.getHours() % 12) + m / 60;
+        const setHand = (id, deg) => {
+          const line = $(id);
+          if (line) line.setAttribute("transform", `rotate(${deg} 26 26)`);
+        };
+        setHand("#clk-h", h * 30);
+        setHand("#clk-m", m * 6);
+        setHand("#clk-s", s * 6);
+      }
+
+      /* ---------------- 3. DYNAMIC ISLAND & IOS PUSH BANNER ---------------- */
+      let diTimer = null;
+      function pulseIsland(label, value) {
+        el.diLabel.textContent = label;
+        el.diValue.textContent = value;
+        el.island.classList.add("expanded");
+        clearTimeout(diTimer);
+        diTimer = setTimeout(() => el.island.classList.remove("expanded"), 2400);
+      }
+
+      let bannerTimer = null;
+      function showBanner(title, desc, onTap) {
+        el.bannerTitle.textContent = title;
+        el.bannerDesc.textContent = desc;
+        el.banner.classList.add("show");
+        el.banner.onclick = () => {
+          el.banner.classList.remove("show");
+          if (typeof onTap === "function") onTap();
+        };
+        clearTimeout(bannerTimer);
+        bannerTimer = setTimeout(() => el.banner.classList.remove("show"), 4200);
+      }
+
+      /* ---------------- 4. APP LAUNCHER & SWIPE-UP HOME GESTURE ---------------- */
+      function syncChromeTheme() {
+        const lightWallpaper = !State.activeApp && State.wallpaper === "rose";
+        const darkStatus = State.activeApp === "settings" || State.activeApp === "momon" || lightWallpaper;
+        el.statusbar.classList.toggle("dark", darkStatus);
+        el.homeBar.classList.toggle("dark", !!State.activeApp || lightWallpaper);
+      }
+
+      function openApp(appId) {
+        if (!el.windows[appId]) return;
+        State.activeApp = appId;
+        const shellChat = document.getElementById("shell-chat");
+        if (shellChat) shellChat.hidden = true;
+        el.windows.momon.classList.remove("shell-chat-open");
+        if (State.momonLoaded) {
+          try { el.momonIframe.contentDocument.documentElement.classList.remove("shell-chat-mode"); } catch (_) {}
+        }
+
+        // Lazy-load Momon iframe only when opened
+        if (appId === "momon") {
+          el.momonBadge.style.display = "none";
+          if (!State.momonLoaded) {
+            el.momonIframe.src = CONFIG.momonUrl;
+            State.momonLoaded = true;
+          }
+        }
+
+        Object.entries(el.windows).forEach(([k, win]) => {
+          win.classList.toggle("open", k === appId);
+        });
+        el.homescreen.classList.add("hidden-behind");
+        el.wallpaper.classList.add("app-active");
+        syncChromeTheme();
+        if (appId !== "momon") hideHomeButton();
+      }
+
+      function goHome() {
+        if (!State.activeApp) return;
+        const wasMomon = State.activeApp === "momon";
+        State.activeApp = null;
+        Object.values(el.windows).forEach((win) => win.classList.remove("open"));
+        el.homescreen.classList.remove("hidden-behind");
+        el.wallpaper.classList.remove("app-active");
+        syncChromeTheme();
+        if (wasMomon) mountShellChat();
+      }
+
+      // Home Indicator: tap/swipe-up reveals a Home button; tap it (or the bar again) to exit.
+      let homeBtnTimer = null;
+      function showHomeButton() {
+        const btn = $("#ios-home-btn");
+        if (!btn) return;
+        btn.classList.add("show");
+        clearTimeout(homeBtnTimer);
+        homeBtnTimer = setTimeout(() => btn.classList.remove("show"), 4200);
+      }
+      function hideHomeButton() {
+        const btn = $("#ios-home-btn");
+        if (btn) btn.classList.remove("show");
+        clearTimeout(homeBtnTimer);
+      }
+      function bindHomeGesture() {
+        let startY = null;
+        let revealed = false;
+        let alreadyVisible = false;
+        const btn = $("#ios-home-btn");
+
+        if (btn) {
+          btn.addEventListener("click", () => { hideHomeButton(); goHome(); });
+        }
+
+        el.homeBar.addEventListener("pointerdown", (e) => {
+          startY = e.clientY;
+          revealed = false;
+          alreadyVisible = btn.classList.contains("show");
+          el.homeBar.setPointerCapture(e.pointerId);
+          if (State.activeApp) showHomeButton();
+        });
+
+        el.homeBar.addEventListener("pointermove", (e) => {
+          if (startY === null || !State.activeApp) return;
+          const dy = startY - e.clientY;
+          if (dy > 20 && !revealed) {
+            revealed = true;
+            showHomeButton();
+          }
+        });
+
+        el.homeBar.addEventListener("pointerup", () => {
+          if (!revealed && alreadyVisible && State.activeApp) {
+            hideHomeButton();
+            goHome();
+          }
+          startY = null;
+        });
+      }
+
+      /* ---------------- 4b. SHELL CHAT BUBBLE (works on iOS home screen) ---------------- */
+      function mountShellChat() {
+        const existing = document.getElementById("shell-chat");
+        if (existing) { existing.hidden = false; return; }
+        try {
+          const inner = el.momonIframe.contentWindow;
+          if (!inner || !inner.document.querySelector("#s-home:not(.hide)")) return;
+        } catch (_) { return; }
+        const b = document.createElement("button");
+        b.type = "button";
+        b.id = "shell-chat";
+        b.className = "shell-chat";
+        b.setAttribute("aria-label", "Mở tin nhắn Momon");
+        b.addEventListener("dragstart", (e) => e.preventDefault());
+        b.innerHTML = '<span class="shell-chat-av">?</span><span class="shell-chat-dot"></span>';
+        b.style.left = (State.shellChatX == null ? 18 : State.shellChatX) + "px";
+        b.style.top = (State.shellChatY == null ? 120 : State.shellChatY) + "px";
+        $("#iphone").appendChild(b);
+        let sx = 0, sy = 0, ox = 0, oy = 0, moved = false, activePointer = null;
+        b.addEventListener("pointerdown", (e) => {
+          if (activePointer !== null || e.button !== 0) return;
+          activePointer = e.pointerId;
+          sx = e.clientX; sy = e.clientY; moved = false;
+          ox = parseFloat(b.style.left) || 0; oy = parseFloat(b.style.top) || 0;
+          b.setPointerCapture(e.pointerId);
+        });
+        b.addEventListener("pointermove", (e) => {
+          if (e.pointerId !== activePointer) return;
+          const scale = $("#iphone").getBoundingClientRect().width / $("#iphone").offsetWidth || 1;
+          const dx = (e.clientX - sx) / scale, dy = (e.clientY - sy) / scale;
+          if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
+          if (!moved) return;
+          const nx = Math.max(8, Math.min($("#iphone").clientWidth - 64, ox + dx));
+          const ny = Math.max(60, Math.min($("#iphone").clientHeight - 80, oy + dy));
+          b.style.left = nx + "px";
+          b.style.top = ny + "px";
+          State.shellChatX = nx; State.shellChatY = ny;
+        });
+        b.addEventListener("pointercancel", () => { activePointer = null; });
+        b.addEventListener("lostpointercapture", () => { activePointer = null; });
+        b.addEventListener("pointerup", (e) => {
+          if (e.pointerId !== activePointer) return;
+          activePointer = null;
+          if (moved) return;
+          try {
+            const inner = el.momonIframe.contentWindow;
+            if (!inner || typeof inner.chOpenPopover !== "function") return;
+            el.windows.momon.classList.add("shell-chat-open");
+            inner.document.documentElement.classList.add("shell-chat-mode");
+            inner.chOpenPopover();
+            b.hidden = true;
+          } catch (_) {}
+        });
+      }
+
+      window.addEventListener("message", (event) => {
+        if (event.origin !== location.origin || event.source !== el.momonIframe.contentWindow) return;
+        if (event.data && event.data.type === "MOMON_EXIT_APP" && State.activeApp === "momon") {
+          hideHomeButton();
+          goHome();
+        }
+        if (event.data && event.data.type === "MOMON_SHELL_CHAT_CLOSE") {
+          el.windows.momon.classList.remove("shell-chat-open");
+          if (!State.activeApp) mountShellChat();
+        }
       });
-    }
 
-    // chips
-    var capChips = document.getElementById('ob-cap-chips');
-    if(capChips){
-      capChips.addEventListener('click', function(e){
-        var b = e.target.closest('[data-set-cap]'); if(!b) return;
-        cap.value = group(b.getAttribute('data-set-cap'));
-        cap.dispatchEvent(new Event('input',{bubbles:true}));
+      /* ---------------- 5. SACOMBANK -> MOMON VAULT TRANSFER ---------------- */
+      function renderSacombank() {
+        $("#sb-balance").textContent = State.sbHide ? "•••••••• VND" : fmtVND(State.sbBalance);
+        $("#sb-tx-list").innerHTML = State.sbHistory
+          .map((tx) => `
+            <div class="sb-tx">
+              <div class="sb-tx-l">
+                <b>${tx.title}</b>
+                <small>${tx.sub}</small>
+              </div>
+              <div class="sb-tx-amt tabular ${tx.type}">
+                ${tx.type === "in" ? "+" : "-"}${fmtVND(tx.amount)}
+              </div>
+            </div>
+          `)
+          .join("");
+      }
+
+      function bindSacombank() {
+        const amtInput = $("#sb-amt-input");
+        const chips = document.querySelectorAll("#sb-chips .sb-chip");
+
+        $("#sb-eye").addEventListener("click", () => {
+          State.sbHide = !State.sbHide;
+          renderSacombank();
+        });
+
+        chips.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            chips.forEach((c) => c.classList.remove("on"));
+            btn.classList.add("on");
+            amtInput.value = fmtDots(btn.dataset.amt);
+          });
+        });
+
+        amtInput.addEventListener("input", () => {
+          const raw = digitsOnly(amtInput.value).slice(0, 9);
+          amtInput.value = raw ? fmtDots(raw) : "";
+          chips.forEach((c) => c.classList.toggle("on", c.dataset.amt === raw));
+        });
+
+        $("#sb-send-momon").addEventListener("click", () => {
+          const amt = Number(digitsOnly(amtInput.value)) || 0;
+          if (amt <= 0 || amt > State.sbBalance) {
+            pulseIsland("Sacombank", "Số dư không đủ");
+            return;
+          }
+
+          State.sbBalance -= amt;
+          const timeStr = new Date().toTimeString().slice(0, 5);
+          State.sbHistory.unshift({
+            title: "Chuyển vào Két sắt Momon",
+            sub: `Đưa vợ giữ hộ • Hôm nay ${timeStr}`,
+            amount: amt,
+            type: "out"
+          });
+          renderSacombank();
+
+          // Phát tín hiệu sang Momon (qua localStorage & postMessage) để sau này nối sổ cái thật
+          const transferPayload = {
+            type: "MOMON_BANK_TRANSFER",
+            bank: "Sacombank",
+            amount: amt,
+            note: "Chuyển từ Sacombank vào Két Momon",
+            ts: Date.now()
+          };
+          try {
+            localStorage.setItem("momon_pending_bank_transfer", JSON.stringify(transferPayload));
+          } catch (_) {}
+          try {
+            if (el.momonIframe.contentWindow) {
+              el.momonIframe.contentWindow.postMessage(transferPayload, location.origin);
+            }
+          } catch (_) {}
+
+          // Dynamic Island + iOS Push Notification Banner
+          pulseIsland("Đã gửi Két Momon", `+${fmtDots(amt)}đ`);
+          el.momonBadge.textContent = "1";
+          el.momonBadge.style.display = "flex";
+
+          showBanner(
+            `Mô phỏng gửi yêu cầu ${fmtVND(amt)}`,
+            "Chưa kết nối ngân hàng hoặc cập nhật két Momon.",
+            () => openApp("momon")
+          );
+        });
+      }
+
+      /* ---------------- 6. IOS SETTINGS CONTROLLER ---------------- */
+      function syncConnectivity() {
+        el.sbPlane.classList.toggle("sb-hidden", !State.airplane);
+        el.sbSignal.classList.toggle("sb-hidden", State.airplane);
+        el.sb5g.classList.toggle("sb-hidden", State.airplane || !State.cell5g);
+        el.sbWifi.classList.toggle("sb-hidden", State.airplane || !State.wifi);
+      }
+
+      function bindSettings() {
+        const bindSwitch = (id, key) => {
+          const btn = $(id);
+          btn.addEventListener("click", () => {
+            State[key] = !State[key];
+            btn.classList.toggle("on", State[key]);
+            syncConnectivity();
+          });
+        };
+        bindSwitch("#sw-airplane", "airplane");
+        bindSwitch("#sw-wifi", "wifi");
+        bindSwitch("#sw-5g", "cell5g");
+
+        // Wallpaper Picker
+        document.querySelectorAll("#wp-grid .wp-swatch").forEach((sw) => {
+          sw.addEventListener("click", () => {
+            document.querySelectorAll("#wp-grid .wp-swatch").forEach((x) => x.classList.remove("on"));
+            sw.classList.add("on");
+            State.wallpaper = sw.dataset.pick;
+            el.wallpaper.setAttribute("data-wp", State.wallpaper);
+            syncChromeTheme();
+          });
+        });
+
+        // Reset Sacombank Balance
+        $("#set-reset-sb").addEventListener("click", () => {
+          State.sbBalance = CONFIG.defaultSacombankBalance;
+          State.sbHistory = [
+            { title: "Nhận lương tháng 12", sub: "Công ty TNHH Công Nghệ • Hôm qua", amount: 15500000, type: "in" }
+          ];
+          renderSacombank();
+          pulseIsland("Sacombank", "Đã đặt lại 15,5tr");
+        });
+      }
+
+      /* ---------------- 7. BOOTSTRAP ---------------- */
+      window.addEventListener("DOMContentLoaded", () => {
+        fitChassis();
+        window.addEventListener("resize", fitChassis, { passive: true });
+
+        tickTime();
+        setInterval(tickTime, 1000);
+
+        // Only interactive apps (Momon, Sacombank, Settings) open on tap
+        document.querySelectorAll(".app-item.interactive[data-open]").forEach((btn) => {
+          btn.addEventListener("click", () => openApp(btn.dataset.open));
+        });
+
+        bindHomeGesture();
+        bindSacombank();
+        bindSettings();
+        renderSacombank();
+        syncConnectivity();
+        syncChromeTheme();
       });
-    }
-    var fundChips = document.getElementById('ob-fund-chips');
-    if(fundChips){
-      fundChips.addEventListener('click', function(e){
-        var b = e.target.closest('[data-set-fund]'); if(!b) return;
-        fund.value = group(b.getAttribute('data-set-fund'));
-        fund.dispatchEvent(new Event('input',{bubbles:true}));
-      });
-    }
-
-    renderAlloc();
-  }
-  if(document.readyState === 'loading'){
-    document.addEventListener('DOMContentLoaded', boot);
-  } else { boot(); }
-})();
-</script>
-
-<script id="anti-jitter-js">
-document.documentElement.classList.add('is-booting');
-document.addEventListener('DOMContentLoaded',function(){
-  document.body&&document.body.classList.add('is-booting');
-  try{ if(typeof fitPhoneToViewport==='function') fitPhoneToViewport(); }catch(e){}
-  requestAnimationFrame(function(){setTimeout(function(){
-    document.documentElement.classList.remove('is-booting');
-    document.body&&document.body.classList.remove('is-booting');
-  },60);});
-});
-</script>
-<script>
-/* iOS shell bridge: bank transfer + keep chat bubble usable on the iOS home screen */
-(function(){
-  var CH = null;
-  function bubble(){ return document.getElementById('chathead'); }
-  function place(x, y){
-    var b = bubble(); if (!b) return;
-    b.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
-    b.dataset.shellX = x; b.dataset.shellY = y;
-  }
-  window.addEventListener('message', function(e){
-    if (e.origin !== location.origin || e.source !== window.parent) return;
-    var d = e.data || {};
-    if (d.type === 'MOMON_BANK_TRANSFER') {
-      try {
-        var pending = JSON.parse(localStorage.getItem('momon_pending_bank_transfer') || 'null');
-        if (!pending || pending.ts !== d.ts) localStorage.setItem('momon_pending_bank_transfer', JSON.stringify(d));
-      } catch (_) {}
-      if (typeof window.__momonBankTransfer === 'function') window.__momonBankTransfer(d);
-    }
-    if (d.type === 'VM_SHELL_CHAT_POS' && typeof d.x === 'number') place(d.x, d.y);
-    if (d.type === 'VM_SHELL_CHAT_OPEN' && window.VaultMateChatHead && typeof VaultMateChatHead.open === 'function') VaultMateChatHead.open();
-  });
-  document.addEventListener('click', function(e) {
-    if (!document.documentElement.classList.contains('shell-chat-mode')) return;
-    if (!e.target.closest('#mp-close, #mp-scrim')) return;
-    document.documentElement.classList.remove('shell-chat-mode');
-    window.parent.postMessage({type:'MOMON_SHELL_CHAT_CLOSE'}, location.origin);
-  });
-  window.__momonShellPlaceChat = place;
-})();
-</script>
+    })();
+  </script>
 </body>
 </html>
