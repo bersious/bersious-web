@@ -1474,3 +1474,18 @@ iframe::-webkit-scrollbar{display:none;width:0;height:0}
   #s-home, #s-login, #s-persona{height:852px!important;min-height:852px!important;bottom:auto!important}
   #s-home iframe,#s-login iframe,#s-persona iframe{height:852px!important}
 }
+
+
+/* AUDIT FIX batch2 (2026-11-30): khung chứa dùng viewport thật, #phone giữ 852 local */
+@media (max-width:540px) and (orientation:portrait){
+  html,body{height:100dvh!important;max-height:100dvh!important;min-height:0!important}
+  .stage{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:0!important}
+}
+@media (min-width:541px){
+  body{height:100dvh!important}
+  #phone.phone{transform-origin:top left!important;position:absolute!important;left:50%!important;top:50%!important;margin-left:calc(-393px * var(--vm-phone-scale,1) / 2)!important;margin-top:calc(-852px * var(--vm-phone-scale,1) / 2)!important}
+}
+/* QR scanframe căn giữa dọc mobile */
+@media(max-width:540px){#s-qr .scanframe{transform:translateY(14px)}}
+/* Custom category dài: ellipsis thay vì tràn */
+.gc-cat[data-cat^="c_"] .gc-cat-n{overflow:hidden!important;text-overflow:ellipsis!important}

@@ -86,7 +86,7 @@ function vmCharSvgOrNull() {
 /* Trạng thái chưa chọn nhân vật: dấu ? SVG tím trên nền hồng phấn. */
 const VM_QUESTION_SVG = '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="#FCE7F3"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.8" stroke="#7C3AED" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17" r="1.4" fill="#7C3AED"/></svg>';
 function vmChatEmptyState() {
-  const box = document.querySelector("#m-body") || document.querySelector(".msgr-pop .msg-list");
+  const box = document.querySelector("#mp-body") || document.querySelector("#m-body");
   if (!box || (window.__vmCharacter && window.__vmCharacter.characterId)) return;
   if (box.querySelector(".vm-empty-keeper")) return;
   const d = document.createElement("div");
@@ -832,7 +832,7 @@ function openChatLegacy() {
   setChatHeadVisible(false);
   $("#m-quick").innerHTML = [`${ico("utensils")} Ăn uống`, `${ico("shopping-bag")} Tạp hóa/Đồ bé`, `${ico("shopping-bag")} Đơn Shopee`, `${ico("car")} Di chuyển`]
     .map((q) => `<button data-q="${q}">${q}</button>`).join("");
-  $$("#m-quick button").forEach((b) => (b.onclick = () => send(b.dataset.q)));
+  $$("#mp-quick button").forEach((b) => (b.onclick = () => send(b.dataset.q)));
   renderChat();
 }
 
@@ -1085,7 +1085,7 @@ function txRowHTML(t) {
   return `<div class="tx">
     <div class="dotc" style="background:${m.color}1F;color:${m.color}">${ico(icon)}</div>
     <div class="m"><b>${t.payee || t.note || "Giao dịch"}</b>
-      <small>${sub || "Giao dịch MoMo"}</small>
+      <small>${sub || "Giao dịch Momon"}</small>
       ${label ? `<span class="badge-s ${cls}">${label}</span>` : ""}</div>
     <div class="tx-r">
       <div class="a num ${inflow ? "pos" : ""}">${inflow ? "+" : "-"}${amt}</div>
@@ -1379,20 +1379,20 @@ function chBuildPopover() {
   pop.innerHTML = `<div class="msgr-pop-scrim" id="mp-scrim"></div>
     <div class="msgr-pop beak" id="msgr-pop">
       <div class="chat-head">
-        <button class="back" id="msgr-close" aria-label="Đóng"><svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
-        <span class="av-wrap"><div id="m-emoji" class="avatar-svg"></div></span>
-        <div class="who"><b id="m-name">Ngọc</b><small>Đang hoạt động</small></div>
+        <button class="back" id="mp-close" aria-label="Đóng"><svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+        <span class="av-wrap"><div id="mp-emoji" class="avatar-svg"></div></span>
+        <div class="who"><b id="mp-name">?</b><small>Đang hoạt động</small></div>
         <div class="ch-icons"><span><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg></span><span><svg class="ic" aria-hidden="true"><use href="#i-video"/></svg></span><span><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></span></div>
       </div>
-      <div class="chat-body" id="m-body"></div>
-      <div class="quick" id="m-quick"></div>
-      <div class="composer"><input id="m-input" placeholder="Nhắn tin"><button class="like" id="m-send" aria-label="Gửi"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></button></div>
+      <div class="chat-body" id="mp-body"></div>
+      <div class="quick" id="mp-quick"></div>
+      <div class="composer"><input id="mp-input" placeholder="Nhắn tin"><button class="like" id="mp-send" aria-label="Gửi"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></button></div>
     </div>`;
   $("#phone").appendChild(pop);
   $("#mp-scrim").onclick = () => chClosePopover();
-  $("#msgr-close").onclick = () => chClosePopover();
-  $("#m-send").onclick = () => send($("#m-input").value);
-  $("#m-input").onkeydown = (e) => { if (e.key === "Enter") send($("#m-input").value); };
+  $("#mp-close").onclick = () => chClosePopover();
+  $("#mp-send").onclick = () => send($("#mp-input").value);
+  $("#mp-input").onkeydown = (e) => { if (e.key === "Enter") send($("#mp-input").value); };
 }
 function chTogglePopover() { CH.open ? chClosePopover() : chOpenPopover(); }
 function chOpenPopover() {
@@ -1416,13 +1416,13 @@ function chOpenPopover() {
   chPlace(headLocalX - 26, 14, true);
   pop.style.setProperty("--beak-x", (CH.side === "left" ? 26 : popW - 26) + "px");
   pop.classList.add("open");
-  const mAv = $("#m-emoji");
+  const mAv = $("#mp-emoji");
   if (mAv && mAv.tagName.toLowerCase() === "img" && !mAv.classList.contains("avatar-svg")) mAv.src = pAv(S.persona);
   renderAllCharacterAvatars();
-  $("#m-name").textContent = S.persona_name || "?";
-  $("#m-quick").innerHTML = [`${ico("check")} Hạn mức hôm nay`, `${ico("plus")} Xin thêm 100k`, `${ico("receipt")} Kiểm tra giao dịch`]
+  $("#mp-name").textContent = (S && S.persona_name) || vmNameOrQuestion();
+  $("#mp-quick").innerHTML = [`${ico("check")} Hạn mức hôm nay`, `${ico("plus")} Xin thêm 100k`, `${ico("receipt")} Kiểm tra giao dịch`]
     .map((q) => `<button data-q="${q.replace(/<[^>]+>/g, "")}">${q}</button>`).join("");
-  $$("#m-quick button").forEach((b) => (b.onclick = () => send(b.dataset.q)));
+  $$("#mp-quick button").forEach((b) => (b.onclick = () => send(b.dataset.q)));
   renderChat();
 }
 function chClosePopover(instant) {
@@ -1790,7 +1790,7 @@ $("#tf-paste").onclick = async () => {
   openBank(bankById("vcb"), d);
 };
 $("#tf-album").onclick = () => openAlbumSheet();
-$("#tf-help").onclick = () => toast("Chuyển tiền 24/7, miễn phí nội bộ MoMo");
+$("#tf-help").onclick = () => toast("Chuyển tiền 24/7, miễn phí nội bộ Momon");
 
 /* ---------- C) bank form ---------- */
 let bkState = { bank: BANKS[0], stk: "", holder: "", amount: 0 };
@@ -1799,7 +1799,7 @@ function openBank(bank, stk) {
   openSub("s-bank");
   $("#bk-stk").value = bkState.stk ? groupThousand(bkState.stk) : "";
   $("#bk-amt").value = "";
-  $("#bk-msg").textContent = "chuyen tien qua MoMo";
+  $("#bk-msg").textContent = "chuyen tien qua Momon";
   updateMsgCount();
   $("#bk-account").classList.add("hide");
   $("#bk-lookup").classList.add("hide");
@@ -1955,7 +1955,7 @@ function showReceipt(d) {
   const b = d.bank ? bankById(d.bank) : null;
   const rows = [];
   rows.push(`<div class="rr-row"><span class="rr-av">${b ? logoImg(b.file, b.name, "", b.color) : (d.phone ? ico("smartphone") : ico("user"))}</span>
-    <div><b>${d.payee || "Người nhận"}</b><small>${d.phone || (b ? b.name + " · " + maskSTK(d.stk || "") : "MoMo Wallet")}</small></div></div>`);
+    <div><b>${d.payee || "Người nhận"}</b><small>${d.phone || (b ? b.name + " · " + maskSTK(d.stk || "") : "Momon Wallet")}</small></div></div>`);
   if (b && d.stk) rows.push(`<div class="rr-row"><span class="rr-av">${ico("banknote")}</span><div><b>${b.name}</b><small>Số tài khoản ${maskSTK(d.stk)}</small></div></div>`);
   $("#rc-receiver").innerHTML = rows.join("");
   $("#rc-save").textContent = "Lưu";
@@ -2456,7 +2456,7 @@ function openBreakVaultSheet() {
     S.history.unshift({
       id: "brk" + Math.random().toString(36).slice(2, 10),
       ts: new Date().toISOString(), payee: "Phá két khẩn cấp", amount: amt,
-      category: "other", status: "auto_approved", note: "Mở khóa két khẩn cấp",
+      category: "other", dir: "in", status: "auto_approved", note: "Mở khóa két khẩn cấp",
       risk_score: 0, reasons: [],
     });
     closeSheet();
@@ -2471,7 +2471,7 @@ function openBreakVaultSheet() {
       _brkMood = window.MomonEmotion.getEffectiveMood(_brkMood);
     }
     var _hs = $("#s-home"); if (_hs) _hs.dataset.mood = _brkMood;
-    try { var _hf = $("#home-frame"); if (_hf && _hf.contentWindow) _hf.contentWindow.postMessage({ type: "VM_SET_MOOD", mood: _brkMood }, "*"); } catch (e) {}
+    try { var _hf = $("#home-frame"); if (_hf && _hf.contentWindow) _hf.contentWindow.postMessage({ type: "VM_SET_MOOD", mood: _brkMood === "crying" ? "sad" : _brkMood }, "*"); } catch (e) {}
     syncHomeFrame();
     if (window.HomeEngine && HomeEngine.rig && HomeEngine.rig.setMood) HomeEngine.rig.setMood("sad");
     if (window.charRig && charRig.setMood) charRig.setMood("sad");
