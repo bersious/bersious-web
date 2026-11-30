@@ -581,13 +581,13 @@
       try { el.setSelectionRange(pos, pos); } catch(e){}
     }
     function fmtCap(){
-      var d = digits(cap.value), before = d.length - (cap.value.length - cap.selectionStart);
+      var d = digits(cap.value), before = digits(cap.value.slice(0, cap.selectionStart)).length;
       cap.value = d ? group(d) : '';
       if (document.activeElement === cap) _caretFix(cap, Math.max(0, before));
       renderAlloc();
     }
     function fmtFund(){
-      var d = digits(fund.value), before = d.length - (fund.value.length - fund.selectionStart);
+      var d = digits(fund.value), before = digits(fund.value.slice(0, fund.selectionStart)).length;
       fund.value = d ? group(d) : '';
       if (document.activeElement === fund) _caretFix(fund, Math.max(0, before));
       renderAlloc();

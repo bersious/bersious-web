@@ -2061,7 +2061,7 @@
     function openSheet(html) {
       /* Momon: modal nội bộ bị ngắt — chuyển hướng sang app cha */
       try {
-        var m = /Nạp Data/i.test(html) ? 'nap-data' : (/Chuyển tiền/i.test(html) ? 'chuyen-tien' : (/Rút tiền/i.test(html) ? 'rut-tien' : (/két|Két/i.test(html) ? 'gui-tiet-kiem' : 'chi-tieu')));
+        var m = /Nạp Data/i.test(html) ? 'nap-data' : (/Xin thêm|hạn mức/i.test(html) ? 'xin-tien' : (/Nạp tiền/i.test(html) ? 'nap-tien' : (/Chuyển tiền/i.test(html) ? 'chuyen-tien' : (/Rút tiền/i.test(html) ? 'rut-tien' : (/két|Két/i.test(html) ? 'gui-tiet-kiem' : 'chi-tieu')))));
         window.parent.postMessage({ type: 'VM_NAVIGATE', target: m }, '*');
       } catch (e) {}
       return;
@@ -2437,6 +2437,14 @@
         if(window.__vmRig&&window.__vmRig.setMood)try{window.__vmRig.setMood(s.mood);}catch(e){}
         if(MOOD_BG[s.mood])document.body.style.background=MOOD_BG[s.mood];
       }
+    }catch(e){}
+  });
+  window.addEventListener('message',function(e){
+    if(!e.data||e.data.type!=='VM_SET_MOOD')return;
+    try{
+      var m=e.data.mood||'happy';
+      if(window.__vmRig&&window.__vmRig.setMood)window.__vmRig.setMood(m);
+      if(MOOD_BG[m])document.body.style.background=MOOD_BG[m];
     }catch(e){}
   });
   post('VM_HOME_READY',{});
