@@ -13,6 +13,8 @@
 <link rel="stylesheet" href="/momo/assets/home-redesign.css">
 <link rel="stylesheet" href="/momo/assets/home-origin.css">
 <link rel="stylesheet" href="/momo/assets/screens-polish.css">
+<!-- COACH: Guided Onboarding Coach cho #s-greet (append-only, giữ nguyên id cũ) -->
+<link rel="stylesheet" href="/momo/assets/coach.css?v=20261130a">
 <!-- GSAP must load before app.js (home character stage animations) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <!-- APP_HEIGHT_SYNC — thanh địa chỉ mobile làm 100dvh lệch; ghim --app-height đo từ visualViewport -->
@@ -525,6 +527,8 @@
 <script src="/momo/assets/screens-polish.js?v=20261130c"></script>
 <script src="/momo/assets/vaultmate-fx.js?v=20261130c"></script>
 <script src="/momo/assets/vault-break-fx.js?v=20261130c"></script>
+<!-- COACH: phải chạy SAU app.js để wrap show() và giữ id #gr-go cũ -->
+<script src="/momo/assets/coach.js?v=20261130a"></script>
 <!-- OB_GLASS_V2: onboard input formatting + live allocation (không đụng app.js) -->
 <script>
 (function(){
