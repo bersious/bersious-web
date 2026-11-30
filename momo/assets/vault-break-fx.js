@@ -51,3 +51,14 @@
     }
   };
 })();
+
+/* AUDIT FIX: hard cleanup — layer FX không bao giờ tồn tại quá 3s */
+(function(){
+  setInterval(function(){
+    try{
+      document.querySelectorAll("body > svg").forEach(function(s2){
+        if ((s2.getAttribute("style")||"").indexOf("9999") >= 0 && s2.childElementCount <= 40) s2.remove();
+      });
+    }catch(e){}
+  }, 1000);
+})();
