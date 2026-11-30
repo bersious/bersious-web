@@ -37,7 +37,7 @@ button,.gi{transition:transform .14s var(--ease)}
 /* ---------- stage + phone ---------- */
 .stage{position:relative;display:flex;align-items:center;justify-content:center}
 .phone{
-  position:relative;width:412px;height:880px;max-height:94vh;flex:0 0 auto;
+  position:relative;width:393px;height:852px;max-height:94vh;flex:0 0 auto;
   background:var(--canvas);border-radius:44px;overflow:hidden;
   border:10px solid #17191E;
   box-shadow:0 25px 60px -15px rgba(165,0,100,.25), 0 0 0 1px #2A2D33 inset;
@@ -298,7 +298,7 @@ button,.gi{transition:transform .14s var(--ease)}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes up{from{transform:translateY(100%)}to{transform:translateY(0)}}
 
-@media (max-height:900px){.phone{height:880px;max-height:96vh}}
+@media (max-height:900px){.phone{height:852px;max-height:96vh}}
 @media (max-width:480px){
   .phone{width:100vw;height:100vh;max-height:none;border-radius:0;border:0}
 }
