@@ -1058,6 +1058,7 @@
       }
 
       // Reusable Global Registry API
+      window.VaultCharacterRig = VaultCharacterRig;
       window.VaultMateCharacters = {
         list: CHARACTERS,
         byId(id) {
