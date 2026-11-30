@@ -1411,7 +1411,7 @@ iframe::-webkit-scrollbar{display:none;width:0;height:0}
 }
 /* danh mục: chữ không cắt, × gọn góc */
 .gc-cat{padding:8px 10px!important;gap:6px!important}
-.gc-cat-n{overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important}
+.gc-cat .gc-cat-n{display:block!important;overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;max-width:calc(100% - 34px)!important}
 .gc-cat .gc-x,.gc-cat [class*=x]{width:18px!important;height:18px!important;min-width:18px!important;position:absolute!important;top:3px!important;right:3px!important}
 .gc-cat{position:relative!important}
 /* avatar coach đồng bộ */
