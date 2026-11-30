@@ -1058,7 +1058,6 @@
       }
 
       // Reusable Global Registry API
-      window.VaultCharacterRig = VaultCharacterRig;
       window.VaultMateCharacters = {
         list: CHARACTERS,
         byId(id) {
@@ -1076,3 +1075,815 @@
         }
       };
     })();
+class VaultCharacterRig {
+      constructor(svgEl) {
+        this.svg = svgEl;
+        this.mood = 'happy';
+        this.loops = [];
+        this.blinkTimer = null;
+        this.talkTimer = null;
+        this.isTalking = false;
+
+        const q = (sel) => this.svg.querySelector(sel);
+        const qa = (sel) => Array.from(this.svg.querySelectorAll(sel));
+
+        this.el = {
+          shadow: q('.rig-shadow'),
+          root: q('.rig-root'),
+          head: q('.rig-head'),
+          hairBack: q('.rig-hair-back'),
+          accessory: q('.rig-accessory'),
+          armL: q('.rig-arm-l'),
+          armR: q('.rig-arm-r'),
+          blush: q('.rig-blush'),
+          angryFlush: q('.rig-angry-flush'),
+          eyesNormal: q('.eyes-normal'),
+          eyesHappy: q('.eyes-happy'),
+          eyesCrying: q('.eyes-crying'),
+          pupilL: q('.pupil-l'),
+          pupilR: q('.pupil-r'),
+          eyelidL: q('.eyelid-l'),
+          eyelidR: q('.eyelid-r'),
+          browsWarning: q('.brows-warning'),
+          browsAngry: q('.brows-angry'),
+          browsCrying: q('.brows-crying'),
+          mouths: {
+            smile: q('.mouth-smile'),
+            happy: q('.mouth-happy'),
+            warning: q('.mouth-warning'),
+            angry: q('.mouth-angry'),
+            crying: q('.mouth-crying'),
+            talk1: q('.mouth-talk1'),
+            talk2: q('.mouth-talk2'),
+          },
+          fxHappy: q('.fx-happy'),
+          fxWarning: q('.fx-warning'),
+          fxAngry: q('.fx-angry'),
+          tears1: qa('.tear-drop-1'),
+          tears2: qa('.tear-drop-2'),
+          steams: qa('.fx-steam'),
+        };
+
+        if (this.el.eyelidL && this.el.eyelidR) {
+          gsap.set([this.el.eyelidL, this.el.eyelidR], { scaleY: 0, transformOrigin: 'top center' });
+        }
+        this.scheduleBlink();
+      }
+
+      clearLoops() {
+        this.loops.forEach(t => t && t.kill());
+        this.loops = [];
+        gsap.killTweensOf([
+          this.el.root, this.el.head, this.el.accessory, this.el.hairBack, this.el.shadow,
+          this.el.armL, this.el.armR, this.el.fxHappy, this.el.fxWarning, this.el.fxAngry,
+          ...this.el.tears1, ...this.el.tears2, ...this.el.steams
+        ].filter(Boolean));
+      }
+
+      setMouth(key) {
+        Object.entries(this.el.mouths).forEach(([k, node]) => {
+          if (node) gsap.set(node, { opacity: k === key ? 1 : 0 });
+        });
+      }
+
+      getRestingMouth(mood = this.mood) {
+        if (mood === 'happy') return 'happy';
+        if (mood === 'warning') return 'warning';
+        if (mood === 'angry') return 'angry';
+        if (mood === 'crying') return 'crying';
+        return 'smile';
+      }
+
+      scheduleBlink() {
+        clearTimeout(this.blinkTimer);
+        const delay = 2800 + Math.random() * 2100;
+        this.blinkTimer = setTimeout(() => {
+          if (['warning', 'angry'].includes(this.mood) && this.el.eyelidL) {
+            const tl = gsap.timeline();
+            tl.to([this.el.eyelidL, this.el.eyelidR], { scaleY: 1, duration: 0.055, ease: 'power2.in' })
+              .to([this.el.eyelidL, this.el.eyelidR], { scaleY: 0, duration: 0.085, ease: 'power2.out' });
+          }
+          this.scheduleBlink();
+        }, delay);
+      }
+
+      lookAt(dx, dy) {
+        if (!['warning', 'angry'].includes(this.mood) || !this.el.pupilL) return;
+        const cx = Math.max(-3.8, Math.min(3.8, dx));
+        const cy = Math.max(-3.0, Math.min(3.0, dy));
+        gsap.to([this.el.pupilL, this.el.pupilR], { x: cx, y: cy, duration: 0.22, ease: 'power2.out', overwrite: 'auto' });
+      }
+
+      playEntrancePop() {
+        gsap.fromTo(this.el.root,
+          { scaleX: 0.86, scaleY: 1.14, y: 10, svgOrigin: '110 194' },
+          { scaleX: 1, scaleY: 1, y: 0, svgOrigin: '110 194', duration: 0.5, ease: 'elastic.out(1.05, 0.5)' }
+        );
+      }
+
+      tapReaction() {
+        gsap.fromTo(this.el.root,
+          { scaleX: 1.13, scaleY: 0.88, svgOrigin: '110 194' },
+          { scaleX: 1, scaleY: 1, svgOrigin: '110 194', duration: 0.48, ease: 'elastic.out(1.15, 0.42)' }
+        );
+        if (this.el.accessory) {
+          gsap.fromTo(this.el.accessory,
+            { rotation: -12, svgOrigin: '110 56' },
+            { rotation: 0, svgOrigin: '110 56', duration: 0.58, ease: 'elastic.out(1.2, 0.35)' }
+          );
+        }
+      }
+
+      celebrate() {
+        gsap.fromTo(this.el.root,
+          { y: 0, scaleY: 0.92, scaleX: 1.08, svgOrigin: '110 194' },
+          { y: -16, scaleY: 1.06, scaleX: 0.95, svgOrigin: '110 194', duration: 0.24, yoyo: true, repeat: 3, ease: 'power2.out' }
+        );
+      }
+
+      startLipSync() {
+        clearInterval(this.talkTimer);
+        this.isTalking = true;
+        const frames = ['talk1', 'talk2', 'smile', 'talk1'];
+        let i = 0;
+        this.talkTimer = setInterval(() => {
+          this.setMouth(frames[i % frames.length]);
+          i++;
+        }, 88);
+      }
+
+      stopLipSync() {
+        clearInterval(this.talkTimer);
+        this.isTalking = false;
+        this.setMouth(this.getRestingMouth(this.mood));
+      }
+
+      setMood(mood) {
+        this.mood = mood;
+        this.clearLoops();
+
+        // Clean baseline reset
+        gsap.to(this.el.root, { x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0, svgOrigin: '110 194', duration: 0.22 });
+        gsap.to(this.el.head, { x: 0, y: 0, rotation: 0, svgOrigin: '110 144', duration: 0.22 });
+        gsap.to(this.el.armL, { rotation: 0, svgOrigin: '82 152', duration: 0.22 });
+        gsap.to(this.el.armR, { rotation: 0, svgOrigin: '138 152', duration: 0.22 });
+        if (this.el.accessory) gsap.to(this.el.accessory, { rotation: 0, y: 0, svgOrigin: '110 56', duration: 0.22 });
+        if (this.el.shadow) gsap.to(this.el.shadow, { scaleX: 1, opacity: 0.14, svgOrigin: '110 197', duration: 0.22 });
+        if (this.el.angryFlush) gsap.to(this.el.angryFlush, { opacity: 0, duration: 0.2 });
+
+        gsap.set([
+          this.el.eyesNormal, this.el.eyesHappy, this.el.eyesCrying,
+          this.el.browsWarning, this.el.browsAngry, this.el.browsCrying,
+          this.el.fxHappy, this.el.fxWarning, this.el.fxAngry
+        ].filter(Boolean), { opacity: 0 });
+
+        if (!this.isTalking) {
+          this.setMouth(this.getRestingMouth(mood));
+        }
+
+        if (mood === 'happy') this._enterHappy();
+        else if (mood === 'warning') this._enterWarning();
+        else if (mood === 'angry') this._enterAngry();
+        else if (mood === 'crying') this._enterCrying();
+      }
+
+      _enterHappy() {
+        gsap.set(this.el.eyesHappy, { opacity: 1 });
+        gsap.to(this.el.blush, { opacity: 0.56, duration: 0.25 });
+
+        // Bouncy Duolingo hop & breathe loop
+        const hop = gsap.timeline({ repeat: -1 });
+        hop.to(this.el.root, { y: -9, scaleY: 1.045, scaleX: 0.965, svgOrigin: '110 194', duration: 0.34, ease: 'power2.out' })
+           .to(this.el.root, { y: 1.5, scaleY: 0.955, scaleX: 1.045, svgOrigin: '110 194', duration: 0.26, ease: 'power2.in' })
+           .to(this.el.root, { y: 0, scaleY: 1, scaleX: 1, svgOrigin: '110 194', duration: 0.24, ease: 'elastic.out(1, 0.5)' })
+           .to({}, { duration: 0.5 });
+        this.loops.push(hop);
+
+        if (this.el.shadow) {
+          const sh = gsap.timeline({ repeat: -1 });
+          sh.to(this.el.shadow, { scaleX: 0.82, opacity: 0.09, svgOrigin: '110 197', duration: 0.34 })
+            .to(this.el.shadow, { scaleX: 1.06, opacity: 0.18, svgOrigin: '110 197', duration: 0.26 })
+            .to(this.el.shadow, { scaleX: 1, opacity: 0.14, svgOrigin: '110 197', duration: 0.74 });
+          this.loops.push(sh);
+        }
+
+        // Joyful raised waving arms
+        this.loops.push(
+          gsap.fromTo(this.el.armL, { rotation: 34, svgOrigin: '82 152' }, { rotation: 58, svgOrigin: '82 152', duration: 0.38, repeat: -1, yoyo: true, ease: 'sine.inOut' }),
+          gsap.fromTo(this.el.armR, { rotation: -34, svgOrigin: '138 152' }, { rotation: -58, svgOrigin: '138 152', duration: 0.38, repeat: -1, yoyo: true, ease: 'sine.inOut' }),
+          gsap.fromTo(this.el.head, { rotation: -3.2, svgOrigin: '110 144' }, { rotation: 3.2, svgOrigin: '110 144', duration: 0.76, repeat: -1, yoyo: true, ease: 'sine.inOut' })
+        );
+
+        if (this.el.accessory) {
+          this.loops.push(
+            gsap.fromTo(this.el.accessory, { rotation: -5, svgOrigin: '110 56' }, { rotation: 5, svgOrigin: '110 56', duration: 0.76, delay: 0.14, repeat: -1, yoyo: true, ease: 'sine.inOut' })
+          );
+        }
+
+        if (this.el.fxHappy) {
+          gsap.set(this.el.fxHappy, { opacity: 1 });
+          this.loops.push(
+            gsap.fromTo(this.el.fxHappy, { scale: 0.88, svgOrigin: '110 85' }, { scale: 1.08, svgOrigin: '110 85', duration: 0.48, repeat: -1, yoyo: true, ease: 'sine.inOut' })
+          );
+        }
+      }
+
+      _enterWarning() {
+        gsap.set([this.el.eyesNormal, this.el.browsWarning], { opacity: 1 });
+        gsap.to(this.el.blush, { opacity: 0.24, duration: 0.25 });
+        gsap.to([this.el.pupilL, this.el.pupilR], { x: 2.8, y: -1, duration: 0.25 });
+
+        // Skeptical tilted head + one arm raised near chin/hip
+        gsap.to(this.el.armL, { rotation: -12, svgOrigin: '82 152', duration: 0.32 });
+        gsap.to(this.el.armR, { rotation: -42, svgOrigin: '138 152', duration: 0.35, ease: 'back.out(1.4)' });
+
+        this.loops.push(
+          gsap.to(this.el.root, { scaleY: 1.022, y: -1.5, svgOrigin: '110 194', duration: 1.35, repeat: -1, yoyo: true, ease: 'sine.inOut' }),
+          gsap.fromTo(this.el.head, { rotation: 3.5, svgOrigin: '110 144' }, { rotation: 7, svgOrigin: '110 144', duration: 1.35, repeat: -1, yoyo: true, ease: 'sine.inOut' })
+        );
+
+        if (this.el.fxWarning) {
+          const sw = gsap.timeline({ repeat: -1 });
+          sw.fromTo(this.el.fxWarning, { y: -6, opacity: 0, scale: 0.7, svgOrigin: '157 79' }, { y: 0, opacity: 1, scale: 1, duration: 0.28, ease: 'back.out(2)' })
+            .to(this.el.fxWarning, { y: 14, opacity: 0, duration: 0.88, ease: 'power1.in' })
+            .to({}, { duration: 0.55 });
+          this.loops.push(sw);
+        }
+      }
+
+      _enterAngry() {
+        gsap.set([this.el.eyesNormal, this.el.browsAngry], { opacity: 1 });
+        gsap.to(this.el.angryFlush, { opacity: 1, duration: 0.25 });
+        gsap.to(this.el.blush, { opacity: 0.65, duration: 0.25 });
+        gsap.to([this.el.pupilL, this.el.pupilR], { x: 0, y: 0, duration: 0.15 });
+
+        // Tense arms braced outward
+        gsap.to(this.el.armL, { rotation: 18, svgOrigin: '82 152', duration: 0.24 });
+        gsap.to(this.el.armR, { rotation: -18, svgOrigin: '138 152', duration: 0.24 });
+
+        // Rapid angry stomp + head tremble
+        const stomp = gsap.timeline({ repeat: -1 });
+        stomp.to(this.el.root, { y: -6, scaleY: 1.04, svgOrigin: '110 194', duration: 0.14, ease: 'power2.out' })
+             .to(this.el.root, { y: 2, scaleY: 0.93, scaleX: 1.05, svgOrigin: '110 194', duration: 0.11, ease: 'power3.in' })
+             .to(this.el.root, { y: 0, scaleY: 1, scaleX: 1, svgOrigin: '110 194', duration: 0.15 })
+             .to({}, { duration: 0.36 });
+        this.loops.push(stomp);
+
+        this.loops.push(
+          gsap.to(this.el.head, { x: 1.6, duration: 0.075, repeat: -1, yoyo: true, ease: 'none' })
+        );
+
+        if (this.el.fxAngry) {
+          gsap.set(this.el.fxAngry, { opacity: 1 });
+          this.loops.push(
+            gsap.fromTo(this.el.fxAngry, { scale: 0.86, svgOrigin: '154 58' }, { scale: 1.15, svgOrigin: '154 58', duration: 0.24, repeat: -1, yoyo: true }),
+            gsap.fromTo(this.el.steams, { y: 5, scale: 0.5, opacity: 0.9, transformOrigin: 'center center' }, { y: -15, scale: 1.25, opacity: 0, duration: 0.62, stagger: 0.2, repeat: -1, ease: 'power1.out' })
+          );
+        }
+      }
+
+      _enterCrying() {
+        gsap.set([this.el.eyesCrying, this.el.browsCrying], { opacity: 1 });
+        gsap.to(this.el.blush, { opacity: 0.45, duration: 0.25 });
+
+        // Drooping head + shivering sob motion
+        gsap.to(this.el.head, { y: 5.5, rotation: -3.5, svgOrigin: '110 144', duration: 0.34 });
+        this.loops.push(
+          gsap.to(this.el.root, { y: 2.5, scaleY: 0.975, svgOrigin: '110 194', duration: 0.22, repeat: -1, yoyo: true, ease: 'sine.inOut' })
+        );
+
+        // Arms raised wiping tears gently
+        gsap.to(this.el.armL, { rotation: 62, svgOrigin: '82 152', duration: 0.32, ease: 'back.out(1.4)' });
+        gsap.to(this.el.armR, { rotation: -62, svgOrigin: '138 152', duration: 0.32, ease: 'back.out(1.4)' });
+        this.loops.push(
+          gsap.to(this.el.armL, { rotation: 70, svgOrigin: '82 152', duration: 0.24, delay: 0.32, repeat: -1, yoyo: true }),
+          gsap.to(this.el.armR, { rotation: -70, svgOrigin: '138 152', duration: 0.24, delay: 0.32, repeat: -1, yoyo: true })
+        );
+
+        // Continuous falling vector tears
+        this.loops.push(
+          gsap.fromTo(this.el.tears1, { y: 0, opacity: 1 }, { y: 25, opacity: 0, duration: 0.54, repeat: -1, ease: 'power1.in' }),
+          gsap.fromTo(this.el.tears2, { y: -10, opacity: 0.9 }, { y: 17, opacity: 0, duration: 0.54, delay: 0.27, repeat: -1, ease: 'power1.in' })
+        );
+      }
+
+      destroy() {
+        clearTimeout(this.blinkTimer);
+        clearInterval(this.talkTimer);
+        this.clearLoops();
+      }
+    }
+
+    window.VaultCharacterRig = VaultCharacterRig;
+
+    /**
+     * =========================================================================
+     * MODULE 3: INTERACTIVE SWIPE CAROUSEL, AMBIENT MOOD ENGINE & LIVE SYNC UI
+     * =========================================================================
+     */
+    (() => {
+      const CHARS = window.VaultMateCharacters.list;
+      const TOTAL = CHARS.length;
+
+      const State = {
+        index: 0,
+        mood: 'happy',
+        quoteIdx: 0,
+        activeBgToggle: false,
+        activeRig: null,
+        particleTweens: [],
+        typeTimer: null,
+        isDragging: false,
+        dragStartX: 0,
+        dragOffsetX: 0,
+        dragVelocity: 0,
+        lastDragX: 0,
+      };
+
+      // Mood Background Tint Overrides
+      const MOOD_BG_TINTS = {
+        warning: 'linear-gradient(175deg, #FEF3C7 0%, #FFFBEB 50%, #FFF7ED 100%)',
+        angry:   'linear-gradient(175deg, #FECDD3 0%, #FFE4E6 48%, #FEE2E2 100%)',
+        crying:  'linear-gradient(175deg, #DDD6FE 0%, #E0E7FF 50%, #DBEAFE 100%)',
+      };
+
+      const MOOD_SPOTLIGHTS = {
+        warning: 'rgba(245, 158, 11, 0.28)',
+        angry:   'rgba(244, 63, 94, 0.30)',
+        crying:  'rgba(99, 102, 241, 0.26)',
+      };
+
+      const el = {
+        shell: document.getElementById('picker-shell'),
+        bgA: document.getElementById('ambient-bg-a'),
+        bgB: document.getElementById('ambient-bg-b'),
+        spotlight: document.getElementById('ambient-spotlight'),
+        particles: document.getElementById('ambient-particles'),
+        burst: document.getElementById('celebrate-burst'),
+        counter: document.getElementById('counter-pill'),
+        speechBubble: document.getElementById('speech-bubble'),
+        speechText: document.getElementById('speech-text'),
+        stage: document.getElementById('carousel-stage'),
+        slotPrev: document.getElementById('slot-prev'),
+        slotActive: document.getElementById('slot-active'),
+        slotNext: document.getElementById('slot-next'),
+        btnPrev: document.getElementById('btn-prev-char'),
+        btnNext: document.getElementById('btn-next-char'),
+        infoBlock: document.getElementById('char-info-block'),
+        charName: document.getElementById('char-name'),
+        charTag: document.getElementById('char-tag'),
+        charDesc: document.getElementById('char-desc'),
+        syncChatWrap: document.getElementById('sync-chathead-wrap'),
+        syncChatAvatar: document.getElementById('sync-chathead-avatar'),
+        syncVaultAvatar: document.getElementById('sync-vault-avatar'),
+        syncVaultName: document.getElementById('sync-vault-name'),
+        miniDock: document.getElementById('mini-dock'),
+        ctaBtn: document.getElementById('btn-confirm-char'),
+        ctaLabel: document.getElementById('cta-label'),
+        toast: document.getElementById('picker-toast'),
+        toastMsg: document.getElementById('toast-msg'),
+        btnBack: document.getElementById('btn-back'),
+      };
+
+      function wrapIdx(i) {
+        return ((i % TOTAL) + TOTAL) % TOTAL;
+      }
+
+      // Detect Embedded Iframe or Mobile Screen
+      function applyEnvironmentMode() {
+        try {
+          if (window.self !== window.top) {
+            document.body.classList.add('is-embedded');
+          }
+        } catch (_) {
+          document.body.classList.add('is-embedded');
+        }
+        document.body.classList.toggle('is-mobile', window.innerWidth <= 540);
+      }
+
+      // Smooth 700ms Ambient Gradient Crossfade
+      function updateAmbientBackground() {
+        const c = CHARS[State.index];
+        const nextBg = State.mood === 'happy' ? c.theme.bgHappy : MOOD_BG_TINTS[State.mood];
+        const nextSpot = State.mood === 'happy' ? c.theme.spotlight : MOOD_SPOTLIGHTS[State.mood];
+
+        State.activeBgToggle = !State.activeBgToggle;
+        const incoming = State.activeBgToggle ? el.bgB : el.bgA;
+        const outgoing = State.activeBgToggle ? el.bgA : el.bgB;
+
+        incoming.style.background = nextBg;
+        incoming.style.opacity = '1';
+        outgoing.style.opacity = '0';
+        el.spotlight.style.background = `radial-gradient(circle, ${nextSpot} 0%, rgba(255,255,255,0) 70%)`;
+
+        spawnAmbientParticles(c.theme.accent, State.mood);
+      }
+
+      // Floating Sparkles / Amber Motes / Coral Embers / Vector Raindrops
+      function spawnAmbientParticles(accent, mood) {
+        State.particleTweens.forEach(t => t.kill());
+        State.particleTweens = [];
+        el.particles.innerHTML = '';
+
+        const count = mood === 'crying' ? 14 : 9;
+        for (let i = 0; i < count; i++) {
+          const p = document.createElement('div');
+          p.className = 'absolute pointer-events-none';
+          const left = 6 + Math.random() * 88;
+
+          if (mood === 'crying') {
+            p.style.width = '2.5px';
+            p.style.height = `${14 + Math.random() * 14}px`;
+            p.style.borderRadius = '999px';
+            p.style.background = 'linear-gradient(180deg, rgba(99,102,241,0) 0%, rgba(99,102,241,0.48) 100%)';
+            p.style.left = `${left}%`;
+            p.style.top = '8%';
+            el.particles.appendChild(p);
+            State.particleTweens.push(
+              gsap.fromTo(p, { y: -20, opacity: 0 }, { y: 460, opacity: 0.72, duration: 1.3 + Math.random() * 0.9, delay: Math.random() * 1.4, repeat: -1, ease: 'none' })
+            );
+          } else if (mood === 'angry') {
+            p.style.width = '9px';
+            p.style.height = '9px';
+            p.style.borderRadius = '999px';
+            p.style.background = 'radial-gradient(circle, rgba(244,63,94,0.6) 0%, transparent 72%)';
+            p.style.left = `${left}%`;
+            p.style.top = `${52 + Math.random() * 24}%`;
+            el.particles.appendChild(p);
+            State.particleTweens.push(
+              gsap.fromTo(p, { y: 0, scale: 0.5, opacity: 0.7 }, { y: -110 - Math.random() * 50, scale: 1.6, opacity: 0, duration: 1.4 + Math.random(), delay: Math.random() * 1.2, repeat: -1, ease: 'power1.out' })
+            );
+          } else {
+            const color = mood === 'warning' ? '#F59E0B' : (i % 2 === 0 ? accent : '#FBBF24');
+            p.innerHTML = `<svg width="13" height="13" viewBox="0 0 20 20" fill="${color}"><path d="M10 0 Q10 10 20 10 Q10 10 10 20 Q10 10 0 10 Q10 10 10 0Z"/></svg>`;
+            p.style.left = `${left}%`;
+            p.style.top = `${14 + Math.random() * 44}%`;
+            el.particles.appendChild(p);
+            State.particleTweens.push(
+              gsap.fromTo(p, { opacity: 0, scale: 0.35, y: 10 }, { opacity: 0.68, scale: 1, y: -18, duration: 2.1 + Math.random() * 1.5, delay: Math.random() * 1.8, repeat: -1, yoyo: true, ease: 'sine.inOut' })
+            );
+          }
+        }
+      }
+
+      // Typewriter Speech Bubble + Lip-Sync Integration
+      function speakLine(text) {
+        clearInterval(State.typeTimer);
+        gsap.fromTo(el.speechBubble, { scale: 0.93, y: 4 }, { scale: 1, y: 0, duration: 0.26, ease: 'back.out(2)' });
+
+        el.speechText.textContent = '';
+        if (State.activeRig) State.activeRig.startLipSync();
+
+        let i = 0;
+        State.typeTimer = setInterval(() => {
+          i++;
+          el.speechText.textContent = text.slice(0, i);
+          if (i >= text.length) {
+            clearInterval(State.typeTimer);
+            if (State.activeRig) State.activeRig.stopLipSync();
+          }
+        }, 22);
+      }
+
+      // Update Messenger Chat Head & Vault Frame Live Previews (via Vector Avatar API)
+      function syncLiveAvatarPreviews(jiggle = true) {
+        const c = CHARS[State.index];
+        const chatSvg = window.VaultMateCharacters.getAvatarSVG(c.id, State.mood, 'sync-chat');
+        const vaultSvg = window.VaultMateCharacters.getAvatarSVG(c.id, State.mood, 'sync-vault');
+
+        el.syncChatAvatar.innerHTML = chatSvg;
+        el.syncChatAvatar.style.borderColor = c.theme.accent;
+        el.syncVaultAvatar.innerHTML = vaultSvg;
+        el.syncVaultName.textContent = c.name;
+
+        if (jiggle) {
+          el.syncChatWrap.classList.remove('animate-jiggle');
+          void el.syncChatWrap.offsetWidth;
+          el.syncChatWrap.classList.add('animate-jiggle');
+        }
+      }
+
+      // Position the 3 Visible Carousel Slots with Coverflow Depth
+      function applyCarouselTransforms(offsetX = 0, animate = false) {
+        const spread = 162;
+        const norm = Math.max(-1, Math.min(1, offsetX / spread));
+
+        const activeProps = {
+          x: offsetX,
+          scale: 1 - Math.abs(norm) * 0.24,
+          opacity: 1 - Math.abs(norm) * 0.55,
+          rotation: norm * 5,
+        };
+        const prevProps = {
+          x: -spread + offsetX,
+          scale: 0.72 + Math.max(0, norm) * 0.24,
+          opacity: 0.4 + Math.max(0, norm) * 0.55,
+          rotation: -6 + norm * 5,
+        };
+        const nextProps = {
+          x: spread + offsetX,
+          scale: 0.72 + Math.max(0, -norm) * 0.24,
+          opacity: 0.4 + Math.max(0, -norm) * 0.55,
+          rotation: 6 + norm * 5,
+        };
+
+        if (animate) {
+          gsap.to(el.slotActive, { ...activeProps, duration: 0.36, ease: 'power3.out' });
+          gsap.to(el.slotPrev, { ...prevProps, duration: 0.36, ease: 'power3.out' });
+          gsap.to(el.slotNext, { ...nextProps, duration: 0.36, ease: 'power3.out' });
+        } else {
+          gsap.set(el.slotActive, activeProps);
+          gsap.set(el.slotPrev, prevProps);
+          gsap.set(el.slotNext, nextProps);
+        }
+      }
+
+      // Build 10-Avatar Mini Dock Once
+      function buildMiniDock() {
+        el.miniDock.innerHTML = '';
+        CHARS.forEach((c, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.idx = idx;
+          btn.className = 'mini-avatar-btn shrink-0 flex flex-col items-center gap-1 focus:outline-none';
+          btn.style.scrollSnapAlign = 'center';
+          btn.innerHTML = `
+            <div class="mini-ring w-[44px] h-[44px] rounded-full overflow-hidden border-2 border-white shadow-sm bg-white flex items-center justify-center">
+              ${window.VaultMateCharacters.getAvatarSVG(c.id, 'happy', `dock-${idx}`)}
+            </div>
+            <span class="text-[9.5px] font-bold text-slate-600 max-w-[50px] truncate">${c.name}</span>
+          `;
+          btn.addEventListener('click', () => {
+            if (idx !== State.index) {
+              const dir = idx > State.index ? 1 : -1;
+              selectCharacter(idx, dir);
+            }
+          });
+          el.miniDock.appendChild(btn);
+        });
+      }
+
+      function highlightMiniDock() {
+        const c = CHARS[State.index];
+        Array.from(el.miniDock.children).forEach((btn, idx) => {
+          const active = idx === State.index;
+          btn.classList.toggle('is-active', active);
+          const ring = btn.querySelector('.mini-ring');
+          const label = btn.querySelector('span');
+          ring.style.borderColor = active ? c.theme.accent : '#FFFFFF';
+          ring.style.boxShadow = active ? `0 0 0 2.5px ${c.theme.accent}35, 0 4px 10px rgba(15,23,42,0.12)` : '';
+          label.style.color = active ? '#0F172A' : '#64748B';
+          if (active) {
+            btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          }
+        });
+      }
+
+      // Render Active Character + Neighbors + Initialize 60fps GSAP Rig
+      function selectCharacter(newIndex, direction = 0) {
+        State.index = wrapIdx(newIndex);
+        State.quoteIdx = 0;
+
+        if (State.activeRig) {
+          State.activeRig.destroy();
+          State.activeRig = null;
+        }
+
+        const prevC = CHARS[wrapIdx(State.index - 1)];
+        const currC = CHARS[State.index];
+        const nextC = CHARS[wrapIdx(State.index + 1)];
+
+        el.slotPrev.innerHTML = window.VaultMateCharacters.renderSVG(prevC.id, { instanceKey: 'prev', mood: 'happy' });
+        el.slotActive.innerHTML = window.VaultMateCharacters.renderSVG(currC.id, { instanceKey: 'active', mood: State.mood });
+        el.slotNext.innerHTML = window.VaultMateCharacters.renderSVG(nextC.id, { instanceKey: 'next', mood: 'happy' });
+
+        // Slide entrance transition from swipe direction
+        const entryOffset = direction !== 0 ? direction * 54 : 0;
+        applyCarouselTransforms(entryOffset, false);
+        applyCarouselTransforms(0, true);
+
+        // Attach 60fps GSAP Skeletal Rig to Center Character
+        const activeSvg = el.slotActive.querySelector('svg');
+        State.activeRig = new VaultCharacterRig(activeSvg);
+        State.activeRig.setMood(State.mood);
+        State.activeRig.playEntrancePop();
+
+        // Update Info Card & Counter
+        el.counter.textContent = `${State.index + 1} / ${TOTAL}`;
+        el.charName.textContent = currC.name;
+        el.charTag.textContent = currC.tag;
+        el.charTag.style.backgroundColor = currC.theme.chipBg;
+        el.charTag.style.color = currC.theme.chipText;
+        el.charTag.style.borderColor = `${currC.theme.accent}35`;
+        el.charDesc.textContent = currC.desc;
+        el.ctaLabel.textContent = `Chọn ${currC.name} làm người giữ két`;
+
+        gsap.fromTo(el.infoBlock, { opacity: 0.4, y: 6 }, { opacity: 1, y: 0, duration: 0.28, ease: 'power2.out' });
+
+        updateAmbientBackground();
+        highlightMiniDock();
+        syncLiveAvatarPreviews(true);
+
+        const quotes = currC.dialogues[State.mood] || currC.dialogues.happy;
+        speakLine(quotes[0]);
+      }
+
+      // Switch Active Emotion State
+      function setMood(mood) {
+        State.mood = mood;
+        State.quoteIdx = 0;
+
+        document.querySelectorAll('.mood-pill').forEach(btn => {
+          btn.classList.toggle('is-active', btn.dataset.mood === mood);
+        });
+
+        const currC = CHARS[State.index];
+        if (State.activeRig) {
+          State.activeRig.setMood(mood);
+          State.activeRig.tapReaction();
+        }
+
+        updateAmbientBackground();
+        syncLiveAvatarPreviews(true);
+
+        const quotes = currC.dialogues[mood] || currC.dialogues.happy;
+        speakLine(quotes[0]);
+      }
+
+      // Celebration Sparkle Burst on Confirm CTA
+      function burstSparkles(accentColor) {
+        el.burst.innerHTML = '';
+        const palette = [accentColor, '#D82D8B', '#FBBF24', '#34D399', '#38BDF8', '#A78BFA'];
+        for (let i = 0; i < 26; i++) {
+          const sp = document.createElement('div');
+          const color = palette[i % palette.length];
+          sp.className = 'absolute pointer-events-none';
+          sp.style.left = '50%';
+          sp.style.top = '42%';
+          sp.innerHTML = i % 2 === 0
+            ? `<svg width="14" height="14" viewBox="0 0 20 20" fill="${color}"><path d="M10 0 Q10 10 20 10 Q10 10 10 20 Q10 10 0 10 Q10 10 10 0Z"/></svg>`
+            : `<div style="width:7px;height:11px;border-radius:3px;background:${color};"></div>`;
+          el.burst.appendChild(sp);
+
+          const angle = (i / 26) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+          const dist = 75 + Math.random() * 115;
+          gsap.fromTo(sp,
+            { x: 0, y: 0, scale: 0, opacity: 1, rotation: 0 },
+            {
+              x: Math.cos(angle) * dist,
+              y: Math.sin(angle) * dist - 20,
+              scale: 1,
+              opacity: 0,
+              rotation: (Math.random() - 0.5) * 360,
+              duration: 0.85 + Math.random() * 0.35,
+              ease: 'power2.out',
+              onComplete: () => sp.remove()
+            }
+          );
+        }
+      }
+
+      function showToast(msg) {
+        el.toastMsg.textContent = msg;
+        gsap.killTweensOf(el.toast);
+        gsap.fromTo(el.toast,
+          { opacity: 0, y: -12, scale: 0.92 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: 'back.out(2)' }
+        );
+        gsap.to(el.toast, { opacity: 0, y: -10, duration: 0.25, delay: 2.3 });
+      }
+
+      // Bind Touch / Mouse Horizontal Swipe with Live Physics & Momentum Snap
+      function bindCarouselGestures() {
+        let dragMoved = false;
+
+        const onDown = (clientX) => {
+          State.isDragging = true;
+          dragMoved = false;
+          State.dragStartX = clientX;
+          State.lastDragX = clientX;
+          State.dragOffsetX = 0;
+          State.dragVelocity = 0;
+          gsap.killTweensOf([el.slotPrev, el.slotActive, el.slotNext]);
+        };
+
+        const onMove = (clientX) => {
+          if (!State.isDragging) return;
+          const dx = clientX - State.dragStartX;
+          if (Math.abs(dx) > 6) dragMoved = true;
+          State.dragVelocity = clientX - State.lastDragX;
+          State.lastDragX = clientX;
+          State.dragOffsetX = Math.max(-175, Math.min(175, dx));
+          applyCarouselTransforms(State.dragOffsetX, false);
+        };
+
+        const onUp = () => {
+          if (!State.isDragging) return;
+          State.isDragging = false;
+
+          const projected = State.dragOffsetX + State.dragVelocity * 6;
+          if (projected < -58) {
+            selectCharacter(State.index + 1, 1);
+          } else if (projected > 58) {
+            selectCharacter(State.index - 1, -1);
+          } else {
+            applyCarouselTransforms(0, true);
+          }
+        };
+
+        el.stage.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('button')) return;
+          onDown(e.clientX);
+        });
+        window.addEventListener('pointermove', (e) => onMove(e.clientX));
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+
+        // Tap active character -> joyful squash bounce + next witty line!
+        el.slotActive.addEventListener('click', () => {
+          if (dragMoved) return;
+          const c = CHARS[State.index];
+          const quotes = c.dialogues[State.mood] || c.dialogues.happy;
+          State.quoteIdx = (State.quoteIdx + 1) % quotes.length;
+          if (State.activeRig) State.activeRig.tapReaction();
+          speakLine(quotes[State.quoteIdx]);
+        });
+
+        // Click left / right peeking neighbors
+        el.slotPrev.addEventListener('click', () => {
+          if (!dragMoved) selectCharacter(State.index - 1, -1);
+        });
+        el.slotNext.addEventListener('click', () => {
+          if (!dragMoved) selectCharacter(State.index + 1, 1);
+        });
+
+        // Floating Arrow Buttons
+        el.btnPrev.addEventListener('click', () => selectCharacter(State.index - 1, -1));
+        el.btnNext.addEventListener('click', () => selectCharacter(State.index + 1, 1));
+
+        // Keyboard Left / Right Arrows
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowLeft') selectCharacter(State.index - 1, -1);
+          else if (e.key === 'ArrowRight') selectCharacter(State.index + 1, 1);
+        });
+      }
+
+      // Live Pointer / Touch Eye Tracking inside Phone Shell
+      function bindEyeTracking() {
+        const track = (clientX, clientY) => {
+          if (!State.activeRig) return;
+          const rect = el.slotActive.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height * 0.48;
+          State.activeRig.lookAt(((clientX - cx) / 110) * 3.8, ((clientY - cy) / 130) * 3.0);
+        };
+        el.shell.addEventListener('pointermove', (e) => track(e.clientX, e.clientY), { passive: true });
+      }
+
+      // Confirm Character Selection -> Save to localStorage + Dispatch postMessage
+      function handleConfirmSelection() {
+        const c = CHARS[State.index];
+        const avatarSvg = window.VaultMateCharacters.getAvatarSVG(c.id, 'happy', 'export');
+        const avatarDataUrl = window.VaultMateCharacters.getAvatarDataURL(c.id, 'happy');
+
+        if (State.activeRig) {
+          State.activeRig.setMood('happy');
+          State.activeRig.celebrate();
+        }
+        burstSparkles(c.theme.accent);
+        syncLiveAvatarPreviews(true);
+
+        const payload = {
+          type: 'VAULTMATE_CHARACTER_SELECTED',
+          characterId: c.id,
+          name: c.name,
+          role: c.role,
+          tag: c.tag,
+          avatarSvg,
+          avatarDataUrl,
+          theme: c.theme,
+          dialogues: c.dialogues,
+        };
+
+        try {
+          localStorage.setItem('vaultmate_selected_character', JSON.stringify({
+            characterId: c.id,
+            name: c.name,
+            role: c.role,
+            avatarDataUrl,
+            theme: c.theme
+          }));
+        } catch (_) {}
+
+        try {
+          window.parent.postMessage(payload, '*');
+        } catch (_) {}
+
+        showToast(`Đã chọn ${c.name} và đồng bộ toàn app!`);
+        speakLine(`Tuyệt vời! Từ giờ ${c.name} sẽ bảo vệ két giúp bạn nha!`);
+      }
+
+      // Bootstrap
+      window.addEventListener('DOMContentLoaded', () => {
+        applyEnvironmentMode();
+        })();})();
