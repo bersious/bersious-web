@@ -39,7 +39,7 @@
       const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4, d = 80 + Math.random() * 160;
       gsap.to(c, { x: innerWidth / 2 + Math.cos(a) * d, y: innerHeight / 2 - 60 + Math.sin(a) * d + 200, rotation: 540, opacity: 0, duration: 1.1 + Math.random() * 0.5, ease: 'power1.in', onComplete: () => c.remove() });
     }
-    gsap.to(g, { opacity: 0, delay: 1.2, duration: 0.4, onComplete: () => g.remove() });
+    gsap.to(g, { opacity: 0, delay: 1.2, duration: 0.4, onComplete: () => { if (layer && layer.parentNode) layer.remove(); } });
   }
   window.VaultBreakFX = {
     play(opts) {
