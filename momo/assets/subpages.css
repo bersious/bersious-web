@@ -692,7 +692,7 @@ button .ic,.sb-pill .ic{pointer-events:none}
 #s-history .list .tx:focus-visible{outline:2px solid var(--accent,#A50064);outline-offset:2px}
 
 /* ============ Messenger Chat Head v2 ============ */
-.chathead{top:0;left:0;z-index:120;width:56px;height:56px;transition:transform .42s cubic-bezier(.34,1.45,.64,1),width .3s,height .3s}
+.chathead{top:0;left:18px;z-index:120;width:56px;height:56px;transition:transform .42s cubic-bezier(.34,1.45,.64,1),width .3s,height .3s}
 .chathead.dragging{transition:none !important}
 .chathead.jiggle{animation:chJiggle .65s cubic-bezier(.36,.07,.19,.97)}
 @keyframes chJiggle{0%,100%{transform:translate3d(var(--jx,0),0,0) rotate(0)}15%{transform:translate3d(var(--jx,0),0,0) rotate(-12deg)}30%{transform:translate3d(var(--jx,0),-4px,0) rotate(12deg)}45%{transform:translate3d(var(--jx,0),0,0) rotate(-9deg)}60%{transform:translate3d(var(--jx,0),-3px,0) rotate(9deg)}80%{transform:translate3d(var(--jx,0),0,0) rotate(-4deg)}}
