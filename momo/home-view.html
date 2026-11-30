@@ -1846,6 +1846,7 @@ body,#phone-frame{height:100%!important;max-height:100%!important;overflow:hidde
       };
 
       Object.entries(screens).forEach(([key, el]) => {
+        if (!el) return; // sub-screen đã bị dọn khỏi bản home thuần — bỏ qua
         if (key === tabId) {
           el.classList.remove('hidden');
           gsap.fromTo(el, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.25, ease: 'power2.out' });
