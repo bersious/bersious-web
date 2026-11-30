@@ -1409,13 +1409,13 @@ function chOpenPopover() {
   const sc = (window.__vmPhoneScale && window.__vmPhoneScale()) || 1;
   const phw = $("#phone").getBoundingClientRect().width / sc;
   const popW = Math.min(phw * 0.84, 347);
-  pop.style.width = popW + "px";
-  // panel left:50% translateX(-50%) -> panelLeft local = (phw-popW)/2.
-  // Bong bóng bay vào mép panel gần nó nhất (đúng Messenger: head neo trên panel).
-  const panelLeftLocal = (phw - popW) / 2;
-  const headLocalX = CH.side === "left" ? panelLeftLocal + 26 : panelLeftLocal + popW - 26;
+  // CSS sở hữu left/width (mobile 12px hai mép, desktop 50% translateX(-50%));
+  // inline left/width cũ đè !important gây lệch tâm 37px trên desktop.
+  pop.style.removeProperty("left");
+  pop.style.removeProperty("width");
+  const headLocalX = CH.side === "left" ? 26 + 12 : phw - 26 - 12;
   chPlace(headLocalX - 26, 14, true);
-  pop.style.setProperty("--beak-x", (CH.side === "left" ? 26 : popW - 26) + "px");
+  pop.style.setProperty("--beak-x", (CH.side === "left" ? 38 : popW - 38) + "px");
   pop.classList.add("open");
   const mAv = $("#mp-emoji");
   if (mAv && mAv.tagName.toLowerCase() === "img" && !mAv.classList.contains("avatar-svg")) mAv.src = pAv(S.persona);
