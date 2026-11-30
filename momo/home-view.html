@@ -2385,26 +2385,18 @@
     });
   </script>
 
-<!-- vm-final-bridge (append-only; original file untouched) -->
-<style id="vm-final-bridge">
-  *{scrollbar-width:none!important;-ms-overflow-style:none!important}
-  *::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
-  html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:transparent!important;width:100vw!important;height:100dvh!important}
-  #phone-frame{background:transparent!important;box-shadow:none!important;width:100vw!important;height:100dvh!important;max-height:none!important;max-width:none!important;min-height:0!important;border-radius:0!important;border:0!important}
-  .control-panel,.demo-panel,#sim-panel{display:none!important}
-  #phone-frame>div:has(#status-time),#phone-frame>div:has(.w-\[96px\]),.w-\[96px\],.w-\[114px\],.w-\[112px\],.ios-home-bar{display:none!important;height:0!important;padding:0!important;margin:0!important}
-  @media(max-width:540px){#phone-frame>div:first-of-type~div:has(#status-time){display:none!important}}
-</style>
+<script src="/momo/assets/character-registry.js"></script>
 <script id="vm-final-bridge">
 (function(){
   var NAV={topup:'nap-tien',withdraw:'rut-tien',transfer:'chuyen-tien',savings:'gui-tiet-kiem',data:'nap-data',break:'pha-ket',ask:'xin-tien',home:'home',stats:'chi-tieu',qr:'quet-qr',history:'lich-su',profile:'toi'};
-  function post(type,payload){try{window.parent.postMessage(Object.assign({type:type},payload||{}),'*');}catch(e){}}
+  function post(t,p){try{window.parent.postMessage(Object.assign({type:t},p||{}),'*');}catch(e){}}
   document.addEventListener('click',function(ev){
     var el=ev.target&&ev.target.closest?ev.target.closest('[data-nav],[data-arc],.nav-tab,.arc-item'):null;
     if(!el)return;
     var t=el.getAttribute('data-nav')||el.getAttribute('data-arc')||el.getAttribute('data-target')||'';
-    if(NAV[t]){post('VM_NAVIGATE',{target:NAV[t]});}
+    if(NAV[t])post('VM_NAVIGATE',{target:NAV[t]});
   },true);
+  var MOOD_BG={happy:'linear-gradient(180deg,#FDF2F8 0%,#F5F3FF 100%)',warning:'linear-gradient(180deg,#FFFBEB 0%,#FEF3C7 100%)',angry:'linear-gradient(180deg,#FEF2F2 0%,#FEE2E2 100%)',crying:'linear-gradient(180deg,#F0FDF4 0%,#E0F2FE 100%)'};
   window.addEventListener('message',function(e){
     if(!e.data||e.data.type!=='VM_SYNC_STATE')return;
     var s=e.data.state||{};
@@ -2414,19 +2406,24 @@
         if(s.spent_today!=null&&AppState.transactions){AppState.transactions=AppState.transactions.filter(function(t){return t.cat!=='_synth';});if(s.spent_today>0)AppState.transactions.push({cat:'_synth',amount:s.spent_today,note:'Đồng bộ',icon:'wallet'});}
         if(typeof renderBudgetBar==='function')renderBudgetBar();
       }
-      if(s.characterId&&typeof swapCharacter==='function'){try{swapCharacter(s.characterId);}catch(e){}}
-      if(typeof charRig!=='undefined'&&charRig&&charRig.setMood&&s.mood)charRig.setMood(s.mood);
+      if(s.characterId&&window.VaultMateCharacters&&typeof window.VaultMateCharacters.renderSVG==='function'){
+        var host=document.getElementById('home-stage')||document.body;
+        var old=host.querySelector('.vm-char-host');if(old)old.remove();
+        var d=document.createElement('div');d.className='vm-char-host';d.innerHTML=window.VaultMateCharacters.renderSVG(s.characterId);
+        var st=host.querySelector('.character-stage')||host;st.appendChild(d);
+        if(typeof charRig!=='undefined'&&charRig&&charRig.kill)try{charRig.kill();}catch(e){}
+        if(window.VaultCharacterRig&&d.querySelector('svg')){try{charRig=new window.VaultCharacterRig(d.querySelector('svg'));}catch(e){}}
+        post('VM_CHARACTER_CHANGED',{characterId:s.characterId});
+      }
+      if(s.characterName){var n=document.querySelector('.character-name-label')||document.querySelector('#char-name');if(n)n.textContent=s.characterName;}
+      if(s.mood){
+        if(typeof charRig!=='undefined'&&charRig&&charRig.setMood)try{charRig.setMood(s.mood);}catch(e){}
+        if(MOOD_BG[s.mood])document.body.style.background=MOOD_BG[s.mood];
+      }
     }catch(e){}
   });
   post('VM_HOME_READY',{});
 })();
-</script>
-<style id="vm-logo-add">/* logo Momon chính chủ */
-#vm-momon-logo{position:absolute;top:14px;left:18px;width:64px;height:64px;object-fit:contain;z-index:60;pointer-events:none;filter:drop-shadow(0 4px 10px rgba(45,10,68,.25))}
-@media(max-width:380px){#vm-momon-logo{width:54px;height:54px;top:10px;left:12px}}
-</style>
-<script id="vm-logo-add">
-(function(){var im=new Image();im.id='vm-momon-logo';im.src='/momo/assets/momon-logo.png';im.alt='Momon';document.getElementById('phone-frame').appendChild(im);})();
 </script>
 </body>
 </html>
