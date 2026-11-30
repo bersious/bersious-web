@@ -2444,6 +2444,11 @@
       margin-top: -22px !important; flex: 0 0 52px !important;
     }
     #phone-frame nav.grid span.text-\[9\.5px\] { font-size: 9.5px !important; line-height: 1.2 !important; }
+    /* Mobile: the mascot avatar overlaps the top-left of the "Hôm nay" card and
+       clipped its title; give the card header room below the avatar. */
+    @media (max-width:540px){
+      #phone-frame #home-stage .relative.z-30.bg-white\/95 > .flex.items-baseline.justify-between { padding-top: 30px !important; }
+    }
 
     /* 4. Hidden scrollbars */
     * { scrollbar-width: none; -ms-overflow-style: none; }
@@ -2483,7 +2488,14 @@
       stroke-linejoin: round;
       flex: none;
     }
-    </style>
+    
+    /* HOME_VIEWPORT_FIT — append-only: --app-height, chừa chỗ tabbar, nhân vật nhỏ lại */
+    @media (max-width: 540px){
+      #phone-frame{height:var(--app-height,100dvh) !important;max-height:var(--app-height,100dvh) !important}
+      #home-stage{padding-bottom:calc(84px + env(safe-area-inset-bottom,8px)) !important}
+      .character-stage{max-height:34dvh}
+    }
+</style>
   <!-- ============================================================
        VM_RESPONSIVE_MOBILE — append-only responsive overrides.
        Mobile viewport clamp + arc-menu width. No SVG/GSAP markup changed.
