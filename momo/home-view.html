@@ -1640,6 +1640,7 @@ html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden}
         window.parent.postMessage({ type: 'VM_NAVIGATE', target: m }, '*');
       } catch (e) {}
       return;
+      if (!sheetContent || !scrim || !sheet) return;
       sheetContent.innerHTML = html;
       scrim.classList.remove('hidden');
       sheet.classList.remove('hidden');
@@ -1648,11 +1649,11 @@ html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden}
     }
 
     function closeSheet() {
-      gsap.to(scrim, { opacity: 0, duration: 0.2, onComplete: () => scrim.classList.add('hidden') });
-      gsap.to(sheet, { y: 340, duration: 0.24, ease: 'power2.in', onComplete: () => sheet.classList.add('hidden') });
+      if (scrim) gsap.to(scrim, { opacity: 0, duration: 0.2, onComplete: () => scrim.classList.add('hidden') });
+      if (sheet) gsap.to(sheet, { y: 340, duration: 0.24, ease: 'power2.in', onComplete: () => sheet.classList.add('hidden') });
     }
 
-    scrim.addEventListener('click', closeSheet);
+    if (scrim) scrim.addEventListener('click', closeSheet);
 
     function handleArcAction(item) {
       // Collapse menu gently when opening a functional sheet
