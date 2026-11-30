@@ -472,7 +472,6 @@
             if (av) av.innerHTML = avatarSVG();
             var nm = $("#greet-name-coach");
             if (nm) { var k = keeperName(); nm.textContent = k; nm.classList.toggle("hint", k === "?"); }
-            placeHead();
             goStep(step);
           }
         }
@@ -482,5 +481,5 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
-  window.__momonCoach = { goStep: goStep, renderCats: renderCats, getStep: function () { return step; }, finish: finish, placeHead: placeHead };
+  window.__momonCoach = { goStep: goStep, renderCats: renderCats, getStep: function () { return step; }, finish: finish };
 })();
