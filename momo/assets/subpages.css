@@ -1442,3 +1442,9 @@ body.is-mobile-portrait #phone>.island,body.is-mobile-portrait #phone>.statusbar
 #s-qr .qrtabs button{min-height:56px;font-size:10px}
 #s-qr .scanframe{filter:drop-shadow(0 0 18px #c99be33d)}
 #s-bank input,#s-p2p input{font-variant-numeric:tabular-nums}
+
+/* Loop 1: screen motion and tactile press feedback. */
+.can-motion .screen:not(.hide){animation:vmScreenIn .26s cubic-bezier(.22,1,.36,1) both}
+.can-motion button:active,.can-motion [role=button]:active{filter:brightness(.97)}
+@keyframes vmScreenIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.can-motion .screen:not(.hide){animation:none}}

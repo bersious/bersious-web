@@ -1095,7 +1095,7 @@ function openSheet(kind) {
   $("#sheet-body").innerHTML = `
     <h3 style="margin:0 0 4px;font-size:16px">${titles[kind] || "Chi tiết"}</h3>
     <p class="muted" style="margin:0 0 14px">${kind === "risk"
-      ? "Các tín hiệu bất thường được đối chiếu từ MCP Context Hub."
+      ? "Các tín hiệu bất thường đã được kiểm tra bởi lá chắn an toàn Momon."
       : "Số dư chỉ trừ một lần cho mỗi giao dịch."}</p>
     ${kind === "risk"
       ? `<div class="card" style="box-shadow:none;background:#FAFBFC">
@@ -1140,7 +1140,7 @@ const tabQr = $("#tab-qr"); if (tabQr) tabQr.onclick = () => openQR("scan");
 const bellBtn = $("#btn-bell"); if (bellBtn) bellBtn.onclick = () => { openSub("s-notif"); renderNotifs(); };
 // Nút "ngày trước" chỉ tồn tại ở bản history cũ; bản home redesign không có nút này.
 const prevDayBtn = $("#btn-prev-day");
-if (prevDayBtn) prevDayBtn.onclick = () => showTeaser("Chế độ xem ngày trước sẽ có ở bản sau nhé.");
+if (prevDayBtn) prevDayBtn.onclick = () => showTeaser("Momon đang giữ nguyên lịch sử giao dịch của bạn.");
 
 /* --- history: filter buckets + day grouping helpers (declared above) -------- */
 const TX_FILTERS = [
@@ -2344,7 +2344,7 @@ const NOTIFS = [
     time: "2 giờ trước", amount: 1500000, read: true },
   { id: "n5", kind: "transaction", group: 1, icon: "qr-code",
     title: "QR Quán cơm Bình Minh",
-    body: "Thanh toán bằng MoMo QR tại Quán cơm Bình Minh.",
+    body: "Thanh toán bằng Momon QR tại Quán cơm Bình Minh.",
     time: "Hôm qua, 12:10", amount: 35000, read: true,
     receipt: { title: "Thanh toán QR", amount: 35000, payee: "Quán cơm Bình Minh", category: "food" } },
   { id: "n6", kind: "promo", group: 1, icon: "gift",
