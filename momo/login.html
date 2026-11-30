@@ -370,6 +370,18 @@
       -webkit-backdrop-filter: blur(22px);
     }
   </style>
+
+  <!-- LOGIN_VIEWPORT_FIT — append-only: nhân vật co lại trên màn thấp, CTA không bị che -->
+  <style id="login-viewport-fit">
+    @media (max-width: 540px), (max-height: 720px){
+      .login-char, .char-wrap, #char svg, #vm-char-stage, #vm-login-char{
+        max-height:38dvh !important;transform-origin:top center;
+      }
+      .vm-phone-frame{height:var(--app-height,100dvh) !important;max-height:var(--app-height,100dvh) !important}
+      .cta-footer, #vm-submit-btn{bottom:0}
+      #vm-submit-btn{min-height:48px}
+    }
+  </style>
 </head>
 <body>
 

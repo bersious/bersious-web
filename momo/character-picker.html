@@ -254,6 +254,21 @@
       opacity: 0.72;
     }
   </style>
+
+  <!-- PICKER_VIEWPORT_FIT — append-only: full-bleed app-height + CTA ghim đáy -->
+  <style id="picker-viewport-fit">
+    @media (max-width: 540px){
+      .picker-shell{
+        height:var(--app-height,100dvh) !important;
+        max-height:var(--app-height,100dvh) !important;
+        border-radius:0 !important;
+      }
+      #btn-confirm-char{
+        position:sticky;bottom:0;
+        padding-bottom:calc(14px + env(safe-area-inset-bottom,8px));
+      }
+    }
+  </style>
 </head>
 <body>
 
