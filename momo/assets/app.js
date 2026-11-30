@@ -1288,7 +1288,9 @@ function chPlace(x, y, animate) {
   const w = (el.getBoundingClientRect().width || 56) / sc;
   const phw = ph.width / sc, phh = ph.height / sc;
   x = Math.min(Math.max(x, 12), phw - w - 12);
-  y = Math.min(Math.max(y, CH.open ? 14 : 60), phh - w - 20);
+  y = Math.min(Math.max(y, CH.open ? 14 : 64), phh - w - (CH.open ? 20 : 140));
+  y = Math.min(Math.max(y, 64), phh - w - 20);
+  y = Math.min(Math.max(y, CH.open ? 14 : 64), phh - w - 20);
   if (animate === false) el.style.transition = "none";
   el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
   if (animate === false) { void el.offsetWidth; el.style.transition = ""; }
@@ -1303,7 +1305,7 @@ function chRest() {
   const ph = $("#phone").getBoundingClientRect();
   const w = (el.getBoundingClientRect().width || 56) / sc;
   const phw = ph.width / sc, phh = ph.height / sc;
-  chPlace(CH.side === "left" ? 10 : phw - w - 10, CH.y == null ? phh - w - 110 : CH.y, true);
+  chPlace(CH.side === "left" ? 12 : phw - w - 14, CH.y == null ? phh - w - 96 : CH.y, true);
 }
 (function chatHeadEngine() {
   const el = $("#chathead"); if (!el) return;
@@ -2530,7 +2532,7 @@ window.addEventListener("resize", () => {
     const phw = ph.width / sc, phh = ph.height / sc;
     const w = (el.getBoundingClientRect().width || 56) / sc;
     chPlace(Math.min(CH.x == null ? phw - w - 10 : CH.x, phw - w - 10),
-            Math.min(CH.y == null ? phh - w - 110 : CH.y, phh - w - 20), false);
+            Math.min(CH.y == null ? phh - w - 96 : CH.y, phh - w - 140), false);
   }, 120);
 }, { passive: true });
 
