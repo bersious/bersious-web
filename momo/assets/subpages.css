@@ -789,11 +789,11 @@ button .ic,.sb-pill .ic{pointer-events:none}
   padding:calc(18px + env(safe-area-inset-top)) 20px 12px;
 }
 #s-onboard .ob-logo{
-  width:52px;height:52px;flex:0 0 52px;margin:0;border-radius:15px;
+  width:54px;height:54px;flex:0 0 54px;margin:0;border-radius:0;
   display:flex;align-items:center;justify-content:center;
-  box-shadow:0 10px 24px rgba(165,0,100,.28), inset 0 1px 0 rgba(255,255,255,.35);
+  background:none!important;box-shadow:none!important;border:0!important;padding:0!important;
 }
-#s-onboard .ob-logo svg{display:block;width:52px;height:52px;border-radius:15px}
+#s-onboard .ob-logo svg{display:block;width:54px;height:54px;border-radius:0}
 #s-onboard .ob-title{min-width:0;flex:1 1 auto}
 #s-onboard .ob-title-row{display:flex;align-items:center;gap:8px}
 #s-onboard .ob-head h1{font-size:22px;line-height:1.1;letter-spacing:-.6px;font-weight:800;color:var(--ink)}
