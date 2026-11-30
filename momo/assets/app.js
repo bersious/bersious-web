@@ -565,6 +565,7 @@ function syncHomeFrame() {
       daily_cap: 200000, spent_today: 0, wallet_allowance: 200000,
       vault_locked: 1500000, total_balance: 1700000,
       persona: null, persona_name: null, user_name: null, characterId: null,
+      history: [], categories: [],
     } : {
       daily_cap: S.daily_cap, spent_today: S.spent_today,
       wallet_allowance: S.wallet_allowance, vault_locked: S.vault_locked,
@@ -2518,6 +2519,8 @@ function openBreakVaultSheet() {
 window.addEventListener("message", (e) => {
   const f = $("#home-frame");
   if (!f || e.source !== f.contentWindow) return;
+  // Home iframe vừa boot xong -> đẩy state (history + categories + mood) sang ngay.
+  if (e.data && e.data.type === "VM_HOME_READY") { syncHomeFrame(); return; }
   if (e.data && e.data.type === "VM_NAVIGATE") {
     const t = e.data.target;
     ({

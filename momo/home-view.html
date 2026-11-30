@@ -2,308 +2,765 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Momon — Trợ lý giữ két thông minh</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Momon — Trang chủ</title>
 
   <!-- Google Fonts: Be Vietnam Pro -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- GSAP 3 for 60fps Skeletal Rigging, Orbital Carousel & Mood Transitions -->
+  <!-- GSAP 3 for 60fps Character Rigging & Orbital Arc Physics -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            momo: {
-              DEFAULT: '#D82D8B',
-              dark: '#A50064',
-              light: '#FDF2F8',
-            }
-          }
-        }
-      }
-    };
-  </script>
+  <!-- 10-Character Vector Registry -->
+  <script src="/momo/assets/character-registry.js?v=20261130clean"></script>
 
   <style>
-    /* Custom visual tokens & animations that complement Tailwind */
-    * {
-      -webkit-tap-highlight-color: transparent;
-      box-sizing: border-box;
+    /* =====================================================================
+     * MOMON HOME VIEW — PURE NATIVE CSS (ZERO TAILWIND CDN DEPENDENCY)
+     * 100% locked to iframe bounds, zero overflow, zero dead sub-screens.
+     * ===================================================================== */
+    :root {
+      --momo: #D82D8B;
+      --momo-dark: #A50064;
+      --ink: #0F172A;
+      --ink-2: #475569;
+      --ink-3: #94A3B8;
+      --violet: #7C3AED;
     }
 
-    body {
-      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
-      background: radial-gradient(circle at 20% 20%, #fdf2f8 0%, #f1f5f9 50%, #ede9fe 100%);
-      overflow-x: hidden;
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      font-family: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: #FDF2F8;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    button {
+      font-family: inherit;
+      border: 0;
+      background: none;
+      color: inherit;
+      cursor: pointer;
     }
 
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
 
-    /* Diagonal stripe patterns for the multi-color budget segments */
-    .stripe-yellow {
-      background-color: #FACC15;
-      background-image: repeating-linear-gradient(
-        -45deg,
-        rgba(255, 255, 255, 0.32),
-        rgba(255, 255, 255, 0.32) 6px,
-        transparent 6px,
-        transparent 12px
-      );
+    /* ==================== ROOT SHELL ==================== */
+    .home-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #FDF2F8;
     }
 
-    .stripe-food {
-      background-color: #F43F5E;
-      background-image: repeating-linear-gradient(
-        -45deg,
-        rgba(255, 255, 255, 0.22),
-        rgba(255, 255, 255, 0.22) 6px,
-        transparent 6px,
-        transparent 12px
-      );
+    /* 4 Stacked Ambient Mood Background Layers */
+    .bg-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #bg-happy   { background: linear-gradient(180deg, #FCE7F3 0%, #FFF4F9 50%, #FDF2F8 100%); opacity: 1; }
+    #bg-warning { background: linear-gradient(180deg, #FEF3C7 0%, #FFFBEB 50%, #FFF7ED 100%); opacity: 0; }
+    #bg-angry   { background: linear-gradient(180deg, #FECDD3 0%, #FFE4E6 48%, #FEE2E2 100%); opacity: 0; }
+    #bg-crying  { background: linear-gradient(180deg, #DDD6FE 0%, #EDE9FE 50%, #E0E7FF 100%); opacity: 0; }
+
+    /* Top Brand Arch Ribbon */
+    .top-ribbon {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 108px;
+      border-radius: 0 0 36px 36px;
+      background: linear-gradient(135deg, #A50064 0%, #D82D8B 100%);
+      opacity: 0.94;
+      z-index: 1;
+      pointer-events: none;
+      transition: background 700ms ease;
     }
 
-    .stripe-drinks {
-      background-color: #8B5CF6;
-      background-image: repeating-linear-gradient(
-        -45deg,
-        rgba(255, 255, 255, 0.22),
-        rgba(255, 255, 255, 0.22) 6px,
-        transparent 6px,
-        transparent 12px
-      );
+    /* Ambient Spotlight Behind Character */
+    .ambient-aura {
+      position: absolute;
+      left: 50%;
+      top: 56%;
+      transform: translate(-50%, -50%);
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      filter: blur(46px);
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.25) 0%, rgba(255, 255, 255, 0) 70%);
+      z-index: 1;
+      pointer-events: none;
+      transition: background 700ms ease;
     }
 
-    .stripe-transport {
-      background-color: #3B82F6;
-      background-image: repeating-linear-gradient(
-        -45deg,
-        rgba(255, 255, 255, 0.22),
-        rgba(255, 255, 255, 0.22) 6px,
-        transparent 6px,
-        transparent 12px
-      );
+    /* Ambient Floating Particles */
+    .ambient-particles {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      overflow: hidden;
     }
 
-    .stripe-shopping {
-      background-color: #F97316;
-      background-image: repeating-linear-gradient(
-        -45deg,
-        rgba(255, 255, 255, 0.22),
-        rgba(255, 255, 255, 0.22) 6px,
-        transparent 6px,
-        transparent 12px
-      );
+    /* ==================== MAIN CONTENT STAGE ==================== */
+    .home-stage {
+      position: relative;
+      z-index: 10;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 8px;
+      overflow: hidden;
     }
 
-    /* Mood Background Layers (Crossfaded smoothly at 60fps by GSAP) */
-    .bg-mood-happy {
-      background: linear-gradient(180deg, #FCE7F3 0%, #FFF1F7 48%, #FDF2F8 100%);
-    }
-    .bg-mood-careful {
-      background: linear-gradient(180deg, #FEF3C7 0%, #FFFBEB 50%, #FFF7ED 100%);
-    }
-    .bg-mood-angry {
-      background: linear-gradient(180deg, #FECDD3 0%, #FFE4E6 48%, #FEE2E2 100%);
-    }
-    .bg-mood-sad {
-      background: linear-gradient(180deg, #DDD6FE 0%, #EDE9FE 50%, #E0E7FF 100%);
-    }
-
-    /* QR Laser Scan Animation */
-    @keyframes qrLaser {
-      0% { transform: translateY(0px); opacity: 0.9; }
-      50% { transform: translateY(196px); opacity: 1; }
-      100% { transform: translateY(0px); opacity: 0.9; }
-    }
-    .qr-laser-beam {
-      animation: qrLaser 2.2s ease-in-out infinite;
+    /* 1. TOP "HÔM NAY" CARD */
+    .today-card {
+      position: relative;
+      z-index: 30;
+      flex: 0 0 auto;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 22px;
+      padding: 13px 14px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 12px 30px -8px rgba(165, 0, 100, 0.16);
     }
 
-    /* Subtle scrollbar hiding inside phone sub-screens */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+    .today-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 9px;
     }
 
-    /* Budget segment active pop */
+    .today-title-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .today-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .mood-chip {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+      border: 1px solid rgba(216, 45, 139, 0.24);
+      background: #FDF2F8;
+      color: var(--momo-dark);
+      transition: all 300ms ease;
+    }
+    .mood-chip[data-mood="warning"] { background: #FEF3C7; color: #92400E; border-color: rgba(245, 158, 11, 0.35); }
+    .mood-chip[data-mood="angry"]   { background: #FFE4E6; color: #BE123C; border-color: rgba(244, 63, 94, 0.35); }
+    .mood-chip[data-mood="crying"]  { background: #E0E7FF; color: #3730A3; border-color: rgba(99, 102, 241, 0.35); }
+
+    .today-rem {
+      text-align: right;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .today-rem-lbl {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink-3);
+      margin-right: 3px;
+    }
+    .today-rem-val {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    /* Multi-color Depleting Budget Bar */
+    .bar-wrap {
+      position: relative;
+    }
+
+    .bar-track {
+      position: relative;
+      width: 100%;
+      height: 26px;
+      border-radius: 11px;
+      background: #F1F5F9;
+      border: 1px solid #E2E8F0;
+      padding: 2px;
+      display: flex;
+      align-items: stretch;
+      box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+
     .budget-seg {
-      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
+      position: relative;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-right: 1px solid rgba(255, 255, 255, 0.55);
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
     }
+    .budget-seg:first-child { border-radius: 8px 0 0 8px; }
+    .budget-seg:last-child  { border-radius: 0 8px 8px 0; border-right: 0; }
+    .budget-seg:only-child  { border-radius: 8px; }
     .budget-seg.seg-active {
-      transform: scaleY(1.15);
-      filter: brightness(1.08);
-      z-index: 20;
+      transform: scaleY(1.16);
+      filter: brightness(1.06);
+      z-index: 10;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
     }
 
-    /* Phone device bezel subtle shine */
-    .phone-bezel {
-      box-shadow:
-        0 28px 70px -15px rgba(59, 7, 100, 0.28),
-        0 0 0 10px #18181b,
-        0 0 0 12px #3f3f46;
+    .seg-striped {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.28),
+        rgba(255, 255, 255, 0.28) 6px,
+        transparent 6px,
+        transparent 12px
+      );
     }
-    @media (max-width: 460px) {
-      .phone-bezel {
-        box-shadow: 0 16px 40px -10px rgba(59, 7, 100, 0.22), 0 0 0 4px #18181b;
-      }
+    .seg-dollar {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: rgba(120, 53, 15, 0.85);
+    }
+
+    .bar-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 5px;
+      padding: 0 2px;
+    }
+    .bar-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--ink-3);
+    }
+    .bar-cap {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+
+    /* Floating Segment Detail Popover */
+    .seg-popover {
+      display: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 34px;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(12px);
+      color: #FFFFFF;
+      border-radius: 16px;
+      padding: 11px 13px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.3);
+    }
+    .seg-popover.open {
+      display: block;
+    }
+    .seg-pop-arrow {
+      position: absolute;
+      top: -6px;
+      width: 12px;
+      height: 12px;
+      background: #0F172A;
+      transform: translateX(-50%) rotate(45deg);
+      border-left: 1px solid rgba(255, 255, 255, 0.14);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .seg-pop-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .seg-pop-name {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .seg-pop-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .seg-pop-pct {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+    .seg-pop-vals {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-top: 6px;
+    }
+    .seg-pop-amt {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #FCD34D;
+    }
+    .seg-pop-cap {
+      font-size: 10.5px;
+      color: #CBD5E1;
+    }
+    .seg-pop-desc {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 11px;
+      color: #CBD5E1;
+      line-height: 1.4;
+    }
+
+    /* "Ví của tôi" Bar */
+    .wallet-bar {
+      margin-top: 9px;
+      background: #F8F5FC;
+      border: 1px solid rgba(139, 92, 246, 0.14);
+      border-radius: 15px;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .wallet-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .wallet-ico {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #FCE7F3, #EDE9FE);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .wallet-txt {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .wallet-txt b {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .eye-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 1px solid rgba(139, 92, 246, 0.16);
+      color: #6D28D9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.14s ease, background 0.18s ease;
+    }
+    .eye-btn:active { transform: scale(0.9); background: #FDF2F8; }
+
+    /* ==================== 2. CHARACTER STAGE ==================== */
+    .char-stage {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 0 4px;
+    }
+
+    /* Speech Bubble */
+    .speech-wrap {
+      position: relative;
+      z-index: 20;
+      width: 100%;
+      max-width: 306px;
+      min-height: 46px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+    .speech-bubble {
+      position: relative;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(216, 45, 139, 0.24);
+      border-radius: 18px;
+      padding: 9px 14px;
+      text-align: center;
+      box-shadow: 0 10px 24px -8px rgba(216, 45, 139, 0.18);
+      transition: border-color 400ms ease;
+    }
+    .speech-bubble[data-mood="warning"] { border-color: rgba(245, 158, 11, 0.45); }
+    .speech-bubble[data-mood="angry"]   { border-color: rgba(244, 63, 94, 0.45); }
+    .speech-bubble[data-mood="crying"]  { border-color: rgba(99, 102, 241, 0.45); }
+
+    .speech-text {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1E293B;
+      line-height: 1.4;
+      min-height: 18px;
+    }
+    .speech-tail {
+      position: absolute;
+      left: 50%;
+      bottom: -7px;
+      width: 12px;
+      height: 12px;
+      background: #FFFFFF;
+      transform: translateX(-50%) rotate(45deg);
+      border-right: 1.5px solid inherit;
+      border-bottom: 1.5px solid inherit;
+      border-color: inherit;
+    }
+
+    /* Single Vector Character Mount (Responsive to viewport height) */
+    .char-hit-area {
+      position: relative;
+      z-index: 20;
+      width: clamp(168px, 29vh, 224px);
+      height: clamp(168px, 29vh, 224px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .char-hit-area svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    /* Hint Pill Below Feet */
+    .tap-hint {
+      position: relative;
+      z-index: 20;
+      margin-top: 2px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(139, 92, 246, 0.2);
+      font-size: 11px;
+      font-weight: 700;
+      color: #5B21B6;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(91, 33, 182, 0.08);
+    }
+    .tap-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--momo);
+      animation: dotPulse 1.6s ease-in-out infinite;
+    }
+    @keyframes dotPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.65); opacity: 0.35; }
+    }
+
+    /* ==================== 3. PURPLE CURVED ORBITAL ARC MENU ==================== */
+    .arc-wrap {
+      position: absolute;
+      left: 50%;
+      bottom: 2px;
+      width: 356px;
+      max-width: calc(100vw - 12px);
+      height: 136px;
+      z-index: 35;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, 36px) scale(0.84);
+    }
+    .arc-wrap.is-open {
+      pointer-events: auto;
+    }
+    .arc-bg-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 12px 24px rgba(91, 33, 182, 0.44));
+    }
+    .arc-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      touch-action: pan-y;
+      cursor: grab;
+      overflow: hidden;
+    }
+    .arc-stage:active { cursor: grabbing; }
+
+    .arc-btn {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 72px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      outline: none;
+    }
+    .arc-btn-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.36);
+      border: 2px solid rgba(255, 255, 255, 0.32);
+      transition: transform 0.14s ease;
+    }
+    .arc-btn:active .arc-btn-circle { transform: scale(0.88); }
+    .arc-btn-label {
+      margin-top: 4px;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #F5F3FF;
+      white-space: nowrap;
+      text-shadow: 0 1px 3px rgba(15, 23, 42, 0.45);
+    }
+
+    .arc-arrow {
+      position: absolute;
+      bottom: 8px;
+      z-index: 40;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(46, 16, 101, 0.78);
+      border: 1px solid rgba(216, 180, 254, 0.35);
+      color: #EDE9FE;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.14s ease;
+    }
+    .arc-arrow:active { transform: scale(0.88); }
+    .arc-arrow.left  { left: 4px; }
+    .arc-arrow.right { right: 4px; }
+
+    /* ==================== 4. BOTTOM 5-TAB BAR ==================== */
+    .bottom-nav {
+      position: relative;
+      z-index: 40;
+      flex: 0 0 auto;
+      height: calc(66px + env(safe-area-inset-bottom, 0px));
+      padding: 6px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid rgba(15, 23, 42, 0.07);
+      box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.05);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: end;
+    }
+
+    .nav-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: #64748B;
+      padding: 2px 0;
+      transition: transform 0.14s ease, color 0.18s ease;
+    }
+    .nav-tab:active { transform: scale(0.9); }
+    .nav-tab.active { color: var(--momo); }
+    .nav-tab span {
+      font-size: 9.5px;
+      font-weight: 700;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .nav-qr-slot {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+    .nav-qr-btn {
+      margin-top: -28px;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #D82D8B 0%, #A50064 100%);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 3.5px solid #FFFFFF;
+      box-shadow: 0 8px 20px rgba(216, 45, 139, 0.45);
+      transition: transform 0.14s ease;
+    }
+    .nav-qr-btn:active { transform: scale(0.9); }
+    .nav-qr-lbl {
+      margin-top: 3px;
+      font-size: 9.5px;
+      font-weight: 800;
+      color: var(--momo-dark);
+      line-height: 1.1;
+      white-space: nowrap;
     }
   </style>
-
-<style id="vm-fit-100">
-html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden}
-#phone-frame{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-height:0!important;border-radius:0!important;box-shadow:none!important;display:flex;flex-direction:column;border:0!important;position:relative!important;overflow:hidden!important}
-/* Iframe content taller than the frame must scroll INSIDE, not push the tabbar out of view */
-#home-stage{min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important}
-body,#phone-frame{height:100%!important;max-height:100%!important;overflow:hidden!important}
-#phone-frame>div:has(#status-time){display:none!important}
-#home-stage{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 14px 8px;overflow:hidden}
-/* Tabbar luôn dính đáy khung, nội dung cuộn bên trong #home-stage */
-#phone-frame>nav{position:relative!important;z-index:40!important;background:#fff!important}
-#home-stage{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important}
-#phone-frame>nav{flex:0 0 auto;height:68px;padding:6px 6px calc(8px + env(safe-area-inset-bottom,6px));position:relative;z-index:40;background:#fff}
-#character-hit-area{margin-left:auto;margin-right:auto}
-#tap-hint{align-self:center}
-</style>
 </head>
-<body class="min-h-screen w-full flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-10 p-3 sm:p-6 text-slate-800">
+<body>
 
-  <!-- ==================== 9:16 MOBILE PHONE STAGE ==================== -->
-  <div id="phone-frame" class="phone-bezel relative w-full max-w-[390px] h-[min(815px,93vh)] min-h-[680px] rounded-[44px] bg-white overflow-hidden flex flex-col select-none shrink-0">
+  <div class="home-shell" id="home-shell">
 
-    <!-- 4 Stacked Mood Background Layers for Silk-Smooth 800ms Gradient Crossfades -->
-    <div id="bg-layer-happy" class="bg-mood-happy absolute inset-0 z-0 pointer-events-none" style="opacity: 1;"></div>
-    <div id="bg-layer-careful" class="bg-mood-careful absolute inset-0 z-0 pointer-events-none" style="opacity: 0;"></div>
-    <div id="bg-layer-angry" class="bg-mood-angry absolute inset-0 z-0 pointer-events-none" style="opacity: 0;"></div>
-    <div id="bg-layer-sad" class="bg-mood-sad absolute inset-0 z-0 pointer-events-none" style="opacity: 0;"></div>
+    <!-- 4 Smoothly Crossfading Mood Backgrounds -->
+    <div class="bg-layer" id="bg-happy"></div>
+    <div class="bg-layer" id="bg-warning"></div>
+    <div class="bg-layer" id="bg-angry"></div>
+    <div class="bg-layer" id="bg-crying"></div>
 
-    <!-- Ambient Mood Radial Aura Behind Character -->
-    <div id="ambient-aura" class="absolute left-1/2 top-[53%] -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] rounded-full blur-3xl pointer-events-none z-0 opacity-60"
-         style="background: radial-gradient(circle, rgba(236,72,153,0.28) 0%, rgba(255,255,255,0) 72%);"></div>
+    <!-- Top Brand Ribbon & Ambient Effects -->
+    <div class="top-ribbon" id="top-ribbon"></div>
+    <div class="ambient-aura" id="ambient-aura"></div>
+    <div class="ambient-particles" id="ambient-particles"></div>
 
-    <!-- Ambient Background Particles Container (Sparkles / Motes / Heat / Raindrops) -->
-    <div id="ambient-particles" class="absolute inset-0 z-[1] pointer-events-none overflow-hidden"></div>
+    <!-- ==================== MAIN HOME CONTENT ==================== -->
+    <main class="home-stage" id="home-stage">
 
-    <!-- Top Pink Arch Accent (Subtle MoMo Brand Ribbon) -->
-    <div id="top-brand-ribbon" class="absolute top-0 left-0 right-0 h-[118px] rounded-b-[38px] z-[1] pointer-events-none transition-all duration-700"
-         style="background: linear-gradient(135deg, #A50064 0%, #D82D8B 100%); opacity: 0.92;"></div>
-
-    <!-- iOS Dynamic Island & Status Bar -->
-    <div class="relative z-30 flex items-center justify-between px-6 pt-3 pb-1 text-white text-[12px] font-bold">
-      <span id="status-time" class="tracking-tight">19:25</span>
-      <!-- Dynamic Island -->
-      <div class="w-[96px] h-[25px] bg-zinc-950 rounded-full flex items-center justify-end pr-2.5 shadow-inner">
-        <div class="w-2.5 h-2.5 rounded-full bg-zinc-800 border border-zinc-700"></div>
-      </div>
-      <div class="flex items-center gap-1.5">
-        <svg class="w-3.5 h-3.5" viewBox="0 0 17 11" fill="currentColor">
-          <rect x="0" y="7" width="3" height="4" rx="1"/>
-          <rect x="4.5" y="5" width="3" height="6" rx="1"/>
-          <rect x="9" y="2.5" width="3" height="8.5" rx="1"/>
-          <rect x="13.5" y="0" width="3" height="11" rx="1" opacity="0.4"/>
-        </svg>
-        <span class="text-[10.5px]">5G</span>
-        <div class="w-5 h-2.5 rounded-[3px] border border-white/70 p-[1.5px] flex items-center">
-          <div class="w-3.5 h-full bg-white rounded-[1px]"></div>
+      <!-- 1. TOP "HÔM NAY" CARD + MULTI-COLOR BUDGET BAR + WALLET PILL -->
+      <section class="today-card" aria-label="Hạn mức hôm nay">
+        <div class="today-head">
+          <div class="today-title-group">
+            <h1 class="today-title">Hôm nay</h1>
+            <span class="mood-chip" id="mood-chip" data-mood="happy">Tiết kiệm tốt</span>
+          </div>
+          <div class="today-rem">
+            <span class="today-rem-lbl">Còn lại:</span>
+            <span class="today-rem-val tabular-nums" id="header-remaining">200.000 VND</span>
+          </div>
         </div>
-      </div>
-    </div>
 
-    <!-- ==================== MAIN HOME CONTENT AREA ==================== -->
-    <div id="home-stage" class="relative z-10 flex-1 flex flex-col px-4 pt-2 pb-[84px] overflow-hidden">
-
-      <!-- 1. TOP "HÔM NAY" CARD + MULTI-COLOR INTERACTIVE BAR + WALLET PILL -->
-      <div class="relative z-30 bg-white/95 backdrop-blur-md rounded-[24px] p-4 shadow-[0_12px_32px_-8px_rgba(165,0,100,0.16)] border border-white">
-
-        <!-- Card Header Row -->
-        <div class="flex items-baseline justify-between mb-2.5">
-          <div class="flex items-center gap-2">
-            <h2 class="text-[18px] font-extrabold text-slate-900 tracking-tight">Hôm nay</h2>
-            <span id="mood-chip-mini" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-pink-50 text-momo-dark border border-pink-200/80 transition-colors duration-300">
-              Tiết kiệm tốt
+        <!-- Interactive Multi-Color Budget Bar -->
+        <div class="bar-wrap">
+          <div class="bar-track" id="budget-bar-track"></div>
+          <div class="bar-meta">
+            <span class="bar-hint">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5a2 2 0 0 1 4 0v6"/><path d="M13 11V7a2 2 0 0 1 4 0v5"/><path d="M17 12a2 2 0 0 1 4 0v3a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-3l-3-5a2 2 0 0 1 3-2l2 2"/></svg>
+              Chạm vào từng màu để xem chi tiết
             </span>
-          </div>
-          <div class="text-right">
-            <span class="text-[11px] font-semibold text-slate-400 mr-1">Còn lại:</span>
-            <span id="header-remaining" class="text-[14.5px] font-extrabold text-slate-900 tabular-nums">125.000 VND</span>
-          </div>
-        </div>
-
-        <!-- Multi-Color Depleting Budget Bar (Shrinks from RIGHT to LEFT!) -->
-        <div class="relative">
-          <div id="budget-bar-track" class="relative w-full h-[28px] rounded-[12px] bg-slate-100 border border-slate-200/90 p-[2px] flex items-stretch overflow-visible shadow-inner">
-            <!-- Segments injected dynamically by JS (Remaining on LEFT, Spent categories growing from RIGHT to LEFT) -->
+            <span class="bar-cap tabular-nums" id="daily-cap-label">200.000 VND</span>
           </div>
 
-          <!-- Daily Cap Marker below right corner -->
-          <div class="flex items-center justify-between mt-1 px-0.5">
-            <span class="text-[10px] font-medium text-slate-400"><span style="display:inline-flex;vertical-align:-2px;margin-right:2px"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11V5a2 2 0 0 1 4 0v6"/><path d="M13 11V7a2 2 0 0 1 4 0v5"/><path d="M17 12a2 2 0 0 1 4 0v3a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-3l-3-5a2 2 0 0 1 3-2l2 2"/></svg></span>Chạm vào từng màu để xem chi tiết</span>
-            <span id="daily-cap-label" class="text-[11px] font-bold text-slate-600 tabular-nums">200.000 VND</span>
-          </div>
-
-          <!-- Dynamic Segment Detail Popover / Tooltip -->
-          <div id="segment-popover" class="hidden absolute left-0 right-0 top-[36px] z-50 bg-slate-900/95 backdrop-blur-md text-white rounded-2xl p-3 shadow-[0_14px_30px_rgba(15,23,42,0.3)] border border-white/15">
-            <!-- Dynamic Arrow pointing to exact segment center -->
-            <div id="popover-arrow" class="absolute -top-1.5 w-3 h-3 bg-slate-900 rotate-45 border-l border-t border-white/15 transition-all duration-200" style="left: 50%; transform: translateX(-50%) rotate(45deg);"></div>
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span id="pop-dot" class="w-3 h-3 rounded-full shrink-0 ring-2 ring-white/30"></span>
-                <span id="pop-title" class="text-[13px] font-bold"> Ăn uống</span>
+          <!-- Segment Detail Popover -->
+          <div class="seg-popover" id="seg-popover">
+            <div class="seg-pop-arrow" id="seg-pop-arrow" style="left:50%"></div>
+            <div class="seg-pop-row">
+              <div class="seg-pop-name">
+                <span class="seg-pop-dot" id="pop-dot"></span>
+                <span id="pop-title">Còn lại hôm nay</span>
               </div>
-              <span id="pop-percent" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/15 tabular-nums">17.5%</span>
+              <span class="seg-pop-pct tabular-nums" id="pop-pct">100%</span>
             </div>
-            <div class="mt-1.5 flex items-baseline justify-between">
-              <span id="pop-amount" class="text-[15px] font-extrabold text-amber-300 tabular-nums">35.000 VND</span>
-              <span id="pop-cap-note" class="text-[10.5px] text-slate-300">/ 200.000 VND</span>
+            <div class="seg-pop-vals">
+              <span class="seg-pop-amt tabular-nums" id="pop-amt">200.000 VND</span>
+              <span class="seg-pop-cap tabular-nums" id="pop-cap">/ 200.000 VND</span>
             </div>
-            <p id="pop-detail" class="mt-1 text-[11px] text-slate-300 leading-snug border-t border-white/10 pt-1.5">
-              Gần nhất: Cơm tấm sườn bì (35.000 VND)
-            </p>
+            <p class="seg-pop-desc" id="pop-desc">Số tiền bạn còn được phép tiêu an toàn trong hôm nay.</p>
           </div>
         </div>
 
-        <!-- "Ví của tôi" Bar with Pink Wallet Vector Icon & Eye Privacy Toggle -->
-        <div class="mt-2.5 bg-[#F8F5FC] rounded-[16px] px-3 py-2 flex items-center justify-between border border-purple-100/80">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <!-- Crisp Custom Pink MoMo Wallet SVG -->
-            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-pink-100 to-purple-100 flex items-center justify-center shrink-0 shadow-xs">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+        <!-- "Ví của tôi" Pill -->
+        <div class="wallet-bar">
+          <div class="wallet-left">
+            <div class="wallet-ico" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
                 <rect x="2.5" y="6" width="18" height="14" rx="3.5" fill="#D82D8B"/>
-                <path d="M5 6V5C5 3.89543 5.89543 3 7 3H16.5C17.6046 3 18.5 3.89543 18.5 5V6" fill="#A50064"/>
+                <path d="M5 6V5a2 2 0 0 1 2-2h9.5a2 2 0 0 1 2 2v1" fill="#A50064"/>
                 <rect x="14.5" y="10.5" width="7" height="5" rx="2" fill="#FDF2F8" stroke="#A50064" stroke-width="1.3"/>
                 <circle cx="17.5" cy="13" r="1.1" fill="#D82D8B"/>
               </svg>
             </div>
-            <div class="truncate">
-              <span class="text-[11.5px] font-semibold text-slate-500">Ví của tôi: </span>
-              <span id="wallet-balance-text" class="text-[14px] font-extrabold text-slate-900 tabular-nums">125.000 VND</span>
+            <div class="wallet-txt">
+              Ví của tôi: <b class="tabular-nums" id="wallet-balance-text">200.000 VND</b>
             </div>
           </div>
-          <button id="btn-toggle-eye" type="button" aria-label="Ẩn hoặc hiện số dư"
-                  class="w-8 h-8 rounded-full bg-white hover:bg-pink-50 text-purple-700 flex items-center justify-center border border-purple-100 active:scale-90 transition-all shrink-0 shadow-xs">
-            <!-- Eye Open SVG -->
-            <svg id="icon-eye-open" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <button type="button" class="eye-btn" id="btn-toggle-eye" aria-label="Ẩn hoặc hiện số dư">
+            <svg id="icon-eye-open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
               <circle cx="12" cy="12" r="3"/>
             </svg>
-            <!-- Eye Off SVG -->
-            <svg id="icon-eye-off" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <svg id="icon-eye-off" style="display:none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
               <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/>
               <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/>
@@ -311,38 +768,31 @@ body,#phone-frame{height:100%!important;max-height:100%!important;overflow:hidde
             </svg>
           </button>
         </div>
-      </div>
+      </section>
 
-      <!-- 2. SPEECH BUBBLE + CENTRAL DUOLINGO-STYLE RIGGED CHARACTER STAGE -->
-      <div id="character-stage" class="relative flex-1 flex flex-col items-center justify-center -mt-1">
+      <!-- 2. SPEECH BUBBLE + SINGLE 60FPS RIGGED CHARACTER + PURPLE ARC MENU -->
+      <section class="char-stage" id="char-stage">
 
-        <!-- Live Mood Speech Bubble above Character's Head -->
-        <div class="relative z-20 w-full max-w-[300px] px-1 mb-1 min-h-[60px] flex items-end justify-center">
-          <div id="speech-bubble" class="relative w-full bg-white/95 backdrop-blur-md rounded-[20px] px-4 py-2.5 border-2 border-pink-200/90 shadow-[0_10px_25px_-6px_rgba(216,45,139,0.18)] text-center transition-colors duration-500">
-            <p id="speech-text" class="text-[13px] font-bold text-slate-800 leading-snug min-h-[18px]">
-              Hôm nay xài khéo quá nha anh!
-            </p>
-            <!-- Speech Tail pointing straight down to character's head -->
-            <div id="speech-tail" class="absolute left-1/2 -bottom-[8px] -translate-x-1/2 w-3.5 h-3.5 bg-white rotate-45 border-r-2 border-b-2 border-pink-200/90 rounded-br-[3px] transition-colors duration-500"></div>
+        <!-- Typewriter Speech Bubble -->
+        <div class="speech-wrap">
+          <div class="speech-bubble" id="speech-bubble" data-mood="happy">
+            <p class="speech-text" id="speech-text">Chào bạn! Hôm nay mình cùng giữ két thật chặt nhé!</p>
+            <div class="speech-tail"></div>
           </div>
         </div>
 
-        <!-- Central Interactive Rigged Vector Character (Pink Hair + Purple Overalls) -->
-        <div id="character-hit-area" class="relative z-20 w-[235px] h-[235px] flex items-center justify-center cursor-pointer transition-transform">
-</div>
+        <!-- Single Vector Character Container (No `title` attribute to avoid black native tooltips!) -->
+        <div class="char-hit-area" id="character-hit-area" role="button" tabindex="0" aria-label="Chạm vào nhân vật để mở menu nhanh"></div>
 
-        <!-- Discreet Hint Below Feet (Fades out when Arc Menu is Open) -->
-        <div id="tap-hint" class="relative z-20 -mt-2 mx-auto px-3 py-1 rounded-full bg-white/75 backdrop-blur-sm border border-purple-200/70 text-[11px] font-semibold text-purple-800 shadow-xs flex items-center gap-1.5 pointer-events-none" style="white-space:nowrap;max-width:260px;align-self:center">
-          <span class="w-1.5 h-1.5 rounded-full bg-momo animate-ping"></span>
-          <span>Chạm vào để mở menu</span>
+        <!-- Centered Hint Pill -->
+        <div class="tap-hint" id="tap-hint">
+          <span class="tap-dot"></span>
+          <span id="tap-hint-label">Chạm vào nhân vật để mở menu</span>
         </div>
 
-        <!-- ==================== 3. TOGGLEABLE PURPLE CURVED ORBITAL ARC MENU ==================== -->
-        <!-- Hidden by default; springs open beneath character's feet on click -->
-        <div id="arc-menu-wrapper" class="absolute bottom-[-8px] left-1/2 -translate-x-1/2 w-[362px] h-[142px] z-30 pointer-events-none" style="opacity: 0; transform: translate(-50%, 40px) scale(0.84);">
-
-          <!-- Crescent Purple Curved Background SVG -->
-          <svg viewBox="0 0 362 142" class="absolute inset-0 w-full h-full overflow-visible drop-shadow-[0_14px_26px_rgba(91,33,182,0.45)]" aria-hidden="true">
+        <!-- Toggleable Purple Curved Orbital Arc Menu -->
+        <div class="arc-wrap" id="arc-menu-wrapper">
+          <svg viewBox="0 0 356 136" class="arc-bg-svg" aria-hidden="true">
             <defs>
               <linearGradient id="purple-arc-grad" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stop-color="#3B0764" />
@@ -351,1710 +801,1011 @@ body,#phone-frame{height:100%!important;max-height:100%!important;overflow:hidde
               </linearGradient>
               <linearGradient id="purple-arc-stroke" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" stop-color="rgba(233,213,255,0.22)" />
-                <stop offset="50%" stop-color="rgba(233,213,255,0.6)" />
+                <stop offset="50%" stop-color="rgba(233,213,255,0.65)" />
                 <stop offset="100%" stop-color="rgba(233,213,255,0.22)" />
               </linearGradient>
             </defs>
-            <!-- Smooth upward-curving crescent U-banner hugging under character's feet -->
-            <path d="M 16 44 C 24 14, 62 10, 82 32 C 122 72, 240 72, 280 32 C 300 10, 338 14, 346 44 C 354 78, 286 138, 181 138 C 76 138, 8 78, 16 44 Z"
+            <path d="M 14 42 C 22 12, 60 8, 80 30 C 120 70, 236 70, 276 30 C 296 8, 334 12, 342 42 C 350 76, 282 132, 178 132 C 74 132, 6 76, 14 42 Z"
                   fill="url(#purple-arc-grad)"
                   stroke="url(#purple-arc-stroke)"
                   stroke-width="1.8" />
           </svg>
 
-          <!-- Interactive Drag / Swipe Surface + Orbital Items Container -->
-          <div id="arc-carousel-stage" class="relative w-full h-full touch-pan-y cursor-grab active:cursor-grabbing overflow-hidden">
-            <!-- 6 Orbital Buttons injected & animated along exact circular arc equation by JS -->
-          </div>
+          <div class="arc-stage" id="arc-carousel-stage"></div>
 
-          <!-- Left & Right Curved Navigation Arrows -->
-          <button id="arc-prev" type="button" aria-label="Xoay trái"
-                  class="absolute left-1 bottom-2 z-40 w-8 h-8 rounded-full bg-purple-950/70 hover:bg-purple-800 text-purple-200 border border-purple-300/30 flex items-center justify-center shadow-md active:scale-90 transition-all">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M15 18l-6-6 6-6"/>
-            </svg>
+          <button type="button" class="arc-arrow left" id="arc-prev" aria-label="Xoay trái">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
           </button>
-          <button id="arc-next" type="button" aria-label="Xoay phải"
-                  class="absolute right-1 bottom-2 z-40 w-8 h-8 rounded-full bg-purple-950/70 hover:bg-purple-800 text-purple-200 border border-purple-300/30 flex items-center justify-center shadow-md active:scale-90 transition-all">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 18l6-6-6-6"/>
-            </svg>
+          <button type="button" class="arc-arrow right" id="arc-next" aria-label="Xoay phải">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
           </button>
         </div>
 
-      </div> <!-- /#character-stage -->
-    </div> <!-- /#home-stage -->
+      </section>
+    </main>
 
-    <!-- ==================== OVERLAY SUB-SCREENS FOR OTHER 4 TABS ==================== -->
-
-    <!-- TAB 2: QUẢN LÝ CHI TIÊU (Donut Chart & Category Breakdown) -->
-<div id="donut-legend" class="w-full grid grid-cols-2 gap-2 mt-3"></div>
-        </div>
-        <!-- Category Breakdown List -->
-        <div class="bg-white rounded-[22px] p-4 shadow-sm border border-slate-100">
-          <h4 class="text-[13px] font-extrabold text-slate-800 mb-2.5">Chi tiết danh mục</h4>
-          <div id="stats-category-list" class="space-y-2.5"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB 3: QUÉT QR (Simulated Live Camera + Laser Beam + Quick QR Demos) -->
-<!-- Top Header -->
-      <div class="relative z-10 flex items-center justify-between px-5 pt-12 pb-3">
-        <button id="btn-close-qr" type="button" class="w-9 h-9 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center active:scale-90 transition-transform">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
-        </button>
-        <span class="text-[15px] font-extrabold">Quét mã QR</span>
-        <div class="w-9 h-9"></div>
-      </div>
-
-      <!-- MoMo QR Pill -->
-      <div class="relative z-10 flex justify-center mt-2">
-        <div class="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-momo-dark to-momo text-[11.5px] font-bold shadow-lg shadow-momo/30">
-          momo • Quét VietQR mọi ngân hàng
-        </div>
-      </div>
-
-      <!-- Scanner Reticle with Animated Pink Laser -->
-      <div class="relative z-10 flex-1 flex flex-col items-center justify-center px-6">
-        <div class="relative w-[220px] h-[220px] rounded-2xl">
-          <!-- 4 White Corners -->
-          <div class="absolute top-0 left-0 w-9 h-9 border-t-4 border-l-4 border-white rounded-tl-2xl"></div>
-          <div class="absolute top-0 right-0 w-9 h-9 border-t-4 border-r-4 border-white rounded-tr-2xl"></div>
-          <div class="absolute bottom-0 left-0 w-9 h-9 border-b-4 border-l-4 border-white rounded-bl-2xl"></div>
-          <div class="absolute bottom-0 right-0 w-9 h-9 border-b-4 border-r-4 border-white rounded-br-2xl"></div>
-
-          <!-- Animated Pink Laser Beam -->
-          <div class="qr-laser-beam absolute left-3 right-3 top-3 h-[3px] rounded-full bg-gradient-to-r from-transparent via-pink-400 to-transparent shadow-[0_0_14px_#EC4899]"></div>
-
-          <!-- Faint Stylized QR Target inside -->
-          <div class="absolute inset-8 border border-white/15 rounded-xl flex items-center justify-center">
-            <span class="text-[11px] font-semibold text-white/60 text-center px-3">Đưa mã QR vào khung<br/>hoặc chọn mã mẫu bên dưới</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Quick Demo QR Payment Options -->
-      <div class="relative z-10 bg-zinc-900/90 backdrop-blur-lg rounded-t-[28px] p-4 pb-7 border-t border-white/10">
-        <p class="text-[11.5px] font-bold text-pink-300 uppercase tracking-wider mb-2.5"> Quét thử mã QR thanh toán nhanh</p>
-        <div class="grid grid-cols-3 gap-2">
-          <button type="button" class="qr-quick-pay bg-white/10 hover:bg-white/15 border border-white/15 rounded-2xl p-2.5 text-center active:scale-95 transition-all"
-                  data-cat="food" data-amount="45000" data-note="QR Phở Bò Hà Nội">
-            <div class="text-xl mb-1"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 11h13a3 3 0 0 1 0 6H8a4 4 0 0 1-4-4z"/><path d="M8 3v3M12 3v3"/></svg></div>
-            <div class="text-[11px] font-bold">Phở Bò</div>
-            <div class="text-[10.5px] text-amber-300 font-bold tabular-nums">45.000 VND</div>
-          </button>
-          <button type="button" class="qr-quick-pay bg-white/10 hover:bg-white/15 border border-white/15 rounded-2xl p-2.5 text-center active:scale-95 transition-all"
-                  data-cat="drinks" data-amount="39000" data-note="QR Phúc Long Trà Đào">
-            <div class="text-xl mb-1"></div>
-            <div class="text-[11px] font-bold">Phúc Long</div>
-            <div class="text-[10.5px] text-amber-300 font-bold tabular-nums">39.000 VND</div>
-          </button>
-          <button type="button" class="qr-quick-pay bg-white/10 hover:bg-white/15 border border-white/15 rounded-2xl p-2.5 text-center active:scale-95 transition-all"
-                  data-cat="shopping" data-amount="65000" data-note="QR Circle K Tiện lợi">
-            <div class="text-xl mb-1"></div>
-            <div class="text-[11px] font-bold">Circle K</div>
-            <div class="text-[10.5px] text-amber-300 font-bold tabular-nums">65.000 VND</div>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB 4: LỊCH SỬ GIAO DỊCH -->
-<div id="history-list" class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-2.5"></div>
-    </div>
-
-    <!-- TAB 5: TÔI (HỒ SƠ CÁ NHÂN & TỔNG QUỸ 1.700.000 VND) -->
-<div id="prof-wallet" class="text-[14px] font-extrabold text-slate-900 tabular-nums mt-0.5">125.000 VND</div>
-            </div>
-            <div class="bg-purple-50/80 rounded-2xl p-3 border border-purple-100">
-              <div class="text-[11px] font-semibold text-purple-700"> Két sắt giữ hộ</div>
-              <div id="prof-vault" class="text-[14px] font-extrabold text-purple-900 tabular-nums mt-0.5">1.500.000 VND</div>
-            </div>
-          </div>
-          <p class="text-[11px] text-slate-500 leading-relaxed">
-            <span style="display:inline-flex;vertical-align:-2px;margin-right:2px"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 1 4 10c-1 1-1.5 2-1.5 3h-5c0-1-.5-2-1.5-3A6 6 0 0 1 12 3z"/></svg></span>Tổng quỹ thực luôn bằng <b>Ví của tôi + Két sắt</b>. Hết hạn mức ngày, bạn cần thương lượng với bé giữ két để mở thêm tiền.
-          </p>
-        </div>
-
-        <!-- Daily Cap Adjuster Card -->
-        <div class="bg-white rounded-[22px] p-4 shadow-sm border border-slate-100">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-[13px] font-extrabold text-slate-800">Hạn mức tiêu mỗi ngày</span>
-            <span id="prof-cap-val" class="text-[13px] font-extrabold text-momo tabular-nums">200.000 VND</span>
-          </div>
-          <input id="prof-cap-slider" type="range" min="100000" max="500000" step="50000" value="200000"
-                 class="w-full accent-momo cursor-pointer" />
-          <div class="flex justify-between text-[10px] font-semibold text-slate-400 mt-1">
-            <span>100.000 VND</span>
-            <span>300.000 VND</span>
-            <span>500.000 VND</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ==================== 4. BOTTOM 5-BUTTON TABBAR (EXACT ORDER) ==================== -->
-    <nav class="relative z-30 h-[78px] mb-[6px] pb-[12px] bg-white/98 backdrop-blur-xl border-t border-slate-200/70 px-1.5 pb-2 pt-1.5 grid grid-cols-5 items-end shadow-[0_-8px_24px_rgba(15,23,42,0.05)]" style="position:sticky;bottom:0;flex:0 0 68px;min-height:68px">
-      <!-- 1. Trang chủ -->
-      <button type="button" data-tab="home" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-momo active:scale-90 transition-all">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+    <!-- ==================== 4. BOTTOM 5-TAB NAVIGATION BAR ==================== -->
+    <nav class="bottom-nav" aria-label="Điều hướng chính">
+      <button type="button" class="nav-tab active" data-nav="home">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
           <path d="M11.47 3.84a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.06l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 0 0 1.061 1.06l8.69-8.69Z"/>
           <path d="m12 5.432 8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H5.625a1.875 1.875 0 0 1-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.43Z"/>
         </svg>
-        <span class="text-[9.5px] font-bold">Trang chủ</span>
+        <span>Trang chủ</span>
       </button>
 
-      <!-- 2. Quản lý chi tiêu -->
-      <button type="button" data-tab="stats" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-slate-600 active:scale-90 transition-all">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <button type="button" class="nav-tab" data-nav="chi-tieu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21.21 15.89A10 10 0 1 1 8 2.83"/>
           <path d="M22 12A10 10 0 0 0 12 2v10z"/>
         </svg>
-        <span class="text-[9.5px] font-bold whitespace-nowrap">Chi tiêu</span>
+        <span>Chi tiêu</span>
       </button>
 
-      <!-- 3. Quét QR (CENTER RAISED PROMINENT BUTTON) -->
-      <div class="relative flex flex-col items-center justify-end">
-        <button type="button" data-tab="qr" id="nav-qr-btn"
-                class="nav-tab -mt-7 w-[58px] h-[58px] rounded-full bg-gradient-to-br from-momo to-momo-dark text-white flex items-center justify-center shadow-[0_8px_22px_rgba(216,45,139,0.48)] ring-4 ring-white active:scale-90 transition-all">
-          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <div class="nav-qr-slot">
+        <button type="button" class="nav-qr-btn" data-nav="quet-qr" aria-label="Quét mã QR">
+          <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="6" height="6" rx="1"/>
             <rect x="15" y="3" width="6" height="6" rx="1"/>
             <rect x="3" y="15" width="6" height="6" rx="1"/>
             <path d="M15 15h2v2h-2zM19 15h2v2h-2zM15 19h2v2h-2zM19 19h2v2h-2z"/>
           </svg>
         </button>
-        <span class="text-[9.5px] font-extrabold text-momo-dark mt-0.5">Quét QR</span>
+        <span class="nav-qr-lbl">Quét QR</span>
       </div>
 
-      <!-- 4. Lịch sử GD -->
-      <button type="button" data-tab="history" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-slate-600 active:scale-90 transition-all">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <button type="button" class="nav-tab" data-nav="lich-su">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="9"/>
           <polyline points="12 7 12 12 15.5 14"/>
         </svg>
-        <span class="text-[9.5px] font-bold whitespace-nowrap">Lịch sử GD</span>
+        <span>Lịch sử GD</span>
       </button>
 
-      <!-- 5. Tôi -->
-      <button type="button" data-tab="profile" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-slate-600 active:scale-90 transition-all">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <button type="button" class="nav-tab" data-nav="toi">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="8" r="4"/>
           <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
         </svg>
-        <span class="text-[9.5px] font-bold">Tôi</span>
+        <span>Tôi</span>
       </button>
     </nav>
 
-    <!-- Bottom Home Indicator Bar -->
-    <div class="absolute bottom-1.5 left-1/2 -translate-x-1/2 w-[112px] h-[4px] rounded-full bg-slate-900/20 z-50 pointer-events-none"></div>
+  </div>
 
-    <!-- ==================== ACTION BOTTOM SHEET (FOR ARC MENU BUTTONS) ==================== -->
-<div id="sheet-content"></div>
-    </div>
-
-    <!-- ==================== IN-PHONE TOAST NOTIFICATION ==================== -->
-    <div id="phone-toast" class="pointer-events-none absolute top-[54px] left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full bg-slate-900/92 text-white text-[12px] font-bold shadow-lg whitespace-nowrap opacity-0">
-      Thông báo
-    </div>
-
-  </div> <!-- /#phone-frame -->
-
-  <!-- ==================== EXTERNAL SIMULATOR PANEL (DESKTOP + MOBILE DRAWER) ==================== -->
-
-  <!-- ==================== APPLICATION LOGIC & GSAP ENGINES ==================== -->
   <script>
-    /**
-     * =========================================================================
-     * 1. DATA & STATE MANAGEMENT (Strict VaultMate Math: Total = Wallet + Vault)
-     * =========================================================================
-     */
-    const CATEGORIES = {
-      remaining: { id: 'remaining', name: 'Còn lại hôm nay', emoji: '', color: '#FACC15', stripe: 'stripe-yellow' },
-      food:      { id: 'food',      name: 'Ăn uống',         emoji: '', color: '#F43F5E', stripe: 'stripe-food' },
-      drinks:    { id: 'drinks',    name: 'Trà sữa & Cafe',  emoji: '', color: '#8B5CF6', stripe: 'stripe-drinks' },
-      transport: { id: 'transport', name: 'Di chuyển / Gửi xe', emoji: '', color: '#3B82F6', stripe: 'stripe-transport' },
-      shopping:  { id: 'shopping',  name: 'Mua sắm',         emoji: '', color: '#F97316', stripe: 'stripe-shopping' },
-    };
+    (function () {
+      "use strict";
 
-    const DIALOGUES = {
-      happy: [
-        'Hôm nay xài khéo quá nha anh!',
-        'Ví còn dày cộm luôn, cứ thế phát huy nha!',
-        'Giỏi xuất sắc! Tiết kiệm vậy cuối tháng dư dả lắm đó~',
-        'Bé rất tự hào về độ kỷ luật của anh hôm nay! ',
-      ],
-      careful: [
-        'Ê ê, ví còn một nửa thôi đó nha, bớt trà sữa lại!',
-        'Cẩn thận nha, tiêu thêm chút nữa là chạm ngưỡng vàng đó!',
-        'Khoan chốt đơn đã, nhìn thanh Hôm nay tụt kìa anh ơi!',
-        'Chú ý nha, nửa ngày sau nhớ giữ ví thật chặt đó!',
-      ],
-      angry: [
-        'Trời ơi mới mấy tiếng mà sắp bay sạch 200k rồi hả?!',
-        'Hừm! Đã dặn bớt vung tay lại rồi mà không chịu nghe!',
-        'Báo động đỏ luôn rồi kìa! Cất điện thoại ngay đi anh!',
-        'Ví mỏng dính luôn rồi! Đừng hòng xin thêm két nha!',
-      ],
-      sad: [
-        'Huhu hết sạch tiền hôm nay rồi, tối nay ăn mì gói nha...',
-        'Ôi trời ơi 0 VND luôn rồi... Bé đau lòng quá đi mất huhu!',
-        'Cháy túi thật rồi anh ơi... Mai nhớ tiêu chậm lại nha!',
-        'Huhu nhìn cái ví trống trơn mà muốn khóc chung luôn á...',
-      ],
-      menuOpen: [
-        'Anh cần nạp, rút hay chuyển tiền nè? Xoay vòng chọn nha!',
-        'Menu két sắt mở rồi nè! Nhớ chọn cẩn thận đó nha~',
-      ],
-      extraDeniedOrStern: [
-        'Đeo kính vào xét duyệt cái đã... Lý do gì mà xin thêm tiền nè?',
-      ],
-      extraApproved: [
-        'Thôi nể tình ngoan nên bé trích két cho thêm chút đó nha! ',
-      ],
-      savedMoney: [
-        'Woa gửi tiết kiệm vào két luôn! Xứng đáng 10 điểm! ',
-      ]
-    };
+      /* ===================================================================
+       * 1. STATE & CATEGORY PALETTE (Synced 100% with Parent Ledger)
+       * =================================================================== */
+      const DEFAULT_CATS = {
+        remaining: { id: "remaining", name: "Còn lại hôm nay", color: "#FACC15" },
+        food:      { id: "food",      name: "Ăn uống",         color: "#F43F5E" },
+        shopping:  { id: "shopping",  name: "Mua sắm",         color: "#9B5DE5" },
+        move:      { id: "move",      name: "Di chuyển",       color: "#3B82F6" },
+        fun:       { id: "fun",       name: "Giải trí",        color: "#EC4899" },
+        grocery:   { id: "grocery",   name: "Chợ - Siêu thị",  color: "#14B8A6" },
+        study:     { id: "study",     name: "Học tập",         color: "#4F46E5" },
+        other:     { id: "other",     name: "Chi tiêu khác",   color: "#F97316" }
+      };
 
-    const AppState = {
-      dailyCap: 200000,
-      vaultBalance: 1500000,   // Locked in safe (1.700.000 initial total - 200.000 daily)
-      hideBalance: false,
-      activeSegmentId: null,
-      forcedMood: null,
-      lastQuote: '',
-      transactions: []
-    };
-
-    // Helper: Format VND currency with dot separators
-    function formatVND(num) {
-      const safe = Math.max(0, Math.round(num));
-      return safe.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' VND';
-    }
-
-    function getTimeStr() {
-      const d = new Date();
-      return d.toTimeString().slice(0, 5);
-    }
-
-    // Seed initial multi-color demo transactions (Total spent 75.000 -> Remaining 125.000 VND)
-    function loadDemoTransactions() {
-      AppState.dailyCap = 200000;
-      AppState.vaultBalance = 1500000;
-      AppState.forcedMood = null;
-      AppState.transactions = [
-        { id: 1, type: 'spend', cat: 'food',      amount: 35000, note: 'Cơm tấm sườn bì chả', time: '11:45' },
-        { id: 2, type: 'spend', cat: 'drinks',    amount: 25000, note: 'Trà sữa trân châu đường đen', time: '14:20' },
-        { id: 3, type: 'spend', cat: 'transport', amount: 15000, note: 'Gửi xe & Đổ xăng', time: '16:10' },
-      ];
-    }
-
-    function getTotalSpent() {
-      return AppState.transactions
-        .filter(t => t.type === 'spend')
-        .reduce((sum, t) => sum + t.amount, 0);
-    }
-
-    function getRemainingWallet() {
-      return Math.max(0, AppState.dailyCap - getTotalSpent());
-    }
-
-    function getCategoryTotals() {
-      const totals = { food: 0, drinks: 0, transport: 0, shopping: 0 };
-      AppState.transactions.filter(t => t.type === 'spend').forEach(t => {
-        if (totals[t.cat] !== undefined) totals[t.cat] += t.amount;
-      });
-      return totals;
-    }
-
-    function computeAutoMood() {
-      if (AppState.forcedMood) return AppState.forcedMood;
-      const ratio = AppState.dailyCap > 0 ? getRemainingWallet() / AppState.dailyCap : 0;
-      if (ratio <= 0) return 'sad';
-      if (ratio <= 0.30) return 'angry';
-      if (ratio <= 0.60) return 'careful';
-      return 'happy';
-    }
-
-    function pickQuote(poolKey) {
-      const list = DIALOGUES[poolKey] || DIALOGUES.happy;
-      const filtered = list.filter(q => q !== AppState.lastQuote);
-      const chosen = filtered[Math.floor(Math.random() * filtered.length)] || list[0];
-      AppState.lastQuote = chosen;
-      return chosen;
-    }
-
-    function showToast(msg) {
-      const toast = document.getElementById('phone-toast');
-      toast.textContent = msg;
-      gsap.killTweensOf(toast);
-      gsap.fromTo(toast,
-        { opacity: 0, y: -10, scale: 0.92 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.25, ease: 'back.out(2)' }
-      );
-      gsap.to(toast, { opacity: 0, y: -8, duration: 0.25, delay: 2.1 });
-    }
-
-
-    /**
-     * =========================================================================
-     * 2. AMBIENT MOOD BACKGROUND & PARTICLE ENGINE (800ms Smooth Transitions)
-     * =========================================================================
-     */
-    const MoodThemeConfig = {
-      happy: {
-        label: 'Tiết kiệm tốt',
-        chipClass: 'bg-pink-50 text-momo-dark border-pink-200/80',
-        bubbleBorder: 'border-pink-200/90',
-        aura: 'radial-gradient(circle, rgba(236,72,153,0.28) 0%, rgba(255,255,255,0) 72%)',
-        ribbon: 'linear-gradient(135deg, #A50064 0%, #D82D8B 100%)',
-      },
-      careful: {
-        label: 'Chú ý chi tiêu',
-        chipClass: 'bg-amber-50 text-amber-800 border-amber-200',
-        bubbleBorder: 'border-amber-300/90',
-        aura: 'radial-gradient(circle, rgba(245,158,11,0.26) 0%, rgba(255,255,255,0) 72%)',
-        ribbon: 'linear-gradient(135deg, #B45309 0%, #F59E0B 100%)',
-      },
-      angry: {
-        label: 'Sắp hết hạn mức!',
-        chipClass: 'bg-red-50 text-red-700 border-red-200',
-        bubbleBorder: 'border-rose-300/90',
-        aura: 'radial-gradient(circle, rgba(244,63,94,0.32) 0%, rgba(255,255,255,0) 72%)',
-        ribbon: 'linear-gradient(135deg, #9F1239 0%, #F43F5E 100%)',
-      },
-      sad: {
-        label: 'Hết sạch hôm nay',
-        chipClass: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-        bubbleBorder: 'border-indigo-300/90',
-        aura: 'radial-gradient(circle, rgba(124,58,237,0.24) 0%, rgba(255,255,255,0) 72%)',
-        ribbon: 'linear-gradient(135deg, #4338CA 0%, #7C3AED 100%)',
-      }
-    };
-
-    let activeParticleTweens = [];
-
-    function applyMoodBackground(mood) {
-      ['happy', 'careful', 'angry', 'sad'].forEach(m => {
-        const layer = document.getElementById(`bg-layer-${m}`);
-        gsap.to(layer, { opacity: m === mood ? 1 : 0, duration: 0.8, ease: 'power2.inOut', overwrite: 'auto' });
-      });
-
-      const cfg = MoodThemeConfig[mood] || MoodThemeConfig.happy;
-      document.getElementById('ambient-aura').style.background = cfg.aura;
-      document.getElementById('top-brand-ribbon').style.background = cfg.ribbon;
-
-      const chip = document.getElementById('mood-chip-mini');
-      chip.textContent = cfg.label;
-      chip.className = `px-2 py-0.5 rounded-full text-[10px] font-bold border transition-colors duration-300 ${cfg.chipClass}`;
-
-      const bubble = document.getElementById('speech-bubble');
-      const tail = document.getElementById('speech-tail');
-      ['border-pink-200/90', 'border-amber-300/90', 'border-rose-300/90', 'border-indigo-300/90'].forEach(c => {
-        bubble.classList.remove(c);
-        tail.classList.remove(c);
-      });
-      bubble.classList.add(cfg.bubbleBorder);
-      tail.classList.add(cfg.bubbleBorder);
-
-      spawnAmbientParticles(mood);
-    }
-
-    function spawnAmbientParticles(mood) {
-      activeParticleTweens.forEach(t => t.kill());
-      activeParticleTweens = [];
-      const container = document.getElementById('ambient-particles');
-      container.innerHTML = '';
-
-      const count = mood === 'sad' ? 14 : 9;
-      for (let i = 0; i < count; i++) {
-        const el = document.createElement('div');
-        el.className = 'absolute pointer-events-none';
-        const leftPct = 8 + Math.random() * 84;
-
-        if (mood === 'happy') {
-          el.innerHTML = `<svg width="14" height="14" viewBox="0 0 20 20" fill="${i % 2 === 0 ? '#F472B6' : '#FBBF24'}"><path d="M10 0 Q10 10 20 10 Q10 10 10 20 Q10 10 0 10 Q10 10 10 0Z"/></svg>`;
-          el.style.left = `${leftPct}%`;
-          el.style.top = `${28 + Math.random() * 52}%`;
-          container.appendChild(el);
-          activeParticleTweens.push(
-            gsap.fromTo(el,
-              { opacity: 0, scale: 0.3, y: 12 },
-              { opacity: 0.75, scale: 1.05, y: -22, duration: 2.2 + Math.random() * 1.5, delay: Math.random() * 2, repeat: -1, yoyo: true, ease: 'sine.inOut' }
-            )
-          );
-        } else if (mood === 'careful') {
-          el.style.width = '7px';
-          el.style.height = '7px';
-          el.style.borderRadius = '999px';
-          el.style.background = '#F59E0B';
-          el.style.left = `${leftPct}%`;
-          el.style.top = `${30 + Math.random() * 50}%`;
-          container.appendChild(el);
-          activeParticleTweens.push(
-            gsap.fromTo(el,
-              { opacity: 0.12, y: 0 },
-              { opacity: 0.45, y: -18, duration: 2.4 + Math.random(), delay: Math.random() * 1.8, repeat: -1, yoyo: true, ease: 'sine.inOut' }
-            )
-          );
-        } else if (mood === 'angry') {
-          el.style.width = '10px';
-          el.style.height = '10px';
-          el.style.borderRadius = '999px';
-          el.style.background = 'radial-gradient(circle, #F43F5E 0%, transparent 75%)';
-          el.style.left = `${leftPct}%`;
-          el.style.top = `${65 + Math.random() * 20}%`;
-          container.appendChild(el);
-          activeParticleTweens.push(
-            gsap.fromTo(el,
-              { opacity: 0.7, y: 0, scale: 0.6 },
-              { opacity: 0, y: -110 - Math.random() * 60, scale: 1.6, duration: 1.4 + Math.random(), delay: Math.random() * 1.2, repeat: -1, ease: 'power1.out' }
-            )
-          );
-        } else if (mood === 'sad') {
-          el.style.width = '2.5px';
-          el.style.height = `${14 + Math.random() * 12}px`;
-          el.style.borderRadius = '999px';
-          el.style.background = 'linear-gradient(180deg, rgba(99,102,241,0) 0%, rgba(99,102,241,0.5) 100%)';
-          el.style.left = `${leftPct}%`;
-          el.style.top = `15%`;
-          container.appendChild(el);
-          activeParticleTweens.push(
-            gsap.fromTo(el,
-              { y: -20, opacity: 0 },
-              { y: 520, opacity: 0.75, duration: 1.4 + Math.random() * 0.9, delay: Math.random() * 1.5, repeat: -1, ease: 'none' }
-            )
-          );
+      const MOOD_THEMES = {
+        happy: {
+          label: "Tiết kiệm tốt",
+          ribbon: "linear-gradient(135deg, #A50064 0%, #D82D8B 100%)",
+          aura: "radial-gradient(circle, rgba(236,72,153,0.26) 0%, rgba(255,255,255,0) 70%)"
+        },
+        warning: {
+          label: "Chú ý chi tiêu",
+          ribbon: "linear-gradient(135deg, #B45309 0%, #F59E0B 100%)",
+          aura: "radial-gradient(circle, rgba(245,158,11,0.26) 0%, rgba(255,255,255,0) 70%)"
+        },
+        angry: {
+          label: "Sắp hết hạn mức!",
+          ribbon: "linear-gradient(135deg, #9F1239 0%, #F43F5E 100%)",
+          aura: "radial-gradient(circle, rgba(244,63,94,0.3) 0%, rgba(255,255,255,0) 70%)"
+        },
+        crying: {
+          label: "Hết sạch hôm nay",
+          ribbon: "linear-gradient(135deg, #4338CA 0%, #7C3AED 100%)",
+          aura: "radial-gradient(circle, rgba(124,58,237,0.26) 0%, rgba(255,255,255,0) 70%)"
         }
-      }
-    }
+      };
 
+      const State = {
+        charId: "ban_gai",
+        charDisplayName: "Bạn Gái",
+        dailyCap: 200000,
+        walletAllowance: 200000,
+        vaultLocked: 1500000,
+        spentToday: 0,
+        mood: "happy",
+        hideBalance: false,
+        activeSegId: null,
+        quoteIndex: 0,
+        categories: Object.assign({}, DEFAULT_CATS),
+        history: []
+      };
 
-    /**
-     * =========================================================================
-     * 3. DUOLINGO-STYLE RIGGED VECTOR CHARACTER ENGINE (GSAP 3 + LIP-SYNC)
-     * =========================================================================
-     */
-    class CharacterRig {
-      constructor() {
-        this.mood = 'happy';
-        this.loops = [];
-        this.blinkTimer = null;
-        this.talkTimer = null;
-        this.typeTimer = null;
-        this.isTalking = false;
+      const fmtVND = (n) => Math.max(0, Math.round(Number(n) || 0)).toLocaleString("vi-VN") + " VND";
+      const normalizeMood = (m) => {
+        if (m === "sad" || m === "crying") return "crying";
+        if (m === "careful" || m === "warning") return "warning";
+        if (m === "angry") return "angry";
+        return "happy";
+      };
 
-        this.el = {
-          svg: document.getElementById('vault-character-svg'),
-          shadow: document.getElementById('char-shadow'),
-          root: document.getElementById('rig-root'),
-          head: document.getElementById('rig-head'),
-          bow: document.getElementById('hair-bow'),
-          strandL: document.getElementById('strand-l'),
-          armL: document.getElementById('rig-arm-left'),
-          armR: document.getElementById('rig-arm-right'),
-          armLOpen: document.getElementById('arm-l-open'),
-          armROpen: document.getElementById('arm-r-open'),
-          armLAkimbo: document.getElementById('arm-l-akimbo'),
-          armRAkimbo: document.getElementById('arm-r-akimbo'),
-          legsStand: document.getElementById('legs-stand'),
-          legsKick: document.getElementById('legs-kick'),
-          blush: document.getElementById('face-blush'),
-          angryFlush: document.getElementById('face-angry-flush'),
-          eyesNormal: document.getElementById('eyes-normal'),
-          eyesHappy: document.getElementById('eyes-happy'),
-          eyesSad: document.getElementById('eyes-sad'),
-          browsCareful: document.getElementById('brows-careful'),
-          browsAngry: document.getElementById('brows-angry'),
-          sunglasses: document.getElementById('char-sunglasses'),
-          pupilL: document.getElementById('pupil-left'),
-          pupilR: document.getElementById('pupil-right'),
-          eyelidL: document.getElementById('eyelid-left'),
-          eyelidR: document.getElementById('eyelid-right'),
-          mouths: {
-            smile: document.getElementById('m-smile'),
-            laugh: document.getElementById('m-laugh'),
-            careful: document.getElementById('m-careful'),
-            shout: document.getElementById('m-shout'),
-            talk1: document.getElementById('m-talk1'),
-            talk2: document.getElementById('m-talk2'),
-          },
-          fx: {
-            happy: document.getElementById('fx-happy'),
-            sweat: document.getElementById('fx-sweat'),
-            anger: document.getElementById('fx-anger'),
-          },
-          bubble: document.getElementById('speech-bubble'),
-          speechText: document.getElementById('speech-text'),
-        };
-
-        // Markup Desktop gốc không có trong iframe -> node null; guard để không throw.
-        if (this.el.eyelidL && this.el.eyelidR) gsap.set([this.el.eyelidL, this.el.eyelidR], { scaleY: 0, transformOrigin: 'top center' });
-        if (this.el.sunglasses) gsap.set(this.el.sunglasses, { y: -45, opacity: 0 });
-        this.scheduleBlink();
+      function postParent(type, payload) {
+        try {
+          window.parent.postMessage(Object.assign({ type }, payload || {}), "*");
+        } catch (_) {}
       }
 
-      clearLoops() {
-        this.loops.forEach(t => t && t.kill());
-        this.loops = [];
-        gsap.killTweensOf([
-          this.el.root, this.el.head, this.el.bow, this.el.shadow,
-          this.el.armL, this.el.armR, this.el.strandL,
-          this.el.fx.happy, this.el.fx.sweat, this.el.fx.anger,
-          '.fx-star', '.fx-steam', '.char-tear-1', '.char-tear-2'
-        ]);
-      }
+      /* ===================================================================
+       * 2. SELF-CONTAINED 60FPS GSAP SKELETAL RIG FOR ALL 10 CHARACTERS
+       * =================================================================== */
+      class HomeCharacterRig {
+        constructor(svgEl) {
+          this.svg = svgEl;
+          this.mood = "happy";
+          this.loops = [];
+          this.blinkTimer = null;
+          this.talkTimer = null;
+          this.isTalking = false;
 
-      setMouth(key) {
-        Object.entries(this.el.mouths).forEach(([k, node]) => {
-          gsap.set(node, { opacity: k === key ? 1 : 0 });
-        });
-      }
+          const q = (sel) => this.svg.querySelector(sel);
+          const qa = (sel) => Array.from(this.svg.querySelectorAll(sel));
 
-      getRestingMouth(mood = this.mood) {
-        if (mood === 'happy') return 'laugh';
-        if (mood === 'careful') return 'careful';
-        if (mood === 'angry' || mood === 'sad') return 'shout';
-        return 'smile';
-      }
+          this.el = {
+            shadow: q(".rig-shadow"),
+            root: q(".rig-root"),
+            head: q(".rig-head"),
+            accessory: q(".rig-accessory"),
+            armL: q(".rig-arm-l"),
+            armR: q(".rig-arm-r"),
+            blush: q(".rig-blush"),
+            angryFlush: q(".rig-angry-flush"),
+            eyesNormal: q(".eyes-normal"),
+            eyesHappy: q(".eyes-happy"),
+            eyesCrying: q(".eyes-crying"),
+            pupilL: q(".pupil-l"),
+            pupilR: q(".pupil-r"),
+            eyelidL: q(".eyelid-l"),
+            eyelidR: q(".eyelid-r"),
+            browsWarning: q(".brows-warning"),
+            browsAngry: q(".brows-angry"),
+            browsCrying: q(".brows-crying"),
+            mouths: {
+              smile: q(".mouth-smile"),
+              happy: q(".mouth-happy"),
+              warning: q(".mouth-warning"),
+              angry: q(".mouth-angry"),
+              crying: q(".mouth-crying"),
+              talk1: q(".mouth-talk1"),
+              talk2: q(".mouth-talk2")
+            },
+            fxHappy: q(".fx-happy"),
+            fxWarning: q(".fx-warning"),
+            fxAngry: q(".fx-angry"),
+            tears1: qa(".tear-drop-1"),
+            tears2: qa(".tear-drop-2"),
+            steams: qa(".fx-steam")
+          };
 
-      setArms(mode) {
-        const akimbo = mode === 'akimbo';
-        gsap.set([this.el.armLOpen, this.el.armROpen], { opacity: akimbo ? 0 : 1 });
-        gsap.set([this.el.armLAkimbo, this.el.armRAkimbo], { opacity: akimbo ? 1 : 0 });
-      }
-
-      setLegs(mode) {
-        const kick = mode === 'kick';
-        gsap.set(this.el.legsStand, { opacity: kick ? 0 : 1 });
-        gsap.set(this.el.legsKick, { opacity: kick ? 1 : 0 });
-      }
-
-      scheduleBlink() {
-        clearTimeout(this.blinkTimer);
-        const delay = 2500 + Math.random() * 2000;
-        this.blinkTimer = setTimeout(() => {
-          if (['careful', 'angry'].includes(this.mood)) {
-            this.blinkOnce();
+          if (this.el.eyelidL && this.el.eyelidR) {
+            gsap.set([this.el.eyelidL, this.el.eyelidR], { scaleY: 0, transformOrigin: "top center" });
           }
-          this.scheduleBlink();
-        }, delay);
-      }
-
-      blinkOnce() {
-        if (!this.el || !this.el.eyelidL) return;
-        const tl = gsap.timeline();
-        tl.to([this.el.eyelidL, this.el.eyelidR], { scaleY: 1, duration: 0.06, ease: 'power2.in' })
-          .to([this.el.eyelidL, this.el.eyelidR], { scaleY: 0, duration: 0.085, ease: 'power2.out' });
-      }
-
-      lookAt(dx, dy) {
-        if (!this.el || !this.el.pupilL || !['careful', 'angry'].includes(this.mood)) return;
-        const cx = Math.max(-5.2, Math.min(5.2, dx));
-        const cy = Math.max(-4.2, Math.min(4.2, dy));
-        gsap.to([this.el.pupilL, this.el.pupilR], { x: cx, y: cy, duration: 0.2, ease: 'power2.out', overwrite: 'auto' });
-      }
-
-      setMood(mood, { sunglasses = false } = {}) {
-        if (!this.el || !this.el.root) return this;
-        this.mood = mood;
-        this.clearLoops();
-
-        // Smooth reset of base transforms
-        gsap.to(this.el.root, { x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0, svgOrigin: '160 274', duration: 0.22 });
-        gsap.to(this.el.head, { x: 0, y: 0, rotation: 0, svgOrigin: '160 214', duration: 0.22 });
-        gsap.to(this.el.bow, { rotation: 0, y: 0, svgOrigin: '160 68', duration: 0.22 });
-        gsap.to(this.el.shadow, { scaleX: 1, opacity: 0.18, svgOrigin: '160 278', duration: 0.22 });
-        gsap.to(this.el.armL, { rotation: 0, svgOrigin: '126 224', duration: 0.22 });
-        gsap.to(this.el.armR, { rotation: 0, svgOrigin: '194 224', duration: 0.22 });
-        gsap.to(this.el.angryFlush, { opacity: 0, duration: 0.22 });
-        gsap.to(this.el.strandL, { opacity: 0, duration: 0.2 });
-        gsap.to([this.el.fx.happy, this.el.fx.sweat, this.el.fx.anger], { opacity: 0, duration: 0.18 });
-        gsap.set([this.el.eyesNormal, this.el.eyesHappy, this.el.eyesSad, this.el.browsCareful, this.el.browsAngry], { opacity: 0 });
-        this.setArms('open');
-        this.setLegs('stand');
-
-        if (sunglasses) {
-          gsap.fromTo(this.el.sunglasses, { y: -48, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: 'bounce.out' });
-        } else {
-          gsap.to(this.el.sunglasses, { y: -45, opacity: 0, duration: 0.2 });
+          this._scheduleBlink();
         }
 
-        if (!this.isTalking) {
-          this.setMouth(this.getRestingMouth(mood));
+        _clearLoops() {
+          this.loops.forEach((t) => t && t.kill());
+          this.loops = [];
+          gsap.killTweensOf(
+            [
+              this.el.root, this.el.head, this.el.accessory, this.el.shadow,
+              this.el.armL, this.el.armR, this.el.fxHappy, this.el.fxWarning, this.el.fxAngry,
+              ...this.el.tears1, ...this.el.tears2, ...this.el.steams
+            ].filter(Boolean)
+          );
         }
 
-        if (mood === 'happy') this.enterHappy();
-        else if (mood === 'careful') this.enterCareful();
-        else if (mood === 'angry') this.enterAngry();
-        else if (mood === 'sad') this.enterSad();
+        _setMouth(key) {
+          Object.entries(this.el.mouths).forEach(([k, node]) => {
+            if (node) gsap.set(node, { opacity: k === key ? 1 : 0 });
+          });
+        }
+
+        _restingMouth(mood = this.mood) {
+          return ["happy", "warning", "angry", "crying"].includes(mood) ? mood : "smile";
+        }
+
+        _scheduleBlink() {
+          clearTimeout(this.blinkTimer);
+          this.blinkTimer = setTimeout(() => {
+            if (["warning", "angry"].includes(this.mood) && this.el.eyelidL) {
+              const tl = gsap.timeline();
+              tl.to([this.el.eyelidL, this.el.eyelidR], { scaleY: 1, duration: 0.055, ease: "power2.in" })
+                .to([this.el.eyelidL, this.el.eyelidR], { scaleY: 0, duration: 0.085, ease: "power2.out" });
+            }
+            this._scheduleBlink();
+          }, 2700 + Math.random() * 2100);
+        }
+
+        lookAt(dx, dy) {
+          if (!["warning", "angry"].includes(this.mood) || !this.el.pupilL) return;
+          const cx = Math.max(-3.8, Math.min(3.8, dx));
+          const cy = Math.max(-3.0, Math.min(3.0, dy));
+          gsap.to([this.el.pupilL, this.el.pupilR], { x: cx, y: cy, duration: 0.22, ease: "power2.out", overwrite: "auto" });
+        }
+
+        playEntrancePop() {
+          gsap.fromTo(
+            this.el.root,
+            { scaleX: 0.88, scaleY: 1.12, y: 10, svgOrigin: "110 194" },
+            { scaleX: 1, scaleY: 1, y: 0, svgOrigin: "110 194", duration: 0.48, ease: "elastic.out(1.05, 0.5)" }
+          );
+        }
+
+        tapReaction() {
+          gsap.fromTo(
+            this.el.root,
+            { scaleX: 1.12, scaleY: 0.88, svgOrigin: "110 194" },
+            { scaleX: 1, scaleY: 1, svgOrigin: "110 194", duration: 0.46, ease: "elastic.out(1.15, 0.44)" }
+          );
+          if (this.el.accessory) {
+            gsap.fromTo(
+              this.el.accessory,
+              { rotation: -12, svgOrigin: "110 56" },
+              { rotation: 0, svgOrigin: "110 56", duration: 0.54, ease: "elastic.out(1.2, 0.35)" }
+            );
+          }
+        }
+
+        startLipSync() {
+          clearInterval(this.talkTimer);
+          this.isTalking = true;
+          const frames = ["talk1", "talk2", "smile", "talk1"];
+          let i = 0;
+          this.talkTimer = setInterval(() => {
+            this._setMouth(frames[i % frames.length]);
+            i++;
+          }, 88);
+        }
+
+        stopLipSync() {
+          clearInterval(this.talkTimer);
+          this.isTalking = false;
+          this._setMouth(this._restingMouth(this.mood));
+        }
+
+        setMood(rawMood) {
+          const mood = normalizeMood(rawMood);
+          this.mood = mood;
+          this._clearLoops();
+
+          gsap.to(this.el.root, { x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0, svgOrigin: "110 194", duration: 0.22 });
+          gsap.to(this.el.head, { x: 0, y: 0, rotation: 0, svgOrigin: "110 144", duration: 0.22 });
+          gsap.to(this.el.armL, { rotation: 0, svgOrigin: "82 152", duration: 0.22 });
+          gsap.to(this.el.armR, { rotation: 0, svgOrigin: "138 152", duration: 0.22 });
+          if (this.el.accessory) gsap.to(this.el.accessory, { rotation: 0, y: 0, svgOrigin: "110 56", duration: 0.22 });
+          if (this.el.shadow) gsap.to(this.el.shadow, { scaleX: 1, opacity: 0.14, svgOrigin: "110 197", duration: 0.22 });
+          if (this.el.angryFlush) gsap.to(this.el.angryFlush, { opacity: 0, duration: 0.2 });
+
+          gsap.set(
+            [
+              this.el.eyesNormal, this.el.eyesHappy, this.el.eyesCrying,
+              this.el.browsWarning, this.el.browsAngry, this.el.browsCrying,
+              this.el.fxHappy, this.el.fxWarning, this.el.fxAngry
+            ].filter(Boolean),
+            { opacity: 0 }
+          );
+
+          if (!this.isTalking) this._setMouth(this._restingMouth(mood));
+
+          if (mood === "happy") this._enterHappy();
+          else if (mood === "warning") this._enterWarning();
+          else if (mood === "angry") this._enterAngry();
+          else if (mood === "crying") this._enterCrying();
+        }
+
+        _enterHappy() {
+          gsap.set(this.el.eyesHappy, { opacity: 1 });
+          gsap.to(this.el.blush, { opacity: 0.56, duration: 0.25 });
+
+          const hop = gsap.timeline({ repeat: -1 });
+          hop.to(this.el.root, { y: -9, scaleY: 1.045, scaleX: 0.965, svgOrigin: "110 194", duration: 0.34, ease: "power2.out" })
+             .to(this.el.root, { y: 1.5, scaleY: 0.955, scaleX: 1.045, svgOrigin: "110 194", duration: 0.26, ease: "power2.in" })
+             .to(this.el.root, { y: 0, scaleY: 1, scaleX: 1, svgOrigin: "110 194", duration: 0.24, ease: "elastic.out(1, 0.5)" })
+             .to({}, { duration: 0.5 });
+          this.loops.push(hop);
+
+          if (this.el.shadow) {
+            const sh = gsap.timeline({ repeat: -1 });
+            sh.to(this.el.shadow, { scaleX: 0.82, opacity: 0.09, svgOrigin: "110 197", duration: 0.34 })
+              .to(this.el.shadow, { scaleX: 1.06, opacity: 0.18, svgOrigin: "110 197", duration: 0.26 })
+              .to(this.el.shadow, { scaleX: 1, opacity: 0.14, svgOrigin: "110 197", duration: 0.74 });
+            this.loops.push(sh);
+          }
+
+          this.loops.push(
+            gsap.fromTo(this.el.armL, { rotation: 34, svgOrigin: "82 152" }, { rotation: 56, svgOrigin: "82 152", duration: 0.38, repeat: -1, yoyo: true, ease: "sine.inOut" }),
+            gsap.fromTo(this.el.armR, { rotation: -34, svgOrigin: "138 152" }, { rotation: -56, svgOrigin: "138 152", duration: 0.38, repeat: -1, yoyo: true, ease: "sine.inOut" }),
+            gsap.fromTo(this.el.head, { rotation: -3.2, svgOrigin: "110 144" }, { rotation: 3.2, svgOrigin: "110 144", duration: 0.76, repeat: -1, yoyo: true, ease: "sine.inOut" })
+          );
+
+          if (this.el.fxHappy) {
+            gsap.set(this.el.fxHappy, { opacity: 1 });
+            this.loops.push(
+              gsap.fromTo(this.el.fxHappy, { scale: 0.88, svgOrigin: "110 85" }, { scale: 1.08, svgOrigin: "110 85", duration: 0.48, repeat: -1, yoyo: true, ease: "sine.inOut" })
+            );
+          }
+        }
+
+        _enterWarning() {
+          gsap.set([this.el.eyesNormal, this.el.browsWarning], { opacity: 1 });
+          gsap.to(this.el.blush, { opacity: 0.24, duration: 0.25 });
+          gsap.to([this.el.pupilL, this.el.pupilR], { x: 2.8, y: -1, duration: 0.25 });
+          gsap.to(this.el.armL, { rotation: -12, svgOrigin: "82 152", duration: 0.32 });
+          gsap.to(this.el.armR, { rotation: -42, svgOrigin: "138 152", duration: 0.35, ease: "back.out(1.4)" });
+
+          this.loops.push(
+            gsap.to(this.el.root, { scaleY: 1.022, y: -1.5, svgOrigin: "110 194", duration: 1.35, repeat: -1, yoyo: true, ease: "sine.inOut" }),
+            gsap.fromTo(this.el.head, { rotation: 3.5, svgOrigin: "110 144" }, { rotation: 7, svgOrigin: "110 144", duration: 1.35, repeat: -1, yoyo: true, ease: "sine.inOut" })
+          );
+
+          if (this.el.fxWarning) {
+            const sw = gsap.timeline({ repeat: -1 });
+            sw.fromTo(this.el.fxWarning, { y: -6, opacity: 0, scale: 0.7, svgOrigin: "157 79" }, { y: 0, opacity: 1, scale: 1, duration: 0.28, ease: "back.out(2)" })
+              .to(this.el.fxWarning, { y: 14, opacity: 0, duration: 0.88, ease: "power1.in" })
+              .to({}, { duration: 0.55 });
+            this.loops.push(sw);
+          }
+        }
+
+        _enterAngry() {
+          gsap.set([this.el.eyesNormal, this.el.browsAngry], { opacity: 1 });
+          if (this.el.angryFlush) gsap.to(this.el.angryFlush, { opacity: 1, duration: 0.25 });
+          gsap.to(this.el.blush, { opacity: 0.65, duration: 0.25 });
+          gsap.to([this.el.pupilL, this.el.pupilR], { x: 0, y: 0, duration: 0.15 });
+          gsap.to(this.el.armL, { rotation: 18, svgOrigin: "82 152", duration: 0.24 });
+          gsap.to(this.el.armR, { rotation: -18, svgOrigin: "138 152", duration: 0.24 });
+
+          const stomp = gsap.timeline({ repeat: -1 });
+          stomp.to(this.el.root, { y: -6, scaleY: 1.04, svgOrigin: "110 194", duration: 0.14, ease: "power2.out" })
+               .to(this.el.root, { y: 2, scaleY: 0.93, scaleX: 1.05, svgOrigin: "110 194", duration: 0.11, ease: "power3.in" })
+               .to(this.el.root, { y: 0, scaleY: 1, scaleX: 1, svgOrigin: "110 194", duration: 0.15 })
+               .to({}, { duration: 0.36 });
+          this.loops.push(stomp, gsap.to(this.el.head, { x: 1.6, duration: 0.075, repeat: -1, yoyo: true, ease: "none" }));
+
+          if (this.el.fxAngry) {
+            gsap.set(this.el.fxAngry, { opacity: 1 });
+            this.loops.push(
+              gsap.fromTo(this.el.fxAngry, { scale: 0.86, svgOrigin: "154 58" }, { scale: 1.15, svgOrigin: "154 58", duration: 0.24, repeat: -1, yoyo: true }),
+              gsap.fromTo(this.el.steams, { y: 5, scale: 0.5, opacity: 0.9, transformOrigin: "center center" }, { y: -15, scale: 1.25, opacity: 0, duration: 0.62, stagger: 0.2, repeat: -1, ease: "power1.out" })
+            );
+          }
+        }
+
+        _enterCrying() {
+          gsap.set([this.el.eyesCrying, this.el.browsCrying], { opacity: 1 });
+          gsap.to(this.el.blush, { opacity: 0.45, duration: 0.25 });
+          gsap.to(this.el.head, { y: 5.5, rotation: -3.5, svgOrigin: "110 144", duration: 0.34 });
+          gsap.to(this.el.armL, { rotation: 62, svgOrigin: "82 152", duration: 0.32, ease: "back.out(1.4)" });
+          gsap.to(this.el.armR, { rotation: -62, svgOrigin: "138 152", duration: 0.32, ease: "back.out(1.4)" });
+
+          this.loops.push(
+            gsap.to(this.el.root, { y: 2.5, scaleY: 0.975, svgOrigin: "110 194", duration: 0.22, repeat: -1, yoyo: true, ease: "sine.inOut" }),
+            gsap.to(this.el.armL, { rotation: 70, svgOrigin: "82 152", duration: 0.24, delay: 0.32, repeat: -1, yoyo: true }),
+            gsap.to(this.el.armR, { rotation: -70, svgOrigin: "138 152", duration: 0.24, delay: 0.32, repeat: -1, yoyo: true }),
+            gsap.fromTo(this.el.tears1, { y: 0, opacity: 1 }, { y: 25, opacity: 0, duration: 0.54, repeat: -1, ease: "power1.in" }),
+            gsap.fromTo(this.el.tears2, { y: -10, opacity: 0.9 }, { y: 17, opacity: 0, duration: 0.54, delay: 0.27, repeat: -1, ease: "power1.in" })
+          );
+        }
+
+        destroy() {
+          clearTimeout(this.blinkTimer);
+          clearInterval(this.talkTimer);
+          this._clearLoops();
+        }
       }
 
-      enterHappy() {
-        gsap.set(this.el.eyesHappy, { opacity: 1 });
-        gsap.to(this.el.blush, { opacity: 0.55, duration: 0.25 });
+      /* ===================================================================
+       * 3. PURPLE CURVED ORBITAL ARC MENU (5 DIRECT ACTIONS)
+       * =================================================================== */
+      const ARC_ITEMS = [
+        {
+          target: "chuyen-tien",
+          label: "Chuyển tiền",
+          grad: "linear-gradient(135deg, #E879F9, #DB2777)",
+          icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>'
+        },
+        {
+          target: "quet-qr",
+          label: "Quét QR",
+          grad: "linear-gradient(135deg, #A78BFA, #7C3AED)",
+          icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 20v.01"/></svg>'
+        },
+        {
+          target: "nap-tien",
+          label: "Nạp tiền",
+          grad: "linear-gradient(135deg, #F472B6, #E11D48)",
+          icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>'
+        },
+        {
+          target: "ket-sat",
+          label: "Két sắt",
+          grad: "linear-gradient(135deg, #38BDF8, #2563EB)",
+          icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>'
+        },
+        {
+          target: "pha-ket",
+          label: "Mở khẩn cấp",
+          grad: "linear-gradient(135deg, #FB7185, #BE123C)",
+          icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>'
+        }
+      ];
 
-        // Joyful bouncy breathing & hops
-        const tl = gsap.timeline({ repeat: -1 });
-        tl.to(this.el.root, { y: -12, scaleY: 1.045, scaleX: 0.965, svgOrigin: '160 274', duration: 0.34, ease: 'power2.out' })
-          .to(this.el.root, { y: 2, scaleY: 0.95, scaleX: 1.05, svgOrigin: '160 274', duration: 0.26, ease: 'power2.in' })
-          .to(this.el.root, { y: 0, scaleY: 1, scaleX: 1, svgOrigin: '160 274', duration: 0.24, ease: 'elastic.out(1, 0.5)' })
-          .to({}, { duration: 0.45 });
-        this.loops.push(tl);
+      class OrbitalArcMenu {
+        constructor(onSelect) {
+          this.isOpen = false;
+          this.onSelect = onSelect;
+          this.wrapper = document.getElementById("arc-menu-wrapper");
+          this.stage = document.getElementById("arc-carousel-stage");
+          this.hint = document.getElementById("tap-hint");
+          this.scrollObj = { val: 2 };
+          this.nodes = [];
+          this.isDragging = false;
+          this.dragDist = 0;
 
-        // Shadow tracks hop
-        const stl = gsap.timeline({ repeat: -1 });
-        stl.to(this.el.shadow, { scaleX: 0.8, opacity: 0.11, svgOrigin: '160 278', duration: 0.34 })
-           .to(this.el.shadow, { scaleX: 1.06, opacity: 0.22, svgOrigin: '160 278', duration: 0.26 })
-           .to(this.el.shadow, { scaleX: 1, opacity: 0.18, svgOrigin: '160 278', duration: 0.69 });
-        this.loops.push(stl);
+          this._build();
+          this._bind();
+          this._layout();
+        }
 
-        // Raised happy arms waving!
-        this.loops.push(
-          gsap.fromTo(this.el.armL, { rotation: 22, svgOrigin: '126 224' }, { rotation: 46, svgOrigin: '126 224', duration: 0.38, repeat: -1, yoyo: true, ease: 'sine.inOut' }),
-          gsap.fromTo(this.el.armR, { rotation: -22, svgOrigin: '194 224' }, { rotation: -46, svgOrigin: '194 224', duration: 0.38, repeat: -1, yoyo: true, ease: 'sine.inOut' })
-        );
+        _build() {
+          this.stage.innerHTML = "";
+          ARC_ITEMS.forEach((item) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "arc-btn";
+            btn.innerHTML =
+              '<div class="arc-btn-circle" style="background:' + item.grad + '">' + item.icon + '</div>' +
+              '<span class="arc-btn-label">' + item.label + '</span>';
+            btn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              if (this.dragDist > 7) return;
+              this.toggle(false);
+              this.onSelect(item.target);
+            });
+            this.stage.appendChild(btn);
+            this.nodes.push(btn);
+          });
+        }
 
-        // Cheerful head sway + secondary bow lag
-        this.loops.push(
-          gsap.fromTo(this.el.head, { rotation: -3.5, svgOrigin: '160 214' }, { rotation: 3.5, svgOrigin: '160 214', duration: 0.76, repeat: -1, yoyo: true, ease: 'sine.inOut' }),
-          gsap.fromTo(this.el.bow, { rotation: -8, svgOrigin: '160 68' }, { rotation: 8, svgOrigin: '160 68', duration: 0.76, delay: 0.16, repeat: -1, yoyo: true, ease: 'sine.inOut' })
-        );
+        _layout() {
+          const count = ARC_ITEMS.length;
+          const cx = 178;
+          const cy = -162;
+          const R = 224;
+          const stepRad = 0.275;
 
-        // Joy rays & stars
-        gsap.set(this.el.fx.happy, { opacity: 1 });
-        this.loops.push(
-          gsap.fromTo(this.el.fx.happy, { scale: 0.88, svgOrigin: '160 120' }, { scale: 1.07, svgOrigin: '160 120', duration: 0.45, repeat: -1, yoyo: true, ease: 'sine.inOut' })
-        );
+          this.nodes.forEach((node, i) => {
+            let d = ((i - this.scrollObj.val) % count + count) % count;
+            if (d > count / 2) d -= count;
+            const theta = d * stepRad;
+            const x = cx + R * Math.sin(theta);
+            const y = cy + R * Math.cos(theta);
+            const absD = Math.abs(d);
+            const scale = Math.max(0.58, 1.02 - absD * 0.13);
+            const opacity = absD > 2.2 ? 0 : Math.max(0, 1 - Math.max(0, absD - 1.45) * 1.2);
+
+            gsap.set(node, {
+              x: x - 36,
+              y: y - 32,
+              rotation: -theta * (180 / Math.PI) * 0.6,
+              scale,
+              opacity,
+              zIndex: Math.round(20 - absD * 5),
+              pointerEvents: opacity > 0.3 ? "auto" : "none"
+            });
+          });
+        }
+
+        spinBy(delta) {
+          gsap.killTweensOf(this.scrollObj);
+          const target = Math.round(this.scrollObj.val + delta);
+          gsap.to(this.scrollObj, {
+            val: target,
+            duration: 0.44,
+            ease: "back.out(1.4)",
+            onUpdate: () => this._layout()
+          });
+        }
+
+        toggle(force = null) {
+          const next = force !== null ? force : !this.isOpen;
+          this.isOpen = next;
+          gsap.killTweensOf(this.wrapper);
+          this.wrapper.classList.toggle("is-open", next);
+
+          if (next) {
+            gsap.to(this.hint, { opacity: 0, y: 6, duration: 0.18 });
+            gsap.fromTo(
+              this.wrapper,
+              { opacity: 0, y: 38, scale: 0.84, xPercent: -50 },
+              { opacity: 1, y: 0, scale: 1, xPercent: -50, duration: 0.44, ease: "back.out(1.45)" }
+            );
+          } else {
+            gsap.to(this.hint, { opacity: 1, y: 0, duration: 0.25, delay: 0.12 });
+            gsap.to(this.wrapper, { opacity: 0, y: 34, scale: 0.84, xPercent: -50, duration: 0.24, ease: "power2.in" });
+          }
+        }
+
+        _bind() {
+          let startX = 0, lastX = 0, startVal = 2, vel = 0;
+
+          this.stage.addEventListener("pointerdown", (e) => {
+            this.isDragging = true;
+            this.dragDist = 0;
+            startX = lastX = e.clientX;
+            startVal = this.scrollObj.val;
+            vel = 0;
+            gsap.killTweensOf(this.scrollObj);
+          });
+
+          window.addEventListener("pointermove", (e) => {
+            if (!this.isDragging) return;
+            const dx = e.clientX - startX;
+            this.dragDist = Math.max(this.dragDist, Math.abs(dx));
+            vel = e.clientX - lastX;
+            lastX = e.clientX;
+            this.scrollObj.val = startVal - dx / 74;
+            this._layout();
+          });
+
+          const up = () => {
+            if (!this.isDragging) return;
+            this.isDragging = false;
+            const target = Math.round(this.scrollObj.val - vel * 0.045);
+            gsap.to(this.scrollObj, {
+              val: target,
+              duration: 0.44,
+              ease: "back.out(1.35)",
+              onUpdate: () => this._layout()
+            });
+          };
+          window.addEventListener("pointerup", up);
+          window.addEventListener("pointercancel", up);
+
+          document.getElementById("arc-prev").addEventListener("click", (e) => {
+            e.stopPropagation();
+            this.spinBy(-1);
+          });
+          document.getElementById("arc-next").addEventListener("click", (e) => {
+            e.stopPropagation();
+            this.spinBy(1);
+          });
+        }
       }
 
-      enterCareful() {
-        gsap.set([this.el.eyesNormal, this.el.browsCareful], { opacity: 1 });
-        this.setArms('akimbo');
-        gsap.to(this.el.blush, { opacity: 0.25, duration: 0.25 });
-        gsap.to([this.el.pupilL, this.el.pupilR], { x: 3.2, y: -1.5, duration: 0.3 });
+      /* ===================================================================
+       * 4. UI RENDERERS: AMBIENT, CHARACTER, BUDGET BAR & SPEECH
+       * =================================================================== */
+      let activeRig = null;
+      let arcMenu = null;
+      let typeTimer = null;
+      let particleTweens = [];
 
-        // Cautious breathing + slight curious head tilt
-        this.loops.push(
-          gsap.to(this.el.root, { scaleY: 1.02, y: -1.5, svgOrigin: '160 274', duration: 1.4, repeat: -1, yoyo: true, ease: 'sine.inOut' }),
-          gsap.to(this.el.head, { rotation: 5.5, svgOrigin: '160 214', duration: 1.4, repeat: -1, yoyo: true, ease: 'sine.inOut' }),
-          gsap.to(this.el.bow, { rotation: -6, svgOrigin: '160 68', duration: 1.4, delay: 0.2, repeat: -1, yoyo: true, ease: 'sine.inOut' })
-        );
+      const el = {
+        shell: document.getElementById("home-shell"),
+        ribbon: document.getElementById("top-ribbon"),
+        aura: document.getElementById("ambient-aura"),
+        particles: document.getElementById("ambient-particles"),
+        moodChip: document.getElementById("mood-chip"),
+        headerRem: document.getElementById("header-remaining"),
+        barTrack: document.getElementById("budget-bar-track"),
+        capLabel: document.getElementById("daily-cap-label"),
+        popover: document.getElementById("seg-popover"),
+        popArrow: document.getElementById("seg-pop-arrow"),
+        popDot: document.getElementById("pop-dot"),
+        popTitle: document.getElementById("pop-title"),
+        popPct: document.getElementById("pop-pct"),
+        popAmt: document.getElementById("pop-amt"),
+        popCap: document.getElementById("pop-cap"),
+        popDesc: document.getElementById("pop-desc"),
+        walletText: document.getElementById("wallet-balance-text"),
+        eyeBtn: document.getElementById("btn-toggle-eye"),
+        eyeOpen: document.getElementById("icon-eye-open"),
+        eyeOff: document.getElementById("icon-eye-off"),
+        speechBubble: document.getElementById("speech-bubble"),
+        speechText: document.getElementById("speech-text"),
+        charHit: document.getElementById("character-hit-area"),
+        tapHintLabel: document.getElementById("tap-hint-label")
+      };
 
-        // Sliding sweat drop
-        const sw = gsap.timeline({ repeat: -1 });
-        sw.fromTo(this.el.fx.sweat, { y: -8, opacity: 0, scale: 0.7, svgOrigin: '228 128' }, { y: 0, opacity: 1, scale: 1, duration: 0.28, ease: 'back.out(2)' })
-          .to(this.el.fx.sweat, { y: 18, opacity: 0, duration: 0.9, ease: 'power1.in' })
-          .to({}, { duration: 0.5 });
-        this.loops.push(sw);
+      function getCharMeta() {
+        const reg = window.VaultMateCharacters;
+        if (reg && typeof reg.byId === "function") return reg.byId(State.charId);
+        return {
+          id: "ban_gai",
+          name: State.charDisplayName || "Momon",
+          theme: { accent: "#D82D8B" },
+          dialogues: {
+            happy: ["Hôm nay chi tiêu rất kỷ luật, tiếp tục giữ vững nhé!"],
+            warning: ["Hạn mức hôm nay đã giảm hơn một nửa rồi, chú ý nhé!"],
+            angry: ["Sắp chạm trần chi tiêu hôm nay rồi, hãy dừng lại ngay!"],
+            crying: ["Hạn mức hôm nay đã cạn rồi... ngày mai giữ ví chặt hơn nhé!"]
+          }
+        };
       }
 
-      enterAngry() {
-        gsap.set([this.el.eyesNormal, this.el.browsAngry], { opacity: 1 });
-        this.setArms('akimbo');
-        gsap.to(this.el.angryFlush, { opacity: 1, duration: 0.25 });
-        gsap.to(this.el.strandL, { opacity: 1, duration: 0.2 });
-        gsap.to([this.el.pupilL, this.el.pupilR], { x: 0, y: 0, duration: 0.15 });
-
-        // Angry stomping & tense vibrate
-        const st = gsap.timeline({ repeat: -1 });
-        st.to(this.el.root, { y: -7, scaleY: 1.04, svgOrigin: '160 274', duration: 0.15, ease: 'power2.out' })
-          .to(this.el.root, { y: 2, scaleY: 0.93, scaleX: 1.05, svgOrigin: '160 274', duration: 0.11, ease: 'power3.in' })
-          .to(this.el.root, { y: 0, scaleY: 1, scaleX: 1, svgOrigin: '160 274', duration: 0.16 })
-          .to({}, { duration: 0.38 });
-        this.loops.push(st);
-
-        this.loops.push(
-          gsap.to(this.el.head, { x: 1.8, duration: 0.08, repeat: -1, yoyo: true, ease: 'none' })
-        );
-
-        // Pulsing anger vein + rising steam
-        gsap.set(this.el.fx.anger, { opacity: 1 });
-        this.loops.push(
-          gsap.fromTo(this.el.fx.anger, { scale: 0.85, svgOrigin: '226 98' }, { scale: 1.15, svgOrigin: '226 98', duration: 0.25, repeat: -1, yoyo: true }),
-          gsap.fromTo('.fx-steam', { y: 6, scale: 0.5, opacity: 0.9, transformOrigin: 'center center' }, { y: -18, scale: 1.3, opacity: 0, duration: 0.65, stagger: 0.2, repeat: -1, ease: 'power1.out' })
-        );
+      function computeMood(forcedMood) {
+        if (forcedMood) return normalizeMood(forcedMood);
+        const cap = Math.max(1, Number(State.dailyCap) || 200000);
+        const rem = Math.max(0, Number(State.walletAllowance) || 0);
+        const ratio = rem / cap;
+        if (rem <= 0) return "crying";
+        if (ratio <= 0.25) return "angry";
+        if (ratio <= 0.55) return "warning";
+        return "happy";
       }
 
-      enterSad() {
-        gsap.set(this.el.eyesSad, { opacity: 1 });
-        gsap.to(this.el.blush, { opacity: 0.45, duration: 0.25 });
+      function renderAmbient(mood) {
+        ["happy", "warning", "angry", "crying"].forEach((m) => {
+          const layer = document.getElementById("bg-" + m);
+          if (layer) layer.style.opacity = m === mood ? "1" : "0";
+        });
+        const cfg = MOOD_THEMES[mood] || MOOD_THEMES.happy;
+        el.ribbon.style.background = cfg.ribbon;
+        el.aura.style.background = cfg.aura;
+        el.moodChip.textContent = cfg.label;
+        el.moodChip.setAttribute("data-mood", mood);
+        el.speechBubble.setAttribute("data-mood", mood);
 
-        // Drooping head + sobbing shoulders
-        gsap.to(this.el.head, { y: 7, rotation: -3.5, svgOrigin: '160 214', duration: 0.35 });
-        this.loops.push(
-          gsap.to(this.el.root, { y: 3, scaleY: 0.97, svgOrigin: '160 274', duration: 0.24, repeat: -1, yoyo: true, ease: 'sine.inOut' })
-        );
+        // Ambient particles
+        particleTweens.forEach((t) => t.kill());
+        particleTweens = [];
+        el.particles.innerHTML = "";
+        const accent = (getCharMeta().theme && getCharMeta().theme.accent) || "#EC4899";
+        const count = mood === "crying" ? 12 : 7;
 
-        // Arms raised wiping tears
-        gsap.to(this.el.armL, { rotation: 64, svgOrigin: '126 224', duration: 0.35, ease: 'back.out(1.4)' });
-        gsap.to(this.el.armR, { rotation: -64, svgOrigin: '194 224', duration: 0.35, ease: 'back.out(1.4)' });
-        this.loops.push(
-          gsap.to(this.el.armL, { rotation: 72, svgOrigin: '126 224', duration: 0.22, delay: 0.35, repeat: -1, yoyo: true }),
-          gsap.to(this.el.armR, { rotation: -72, svgOrigin: '194 224', duration: 0.22, delay: 0.35, repeat: -1, yoyo: true })
-        );
+        for (let i = 0; i < count; i++) {
+          const p = document.createElement("div");
+          p.style.position = "absolute";
+          p.style.pointerEvents = "none";
+          p.style.left = (8 + Math.random() * 84) + "%";
 
-        // Continuous falling vector tears
-        this.loops.push(
-          gsap.fromTo('.char-tear-1', { y: 0, opacity: 1 }, { y: 36, opacity: 0, duration: 0.55, repeat: -1, ease: 'power1.in' }),
-          gsap.fromTo('.char-tear-2', { y: -14, opacity: 0.9 }, { y: 24, opacity: 0, duration: 0.55, delay: 0.27, repeat: -1, ease: 'power1.in' })
-        );
+          if (mood === "crying") {
+            p.style.width = "2px";
+            p.style.height = (12 + Math.random() * 12) + "px";
+            p.style.borderRadius = "99px";
+            p.style.background = "linear-gradient(180deg, rgba(99,102,241,0), rgba(99,102,241,0.45))";
+            p.style.top = "12%";
+            el.particles.appendChild(p);
+            particleTweens.push(
+              gsap.fromTo(p, { y: -15, opacity: 0 }, { y: 480, opacity: 0.7, duration: 1.4 + Math.random() * 0.8, delay: Math.random() * 1.4, repeat: -1, ease: "none" })
+            );
+          } else if (mood === "angry") {
+            p.style.width = "8px";
+            p.style.height = "8px";
+            p.style.borderRadius = "50%";
+            p.style.background = "radial-gradient(circle, rgba(244,63,94,0.55) 0%, transparent 72%)";
+            p.style.top = (60 + Math.random() * 20) + "%";
+            el.particles.appendChild(p);
+            particleTweens.push(
+              gsap.fromTo(p, { y: 0, scale: 0.5, opacity: 0.65 }, { y: -110 - Math.random() * 50, scale: 1.5, opacity: 0, duration: 1.5 + Math.random(), delay: Math.random(), repeat: -1, ease: "power1.out" })
+            );
+          } else {
+            const col = mood === "warning" ? "#F59E0B" : (i % 2 === 0 ? accent : "#FBBF24");
+            p.innerHTML = '<svg width="12" height="12" viewBox="0 0 20 20" fill="' + col + '"><path d="M10 0 Q10 10 20 10 Q10 10 10 20 Q10 10 0 10 Q10 10 10 0Z"/></svg>';
+            p.style.top = (28 + Math.random() * 44) + "%";
+            el.particles.appendChild(p);
+            particleTweens.push(
+              gsap.fromTo(p, { opacity: 0, scale: 0.35, y: 10 }, { opacity: 0.65, scale: 1, y: -18, duration: 2.2 + Math.random() * 1.4, delay: Math.random() * 1.5, repeat: -1, yoyo: true, ease: "sine.inOut" })
+            );
+          }
+        }
       }
 
-      // Spring bounce pop when user clicks the character to toggle Arc Menu
-      tapPop() {
-        gsap.fromTo(this.el.root,
-          { scaleX: 1.12, scaleY: 0.88, svgOrigin: '160 274' },
-          { scaleX: 1, scaleY: 1, svgOrigin: '160 274', duration: 0.48, ease: 'elastic.out(1.1, 0.45)' }
-        );
-        gsap.fromTo(this.el.bow,
-          { rotation: -20, svgOrigin: '160 68' },
-          { rotation: 0, svgOrigin: '160 68', duration: 0.6, ease: 'elastic.out(1.2, 0.35)' }
-        );
-      }
-
-      // Typewriter speech bubble + real-time Lip-Sync
-      speak(text) {
-        clearInterval(this.typeTimer);
-        clearInterval(this.talkTimer);
-
-        gsap.fromTo(this.el.bubble, { scale: 0.92, y: 4 }, { scale: 1, y: 0, duration: 0.28, ease: 'back.out(2)' });
-
-        this.isTalking = true;
-        this.el.speechText.textContent = '';
-
-        const frames = ['talk1', 'talk2', 'smile', 'talk1'];
-        let f = 0;
-        this.talkTimer = setInterval(() => {
-          this.setMouth(frames[f % frames.length]);
-          f++;
-        }, 90);
+      function speak(text) {
+        if (!text) return;
+        clearInterval(typeTimer);
+        gsap.fromTo(el.speechBubble, { scale: 0.94, y: 4 }, { scale: 1, y: 0, duration: 0.24, ease: "back.out(2)" });
+        el.speechText.textContent = "";
+        if (activeRig) activeRig.startLipSync();
 
         let i = 0;
-        this.typeTimer = setInterval(() => {
+        typeTimer = setInterval(() => {
           i++;
-          this.el.speechText.textContent = text.slice(0, i);
+          el.speechText.textContent = text.slice(0, i);
           if (i >= text.length) {
-            clearInterval(this.typeTimer);
-            clearInterval(this.talkTimer);
-            this.isTalking = false;
-            this.setMouth(this.getRestingMouth(this.mood));
+            clearInterval(typeTimer);
+            if (activeRig) activeRig.stopLipSync();
           }
-        }, 25);
-      }
-    }
-
-
-    /**
-     * =========================================================================
-     * 4. PURPLE CURVED ORBITAL ARC CAROUSEL MENU (Circular Equation + Inertia)
-     * =========================================================================
-     */
-    const ARC_MENU_ITEMS = [
-      {
-        id: 'transfer', label: 'Chuyển tiền',
-        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>`,
-        bg: 'from-fuchsia-400 to-pink-600'
-      },
-      {
-        id: 'quet-qr', label: 'Quét QR',
-        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 20v.01M17 17h.01"/></svg>`,
-        bg: 'from-violet-400 to-purple-600'
-      },
-      {
-        id: 'nap-tien', label: 'Nạp tiền',
-        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>`,
-        bg: 'from-pink-400 to-rose-500'
-      },
-      {
-        id: 'ket-sat', label: 'Két sắt',
-        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10V8a5 5 0 0 1 10 0v2M12 13v3"/></svg>`,
-        bg: 'from-violet-400 to-purple-600'
-      },
-      {
-        id: 'pha-ket', label: 'Mở khẩn cấp',
-        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10V8a5 5 0 0 1 9.6-1.8M12 13v3"/></svg>`,
-        bg: 'from-red-500 to-rose-700'
-      }
-    ];
-
-    class OrbitalArcMenu {
-      constructor(onSelectAction) {
-        this.isOpen = false;
-        this.onSelectAction = onSelectAction;
-        this.wrapper = document.getElementById('arc-menu-wrapper');
-        this.stage = document.getElementById('arc-carousel-stage');
-        this.hint = document.getElementById('tap-hint');
-
-        // Continuous orbital scroll index (starts at 1.5 so items 0,1,2,3 are evenly framed!)
-        this.state = { scroll: 1.5 };
-        this.itemNodes = [];
-        this.isDragging = false;
-        this.dragStartX = 0;
-        this.dragStartScroll = 1.5;
-        this.lastPointerX = 0;
-        this.velocity = 0;
-        this.dragDistance = 0;
-
-        this.buildItems();
-        this.bindEvents();
-        this.layoutOrbit();
+        }, 20);
       }
 
-      buildItems() {
-        this.stage.innerHTML = '';
-        ARC_MENU_ITEMS.forEach((item, idx) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'absolute top-0 left-0 flex flex-col items-center justify-center w-[74px] select-none focus:outline-none group';
-          btn.innerHTML = `
-            <div class="w-[46px] h-[46px] rounded-full bg-gradient-to-br ${item.bg} text-white flex items-center justify-center shadow-[0_6px_16px_rgba(15,23,42,0.38)] ring-2 ring-white/30 group-active:scale-90 transition-transform">
-              ${item.icon}
-            </div>
-            <span class="mt-1 text-[10px] font-bold text-purple-50 whitespace-nowrap drop-shadow-xs">${item.label}</span>
-          `;
-          btn.addEventListener('click', (e) => {
+      function mountCharacter(forceRecreate = false) {
+        const meta = getCharMeta();
+        const displayName = State.charDisplayName || meta.name || "nhân vật";
+        el.tapHintLabel.textContent = "Chạm vào " + displayName + " để mở menu";
+
+        const existingSvg = el.charHit.querySelector("svg");
+        const sameChar = existingSvg && existingSvg.getAttribute("data-char-id") === meta.id;
+
+        if (!sameChar || forceRecreate) {
+          if (activeRig) {
+            activeRig.destroy();
+            activeRig = null;
+          }
+          if (window.VaultMateCharacters && typeof window.VaultMateCharacters.renderSVG === "function") {
+            el.charHit.innerHTML = window.VaultMateCharacters.renderSVG(meta.id, { instanceKey: "home", mood: State.mood });
+            const svg = el.charHit.querySelector("svg");
+            if (svg) {
+              activeRig = new HomeCharacterRig(svg);
+              activeRig.setMood(State.mood);
+              activeRig.playEntrancePop();
+            }
+          }
+        } else if (activeRig) {
+          activeRig.setMood(State.mood);
+        }
+      }
+
+      function closePopover() {
+        State.activeSegId = null;
+        el.popover.classList.remove("open");
+        el.barTrack.querySelectorAll(".budget-seg").forEach((n) => n.classList.remove("seg-active"));
+      }
+
+      function openPopover(seg, btnEl) {
+        if (State.activeSegId === seg.id && el.popover.classList.contains("open")) {
+          closePopover();
+          return;
+        }
+        State.activeSegId = seg.id;
+        el.barTrack.querySelectorAll(".budget-seg").forEach((n) => {
+          n.classList.toggle("seg-active", n.dataset.segId === seg.id);
+        });
+
+        const cap = Math.max(1, Number(State.dailyCap) || 200000);
+        const pct = Math.min(100, (seg.amount / cap) * 100).toFixed(1);
+
+        el.popDot.style.backgroundColor = seg.color;
+        el.popTitle.textContent = seg.name;
+        el.popPct.textContent = pct + "%";
+        el.popAmt.textContent = fmtVND(seg.amount);
+        el.popCap.textContent = "/ " + fmtVND(cap);
+        el.popDesc.textContent = seg.id === "remaining"
+          ? (seg.amount > 0 ? "Số tiền bạn còn được phép tiêu an toàn trong hôm nay." : "Hạn mức hôm nay đã hết! Hãy thương lượng với người giữ két.")
+          : (seg.latestNote ? "Gần nhất: " + seg.latestNote : "Tổng chi tiêu trong danh mục " + seg.name + " hôm nay.");
+
+        el.popover.classList.add("open");
+
+        const trackRect = el.barTrack.getBoundingClientRect();
+        const segRect = btnEl.getBoundingClientRect();
+        const cx = segRect.left - trackRect.left + segRect.width / 2;
+        el.popArrow.style.left = Math.max(18, Math.min(trackRect.width - 18, cx)) + "px";
+        gsap.fromTo(el.popover, { opacity: 0, y: -6, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.2, ease: "back.out(2)" });
+      }
+
+      function renderBudgetBar() {
+        const cap = Math.max(1, Number(State.dailyCap) || 200000);
+        const rem = Math.max(0, Number(State.walletAllowance) || 0);
+        const spentByCat = {};
+        const latestByCat = {};
+
+        // Aggregate real spend from synced history
+        (State.history || []).forEach((tx) => {
+          if (!tx || tx.dir === "in" || tx.category === "topup" || tx.status === "blocked_scam") return;
+          const amt = Math.abs(Number(tx.amount) || 0);
+          if (!amt) return;
+          const cid = State.categories[tx.category] ? tx.category : "other";
+          spentByCat[cid] = (spentByCat[cid] || 0) + amt;
+          if (!latestByCat[cid]) {
+            latestByCat[cid] = (tx.payee || tx.note || "Giao dịch") + " (" + fmtVND(amt) + ")";
+          }
+        });
+
+        let sumCat = Object.values(spentByCat).reduce((a, b) => a + b, 0);
+        if (sumCat === 0 && State.spentToday > 0) {
+          spentByCat.other = State.spentToday;
+          latestByCat.other = "Chi tiêu trong ngày (" + fmtVND(State.spentToday) + ")";
+          sumCat = State.spentToday;
+        }
+
+        const totalDenom = Math.max(cap, rem + sumCat);
+        const segments = [];
+
+        if (rem > 0) {
+          segments.push({
+            id: "remaining",
+            name: "Còn lại hôm nay",
+            color: "#FACC15",
+            amount: rem
+          });
+        }
+
+        Object.entries(spentByCat).forEach(([cid, amt]) => {
+          if (amt <= 0) return;
+          const meta = State.categories[cid] || DEFAULT_CATS.other;
+          segments.push({
+            id: cid,
+            name: meta.name,
+            color: meta.color,
+            amount: amt,
+            latestNote: latestByCat[cid] || ""
+          });
+        });
+
+        if (segments.length === 0) {
+          segments.push({ id: "remaining", name: "Còn lại hôm nay", color: "#CBD5E1", amount: 0 });
+        }
+
+        el.barTrack.innerHTML = "";
+        segments.forEach((seg) => {
+          const pct = totalDenom > 0 ? Math.max(seg.amount > 0 ? 4 : 100, (seg.amount / totalDenom) * 100) : 100;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.dataset.segId = seg.id;
+          btn.className = "budget-seg seg-striped";
+          btn.style.width = pct + "%";
+          btn.style.backgroundColor = seg.color;
+          if (seg.id === "remaining" && pct >= 14) {
+            btn.innerHTML = '<span class="seg-dollar">$</span>';
+          }
+          btn.addEventListener("click", (e) => {
             e.stopPropagation();
-            if (this.dragDistance > 7) return; // Ignore click if user was swiping
-            gsap.fromTo(btn, { scale: 0.85 }, { scale: 1.05, duration: 0.25, ease: 'back.out(3)' });
-            this.onSelectAction(item);
+            openPopover(seg, btn);
           });
-          this.stage.appendChild(btn);
-          this.itemNodes.push(btn);
-        });
-      }
-
-      /**
-       * Exact Circular Arc Orbit Equation:
-       * Circle center sits above the menu at (cx = 181, cy = -175), Radius R = 266px.
-       * Bottom arc sweeps gracefully upward at both left and right edges!
-       */
-      layoutOrbit() {
-        const count = ARC_MENU_ITEMS.length;
-        const cx = 181;
-        const cy = -160;
-        const R = 220;
-        const stepRad = 0.275; // ~15.8 deg per slot
-
-        this.itemNodes.forEach((node, i) => {
-          // Wrap shortest signed distance around the circular loop [-count/2, count/2]
-          let d = ((i - this.state.scroll) % count + count) % count;
-          if (d > count / 2) d -= count;
-
-          const theta = d * stepRad;
-          const x = cx + R * Math.sin(theta);
-          const y = cy + R * Math.cos(theta);
-          const tiltDeg = -theta * (180 / Math.PI) * 0.65;
-
-          const absD = Math.abs(d);
-          const scale = Math.max(0.55, 1.04 - absD * 0.14);
-          const opacity = absD > 2.25 ? 0 : Math.max(0, 1 - Math.max(0, absD - 1.35) * 1.15);
-
-          gsap.set(node, {
-            x: x - 37,  // Center 74px button horizontally
-            y: y - 34,  // Center vertically on arc curve
-            rotation: tiltDeg,
-            scale,
-            opacity,
-            zIndex: Math.round(20 - absD * 5),
-            pointerEvents: opacity > 0.3 ? 'auto' : 'none'
-          });
-        });
-      }
-
-      spinBy(delta) {
-        gsap.killTweensOf(this.state);
-        const target = Math.round((this.state.scroll + delta) * 2) / 2;
-        gsap.to(this.state, {
-          scroll: target,
-          duration: 0.48,
-          ease: 'back.out(1.4)',
-          onUpdate: () => this.layoutOrbit()
-        });
-      }
-
-      toggle(forceState = null) {
-        const next = forceState !== null ? forceState : !this.isOpen;
-        this.isOpen = next;
-
-        gsap.killTweensOf(this.wrapper);
-        if (this.isOpen) {
-          this.wrapper.style.pointerEvents = 'auto';
-          gsap.to(this.hint, { opacity: 0, y: 8, duration: 0.2 });
-          gsap.fromTo(this.wrapper,
-            { opacity: 0, y: 46, scale: 0.82 },
-            { opacity: 1, y: 0, scale: 1, duration: 0.48, ease: 'back.out(1.45)' }
-          );
-          // Slight celebratory spin reveal
-          gsap.fromTo(this.state,
-            { scroll: this.state.scroll - 0.55 },
-            { scroll: this.state.scroll, duration: 0.55, ease: 'power3.out', onUpdate: () => this.layoutOrbit() }
-          );
-        } else {
-          this.wrapper.style.pointerEvents = 'none';
-          gsap.to(this.hint, { opacity: 1, y: 0, duration: 0.3, delay: 0.15 });
-          gsap.to(this.wrapper, { opacity: 0, y: 38, scale: 0.82, duration: 0.28, ease: 'power2.in' });
-        }
-      }
-
-      bindEvents() {
-        const onDown = (clientX) => {
-          this.isDragging = true;
-          this.dragStartX = clientX;
-          this.lastPointerX = clientX;
-          this.dragStartScroll = this.state.scroll;
-          this.velocity = 0;
-          this.dragDistance = 0;
-          gsap.killTweensOf(this.state);
-        };
-
-        const onMove = (clientX) => {
-          if (!this.isDragging) return;
-          const dx = clientX - this.dragStartX;
-          this.dragDistance = Math.max(this.dragDistance, Math.abs(dx));
-          this.velocity = clientX - this.lastPointerX;
-          this.lastPointerX = clientX;
-          // Dragging right rotates carousel items right (decreases scroll index)
-          this.state.scroll = this.dragStartScroll - dx / 76;
-          this.layoutOrbit();
-        };
-
-        const onUp = () => {
-          if (!this.isDragging) return;
-          this.isDragging = false;
-          // Apply inertia + smooth snap to nearest half-slot so 4 items sit balanced
-          const inertia = -this.velocity * 0.045;
-          const snapped = Math.round((this.state.scroll + inertia) * 2) / 2;
-          gsap.to(this.state, {
-            scroll: snapped,
-            duration: 0.48,
-            ease: 'back.out(1.35)',
-            onUpdate: () => this.layoutOrbit()
-          });
-        };
-
-        // Mouse Events
-        this.stage.addEventListener('mousedown', (e) => onDown(e.clientX));
-        window.addEventListener('mousemove', (e) => onMove(e.clientX));
-        window.addEventListener('mouseup', onUp);
-
-        // Touch Events
-        this.stage.addEventListener('touchstart', (e) => {
-          if (e.touches[0]) onDown(e.touches[0].clientX);
-        }, { passive: true });
-        this.stage.addEventListener('touchmove', (e) => {
-          if (e.touches[0]) onMove(e.touches[0].clientX);
-        }, { passive: true });
-        this.stage.addEventListener('touchend', onUp);
-
-        // Arrow buttons
-        document.getElementById('arc-prev').addEventListener('click', (e) => {
-          e.stopPropagation();
-          this.spinBy(-1);
-        });
-        document.getElementById('arc-next').addEventListener('click', (e) => {
-          e.stopPropagation();
-          this.spinBy(1);
-        });
-      }
-    }
-
-
-    /**
-     * =========================================================================
-     * 5. BUDGET BAR, TOOLTIP POPOVER & SUB-SCREENS RENDERER
-     * =========================================================================
-     */
-    const charRig = new CharacterRig();
-    let arcMenu = null;
-    let displayedRemaining = 125000;
-
-    function closeSegmentPopover() {
-      AppState.activeSegmentId = null;
-      const _sp = document.getElementById('segment-popover');
-      if (_sp) _sp.classList.add('hidden');
-      document.querySelectorAll('.budget-seg').forEach(el => el.classList.remove('seg-active'));
-    }
-
-    function openSegmentPopover(catId, amount, segElement) {
-      const popover = document.getElementById('segment-popover');
-      if (AppState.activeSegmentId === catId && !popover.classList.contains('hidden')) {
-        closeSegmentPopover();
-        return;
-      }
-
-      AppState.activeSegmentId = catId;
-      document.querySelectorAll('.budget-seg').forEach(el => {
-        el.classList.toggle('seg-active', el.dataset.segId === catId);
-      });
-
-      const meta = CATEGORIES[catId];
-      const pct = AppState.dailyCap > 0 ? Math.min(100, (amount / AppState.dailyCap) * 100).toFixed(1) : '0.0';
-
-      document.getElementById('pop-dot').style.backgroundColor = meta.color;
-      document.getElementById('pop-title').textContent = `${meta.emoji} ${meta.name}`;
-      document.getElementById('pop-percent').textContent = `${pct}%`;
-      document.getElementById('pop-amount').textContent = formatVND(amount);
-      document.getElementById('pop-cap-note').textContent = `/ ${formatVND(AppState.dailyCap)}`;
-
-      if (catId === 'remaining') {
-        document.getElementById('pop-detail').textContent = amount > 0
-          ? `Số tiền bạn còn được phép tiêu an toàn trong hôm nay.`
-          : `Hạn mức hôm nay đã hết sạch! Bạn có thể xin thêm tiền ở menu tím.`;
-      } else {
-        const items = AppState.transactions.filter(t => t.type === 'spend' && t.cat === catId);
-        const latest = items.slice(-2).reverse().map(t => `${t.note} (${formatVND(t.amount)})`).join(' • ');
-        document.getElementById('pop-detail').textContent = latest ? `Gần nhất: ${latest}` : 'Chưa có chi tiết.';
-      }
-
-      popover.classList.remove('hidden');
-
-      // Position arrow accurately beneath clicked segment
-      const trackRect = document.getElementById('budget-bar-track').getBoundingClientRect();
-      const segRect = segElement.getBoundingClientRect();
-      const centerOffset = segRect.left - trackRect.left + segRect.width / 2;
-      const clampedLeft = Math.max(20, Math.min(trackRect.width - 20, centerOffset));
-      document.getElementById('popover-arrow').style.left = `${clampedLeft}px`;
-
-      gsap.fromTo(popover, { opacity: 0, y: -6, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.22, ease: 'back.out(2)' });
-    }
-
-    function renderBudgetBar() {
-      const track = document.getElementById('budget-bar-track');
-      const remaining = getRemainingWallet();
-      const totals = getCategoryTotals();
-      const totalBarDenom = Math.max(AppState.dailyCap, getTotalSpent());
-
-      // Build ordered segments: Remaining on LEFT, Spent categories on RIGHT (consuming right-to-left)
-      const segments = [];
-      if (remaining > 0) {
-        segments.push({ id: 'remaining', amount: remaining });
-      }
-      // Order spent categories from left-to-right on the right side
-      ['food', 'drinks', 'transport', 'shopping'].forEach(catId => {
-        if (totals[catId] > 0) {
-          segments.push({ id: catId, amount: totals[catId] });
-        }
-      });
-
-      track.innerHTML = '';
-      segments.forEach((seg, idx) => {
-        const meta = CATEGORIES[seg.id];
-        const widthPct = totalBarDenom > 0 ? (seg.amount / totalBarDenom) * 100 : 0;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.dataset.segId = seg.id;
-        btn.className = `budget-seg relative h-full ${meta.stripe} flex items-center justify-center cursor-pointer focus:outline-none border-r border-white/50 last:border-r-0 ${
-          idx === 0 ? 'rounded-l-[9px]' : ''
-        } ${idx === segments.length - 1 ? 'rounded-r-[9px]' : ''}`;
-        btn.style.width = `${widthPct}%`;
-
-        // Show crisp '$' badge inside sunny yellow Remaining segment if wide enough
-        if (seg.id === 'remaining' && widthPct >= 14) {
-          btn.innerHTML = `<span class="text-[12px] font-black text-amber-950/85 drop-shadow-2xs">$</span>`;
-        } else if (seg.id !== 'remaining' && widthPct >= 14) {
-          btn.innerHTML = `<span class="text-[11px] drop-shadow-2xs">${meta.emoji}</span>`;
-        }
-
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          openSegmentPopover(seg.id, seg.amount, btn);
+          el.barTrack.appendChild(btn);
         });
 
-        track.appendChild(btn);
-      });
-
-      // Animate remaining money numbers smoothly
-      const numObj = { val: displayedRemaining };
-      gsap.to(numObj, {
-        val: remaining,
-        duration: 0.5,
-        ease: 'power2.out',
-        onUpdate: () => {
-          const cur = Math.round(numObj.val);
-          document.getElementById('header-remaining').textContent = formatVND(cur);
-          document.getElementById('wallet-balance-text').textContent = AppState.hideBalance ? '•••••• VND' : formatVND(cur);
-        },
-        onComplete: () => {
-          displayedRemaining = remaining;
-        }
-      });
-
-      document.getElementById('daily-cap-label').textContent = formatVND(AppState.dailyCap);
-    }
-
-    function renderSubScreens() {
-      if (!document.getElementById('stats-cap-lbl')) return;
-      const remaining = getRemainingWallet();
-      const totalSpent = getTotalSpent();
-      const totals = getCategoryTotals();
-      const totalFund = remaining + AppState.vaultBalance;
-
-      // 1. Stats Screen (Segmented Donut Chart)
-      document.getElementById('stats-cap-lbl').textContent = formatVND(AppState.dailyCap);
-      document.getElementById('stats-spent-pill').textContent = formatVND(totalSpent);
-      document.getElementById('donut-center-total').textContent = formatVND(totalSpent);
-
-      const donutSvg = document.getElementById('donut-svg');
-      const donutLegend = document.getElementById('donut-legend');
-      const catList = document.getElementById('stats-category-list');
-      donutSvg.innerHTML = '';
-      donutLegend.innerHTML = '';
-      catList.innerHTML = '';
-
-      const radius = 72;
-      const circumference = 2 * Math.PI * radius;
-
-      if (totalSpent === 0) {
-        donutSvg.innerHTML = `<circle cx="100" cy="100" r="${radius}" fill="none" stroke="#E2E8F0" stroke-width="24"/>`;
-        catList.innerHTML = `<p class="text-[12px] text-slate-400 text-center py-4">Chưa có khoản chi nào hôm nay. Tuyệt vời!</p>`;
-      } else {
-        let offset = 0;
-        const activeCats = ['food', 'drinks', 'transport', 'shopping'].filter(id => totals[id] > 0);
-        const gap = activeCats.length > 1 ? 6 : 0;
-
-        activeCats.forEach(catId => {
-          const val = totals[catId];
-          const meta = CATEGORIES[catId];
-          const frac = val / totalSpent;
-          const segLen = Math.max(4, frac * circumference - gap);
-
-          const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-          circle.setAttribute('cx', '100');
-          circle.setAttribute('cy', '100');
-          circle.setAttribute('r', radius);
-          circle.setAttribute('fill', 'none');
-          circle.setAttribute('stroke', meta.color);
-          circle.setAttribute('stroke-width', '24');
-          circle.setAttribute('stroke-linecap', 'round');
-          circle.setAttribute('stroke-dasharray', `${segLen} ${circumference}`);
-          circle.setAttribute('stroke-dashoffset', `${-offset}`);
-          donutSvg.appendChild(circle);
-
-          offset += frac * circumference;
-
-          // Legend chip
-          donutLegend.innerHTML += `
-            <div class="flex items-center gap-1.5 bg-slate-50 rounded-xl px-2.5 py-1.5">
-              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${meta.color}"></span>
-              <span class="text-[11px] font-bold text-slate-700 truncate">${meta.name}</span>
-              <span class="ml-auto text-[10.5px] font-extrabold text-slate-500 tabular-nums">${Math.round(frac * 100)}%</span>
-            </div>
-          `;
-
-          // Detailed category row
-          catList.innerHTML += `
-            <div class="flex items-center justify-between py-1.5 border-b border-slate-50 last:border-0">
-              <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl flex items-center justify-center text-base" style="background:${meta.color}18">${meta.emoji}</div>
-                <div>
-                  <div class="text-[12.5px] font-bold text-slate-800">${meta.name}</div>
-                  <div class="text-[10.5px] text-slate-400">${Math.round(frac * 100)}% tổng chi hôm nay</div>
-                </div>
-              </div>
-              <span class="text-[13px] font-extrabold text-slate-900 tabular-nums">${formatVND(val)}</span>
-            </div>
-          `;
-        });
+        el.headerRem.textContent = fmtVND(rem);
+        el.capLabel.textContent = fmtVND(cap);
+        el.walletText.textContent = State.hideBalance ? "•••••• VND" : fmtVND(rem);
       }
 
-      // 2. History Screen
-      const histList = document.getElementById('history-list');
-      document.getElementById('history-count-badge').textContent = `${AppState.transactions.length} GD`;
-      if (AppState.transactions.length === 0) {
-        histList.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-[12px] text-slate-400">Chưa có giao dịch nào hôm nay.</div>`;
-      } else {
-        histList.innerHTML = AppState.transactions.slice().reverse().map(tx => {
-          const isPositive = tx.type !== 'spend';
-          const meta = CATEGORIES[tx.cat] || { emoji: isPositive ? '' : '', color: '#8B5CF6', name: 'Momon' };
-          return `
-            <div class="bg-white rounded-2xl p-3.5 shadow-2xs border border-slate-100 flex items-center justify-between gap-2">
-              <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0" style="background:${meta.color}18">${meta.emoji}</div>
-                <div class="min-w-0">
-                  <div class="text-[13px] font-bold text-slate-800 truncate">${tx.note}</div>
-                  <div class="text-[11px] text-slate-400">${meta.name} • ${tx.time}</div>
-                </div>
-              </div>
-              <div class="text-right shrink-0">
-                <div class="text-[13px] font-extrabold tabular-nums ${isPositive ? 'text-emerald-600' : 'text-slate-900'}">
-                  ${isPositive ? '+' : '-'}${formatVND(tx.amount)}
-                </div>
-                <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-md">Thành công</span>
-              </div>
-            </div>
-          `;
-        }).join('');
+      function syncAll(customQuote) {
+        closePopover();
+        renderBudgetBar();
+        renderAmbient(State.mood);
+        mountCharacter(false);
+        const meta = getCharMeta();
+        const pool = (meta.dialogues && meta.dialogues[State.mood]) || ["Hôm nay mình cùng giữ két thật tốt nhé!"];
+        speak(customQuote || pool[0]);
       }
 
-      // 3. Profile Screen (Total Fund = Wallet + Vault)
-      document.getElementById('prof-total').textContent = formatVND(totalFund);
-      document.getElementById('prof-wallet').textContent = formatVND(remaining);
-      document.getElementById('prof-vault').textContent = formatVND(AppState.vaultBalance);
-      document.getElementById('prof-cap-val').textContent = formatVND(AppState.dailyCap);
-      document.getElementById('prof-cap-slider').value = AppState.dailyCap;
-    }
-
-    function syncAllUI({ customQuote = null, sunglasses = false } = {}) {
-      closeSegmentPopover();
-      renderBudgetBar();
-      renderSubScreens();
-
-      const mood = computeAutoMood();
-      applyMoodBackground(mood);
-      charRig.setMood(mood, { sunglasses });
-      charRig.speak(customQuote || pickQuote(mood));
-    }
-
-    // Core Spend Handler
-    function recordSpend(cat, amount, note) {
-      AppState.forcedMood = null;
-      const before = getRemainingWallet();
-      AppState.transactions.push({
-        id: Date.now(),
-        type: 'spend',
-        cat,
-        amount,
-        note,
-        time: getTimeStr()
-      });
-
-      const after = getRemainingWallet();
-      let quote = null;
-      if (after === 0 && before > 0) {
-        quote = pickQuote('sad');
-      } else if (amount >= 75000 && after > 0) {
-        quote = `Ối giời ơi vừa bay ${formatVND(amount)} cho "${note}" luôn hả?!`;
-      }
-
-      syncAllUI({ customQuote: quote });
-      showToast(`Đã chi ${formatVND(amount)} • ${CATEGORIES[cat].name}`);
-    }
-
-
-    /**
-     * =========================================================================
-     * 6. BOTTOM SHEETS FOR THE 6 PURPLE ARC MENU ACTIONS
-     * =========================================================================
-     */
-    const scrim = document.getElementById('sheet-scrim');
-    const sheet = document.getElementById('action-sheet');
-    const sheetContent = document.getElementById('sheet-content');
-
-    function openSheet(html) {
-      /* Momon: modal nội bộ bị ngắt — chuyển hướng sang app cha */
-      try {
-        var m = /Nạp Data/i.test(html) ? 'nap-data' : (/Xin thêm|hạn mức/i.test(html) ? 'xin-tien' : (/Nạp tiền/i.test(html) ? 'nap-tien' : (/Chuyển tiền/i.test(html) ? 'chuyen-tien' : (/Rút tiền/i.test(html) ? 'rut-tien' : (/két|Két/i.test(html) ? 'gui-tiet-kiem' : 'chi-tieu')))));
-        window.parent.postMessage({ type: 'VM_NAVIGATE', target: m }, '*');
-      } catch (e) {}
-      return;
-      if (!sheetContent || !scrim || !sheet) return;
-      sheetContent.innerHTML = html;
-      scrim.classList.remove('hidden');
-      sheet.classList.remove('hidden');
-      gsap.fromTo(scrim, { opacity: 0 }, { opacity: 1, duration: 0.22 });
-      gsap.fromTo(sheet, { y: 320 }, { y: 0, duration: 0.36, ease: 'power3.out' });
-    }
-
-    function closeSheet() {
-      if (scrim) gsap.to(scrim, { opacity: 0, duration: 0.2, onComplete: () => scrim.classList.add('hidden') });
-      if (sheet) gsap.to(sheet, { y: 340, duration: 0.24, ease: 'power2.in', onComplete: () => sheet.classList.add('hidden') });
-    }
-
-    if (scrim) scrim.addEventListener('click', closeSheet);
-
-    function handleArcAction(item) {
-      // Collapse menu gently when opening a functional sheet
-      arcMenu.toggle(false);
-      if (['transfer','quet-qr','nap-tien','ket-sat','pha-ket','chathead-show'].includes(item.id)) {
-        const tgt = item.id === 'transfer' ? 'chuyen-tien' : item.id;
-        window.parent.postMessage({ type: 'VM_NAVIGATE', target: tgt }, '*');
-        return;
-      }
-
-      if (item.id === 'transfer' || item.id === 'data') {
-        const isData = item.id === 'data';
-        openSheet(`
-          <h3 class="text-[16px] font-extrabold text-slate-900 mb-1">${isData ? 'Nạp Data 4G/5G' : 'Chuyển tiền nhanh'}</h3>
-          <p class="text-[12px] text-slate-500 mb-3.5">Trừ trực tiếp vào <b>Ví của tôi</b> (Còn ${formatVND(getRemainingWallet())})</p>
-          <div class="space-y-3">
-            <div>
-              <label class="text-[11px] font-bold text-slate-500">Danh mục chi tiêu</label>
-              <select id="sh-cat" class="mt-1 w-full rounded-2xl border border-slate-200 px-3.5 py-2.5 text-[13px] font-bold bg-slate-50 outline-none focus:border-momo">
-                <option value="food"> Ăn uống</option>
-                <option value="drinks" ${isData ? '' : 'selected'}>Trà sữa & Cafe</option>
-                <option value="transport">Di chuyển / Gửi xe</option>
-                <option value="shopping" ${isData ? 'selected' : ''}>Mua sắm / Tiện ích</option>
-              </select>
-            </div>
-            <div>
-              <label class="text-[11px] font-bold text-slate-500">Chọn nhanh số tiền</label>
-              <div class="grid grid-cols-3 gap-2 mt-1">
-                ${[20000, 35000, 50000].map(v => `
-                  <button type="button" class="sh-preset py-2 rounded-xl bg-pink-50 text-momo-dark font-extrabold text-[12px] border border-pink-200 active:scale-95" data-val="${v}">${formatVND(v)}</button>
-                `).join('')}
-              </div>
-              <input id="sh-amount" type="number" value="${isData ? 30000 : 35000}" step="5000" min="5000"
-                     class="mt-2 w-full rounded-2xl border border-slate-200 px-3.5 py-2.5 text-[15px] font-extrabold text-slate-900 tabular-nums outline-none focus:border-momo" />
-            </div>
-            <div>
-              <label class="text-[11px] font-bold text-slate-500">Nội dung</label>
-              <input id="sh-note" type="text" value="${isData ? 'Gói Data 4G 3 ngày' : 'Chuyển tiền thanh toán'}"
-                     class="mt-1 w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-[13px] font-semibold outline-none focus:border-momo" />
-            </div>
-            <button id="sh-submit" type="button" class="w-full py-3 rounded-2xl bg-gradient-to-r from-momo-dark to-momo text-white font-extrabold text-[14px] shadow-lg shadow-momo/25 active:scale-95 transition-all">
-              Xác nhận thanh toán
-            </button>
-          </div>
-        `);
-
-        sheetContent.querySelectorAll('.sh-preset').forEach(b => {
-          b.addEventListener('click', () => {
-            document.getElementById('sh-amount').value = b.dataset.val;
-          });
-        });
-
-        document.getElementById('sh-submit').addEventListener('click', () => {
-          const amt = Math.max(1000, parseInt(document.getElementById('sh-amount').value, 10) || 0);
-          const cat = document.getElementById('sh-cat').value;
-          const note = document.getElementById('sh-note').value.trim() || 'Thanh toán';
-          closeSheet();
-          recordSpend(cat, amt, note);
-        });
-
-      } else if (item.id === 'ask') {
-        // Negotiate extra allowance from Vault! Character puts on cool stern sunglasses
-        charRig.setMood('careful', { sunglasses: true });
-        charRig.speak(pickQuote('extraDeniedOrStern'));
-
-        openSheet(`
-          <h3 class="text-[16px] font-extrabold text-purple-900 mb-1">Xin thêm hạn mức hôm nay</h3>
-          <p class="text-[12px] text-slate-500 mb-3.5">Trích từ <b>Két sắt (${formatVND(AppState.vaultBalance)})</b> sang Ví của tôi</p>
-          <div class="space-y-3">
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" class="sh-ask-amt py-2.5 rounded-2xl bg-purple-50 text-purple-800 border border-purple-200 font-extrabold text-[12.5px] active:scale-95" data-val="50000">+50.000 VND</button>
-              <button type="button" class="sh-ask-amt py-2.5 rounded-2xl bg-purple-50 text-purple-800 border border-purple-200 font-extrabold text-[12.5px] active:scale-95" data-val="100000">+100.000 VND</button>
-            </div>
-            <input id="sh-ask-reason" type="text" placeholder="Nhập lý do chính đáng (VD: Đổ xăng, ăn tối cùng bạn...)" value="Đi ăn tối cùng đồng nghiệp"
-                   class="w-full rounded-2xl border border-slate-200 px-3.5 py-2.5 text-[13px] font-semibold outline-none focus:border-purple-500" />
-            <button id="sh-ask-go" type="button" data-val="50000" class="w-full py-3 rounded-2xl bg-gradient-to-r from-purple-700 to-momo text-white font-extrabold text-[14px] shadow-lg active:scale-95 transition-all">
-              Năn nỉ mở thêm 50.000 VND
-            </button>
-          </div>
-        `);
-
-        const goBtn = document.getElementById('sh-ask-go');
-        sheetContent.querySelectorAll('.sh-ask-amt').forEach(b => {
-          b.addEventListener('click', () => {
-            goBtn.dataset.val = b.dataset.val;
-            goBtn.textContent = `Năn nỉ mở thêm ${formatVND(parseInt(b.dataset.val, 10))}`;
-          });
-        });
-
-        goBtn.addEventListener('click', () => {
-          const amt = parseInt(goBtn.dataset.val, 10) || 50000;
-          if (AppState.vaultBalance < amt) {
-            showToast('Két sắt không đủ số dư!');
-            return;
+      /* ===================================================================
+       * 5. EVENTS & PARENT BRIDGE (100% TOUCH & CLICK FRIENDLY)
+       * =================================================================== */
+      function restoreSavedCharacter() {
+        try {
+          const saved = JSON.parse(localStorage.getItem("vaultmate_selected_character") || "null");
+          if (saved && saved.characterId) {
+            State.charId = saved.characterId;
+            if (saved.name) State.charDisplayName = saved.name;
           }
-          AppState.vaultBalance -= amt;
-          AppState.dailyCap += amt;
-          AppState.forcedMood = null;
-          AppState.transactions.push({
-            id: Date.now(), type: 'extra', cat: 'remaining', amount: amt,
-            note: `Mở két: ${document.getElementById('sh-ask-reason').value.trim() || 'Xin thêm hạn mức'}`,
-            time: getTimeStr()
-          });
-          closeSheet();
-          syncAllUI({ customQuote: pickQuote('extraApproved') });
-          showToast(`Đã duyệt +${formatVND(amt)} từ Két sắt!`);
-        });
-
-      } else if (item.id === 'topup') {
-        openSheet(`
-          <h3 class="text-[16px] font-extrabold text-slate-900 mb-1">Nạp tiền vào Két sắt</h3>
-          <p class="text-[12px] text-slate-500 mb-3.5">Tiền nạp mới sẽ cất an toàn vào <b>Két sắt</b> để không bị tiêu lố.</p>
-          <div class="grid grid-cols-2 gap-2 mb-3">
-            <button type="button" class="sh-topup py-3 rounded-2xl bg-pink-50 text-momo-dark font-extrabold text-[13px] border border-pink-200 active:scale-95" data-val="200000">+200.000 VND</button>
-            <button type="button" class="sh-topup py-3 rounded-2xl bg-pink-50 text-momo-dark font-extrabold text-[13px] border border-pink-200 active:scale-95" data-val="500000">+500.000 VND</button>
-          </div>
-          <button type="button" onclick="closeSheet()" class="w-full py-2.5 rounded-2xl bg-slate-100 text-slate-600 font-bold text-[13px]">Đóng</button>
-        `);
-        sheetContent.querySelectorAll('.sh-topup').forEach(b => {
-          b.addEventListener('click', () => {
-            const amt = parseInt(b.dataset.val, 10);
-            AppState.vaultBalance += amt;
-            AppState.transactions.push({ id: Date.now(), type: 'topup', cat: 'remaining', amount: amt, note: 'Nạp tiền vào Két sắt', time: getTimeStr() });
-            closeSheet();
-            syncAllUI({ customQuote: `Tuyệt vời! Đã cất thêm ${formatVND(amt)} vào két siêu an toàn! ` });
-            showToast(`Đã nạp ${formatVND(amt)} vào Két sắt`);
-          });
-        });
-
-      } else if (item.id === 'savings' || item.id === 'withdraw') {
-        const isSave = item.id === 'savings';
-        const rem = getRemainingWallet();
-        openSheet(`
-          <h3 class="text-[16px] font-extrabold text-slate-900 mb-1">${isSave ? ' Gửi tiết kiệm vào Két' : ' Rút tiền về ngân hàng'}</h3>
-          <p class="text-[12px] text-slate-500 mb-3.5">Số dư Ví của tôi hiện có: <b>${formatVND(rem)}</b></p>
-          <div class="space-y-2.5">
-            <button id="sh-do-save" type="button" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-momo text-white font-extrabold text-[13.5px] shadow-md active:scale-95">
-              ${isSave ? 'Cất 25.000 VND vào Két tiết kiệm' : 'Rút 25.000 VND từ Ví của tôi'}
-            </button>
-            <button type="button" onclick="closeSheet()" class="w-full py-2.5 rounded-2xl bg-slate-100 text-slate-600 font-bold text-[13px]">Để sau</button>
-          </div>
-        `);
-        document.getElementById('sh-do-save').addEventListener('click', () => {
-          const amt = Math.min(25000, getRemainingWallet());
-          if (amt <= 0) {
-            showToast('Ví của tôi đã hết tiền hôm nay!');
-            closeSheet();
-            return;
-          }
-          if (isSave) {
-            AppState.dailyCap -= amt;
-            AppState.vaultBalance += amt;
-            AppState.transactions.push({ id: Date.now(), type: 'save', cat: 'remaining', amount: amt, note: 'Gửi tiết kiệm vào Két', time: getTimeStr() });
-            closeSheet();
-            AppState.forcedMood = 'happy';
-            syncAllUI({ customQuote: pickQuote('savedMoney') });
-            showToast(`Đã gửi tiết kiệm ${formatVND(amt)}!`);
-          } else {
-            closeSheet();
-            recordSpend('shopping', amt, 'Rút tiền về ngân hàng');
-          }
-        });
+        } catch (_) {}
       }
-    }
 
+      window.addEventListener("message", (ev) => {
+        const d = ev && ev.data;
+        if (!d || typeof d !== "object") return;
 
-    /**
-     * =========================================================================
-     * 7. TAB NAVIGATION & GLOBAL EVENT WIRING
-     * =========================================================================
-     */
-    function switchTab(tabId) {
-      closeSegmentPopover();
-
-      const screens = {
-        stats: document.getElementById('screen-stats'),
-        qr: document.getElementById('screen-qr'),
-        history: document.getElementById('screen-history'),
-        profile: document.getElementById('screen-profile'),
-      };
-
-      Object.entries(screens).forEach(([key, el]) => {
-        if (!el) return; // sub-screen đã bị dọn khỏi bản home thuần — bỏ qua
-        if (key === tabId) {
-          el.classList.remove('hidden');
-          gsap.fromTo(el, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.25, ease: 'power2.out' });
-        } else {
-          el.classList.add('hidden');
-        }
-      });
-
-      // Highlight bottom tabbar buttons
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        if (btn.id === 'nav-qr-btn') return;
-        const active = btn.dataset.tab === tabId;
-        btn.classList.toggle('text-momo', active);
-        btn.classList.toggle('text-slate-400', !active);
-      });
-
-      if (tabId !== 'home' && arcMenu && arcMenu.isOpen) {
-        arcMenu.toggle(false);
-      }
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      // Update live clock in phone status bar
-      document.getElementById('status-time').textContent = getTimeStr();
-
-      // Initialize Purple Orbital Arc Menu
-      arcMenu = new OrbitalArcMenu(handleArcAction);
-
-      // Load initial multi-color demo state (Remaining 125.000 / 200.000 VND)
-      loadDemoTransactions();
-      syncAllUI({ customQuote: 'Hôm nay xài khéo quá nha anh!' });
-
-      // 1. Click Character -> Toggle Purple Curved Orbital Menu!
-      document.getElementById('character-hit-area').addEventListener('click', (e) => {
-        e.stopPropagation();
-        closeSegmentPopover();
-        charRig.tapPop();
-        arcMenu.toggle();
-        if (arcMenu.isOpen) {
-          charRig.speak(pickQuote('menuOpen'));
-        }
-      });
-
-      // Dismiss segment tooltip when clicking anywhere else in phone
-      document.getElementById('phone-frame').addEventListener('click', () => {
-        closeSegmentPopover();
-      });
-
-      // 2. Smooth Eye Tracking following pointer inside phone frame
-      const phone = document.getElementById('phone-frame');
-      const trackEyes = (clientX, clientY) => {
-        const rect = charRig.el.svg.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height * 0.52;
-        charRig.lookAt(((clientX - cx) / 140) * 5, ((clientY - cy) / 160) * 4);
-      };
-      phone.addEventListener('mousemove', (e) => trackEyes(e.clientX, e.clientY));
-      phone.addEventListener('touchmove', (e) => {
-        if (e.touches[0]) trackEyes(e.touches[0].clientX, e.touches[0].clientY);
-      }, { passive: true });
-
-      // 3. Eye Privacy Toggle on "Ví của tôi"
-      document.getElementById('btn-toggle-eye').addEventListener('click', (e) => {
-        e.stopPropagation();
-        AppState.hideBalance = !AppState.hideBalance;
-        document.getElementById('icon-eye-open').classList.toggle('hidden', AppState.hideBalance);
-        document.getElementById('icon-eye-off').classList.toggle('hidden', !AppState.hideBalance);
-        document.getElementById('wallet-balance-text').textContent = AppState.hideBalance
-          ? '•••••• VND'
-          : formatVND(getRemainingWallet());
-      });
-
-      // 4. Bottom 5-Tab Bar Navigation
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-      });
-      document.getElementById('btn-close-qr').addEventListener('click', () => switchTab('home'));
-
-      // Quick Demo QR Pay Buttons inside QR Scanner
-      document.querySelectorAll('.qr-quick-pay').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const cat = btn.dataset.cat;
-          const amount = parseInt(btn.dataset.amount, 10);
-          const note = btn.dataset.note;
-          switchTab('home');
-          recordSpend(cat, amount, note);
-        });
-      });
-
-      // Profile Daily Cap Slider
-      document.getElementById('prof-cap-slider').addEventListener('input', (e) => {
-        const newCap = parseInt(e.target.value, 10);
-        const diff = newCap - AppState.dailyCap;
-        if (AppState.vaultBalance - diff >= 0) {
-          AppState.dailyCap = newCap;
-          AppState.vaultBalance -= diff;
-          AppState.forcedMood = null;
+        if (d.type === "VM_SYNC_CATEGORIES" && Array.isArray(d.categories)) {
+          const map = Object.assign({}, DEFAULT_CATS);
+          d.categories.forEach((c) => {
+            if (c && c.id) map[c.id] = { id: c.id, name: c.name || c.id, color: c.color || "#F97316" };
+          });
+          State.categories = map;
           renderBudgetBar();
-          renderSubScreens();
-          applyMoodBackground(computeAutoMood());
-          charRig.setMood(computeAutoMood());
+        }
+
+        if (d.type === "VM_SET_MOOD" && d.mood) {
+          State.mood = normalizeMood(d.mood);
+          renderAmbient(State.mood);
+          if (activeRig) activeRig.setMood(State.mood);
+          const meta = getCharMeta();
+          const pool = (meta.dialogues && meta.dialogues[State.mood]) || [];
+          if (pool[0]) speak(pool[0]);
+        }
+
+        if (d.type === "VM_SYNC_STATE" && d.state) {
+          const s = d.state;
+          const prevCharId = State.charId;
+          const prevMood = State.mood;
+
+          if (s.daily_cap != null) State.dailyCap = Number(s.daily_cap) || 200000;
+          if (s.wallet_allowance != null) State.walletAllowance = Number(s.wallet_allowance) || 0;
+          if (s.vault_locked != null) State.vaultLocked = Number(s.vault_locked) || 0;
+          if (s.spent_today != null) State.spentToday = Number(s.spent_today) || 0;
+          if (Array.isArray(s.history)) State.history = s.history;
+          if (Array.isArray(s.categories)) {
+            s.categories.forEach((c) => {
+              if (c && c.id) State.categories[c.id] = { id: c.id, name: c.name || c.id, color: c.color || "#F97316" };
+            });
+          }
+          if (s.characterId) State.charId = s.characterId;
+          if (s.persona_name && s.persona_name !== "?") {
+            State.charDisplayName = s.persona_name;
+          } else if (s.characterName) {
+            State.charDisplayName = s.characterName;
+          }
+
+          State.mood = computeMood(s.mood);
+          renderBudgetBar();
+          renderAmbient(State.mood);
+          mountCharacter(prevCharId !== State.charId);
+
+          if (prevCharId !== State.charId || prevMood !== State.mood) {
+            const meta = getCharMeta();
+            const pool = (meta.dialogues && meta.dialogues[State.mood]) || [];
+            if (pool[0]) speak(pool[0]);
+          }
         }
       });
 
-      // 5. External Simulator Controls
-      document.querySelectorAll('.sim-spend').forEach(btn => {
-        btn.addEventListener('click', () => {
-          switchTab('home');
-          recordSpend(btn.dataset.cat, parseInt(btn.dataset.amount, 10), btn.dataset.note);
+      window.addEventListener("DOMContentLoaded", () => {
+        restoreSavedCharacter();
+
+        arcMenu = new OrbitalArcMenu((target) => {
+          postParent("VM_NAVIGATE", { target });
         });
-      });
 
-      document.querySelectorAll('.sim-mood').forEach(btn => {
-        btn.addEventListener('click', () => {
-          switchTab('home');
-          const m = btn.dataset.mood;
-          AppState.forcedMood = m;
-          applyMoodBackground(m);
-          charRig.setMood(m);
-          charRig.speak(pickQuote(m));
+        // Tap Character -> Bounce + Toggle Purple Curved Menu + Role-accurate Dialogue
+        el.charHit.addEventListener("click", (e) => {
+          e.stopPropagation();
+          closePopover();
+          if (activeRig) activeRig.tapReaction();
+          arcMenu.toggle();
+          const meta = getCharMeta();
+          const pool = (meta.dialogues && meta.dialogues[State.mood]) || ["Chạm vào nút bên dưới để thực hiện giao dịch nhé!"];
+          State.quoteIndex = (State.quoteIndex + 1) % pool.length;
+          speak(pool[State.quoteIndex]);
         });
-      });
 
-      var _s1=document.getElementById('sim-reset-full'); if(_s1) _s1.addEventListener('click', () => {
-        switchTab('home');
-        AppState.dailyCap = 200000;
-        AppState.vaultBalance = 1500000;
-        AppState.forcedMood = null;
-        AppState.transactions = [];
-        syncAllUI({ customQuote: 'Mới tinh 200.000 VND luôn! Hôm nay tiêu thật khéo nha anh! ' });
-        showToast('Đã reset hạn mức về 200.000 VND');
-      });
+        // Dismiss Popover / Arc Menu when tapping empty space
+        el.shell.addEventListener("click", () => {
+          closePopover();
+        });
 
-      var _s2=document.getElementById('sim-reset-demo'); if(_s2) _s2.addEventListener('click', () => {
-        switchTab('home');
-        loadDemoTransactions();
-        syncAllUI({ customQuote: 'Hôm nay xài khéo quá nha anh!' });
-        showToast('Đã khôi phục dữ liệu mẫu nhiều màu');
+        // Smooth Eye Tracking
+        el.shell.addEventListener("pointermove", (e) => {
+          if (!activeRig) return;
+          const rect = el.charHit.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height * 0.48;
+          activeRig.lookAt(((e.clientX - cx) / 110) * 3.8, ((e.clientY - cy) / 130) * 3.0);
+        }, { passive: true });
+
+        // Eye Privacy Toggle
+        el.eyeBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          State.hideBalance = !State.hideBalance;
+          el.eyeOpen.style.display = State.hideBalance ? "none" : "block";
+          el.eyeOff.style.display = State.hideBalance ? "block" : "none";
+          el.walletText.textContent = State.hideBalance ? "•••••• VND" : fmtVND(State.walletAllowance);
+        });
+
+        // Bottom 5-Tab Navigation (Clean Click Only — Works 100% on Mobile & Desktop!)
+        document.querySelectorAll("[data-nav]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            closePopover();
+            if (arcMenu && arcMenu.isOpen) arcMenu.toggle(false);
+            const target = btn.getAttribute("data-nav");
+            postParent("VM_NAVIGATE", { target });
+          });
+        });
+
+        syncAll();
+        postParent("VM_HOME_READY", {});
       });
-    });
+    })();
   </script>
-
-<script src="/momo/assets/character-registry.js"></script>
-<script id="vm-final-bridge">
-(function(){
-  var NAV={topup:'nap-tien',withdraw:'rut-tien',transfer:'chuyen-tien',savings:'gui-tiet-kiem',data:'nap-data',break:'pha-ket',ask:'xin-tien',home:'home',stats:'chi-tieu',qr:'quet-qr',history:'lich-su',profile:'toi'};
-  function post(t,p){try{window.parent.postMessage(Object.assign({type:t},p||{}),'*');}catch(e){}}
-  document.addEventListener('click',function(ev){
-    var el=ev.target&&ev.target.closest?ev.target.closest('[data-nav],[data-arc],.nav-tab,.arc-item'):null;
-    if(!el)return;
-    var t=el.getAttribute('data-nav')||el.getAttribute('data-arc')||el.getAttribute('data-target')||el.getAttribute('data-tab')||'';
-    if(NAV[t])post('VM_NAVIGATE',{target:NAV[t]});
-  },true);
-  var MOOD_BG={happy:'linear-gradient(180deg,#FDF2F8 0%,#F5F3FF 100%)',warning:'linear-gradient(180deg,#FFFBEB 0%,#FEF3C7 100%)',angry:'linear-gradient(180deg,#FEF2F2 0%,#FEE2E2 100%)',crying:'linear-gradient(180deg,#F0FDF4 0%,#E0F2FE 100%)'};
-  window.addEventListener('message',function(e){
-    if(!e.data||e.data.type!=='VM_SYNC_STATE')return;
-    var s=e.data.state||{};
-    try{
-      if(typeof AppState!=='undefined'&&AppState){
-        if(s.wallet_allowance!=null)AppState.walletBalance=s.wallet_allowance;
-        if(s.vault_locked!=null)AppState.vaultBalance=s.vault_locked;
-        if(s.total_balance!=null)AppState.totalBalance=s.total_balance;
-        if(s.daily_cap!=null)AppState.dailyCap=s.daily_cap;
-        if(s.categories!=null)AppState.categories=s.categories;
-        if(s.history!=null)AppState.history=s.history;
-        if(s.spent_today!=null&&AppState.transactions){AppState.transactions=AppState.transactions.filter(function(t){return t.cat!=='_synth';});if(s.spent_today>0)AppState.transactions.push({cat:'_synth',amount:s.spent_today,note:'Đồng bộ',icon:'wallet'});}
-        if(typeof renderBudgetBar==='function')renderBudgetBar();
-        if(typeof syncAllUI==='function')try{syncAllUI();}catch(e){}
-      }
-      if(s.characterId&&window.VaultMateCharacters&&typeof window.VaultMateCharacters.renderSVG==='function'){
-        /* DUY NHẤT 1 nhân vật: render vào đúng hit-area trung tâm bằng VaultPickerRig (viewBox 220) */
-        document.querySelectorAll('.vm-char-host').forEach(function(x){if(x.parentNode)x.parentNode.removeChild(x);});
-        var area=document.getElementById('character-hit-area');
-        if(!area){var stg=document.getElementById('character-stage')||document.getElementById('home-stage')||document.body;area=document.createElement('div');area.id='character-hit-area';area.style.cssText='position:relative;z-index:20;width:235px;height:235px;display:flex;align-items:center;justify-content:center;cursor:pointer';stg.appendChild(area);}
-        var d=document.createElement('div');d.className='vm-char-host';d.style.cssText='width:100%;height:100%;display:flex;align-items:center;justify-content:center';d.innerHTML=window.VaultMateCharacters.renderSVG(s.characterId);
-        area.innerHTML='';area.appendChild(d);
-        var RigClass=window.VaultPickerRig||window.VaultCharacterRig;
-        if(typeof RigClass==='function'&&d.querySelector('svg')){try{if(window.__vmRig&&window.__vmRig.destroy)window.__vmRig.destroy();window.__vmRig=new RigClass(d.querySelector('svg'));window.__vmRig.setMood(s.mood||'happy');if(window.__vmRig.playEntrancePop)window.__vmRig.playEntrancePop();}catch(e){}}
-        /* tap-hint theo đúng tên nhân vật + lời thoại đúng vai */
-        var meta=window.VaultMateCharacters.byId?window.VaultMateCharacters.byId(s.characterId):null;
-        var hint=document.getElementById('tap-hint');
-        if(hint&&meta&&meta.name){hint.textContent='Chạm vào '+meta.name+' để mở menu';}
-        if(meta&&meta.dialogues&&window.__vmRig&&window.__vmRig.speak){var dl=meta.dialogues[s.mood||'happy']||meta.dialogues.happy;if(dl&&dl.length){window.__vmRig.speak(dl[0]);}}
-        post('VM_CHARACTER_CHANGED',{characterId:s.characterId});
-      }
-      if(s.characterName){var n=document.querySelector('.character-name-label')||document.querySelector('#char-name');if(n)n.textContent=s.characterName;}
-      if(s.mood){
-        if(window.__vmRig&&window.__vmRig.setMood)try{window.__vmRig.setMood(s.mood);}catch(e){}
-        if(MOOD_BG[s.mood])document.body.style.background=MOOD_BG[s.mood];
-      }
-    }catch(e){}
-  });
-  window.addEventListener('message',function(e){
-    if(!e.data||e.data.type!=='VM_SET_MOOD')return;
-    try{
-      var m=e.data.mood||'happy';
-      if(window.__vmRig&&window.__vmRig.setMood)window.__vmRig.setMood(m);
-      if(MOOD_BG[m])document.body.style.background=MOOD_BG[m];
-    }catch(e){}
-  });
-  post('VM_HOME_READY',{});
-})();
-</script>
-<script>try{window.CharacterRig=CharacterRig;}catch(e){}</script>
-
-
 </body>
 </html>
-
-
-<style id="vm-pop-chip-scroll">#mp-quick,#m-quick{overflow-x:auto!important;flex-wrap:nowrap!important;max-width:100%!important;scrollbar-width:none}#mp-quick::-webkit-scrollbar{display:none}</style>
