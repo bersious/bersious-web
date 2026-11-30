@@ -22,6 +22,9 @@
 (function(){
   var raf=null, late=null;
   function syncAppHeight(){
+    /* Khi mobile đã cố định 393x852 + scale, --app-height phải là 852 local,
+       không phải chiều cao viewport thật (nếu không nội dung bị cắt ngắn). */
+    if(window.__vmMobileFixed){document.documentElement.style.setProperty('--app-height','852px');return;}
     var vv=window.visualViewport;
     var h=(vv&&vv.height)||window.innerHeight||document.documentElement.clientHeight||0;
     if(h>0){document.documentElement.style.setProperty('--app-height',Math.round(h)+'px');}
@@ -73,6 +76,7 @@
       phone.style.marginLeft=(-393*sc/2)+'px';
       phone.style.marginTop=(-852*sc/2)+'px';
       window.__vmPhoneScaleValue=sc;
+      window.__vmMobileFixed=true;
       document.documentElement.style.setProperty('--vm-phone-scale', sc);
       document.documentElement.style.setProperty('--app-height', '852px');
       /* iframe con phải cao 852 (local) — 100% sẽ lấy viewport thật 560 và bị cắt */
