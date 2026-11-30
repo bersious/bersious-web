@@ -713,7 +713,8 @@ const MoodThemeConfig = {
      * 5. BUDGET BAR, TOOLTIP POPOVER & SUB-SCREENS RENDERER
      * =========================================================================
      */
-    const charRig = new CharacterRig();
+    const charRig = null;   // rig thật do VaultCharacterRig đảm nhiệm; engine cũ chạy trên
+                            // markup Desktop không tồn tại trong iframe -> gsap.set(null) throw.
     let arcMenu = null;
     let displayedRemaining = 125000;
 
@@ -847,12 +848,12 @@ const MoodThemeConfig = {
       if (window.charRig) charRig.setMood(mood);
       const map = { happy: "good", careful: "warning", angry: "overspent", sad: "overspent" };
       const q = window.personaQuote ? personaQuote((window.S && S.persona) || "girlfriend", map[mood], window.lastQuote || "") : "";
-      if (q) { window.lastQuote = q; charRig.speak(q); }
+      if (q) { window.lastQuote = q; if (charRig) charRig.speak(q); }
     },
-    toggleArc() { if (arcMenu) { arcMenu.toggle(); charRig.tapPop(); } },
+    toggleArc() { if (arcMenu) { arcMenu.toggle(); if (charRig) charRig.tapPop(); } },
     boot() {
       if (this._booted) return; this._booted = true;
-      window.charRig = new CharacterRig();
+      window.charRig = null;
       arcMenu = new OrbitalArcMenu((item) => {
         const a = item.id;
         if (a === "topup") openMoneySheet("nap");
@@ -864,7 +865,8 @@ const MoodThemeConfig = {
         else if (a === "break") openBreakVaultSheet();
         arcMenu.toggle(false);
       });
-      $id("character-hit-area").addEventListener("click", () => { arcMenu.toggle(); charRig.tapPop(); });
+      const hit = $id("character-hit-area");
+      if (hit) hit.addEventListener("click", () => { arcMenu.toggle(); if (charRig) charRig.tapPop(); });
       this.refresh();
     },
   };

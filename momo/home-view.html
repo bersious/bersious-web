@@ -1299,8 +1299,9 @@
           speechText: document.getElementById('speech-text'),
         };
 
-        gsap.set([this.el.eyelidL, this.el.eyelidR], { scaleY: 0, transformOrigin: 'top center' });
-        gsap.set(this.el.sunglasses, { y: -45, opacity: 0 });
+        // Markup Desktop gốc không có trong iframe -> node null; guard để không throw.
+        if (this.el.eyelidL && this.el.eyelidR) gsap.set([this.el.eyelidL, this.el.eyelidR], { scaleY: 0, transformOrigin: 'top center' });
+        if (this.el.sunglasses) gsap.set(this.el.sunglasses, { y: -45, opacity: 0 });
         this.scheduleBlink();
       }
 

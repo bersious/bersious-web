@@ -1887,5 +1887,4 @@ class VaultCharacterRig {
       window.addEventListener('DOMContentLoaded', () => {
         applyEnvironmentMode();
       });
-    })();
 })();
