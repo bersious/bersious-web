@@ -2412,12 +2412,12 @@
         var d=document.createElement('div');d.className='vm-char-host';d.innerHTML=window.VaultMateCharacters.renderSVG(s.characterId);
         var st=host.querySelector('.character-stage')||host;st.appendChild(d);
         if(typeof charRig!=='undefined'&&charRig&&charRig.kill)try{charRig.kill();}catch(e){}
-        if(typeof VaultCharacterRig==='function'&&d.querySelector('.vm-char-host svg')){try{var oldRig=State&&State.activeRig;if(oldRig&&oldRig.destroy)oldRig.destroy();charRig=new VaultCharacterRig(d.querySelector('.vm-char-host svg'));if(State)State.activeRig=charRig;charRig.setMood(s.mood||'happy');charRig.playEntrancePop();}catch(e){}}
+        if(typeof VaultCharacterRig==='function'&&d.querySelector('.vm-char-host svg')){try{var hostSvg=d.querySelector('.vm-char-host svg');if(window.__vmRig&&window.__vmRig.destroy)window.__vmRig.destroy();window.__vmRig=new VaultCharacterRig(hostSvg);window.__vmRig.setMood(s.mood||'happy');window.__vmRig.playEntrancePop();}catch(e){}}
         post('VM_CHARACTER_CHANGED',{characterId:s.characterId});
       }
       if(s.characterName){var n=document.querySelector('.character-name-label')||document.querySelector('#char-name');if(n)n.textContent=s.characterName;}
       if(s.mood){
-        if(typeof charRig!=='undefined'&&charRig&&charRig.setMood)try{charRig.setMood(s.mood);}catch(e){}
+        if(window.__vmRig&&window.__vmRig.setMood)try{window.__vmRig.setMood(s.mood);}catch(e){}
         if(MOOD_BG[s.mood])document.body.style.background=MOOD_BG[s.mood];
       }
     }catch(e){}
