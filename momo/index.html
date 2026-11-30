@@ -60,12 +60,20 @@
     var vh=window.innerHeight||document.documentElement.clientHeight||0;
     var mobilePortrait = vw<=540 && vh>=vw;
     if(mobilePortrait){
-      phone.style.transform='none';
-      phone.style.transformOrigin='';
-      phone.style.width='100vw';
-      phone.style.height='var(--app-height,100dvh)';
-      window.__vmPhoneScaleValue=1;
-      document.documentElement.style.removeProperty('--vm-phone-scale');
+      /* Cố định kích thước gốc 393x852 rồi scale đồng tỷ lệ — không nén */
+      var sc=Math.min(vw/393, vh/852);
+      if(!(sc>0))sc=1;
+      phone.style.width='393px';
+      phone.style.height='852px';
+      phone.style.transformOrigin='top left';
+      phone.style.transform='scale('+sc+')';
+      phone.style.position='absolute';
+      phone.style.left='50%';
+      phone.style.top='50%';
+      phone.style.marginLeft=(-393*sc/2)+'px';
+      phone.style.marginTop=(-852*sc/2)+'px';
+      window.__vmPhoneScaleValue=sc;
+      document.documentElement.style.setProperty('--vm-phone-scale', sc);
       return;
     }
     var scale=Math.min(1,(vw-MARGIN)/BASE_W,(vh-MARGIN)/BASE_H);
