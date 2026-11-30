@@ -439,19 +439,6 @@
 
   /* Move chathead to the header gutter (top ~4px) while this screen is active,
      so it never covers the quick-reply chips nor the 3-step stepper row. */
-  function placeHead() {
-    var ch = $("#chathead"), screen = $("#s-greet");
-    if (!ch || !screen || screen.classList.contains("hide")) return;
-    try {
-      var sc = (window.__vmPhoneScale && window.__vmPhoneScale()) || 1;
-      var ph = $("#phone").getBoundingClientRect();
-      var w = (ch.getBoundingClientRect().width || 56) / sc;
-      var x = ph.width / sc - w - 14;
-      screen.style.setProperty("--gc-head-x", Math.round(x) + "px");
-      screen.style.setProperty("--gc-head-y", "4px");
-      if (typeof chPlace === "function") chPlace(x, 4, false);
-    } catch (e) {}
-  }
 
   /* Boot: if coach already completed, leave the original greet untouched. */
   function boot() {
@@ -469,8 +456,7 @@
     renderCreator();
     syncCategoriesToApp(activeCats());
     goStep(1);
-    placeHead();
-    setTimeout(placeHead, 450);
+
   }
   /* wrap show() so entering #s-greet re-places the head and replays step 1 */
   var origShow = (typeof window.show === "function") ? window.show : null;

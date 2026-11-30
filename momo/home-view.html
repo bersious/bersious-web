@@ -165,6 +165,16 @@
       }
     }
   </style>
+
+<style id="vm-fit-100">
+html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden}
+#phone-frame{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-height:0!important;border-radius:0!important;box-shadow:none!important;display:flex;flex-direction:column;border:0!important}
+#phone-frame>div:has(#status-time){display:none!important}
+#home-stage{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 14px 8px;overflow:hidden}
+#phone-frame>nav{flex:0 0 auto;height:68px;padding:6px 6px calc(8px + env(safe-area-inset-bottom,6px))}
+#character-hit-area{margin-left:auto;margin-right:auto}
+#tap-hint{align-self:center}
+</style>
 </head>
 <body class="min-h-screen w-full flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-10 p-3 sm:p-6 text-slate-800">
 
@@ -312,310 +322,8 @@
         </div>
 
         <!-- Central Interactive Rigged Vector Character (Pink Hair + Purple Overalls) -->
-        <div id="character-hit-area" class="relative z-20 w-[235px] h-[235px] flex items-center justify-center cursor-pointer transition-transform" title="Chạm vào để mở menu">
-          <svg id="vault-character-svg" viewBox="0 0 320 320" style="display:none" class="w-full h-full overflow-visible" xmlns="http://www.w3.org/2000/svg" aria-label="Nhân vật giữ két Momon">
-            <defs>
-              <!-- Eye Sclera Clips -->
-              <clipPath id="clip-eye-l">
-                <circle cx="133" cy="164" r="19.5" />
-              </clipPath>
-              <clipPath id="clip-eye-r">
-                <circle cx="187" cy="164" r="19.5" />
-              </clipPath>
-              <!-- Face Clip for Angry Red Flush -->
-              <clipPath id="clip-face-box">
-                <rect x="96" y="106" width="128" height="108" rx="22" />
-              </clipPath>
-              <linearGradient id="grad-angry-flush" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#EF4444" stop-opacity="0.52" />
-                <stop offset="68%" stop-color="#FDA4AF" stop-opacity="0" />
-              </linearGradient>
-              <!-- Pink Hair Gradient -->
-              <linearGradient id="grad-pink-hair" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#EC4899" />
-                <stop offset="100%" stop-color="#BE185D" />
-              </linearGradient>
-              <!-- Purple Overalls Gradient -->
-              <linearGradient id="grad-purple-overalls" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#8B5CF6" />
-                <stop offset="100%" stop-color="#6D28D9" />
-              </linearGradient>
-            </defs>
-
-            <!-- Soft Ground Shadow -->
-            <ellipse id="char-shadow" cx="160" cy="278" rx="48" ry="8" fill="#831843" opacity="0.18" />
-
-            <!-- ==================== RIG ROOT ==================== -->
-            <g id="rig-root">
-
-              <!-- LEGS -->
-              <g id="rig-legs">
-                <!-- Standing Legs -->
-                <g id="legs-stand">
-                  <rect x="147" y="253" width="10" height="15" rx="2" fill="#F9A8A8" />
-                  <rect x="147" y="262" width="10" height="6" fill="#FFFFFF" />
-                  <rect x="163" y="253" width="10" height="15" rx="2" fill="#F9A8A8" />
-                  <rect x="163" y="262" width="10" height="6" fill="#FFFFFF" />
-                  <!-- Deep Purple Shoes -->
-                  <rect x="138" y="268" width="44" height="8" rx="4" fill="#4C1D95" />
-                  <line x1="160" y1="268" x2="160" y2="276" stroke="#FCE7F3" stroke-width="1.3" opacity="0.5" />
-                </g>
-                <!-- Joyful Kicked-Out Legs -->
-                <g id="legs-kick" opacity="0">
-                  <rect x="114" y="253" width="17" height="14" rx="3" fill="#F9A8A8" />
-                  <rect x="110" y="253" width="6" height="14" fill="#FFFFFF" />
-                  <rect x="104" y="251" width="6.5" height="18" rx="3" fill="#4C1D95" />
-                  <rect x="189" y="253" width="17" height="14" rx="3" fill="#F9A8A8" />
-                  <rect x="204" y="253" width="6" height="14" fill="#FFFFFF" />
-                  <rect x="209.5" y="251" width="6.5" height="18" rx="3" fill="#4C1D95" />
-                </g>
-              </g>
-
-              <!-- LEFT ARM (Pivot: 126, 224) -->
-              <g id="rig-arm-left">
-                <!-- Open / Waving Arm -->
-                <g id="arm-l-open">
-                  <path d="M 126 224 L 82 238" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round" />
-                  <path d="M 126 224 L 82 238" stroke="#E2E8F0" stroke-width="18" stroke-linecap="round" opacity="0.2" />
-                  <circle cx="74" cy="240" r="14" fill="#F9A8A8" />
-                </g>
-                <!-- Akimbo / Hands-on-Hips Arm (Careful / Angry) -->
-                <g id="arm-l-akimbo" opacity="0">
-                  <path d="M 126 224 L 90 228 L 106 250" fill="none" stroke="#FFFFFF" stroke-width="16.5" stroke-linecap="round" stroke-linejoin="round" />
-                  <circle cx="109" cy="252" r="12.5" fill="#F9A8A8" />
-                </g>
-              </g>
-
-              <!-- RIGHT ARM (Pivot: 194, 224) -->
-              <g id="rig-arm-right">
-                <!-- Open / Waving Arm -->
-                <g id="arm-r-open">
-                  <path d="M 194 224 L 238 238" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round" />
-                  <circle cx="246" cy="240" r="14" fill="#F9A8A8" />
-                </g>
-                <!-- Akimbo / Hands-on-Hips Arm -->
-                <g id="arm-r-akimbo" opacity="0">
-                  <path d="M 194 224 L 230 228 L 214 250" fill="none" stroke="#FFFFFF" stroke-width="16.5" stroke-linecap="round" stroke-linejoin="round" />
-                  <circle cx="211" cy="252" r="12.5" fill="#F9A8A8" />
-                </g>
-              </g>
-
-              <!-- TORSO: WHITE SHIRT + PURPLE OVERALLS -->
-              <g id="rig-torso">
-                <!-- White Long-Sleeve Base Shirt -->
-                <rect x="123" y="211" width="74" height="39" rx="9" fill="#FFFFFF" />
-                <!-- Purple Overalls Body -->
-                <path d="M 123 237 L 197 237 L 197 247 C 197 259 187 263 174 263 L 146 263 C 133 263 123 259 123 247 Z" fill="url(#grad-purple-overalls)" />
-                <!-- Overalls Front Bib Pocket Detail -->
-                <path d="M 148 246 L 172 246 L 172 254 C 172 257.5 168 259.5 160 259.5 C 152 259.5 148 257.5 148 254 Z" fill="#A78BFA" opacity="0.4" />
-                <!-- Overalls Straps -->
-                <rect x="136" y="211" width="13" height="29" fill="url(#grad-purple-overalls)" />
-                <rect x="171" y="211" width="13" height="29" fill="url(#grad-purple-overalls)" />
-                <!-- 2 Light Lavender Buttons -->
-                <circle cx="142.5" cy="240.5" r="4.8" fill="#DDD6FE" />
-                <circle cx="177.5" cy="240.5" r="4.8" fill="#DDD6FE" />
-              </g>
-
-              <!-- ==================== HEAD ROOT (Pivot: 160, 214) ==================== -->
-              <g id="rig-head">
-
-                <!-- TEAL / SKY-BLUE BOW/LEAF ON TOP (Pivot: 160, 68) -->
-                <g id="hair-bow">
-                  <path d="M 160 69 C 142 69 132 57 132 42 C 146 42 157 47 160 58 Z" fill="#38BDF8" />
-                  <path d="M 160 69 C 178 69 188 57 188 42 C 174 42 163 47 160 58 Z" fill="#0EA5E9" />
-                  <ellipse cx="160" cy="62" rx="8" ry="5.5" fill="#38BDF8" />
-                </g>
-
-                <!-- PLAYFUL CURLY AHOGE HAIR STRANDS -->
-                <g id="hair-strands">
-                  <path id="strand-r" d="M 206 69 L 206 61 C 206 54 216 54 216 61" fill="none" stroke="#DB2777" stroke-width="3" stroke-linecap="round" />
-                  <path id="strand-l" d="M 88 86 L 82 80 C 76 74 82 68 88 73" fill="none" stroke="#DB2777" stroke-width="3" stroke-linecap="round" opacity="0" />
-                </g>
-
-                <!-- PINK HAIR BACK (Vibrant Pink Bob with Flared Curls) -->
-                <g id="hair-back">
-                  <circle cx="79" cy="192" r="26" fill="#BE185D" />
-                  <circle cx="241" cy="192" r="26" fill="#BE185D" />
-                  <path d="M 74 114 C 74 79 96 66 130 66 L 190 66 C 224 66 246 79 246 114 L 246 196 C 246 210 234 218 220 218 L 100 218 C 86 218 74 210 74 196 Z" fill="url(#grad-pink-hair)" />
-                </g>
-
-                <!-- EARS -->
-                <g id="ears">
-                  <circle cx="94" cy="185" r="14" fill="#F9A8A8" />
-                  <circle cx="95" cy="185" r="6" fill="#EB7B89" />
-                  <circle cx="226" cy="185" r="14" fill="#F9A8A8" />
-                  <circle cx="225" cy="185" r="6" fill="#EB7B89" />
-                </g>
-
-                <!-- FACE BASE -->
-                <g id="face-base">
-                  <rect x="96" y="106" width="128" height="108" rx="22" fill="#F9A8A8" />
-                  <!-- Angry Flush Overlay -->
-                  <rect id="face-angry-flush" x="96" y="106" width="128" height="108" rx="22" fill="url(#grad-angry-flush)" clip-path="url(#clip-face-box)" opacity="0" />
-                  <!-- Cute Rosy Cheeks -->
-                  <g id="face-blush" opacity="0.34">
-                    <ellipse cx="115" cy="183" rx="11.5" ry="6.5" fill="#EC4899" />
-                    <ellipse cx="205" cy="183" rx="11.5" ry="6.5" fill="#EC4899" />
-                  </g>
-                </g>
-
-                <!-- PINK HAIR BANGS (Diagonal Notch + Glossy Highlight) -->
-                <g id="hair-bangs">
-                  <path d="M 94 118 L 94 94 C 94 74 110 66 130 66 L 190 66 C 210 66 226 74 226 94 L 226 118 L 210 118 L 202 103 L 193 118 Z" fill="url(#grad-pink-hair)" />
-                  <path d="M 103 111 L 103 96 C 103 84 111 79 121 79" fill="none" stroke="#FCE7F3" stroke-width="3.2" stroke-linecap="round" opacity="0.55" />
-                </g>
-
-                <!-- ==================== EYES GROUP ==================== -->
-                <g id="eyes-group">
-
-                  <!-- 1. NORMAL / CAREFUL / ANGRY EYES WITH TRACKABLE PUPILS & BLINKING -->
-                  <g id="eyes-normal">
-                    <!-- Lashes -->
-                    <line x1="115" y1="154" x2="108" y2="149" stroke="#4C1D95" stroke-width="3.2" stroke-linecap="round" />
-                    <line x1="123" y1="147" x2="119" y2="140" stroke="#4C1D95" stroke-width="3.2" stroke-linecap="round" />
-                    <line x1="205" y1="154" x2="212" y2="149" stroke="#4C1D95" stroke-width="3.2" stroke-linecap="round" />
-                    <line x1="197" y1="147" x2="201" y2="140" stroke="#4C1D95" stroke-width="3.2" stroke-linecap="round" />
-
-                    <!-- White Sclera -->
-                    <circle cx="133" cy="164" r="20" fill="#FFFFFF" />
-                    <circle cx="187" cy="164" r="20" fill="#FFFFFF" />
-
-                    <!-- Trackable Pupils -->
-                    <g clip-path="url(#clip-eye-l)">
-                      <g id="pupil-left">
-                        <circle cx="133" cy="164" r="10.8" fill="#4C1D95" />
-                        <circle cx="136.5" cy="160.5" r="3.2" fill="#FFFFFF" />
-                      </g>
-                      <rect id="eyelid-left" x="110" y="142" width="46" height="44" fill="#F9A8A8" />
-                    </g>
-
-                    <g clip-path="url(#clip-eye-r)">
-                      <g id="pupil-right">
-                        <circle cx="187" cy="164" r="10.8" fill="#4C1D95" />
-                        <circle cx="190.5" cy="160.5" r="3.2" fill="#FFFFFF" />
-                      </g>
-                      <rect id="eyelid-right" x="164" y="142" width="46" height="44" fill="#F9A8A8" />
-                    </g>
-                  </g>
-
-                  <!-- 2. HAPPY ARCHED EYES (^ ^) -->
-                  <g id="eyes-happy" opacity="0">
-                    <path d="M 115 168 C 119 148 147 148 151 168" fill="none" stroke="#4C1D95" stroke-width="4.2" stroke-linecap="round" />
-                    <line x1="115" y1="158" x2="108" y2="154" stroke="#4C1D95" stroke-width="3.2" stroke-linecap="round" />
-                    <line x1="123" y1="152" x2="119" y2="144" stroke="#4C1D95" stroke-width="3.2" stroke-linecap="round" />
-                    <path d="M 169 168 C 173 148 201 148 205 168" fill="none" stroke="#4C1D95" stroke-width="4.2" stroke-linecap="round" />
-                    <line x1="205" y1="158" x2="212" y2="154" stroke="#4C1D95" stroke-width="3.2" stroke-linecap="round" />
-                    <line x1="197" y1="152" x2="201" y2="144" stroke="#4C1D95" stroke-width="3.2" stroke-linecap="round" />
-                  </g>
-
-                  <!-- 3. CAREFUL EYEBROWS (One raised, skeptical) -->
-                  <g id="brows-careful" opacity="0">
-                    <path d="M 116 142 Q 133 136 148 142" fill="none" stroke="#4C1D95" stroke-width="3.8" stroke-linecap="round" />
-                    <path d="M 173 134 Q 187 126 203 134" fill="none" stroke="#4C1D95" stroke-width="3.8" stroke-linecap="round" />
-                  </g>
-
-                  <!-- 4. ANGRY FURROWED EYEBROWS -->
-                  <g id="brows-angry" opacity="0">
-                    <polygon points="110,140 156,140 156,158 110,148" fill="#F9A8A8" />
-                    <polygon points="164,140 210,140 210,148 164,158" fill="#F9A8A8" />
-                    <line x1="113" y1="146" x2="152" y2="158" stroke="#4C1D95" stroke-width="5.2" stroke-linecap="round" />
-                    <line x1="207" y1="146" x2="168" y2="158" stroke="#4C1D95" stroke-width="5.2" stroke-linecap="round" />
-                  </g>
-
-                  <!-- 5. SAD / CRYING EYES & STREAMING TEARS -->
-                  <g id="eyes-sad" opacity="0">
-                    <!-- Streaming Tear Channels -->
-                    <rect x="122" y="168" width="12" height="44" rx="6" fill="#38BDF8" opacity="0.58" />
-                    <rect x="186" y="168" width="12" height="44" rx="6" fill="#38BDF8" opacity="0.58" />
-                    <!-- Animated Teardrops -->
-                    <circle class="char-tear-1" cx="128" cy="174" r="4.5" fill="#38BDF8" />
-                    <circle class="char-tear-1" cx="192" cy="174" r="4.5" fill="#38BDF8" />
-                    <circle class="char-tear-2" cx="128" cy="192" r="3.8" fill="#BAE6FD" />
-                    <circle class="char-tear-2" cx="192" cy="192" r="3.8" fill="#BAE6FD" />
-                    <!-- Squeezed Teary Eyes -->
-                    <path d="M 118 158 L 144 166 L 118 174" fill="none" stroke="#4C1D95" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
-                    <path d="M 202 158 L 176 166 L 202 174" fill="none" stroke="#4C1D95" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
-                    <!-- Droopy Sad Brows -->
-                    <line x1="115" y1="148" x2="139" y2="141" stroke="#4C1D95" stroke-width="3.6" stroke-linecap="round" />
-                    <line x1="205" y1="148" x2="181" y2="141" stroke="#4C1D95" stroke-width="3.6" stroke-linecap="round" />
-                  </g>
-
-                  <!-- COOL SUNGLASSES (Used when negotiating extra allowance!) -->
-                  <g id="char-sunglasses" opacity="0">
-                    <path d="M 155 162 Q 160 156 165 162" fill="none" stroke="#3B0764" stroke-width="4" stroke-linecap="round" />
-                    <circle cx="129" cy="165" r="27" fill="#3B0764" />
-                    <line x1="116" y1="178" x2="142" y2="152" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" />
-                    <circle cx="191" cy="165" r="27" fill="#3B0764" />
-                    <line x1="178" y1="178" x2="204" y2="152" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" />
-                  </g>
-                </g>
-
-                <!-- ==================== MOUTH GROUP (+ LIP-SYNC) ==================== -->
-                <g id="mouth-group">
-                  <!-- Cute Smile -->
-                  <path id="m-smile" d="M 152 185 Q 160 194 168 185" fill="none" stroke="#4C1D95" stroke-width="3.6" stroke-linecap="round" />
-                  <!-- Big Joyful Laugh -->
-                  <g id="m-laugh" opacity="0">
-                    <path d="M 139 178 L 181 178 C 181 206 171 210 160 210 C 149 210 139 206 139 178 Z" fill="#4C1D95" />
-                    <path d="M 154 178 L 166 178 L 166 182 C 166 184 164 185 160 185 C 156 185 154 184 154 182 Z" fill="#FFFFFF" />
-                    <ellipse cx="160" cy="204" rx="13" ry="6" fill="#F43F5E" />
-                  </g>
-                  <!-- Careful Worried Line -->
-                  <path id="m-careful" d="M 150 190 Q 160 187 170 191" fill="none" stroke="#4C1D95" stroke-width="3.6" stroke-linecap="round" opacity="0" />
-                  <!-- Angry / Sad Open D-Mouth -->
-                  <g id="m-shout" opacity="0">
-                    <path d="M 142 204 C 142 181 151 178 160 178 C 169 178 178 181 178 204 Z" fill="#4C1D95" />
-                    <path d="M 154 178.5 L 166 178.5 L 166 183 C 166 184.5 164 185.5 160 185.5 C 156 185.5 154 184.5 154 183 Z" fill="#FFFFFF" />
-                    <ellipse cx="160" cy="200" rx="11.5" ry="5" fill="#F43F5E" />
-                  </g>
-                  <!-- Lip-Sync Frame 1 -->
-                  <g id="m-talk1" opacity="0">
-                    <ellipse cx="160" cy="191" rx="10.5" ry="8.5" fill="#4C1D95" />
-                    <ellipse cx="160" cy="196.5" rx="6.5" ry="3" fill="#F43F5E" />
-                  </g>
-                  <!-- Lip-Sync Frame 2 -->
-                  <g id="m-talk2" opacity="0">
-                    <ellipse cx="160" cy="190" rx="6.5" ry="5" fill="#4C1D95" />
-                  </g>
-                </g>
-
-                <!-- ==================== FLOATING VECTOR FX LAYER ==================== -->
-                <g id="fx-layer">
-                  <!-- Happy Rays & Sparkles -->
-                  <g id="fx-happy" opacity="0">
-                    <line x1="68" y1="88" x2="48" y2="82" stroke="#D82D8B" stroke-width="3.6" stroke-linecap="round" />
-                    <line x1="80" y1="68" x2="66" y2="54" stroke="#D82D8B" stroke-width="3.6" stroke-linecap="round" />
-                    <line x1="98" y1="56" x2="92" y2="38" stroke="#D82D8B" stroke-width="3.6" stroke-linecap="round" />
-                    <line x1="252" y1="88" x2="272" y2="82" stroke="#D82D8B" stroke-width="3.6" stroke-linecap="round" />
-                    <line x1="240" y1="68" x2="254" y2="54" stroke="#D82D8B" stroke-width="3.6" stroke-linecap="round" />
-                    <line x1="222" y1="56" x2="228" y2="38" stroke="#D82D8B" stroke-width="3.6" stroke-linecap="round" />
-                    <path class="fx-star" d="M 262 124 Q 262 133 271 133 Q 262 133 262 142 Q 262 133 253 133 Q 262 133 262 124 Z" fill="#F59E0B" />
-                    <path class="fx-star" d="M 56 140 Q 56 147 63 147 Q 56 147 56 154 Q 56 147 49 147 Q 56 147 56 140 Z" fill="#EC4899" />
-                  </g>
-
-                  <!-- Careful Sliding Sweat Drop -->
-                  <g id="fx-sweat" opacity="0">
-                    <path d="M 228 112 C 228 112 239 124 239 131 C 239 137.5 234 142 228 142 C 222 142 217 137.5 217 131 C 217 124 228 112 228 112 Z" fill="#38BDF8" />
-                    <ellipse cx="224" cy="130" rx="2" ry="4" fill="#FFFFFF" opacity="0.6" transform="rotate(-15 224 130)" />
-                  </g>
-
-                  <!-- Angry Anime Vein & Steam Puffs -->
-                  <g id="fx-anger" opacity="0">
-                    <g transform="translate(226, 98)">
-                      <path d="M -8 -3 Q -3 -3 -3 -8" fill="none" stroke="#EF4444" stroke-width="3.8" stroke-linecap="round" />
-                      <path d="M 8 -3 Q 3 -3 3 -8" fill="none" stroke="#EF4444" stroke-width="3.8" stroke-linecap="round" />
-                      <path d="M -8 3 Q -3 3 -3 8" fill="none" stroke="#EF4444" stroke-width="3.8" stroke-linecap="round" />
-                      <path d="M 8 3 Q 3 3 3 8" fill="none" stroke="#EF4444" stroke-width="3.8" stroke-linecap="round" />
-                    </g>
-                    <circle class="fx-steam" cx="76" cy="96" r="6" fill="#FFFFFF" opacity="0.9" />
-                    <circle class="fx-steam" cx="246" cy="84" r="7" fill="#FFFFFF" opacity="0.9" />
-                  </g>
-                </g>
-
-              </g> <!-- /#rig-head -->
-            </g> <!-- /#rig-root -->
-          </svg>
-        </div>
+        <div id="character-hit-area" class="relative z-20 w-[235px] h-[235px] flex items-center justify-center cursor-pointer transition-transform">
+</div>
 
         <!-- Discreet Hint Below Feet (Fades out when Arc Menu is Open) -->
         <div id="tap-hint" class="relative z-20 -mt-2 mx-auto px-3 py-1 rounded-full bg-white/75 backdrop-blur-sm border border-purple-200/70 text-[11px] font-semibold text-purple-800 shadow-xs flex items-center gap-1.5 pointer-events-none" style="white-space:nowrap;max-width:260px;align-self:center">
@@ -674,25 +382,7 @@
     <!-- ==================== OVERLAY SUB-SCREENS FOR OTHER 4 TABS ==================== -->
 
     <!-- TAB 2: QUẢN LÝ CHI TIÊU (Donut Chart & Category Breakdown) -->
-    <div id="screen-stats" class="hidden absolute inset-0 top-[44px] bottom-[74px] z-30 bg-[#F5F6FA] flex flex-col overflow-hidden">
-      <div class="px-5 py-3.5 bg-white border-b border-slate-100 flex items-center justify-between">
-        <div>
-          <h3 class="text-[16px] font-extrabold text-slate-900">Quản lý chi tiêu</h3>
-          <p class="text-[11px] text-slate-500">Hôm nay • Hạn mức <span id="stats-cap-lbl" class="font-bold">200.000 VND</span></p>
-        </div>
-        <span id="stats-spent-pill" class="px-2.5 py-1 rounded-full bg-pink-50 text-momo-dark text-[11.5px] font-extrabold tabular-nums">75.000 VND</span>
-      </div>
-      <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3.5">
-        <!-- Segmented Donut Card -->
-        <div class="bg-white rounded-[22px] p-4 shadow-sm border border-slate-100 flex flex-col items-center">
-          <div class="relative w-[190px] h-[190px] flex items-center justify-center">
-            <svg id="donut-svg" viewBox="0 0 200 200" class="w-full h-full -rotate-90"></svg>
-            <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-              <span class="text-[11px] font-semibold text-slate-400">Đã chi hôm nay</span>
-              <span id="donut-center-total" class="text-[16px] font-extrabold text-slate-900 tabular-nums mt-0.5">75.000 VND</span>
-            </div>
-          </div>
-          <div id="donut-legend" class="w-full grid grid-cols-2 gap-2 mt-3"></div>
+<div id="donut-legend" class="w-full grid grid-cols-2 gap-2 mt-3"></div>
         </div>
         <!-- Category Breakdown List -->
         <div class="bg-white rounded-[22px] p-4 shadow-sm border border-slate-100">
@@ -703,12 +393,7 @@
     </div>
 
     <!-- TAB 3: QUÉT QR (Simulated Live Camera + Laser Beam + Quick QR Demos) -->
-    <div id="screen-qr" class="hidden absolute inset-0 z-40 bg-zinc-950 text-white flex flex-col">
-      <!-- Simulated blurred ambient camera backdrop -->
-      <div class="absolute inset-0 opacity-45 pointer-events-none"
-           style="background: radial-gradient(circle at 30% 30%, #4c1d95 0%, #18181b 55%, #09090b 100%);"></div>
-
-      <!-- Top Header -->
+<!-- Top Header -->
       <div class="relative z-10 flex items-center justify-between px-5 pt-12 pb-3">
         <button id="btn-close-qr" type="button" class="w-9 h-9 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center active:scale-90 transition-transform">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
@@ -770,41 +455,11 @@
     </div>
 
     <!-- TAB 4: LỊCH SỬ GIAO DỊCH -->
-    <div id="screen-history" class="hidden absolute inset-0 top-[44px] bottom-[74px] z-30 bg-[#F5F6FA] flex flex-col overflow-hidden">
-      <div class="px-5 py-3.5 bg-white border-b border-slate-100 flex items-center justify-between">
-        <div>
-          <h3 class="text-[16px] font-extrabold text-slate-900">Lịch sử giao dịch</h3>
-          <p class="text-[11px] text-slate-500">Các giao dịch trong ngày hôm nay</p>
-        </div>
-        <span id="history-count-badge" class="px-2.5 py-1 rounded-full bg-purple-50 text-purple-700 text-[11px] font-bold">3 GD</span>
-      </div>
-      <div id="history-list" class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-2.5"></div>
+<div id="history-list" class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-2.5"></div>
     </div>
 
     <!-- TAB 5: TÔI (HỒ SƠ CÁ NHÂN & TỔNG QUỸ 1.700.000 VND) -->
-    <div id="screen-profile" class="hidden absolute inset-0 top-[44px] bottom-[74px] z-30 bg-[#F5F6FA] flex flex-col overflow-hidden">
-      <div class="px-5 py-4 bg-gradient-to-br from-momo-dark to-momo text-white">
-        <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center text-xl font-extrabold">
-            TN
-          </div>
-          <div>
-            <h3 class="text-[16px] font-extrabold">Thiện Nhân</h3>
-            <p class="text-[11.5px] text-pink-100">Chế độ Tiêu tiền Thụ động • Đang bật</p>
-          </div>
-        </div>
-      </div>
-      <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3.5">
-        <!-- Total Fund Breakdown Card (Total = Wallet + Vault) -->
-        <div class="bg-white rounded-[22px] p-4 shadow-sm border border-slate-100 space-y-3">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-            <span class="text-[12px] font-semibold text-slate-500">Tổng quỹ thực (khớp NH)</span>
-            <span id="prof-total" class="text-[16px] font-extrabold text-momo-dark tabular-nums">1.625.000 VND</span>
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div class="bg-pink-50/70 rounded-2xl p-3 border border-pink-100">
-              <div class="text-[11px] font-semibold text-slate-500">Ví của tôi</div>
-              <div id="prof-wallet" class="text-[14px] font-extrabold text-slate-900 tabular-nums mt-0.5">125.000 VND</div>
+<div id="prof-wallet" class="text-[14px] font-extrabold text-slate-900 tabular-nums mt-0.5">125.000 VND</div>
             </div>
             <div class="bg-purple-50/80 rounded-2xl p-3 border border-purple-100">
               <div class="text-[11px] font-semibold text-purple-700"> Két sắt giữ hộ</div>
@@ -890,10 +545,7 @@
     <div class="absolute bottom-1.5 left-1/2 -translate-x-1/2 w-[112px] h-[4px] rounded-full bg-slate-900/20 z-50 pointer-events-none"></div>
 
     <!-- ==================== ACTION BOTTOM SHEET (FOR ARC MENU BUTTONS) ==================== -->
-    <div id="sheet-scrim" class="hidden absolute inset-0 z-40 bg-slate-950/45 backdrop-blur-[3px] transition-opacity"></div>
-    <div id="action-sheet" class="hidden absolute left-0 right-0 bottom-0 z-50 bg-white rounded-t-[28px] p-5 pb-7 shadow-[0_-14px_40px_rgba(15,23,42,0.22)]">
-      <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-4"></div>
-      <div id="sheet-content"></div>
+<div id="sheet-content"></div>
     </div>
 
     <!-- ==================== IN-PHONE TOAST NOTIFICATION ==================== -->
@@ -904,73 +556,6 @@
   </div> <!-- /#phone-frame -->
 
   <!-- ==================== EXTERNAL SIMULATOR PANEL (DESKTOP + MOBILE DRAWER) ==================== -->
-  <aside id="sim-panel" class="w-full max-w-[390px] lg:max-w-[310px] bg-white/90 backdrop-blur-md rounded-[28px] p-5 shadow-[0_18px_45px_-12px_rgba(59,7,100,0.14)] border border-white space-y-4">
-    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-      <div>
-        <span class="text-[10px] font-extrabold uppercase tracking-wider text-momo">VaultMate Simulator</span>
-        <h2 class="text-[15px] font-extrabold text-slate-900">Bảng Test Nhanh</h2>
-      </div>
-      <span class="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-sm font-black"></span>
-    </div>
-
-    <!-- 1-Tap Quick Spend Buttons -->
-    <div>
-      <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Chi tiêu mô phỏng (Sụt từ phải → trái)</p>
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" class="sim-spend px-3 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 text-[12px] font-bold active:scale-95 transition-all text-left"
-                data-cat="food" data-amount="30000" data-note="Bún bò Huế">
-           +30k Ăn uống
-        </button>
-        <button type="button" class="sim-spend px-3 py-2.5 rounded-2xl bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200/80 text-[12px] font-bold active:scale-95 transition-all text-left"
-                data-cat="drinks" data-amount="35000" data-note="Trà sữa kem cheese">
-          +35k Trà sữa
-        </button>
-        <button type="button" class="sim-spend px-3 py-2.5 rounded-2xl bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200/80 text-[12px] font-bold active:scale-95 transition-all text-left"
-                data-cat="shopping" data-amount="50000" data-note="Chốt đơn Shopee">
-          +50k Mua sắm
-        </button>
-        <button type="button" class="sim-spend px-3 py-2.5 rounded-2xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[12px] font-extrabold active:scale-95 transition-all text-left"
-                data-cat="shopping" data-amount="80000" data-note="Tiêu lố siêu to">
-           +80k Tiêu lố!
-        </button>
-      </div>
-    </div>
-
-    <!-- Force Character Mood & Dynamic Background -->
-    <div>
-      <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Ép nhanh tâm trạng & Màu nền</p>
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" class="sim-mood px-3 py-2 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200 text-[12px] font-bold active:scale-95 transition-all" data-mood="happy">
-          Vui vẻ
-        </button>
-        <button type="button" class="sim-mood px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[12px] font-bold active:scale-95 transition-all" data-mood="careful">
-           Chú ý
-        </button>
-        <button type="button" class="sim-mood px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[12px] font-bold active:scale-95 transition-all" data-mood="angry">
-          Tức giận
-        </button>
-        <button type="button" class="sim-mood px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[12px] font-bold active:scale-95 transition-all" data-mood="sad">
-          Khóc lóc
-        </button>
-      </div>
-    </div>
-
-    <!-- Reset & Quick Guide -->
-    <div class="pt-1 flex flex-col gap-2">
-      <button id="sim-reset-full" type="button" class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-purple-700 to-momo text-white text-[12.5px] font-extrabold shadow-md shadow-purple-500/20 hover:brightness-105 active:scale-95 transition-all">
-        ↺ Reset hôm nay (200.000 VND)
-      </button>
-      <button id="sim-reset-demo" type="button" class="w-full py-2 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-[11.5px] font-bold active:scale-95 transition-all">
-         Khôi phục mẫu nhiều màu (125.000 VND)
-      </button>
-    </div>
-
-    <div class="bg-slate-50 rounded-2xl p-3 border border-slate-100 text-[11px] text-slate-500 leading-relaxed space-y-1">
-      <p>• <b>Chạm vào từng màu</b> trên thanh Hôm nay để xem danh mục & số tiền.</p>
-      <p>• <b>Chạm vào nhân vật</b> để bật/tắt thanh menu cong màu tím.</p>
-      <p>• <b>Vuốt trái/phải</b> trên thanh cong tím để xoay tròn các nút chức năng!</p>
-    </div>
-  </aside>
 
   <!-- ==================== APPLICATION LOGIC & GSAP ENGINES ==================== -->
   <script>
@@ -1576,8 +1161,13 @@
         bg: 'from-pink-400 to-rose-500'
       },
       {
-        id: 'pha-ket', label: 'Két sắt',
-        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M12 10v4m-2-2h4"/></svg>`,
+        id: 'ket-sat', label: 'Két sắt',
+        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10V8a5 5 0 0 1 10 0v2M12 13v3"/></svg>`,
+        bg: 'from-violet-400 to-purple-600'
+      },
+      {
+        id: 'pha-ket', label: 'Mở khẩn cấp',
+        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10V8a5 5 0 0 1 9.6-1.8M12 13v3"/></svg>`,
         bg: 'from-red-500 to-rose-700'
       }
     ];
@@ -2067,7 +1657,7 @@
     function handleArcAction(item) {
       // Collapse menu gently when opening a functional sheet
       arcMenu.toggle(false);
-      if (['transfer','quet-qr','nap-tien','pha-ket','chathead-show'].includes(item.id)) {
+      if (['transfer','quet-qr','nap-tien','ket-sat','pha-ket','chathead-show'].includes(item.id)) {
         const tgt = item.id === 'transfer' ? 'chuyen-tien' : item.id;
         window.parent.postMessage({ type: 'VM_NAVIGATE', target: tgt }, '*');
         return;
@@ -2408,21 +1998,26 @@
         if(s.vault_locked!=null)AppState.vaultBalance=s.vault_locked;
         if(s.total_balance!=null)AppState.totalBalance=s.total_balance;
         if(s.daily_cap!=null)AppState.dailyCap=s.daily_cap;
+        if(s.categories!=null)AppState.categories=s.categories;
+        if(s.history!=null)AppState.history=s.history;
         if(s.spent_today!=null&&AppState.transactions){AppState.transactions=AppState.transactions.filter(function(t){return t.cat!=='_synth';});if(s.spent_today>0)AppState.transactions.push({cat:'_synth',amount:s.spent_today,note:'Đồng bộ',icon:'wallet'});}
         if(typeof renderBudgetBar==='function')renderBudgetBar();
         if(typeof syncAllUI==='function')try{syncAllUI();}catch(e){}
       }
       if(s.characterId&&window.VaultMateCharacters&&typeof window.VaultMateCharacters.renderSVG==='function'){
-        /* DUY NHẤT 1 nhân vật: xóa SVG mặc định + mọi host cũ, render vào đúng hit-area trung tâm */
-        var defSvg=document.getElementById('vault-character-svg');
-        if(defSvg&&defSvg.parentNode)defSvg.parentNode.removeChild(defSvg);
+        /* DUY NHẤT 1 nhân vật: render vào đúng hit-area trung tâm bằng VaultPickerRig (viewBox 220) */
         document.querySelectorAll('.vm-char-host').forEach(function(x){if(x.parentNode)x.parentNode.removeChild(x);});
         var area=document.getElementById('character-hit-area');
         if(!area){var stg=document.getElementById('character-stage')||document.getElementById('home-stage')||document.body;area=document.createElement('div');area.id='character-hit-area';area.style.cssText='position:relative;z-index:20;width:235px;height:235px;display:flex;align-items:center;justify-content:center;cursor:pointer';stg.appendChild(area);}
         var d=document.createElement('div');d.className='vm-char-host';d.style.cssText='width:100%;height:100%;display:flex;align-items:center;justify-content:center';d.innerHTML=window.VaultMateCharacters.renderSVG(s.characterId);
         area.innerHTML='';area.appendChild(d);
-        if(typeof charRig!=='undefined'&&charRig&&charRig.kill)try{charRig.kill();}catch(e){}
-        if(typeof VaultCharacterRig==='function'&&d.querySelector('svg')){try{if(window.__vmRig&&window.__vmRig.destroy)window.__vmRig.destroy();window.__vmRig=new VaultCharacterRig(d.querySelector('svg'));window.__vmRig.setMood(s.mood||'happy');window.__vmRig.playEntrancePop();}catch(e){}}
+        var RigClass=window.VaultPickerRig||window.VaultCharacterRig;
+        if(typeof RigClass==='function'&&d.querySelector('svg')){try{if(window.__vmRig&&window.__vmRig.destroy)window.__vmRig.destroy();window.__vmRig=new RigClass(d.querySelector('svg'));window.__vmRig.setMood(s.mood||'happy');if(window.__vmRig.playEntrancePop)window.__vmRig.playEntrancePop();}catch(e){}}
+        /* tap-hint theo đúng tên nhân vật + lời thoại đúng vai */
+        var meta=window.VaultMateCharacters.byId?window.VaultMateCharacters.byId(s.characterId):null;
+        var hint=document.getElementById('tap-hint');
+        if(hint&&meta&&meta.name){hint.textContent='Chạm vào '+meta.name+' để mở menu';}
+        if(meta&&meta.dialogues&&window.__vmRig&&window.__vmRig.speak){var dl=meta.dialogues[s.mood||'happy']||meta.dialogues.happy;if(dl&&dl.length){window.__vmRig.speak(dl[0]);}}
         post('VM_CHARACTER_CHANGED',{characterId:s.characterId});
       }
       if(s.characterName){var n=document.querySelector('.character-name-label')||document.querySelector('#char-name');if(n)n.textContent=s.characterName;}
@@ -2444,31 +2039,10 @@
 })();
 </script>
 <script>try{window.CharacterRig=CharacterRig;}catch(e){}</script>
-<style id="vm-modal-kill">
-/* Ngắt toàn bộ modal/sheet nội bộ — chỉ giữ tooltip thanh đa sắc */
-#sheet-scrim,#action-sheet,#sim-panel,.control-panel,.test-panel,.demo-controls,.sidebar,.modal-backdrop,[id*="modal"],[id*="sheet"]{display:none!important}
-@media(min-width:541px){body{padding:0!important;overflow:hidden!important}#phone-frame,.phone-bezel{width:100%!important;max-width:100%!important;max-height:none!important;margin:0!important}#home-viewport,#app-root{overflow:hidden!important;max-width:100%!important}}@media(max-width:540px){body{padding:0!important;overflow:hidden!important}#phone-frame{height:var(--app-height,100dvh)!important;min-height:0!important;max-height:none!important}}
-@media(max-width:540px){
-  #phone-frame,.phone-bezel{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;max-height:none!important;width:393px!important;height:852px!important;min-height:0!important}
-  .notch,.island,.status-bar,#phone-frame>div:has(#status-time){display:none!important}
-}
-</style>
-<script id="vm-modal-kill-js">
-(function(){
-  function kill(e){
-    var el=e.target&&e.target.closest?e.target.closest('[data-nav],[data-arc],.nav-tab,.arc-item'):null;
-    if(!el)return;
-    e.preventDefault();e.stopImmediatePropagation();
-  }
-  document.addEventListener('click',kill,true);
-  document.addEventListener('touchstart',kill,{capture:true,passive:false});
-})();
-</script>
+
+
 </body>
 </html>
-<style id="vm-notch-safe">
-@media(min-width:541px){#home-stage{padding-top:58px!important}#phone-frame>div:has(#status-time){display:none!important}}
-@media(max-width:540px){#home-stage{padding-top:8px!important}}
-</style>
+
 
 <style id="vm-pop-chip-scroll">#mp-quick,#m-quick{overflow-x:auto!important;flex-wrap:nowrap!important;max-width:100%!important;scrollbar-width:none}#mp-quick::-webkit-scrollbar{display:none}</style>

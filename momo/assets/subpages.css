@@ -1506,3 +1506,19 @@ iframe::-webkit-scrollbar{display:none;width:0;height:0}
   .gc-foot{padding-bottom:calc(12px + env(safe-area-inset-bottom, 8px))!important}
 }
 /* $ glyph trong budget bar -> ẩn (đã có svg thay ở #s-vault; budget-seg dùng $ text) */
+
+
+/* ===== MASTER UPGRADE: mobile portrait tràn viền 100% (không scale) ===== */
+@media (max-width:540px) and (orientation:portrait){
+  html,body{height:100dvh!important;max-height:100dvh!important}
+  .stage{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:0!important}
+  #phone.phone{width:100vw!important;height:var(--app-height,100dvh)!important;max-height:none!important;transform:none!important;position:relative!important;left:0!important;top:0!important;margin:0!important;border-radius:0!important;box-shadow:none!important;border:0!important}
+  .island,.statusbar,#phone-frame>div:has(#status-time){display:none!important}
+  .screen{inset:0!important}
+  #s-home,#s-login,#s-persona{height:100%!important;min-height:0!important}
+  iframe#login-frame,iframe#home-frame,iframe#picker-frame{width:100%!important;height:100%!important;min-height:0!important}
+}
+@media(min-width:541px){
+  #phone.phone{width:393px!important;height:852px!important;max-height:none!important;max-width:none!important;transform-origin:center center!important}
+  iframe#login-frame,iframe#home-frame,iframe#picker-frame{height:852px!important}
+}

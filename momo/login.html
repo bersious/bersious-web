@@ -372,16 +372,18 @@
   </style>
 
   <!-- LOGIN_VIEWPORT_FIT — append-only: nhân vật co lại trên màn thấp, CTA không bị che -->
-  <style id="login-viewport-fit">
-    @media (max-width: 540px), (max-height: 720px){
-      .login-char, .char-wrap, #char svg, #vm-char-stage, #vm-login-char{
-        max-height:38dvh !important;transform-origin:top center;
-      }
-      .vm-phone-frame{height:var(--app-height,100%) !important;max-height:var(--app-height,100%) !important}
-      .cta-footer, #vm-submit-btn{bottom:0}
-      #vm-submit-btn{min-height:48px}
-    }
-  </style>
+  
+<style id="login-standard">
+body.is-booting *,body.is-booting *::before,body.is-booting *::after{transition:none!important;animation-play-state:paused!important}
+input:-webkit-autofill{-webkit-box-shadow:0 0 0 50px #F8F7FC inset!important;-webkit-text-fill-color:#1E1B4B!important}
+.vm-input:-webkit-autofill ~ .vm-floating-label,.vm-input:not(:placeholder-shown) ~ .vm-floating-label{top:13px!important;transform:translateY(-50%) scale(0.76)!important;color:#A50064!important;font-weight:700!important}
+/* Trong iframe: ẩn vỏ bezel giả */
+body.embedded .vm-phone-frame,body.is-embedded .vm-phone-frame{width:100%!important;height:100%!important;max-height:none!important;border-radius:0!important;box-shadow:none!important;border:0!important}
+body.embedded .vm-status-bar,body.is-embedded .vm-status-bar{display:none!important}
+#vm-char-stage{margin:0 auto -22px;width:216px;height:162px;flex-shrink:0;contain:layout style}
+@media(max-height:680px){#vm-char-stage{transform:scale(0.86);transform-origin:bottom center}}
+</style>
+<script>if(window.self!==window.top){document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('is-embedded');document.body.classList.add('is-booting');requestAnimationFrame(function(){setTimeout(function(){document.body.classList.remove('is-booting');},60);});});}</script>
 </head>
 <body>
 
@@ -804,7 +806,7 @@
             type="button"
             class="mt-5 w-full py-3 rounded-2xl bg-white text-momo-dark font-bold text-[13px] shadow-lg hover:bg-pink-50 active:scale-95 transition-all"
           >
-            Bước vào VaultMate
+            Bước vào Momon
           </button>
         </div>
       </div>
@@ -1623,18 +1625,7 @@
     })();
     /* === END LOGIN MODULE JS === */
   </script>
-<style id="anti-jitter-patch">
-/* 1. Zero-CLS: khóa cứng sân khấu nhân vật + icon nhỏ */
-#vm-char-stage{width:224px!important;height:168px!important;min-height:168px!important;contain:layout style}
-#vm-login-char,#vm-login-char svg{width:224px!important;height:168px!important}
-#vm-brand-header img{width:32px!important;height:32px!important;min-width:32px!important}.vm-floating-label~svg,.vm-eye-btn svg{width:20px!important;height:20px!important;min-width:20px}
-/* 2. is-booting: tắt transition/animation lúc mount */
-body.is-booting *,body.is-booting *::before,body.is-booting *::after{transition:none!important;animation-play-state:paused!important}
-/* 3. Autofill đè nhãn */
-input:-webkit-autofill+label,input:-webkit-autofill~.vm-floating-label{transform:translateY(-14px) scale(.72)!important;color:#D82D8B!important}
-input:not(:placeholder-shown)+label,input:not(:placeholder-shown)~.vm-floating-label{transform:translateY(-14px) scale(.72)!important}
-input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #fff inset!important;-webkit-text-fill-color:#1E293B!important}
-</style>
+
 <script id="anti-jitter-js">
 (function(){
   /* Thêm is-booting sớm nhất có thể */
@@ -1655,16 +1646,6 @@ input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #fff inset!important;-webki
   });
 })();
 </script>
-<style id="login-fit-mobile">
-@media(max-width:540px) and (orientation:portrait){
-  html,body{height:100%!important;max-height:100%!important;overflow:hidden!important;margin:0!important;padding:0!important}
-  #phone-frame,.vm-phone-frame{width:100vw!important;height:100%!important;max-height:100%!important;border:0!important;border-radius:0!important;box-shadow:none!important}
-  .vm-login-root{display:flex!important;flex-direction:column!important;justify-content:space-between!important;height:100%!important;padding:10px 16px calc(10px + env(safe-area-inset-bottom,8px))!important;gap:6px!important}
-  .vm-login-root .vm-glass-card{padding-top:10px!important;padding-bottom:10px!important}
-  #vm-char-stage{height:clamp(96px,18dvh,150px)!important;min-height:0!important;margin-bottom:0!important}
-  .vm-field,.vm-input-wrap{margin-bottom:6px!important}
-  .vm-login-root button{padding-top:11px!important;padding-bottom:11px!important}
-}
-</style>
+
 </body>
 </html>

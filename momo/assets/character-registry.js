@@ -1374,7 +1374,7 @@ class VaultCharacterRig {
       }
     }
 
-    window.VaultCharacterRig = VaultCharacterRig;
+    window.VaultPickerRig = VaultCharacterRig;
 
     /**
      * =========================================================================

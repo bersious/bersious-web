@@ -18,6 +18,7 @@ window.VaultMateApp = {
 const API = "";
 const IC = "/momo/assets/generated/icons/";
 const AV = "/momo/assets/generated/";
+const STORAGE_KEY = "momon_app_state";
 let S = null;
 let persona = null;
 let chatOpen = false;
@@ -571,6 +572,8 @@ function syncHomeFrame() {
       persona_name: S.persona_name, user_name: S.user && S.user.name,
       characterId: (window.__vmCharacter && window.__vmCharacter.characterId) || null,
       mood: currentMood(),
+      history: S.history || [],
+      categories: S.categories || [],
     }
   }, "*");
 }
@@ -796,6 +799,19 @@ function renderVault() {
   renderAllCharacterAvatars();
   quoteCtx = walletCtx();
   sayType($("#vt-quote"), say(quoteCtx));
+  /* Nút Mở khóa két khẩn cấp (đỏ) — chỉ hiện khi còn tiền trong két */
+  let bk = $("#vt-brk-btn");
+  if (!bk) {
+    bk = document.createElement("button");
+    bk.id = "vt-brk-btn";
+    bk.className = "btn danger-brk";
+    bk.style.cssText = "margin-top:12px";
+    bk.innerHTML = ico("unlock") + " Mở khóa két khẩn cấp";
+    const host = $("#s-vault .scroll") || $("#s-vault");
+    if (host) host.appendChild(bk);
+    bk.onclick = () => openBreakVaultSheet();
+  }
+  bk.style.display = vaultBalance > 0 ? "" : "none";
 }
 
 async function toggleMode() {
@@ -843,8 +859,7 @@ function closeChat() { chClosePopover(); }
 { const ask = $("#ask-open"); if (ask) ask.onclick = openChat; }
 
 function renderChat() {
-  $("#m-body").className = "chat-body";
-  $("#m-body").innerHTML = S.chat.map((m) => {
+  const html = S.chat.map((m) => {
     if (m.kind === "scam_block") {
       return `<div class="bub card-b danger">
         <div class="cb-t">${ico("x")} Chặn giao dịch — nguy cơ lừa đảo</div>
@@ -867,7 +882,7 @@ function renderChat() {
     }
     return `<div class="bub ${m.from === "ai" ? "ai" : "me"}">${m.text}</div>`;
   }).join("");
-  $("#m-body").scrollTop = $("#m-body").scrollHeight;
+  ["#m-body", "#mp-body"].forEach(sel => { const b = $(sel); if (b) { b.className = "chat-body"; b.innerHTML = html; b.scrollTop = b.scrollHeight; } });
   $$("#m-body [data-act]").forEach((b) => {
     b.onclick = () => {
       if (b.dataset.act === "ask") send("Em xin thêm hạn mức, anh cho em 500k nhé");
@@ -914,11 +929,12 @@ function vmApplyEmotionReply(text, replyObj) {
 }
 async function send(text) {
   if (!text.trim()) return;
-  const body = $("#m-body");
+  const body = (typeof CH!=="undefined" && CH.open && $("#mp-body")) ? $("#mp-body") : $("#m-body");
   body.insertAdjacentHTML("beforeend",
     `<div class="bub me">${text.replace(/</g, "&lt;")}</div><div class="bub typing"><i></i><i></i><i></i></div>`);
   body.scrollTop = body.scrollHeight;
-  $("#m-input").value = "";
+  const ai = vmActiveInput(); if (ai) ai.value = "";
+  const mi = $("#m-input"); if (mi && ai !== mi) mi.value = "";
   const emo = window.MomonEmotion;
   const ctx = vmEmotionCtx();
   let handledLocally = false;
@@ -968,7 +984,8 @@ async function send(text) {
   }
   renderChat(); renderHome();
 }
-$("#m-send").onclick = () => send($("#m-input").value);
+function vmActiveInput(){ return (typeof CH!=="undefined" && CH.open) ? $("#mp-input") : $("#m-input"); }
+$("#m-send").onclick = () => { const i=vmActiveInput(); if(i) send(i.value); };
 $("#m-input").onkeydown = (e) => { if (e.key === "Enter") send($("#m-input").value); };
 
 /* ---------------- teaser (direction aware) ---------------- */
@@ -1288,9 +1305,8 @@ function chPlace(x, y, animate) {
   const w = (el.getBoundingClientRect().width || 56) / sc;
   const phw = ph.width / sc, phh = ph.height / sc;
   x = Math.min(Math.max(x, 12), phw - w - 12);
-  y = Math.min(Math.max(y, CH.open ? 14 : 64), phh - w - (CH.open ? 20 : 140));
-  y = Math.min(Math.max(y, 64), phh - w - 20);
-  y = Math.min(Math.max(y, CH.open ? 14 : 64), phh - w - 20);
+  y = Math.min(Math.max(y, CH.open ? 58 : 64), phh - w - (CH.open ? 20 : 96));
+  y = Math.min(Math.max(y, CH.open ? 58 : 64), phh - w - 20);
   if (animate === false) el.style.transition = "none";
   el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
   if (animate === false) { void el.offsetWidth; el.style.transition = ""; }
@@ -1394,7 +1410,7 @@ function chBuildPopover() {
   $("#mp-scrim").onclick = () => chClosePopover();
   $("#mp-close").onclick = () => chClosePopover();
   $("#mp-send").onclick = () => send($("#mp-input").value);
-  $("#mp-input").onkeydown = (e) => { if (e.key === "Enter") send($("#mp-input").value); };
+  $("#mp-input").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); send($("#mp-input").value); } };
 }
 function chTogglePopover() { CH.open ? chClosePopover() : chOpenPopover(); }
 function chOpenPopover() {
@@ -2463,7 +2479,7 @@ function openBreakVaultSheet() {
       risk_score: 0, reasons: [],
     });
     closeSheet();
-    if (window.VaultBreakFX) try { VaultBreakFX.play(); } catch (e) {}
+    if (window.VaultBreakFX) try { VaultBreakFX.play({ amount: amt, isFull: all }); } catch (e) {}
     renderHome(); renderVault();
     if (!$("#s-history").classList.contains("hide")) renderHistory();
     /* Nhân vật phản ứng: engine rig dùng sad/angry (không phải 'crying'),

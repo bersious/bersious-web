@@ -46,6 +46,12 @@
       quake();
       const layer = el('svg', { style: 'position:fixed;inset:0;width:100vw;height:100vh;z-index:9999;pointer-events:none' }, document.body);
       lockBurst(layer);
+      if (opts && opts.amount) {
+        const amtTxt = (opts.isFull ? 'Đã phá két ' : 'Đã mở két ') + Number(opts.amount).toLocaleString('vi-VN') + ' VND';
+        const lbl = el('div', { style: 'position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:10000;background:rgba(190,24,93,.94);color:#fff;font-weight:800;font-size:15px;padding:10px 18px;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.3);pointer-events:none' }, document.body);
+        lbl.textContent = amtTxt;
+        setTimeout(() => lbl.remove(), 2200);
+      }
       if (window.VaultMateFX && VaultMateFX.confetti) try { VaultMateFX.confetti(); } catch (e) {}
       if (opts && opts.onDone) setTimeout(opts.onDone, 500);
     }
