@@ -692,7 +692,7 @@ button .ic,.sb-pill .ic{pointer-events:none}
 #s-history .list .tx:focus-visible{outline:2px solid var(--accent,#A50064);outline-offset:2px}
 
 /* ============ Messenger Chat Head v2 ============ */
-.chathead{top:0;left:18px;z-index:120;width:56px;height:56px;transition:transform .42s cubic-bezier(.34,1.45,.64,1),width .3s,height .3s}
+.chathead{top:104px;left:18px;z-index:120;width:56px;height:56px;transition:transform .42s cubic-bezier(.34,1.45,.64,1),width .3s,height .3s}
 .chathead.dragging{transition:none !important}
 .chathead.jiggle{animation:chJiggle .65s cubic-bezier(.36,.07,.19,.97)}
 @keyframes chJiggle{0%,100%{transform:translate3d(var(--jx,0),0,0) rotate(0)}15%{transform:translate3d(var(--jx,0),0,0) rotate(-12deg)}30%{transform:translate3d(var(--jx,0),-4px,0) rotate(12deg)}45%{transform:translate3d(var(--jx,0),0,0) rotate(-9deg)}60%{transform:translate3d(var(--jx,0),-3px,0) rotate(9deg)}80%{transform:translate3d(var(--jx,0),0,0) rotate(-4deg)}}
@@ -1351,8 +1351,6 @@ iframe::-webkit-scrollbar{display:none;width:0;height:0}
 }
 @media(max-width:540px){}
 #m-send{width:40px!important;height:40px!important;min-width:40px!important;flex-shrink:0!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important}
-/* QR scanframe căn giữa dọc desktop */
-@media(min-width:541px){#s-qr .scanframe{transform:translateY(6px)}}
 /* clipping nhỏ */
 .sb-back{overflow:visible!important;flex:0 0 40px!important}
 .rc-receiver .rr-av{max-width:100%!important}
@@ -1363,8 +1361,6 @@ iframe::-webkit-scrollbar{display:none;width:0;height:0}
 
 
 
-/* QR scanframe căn giữa dọc mobile */
-@media(max-width:540px){#s-qr .scanframe{transform:translateY(14px)}}
 /* Custom category dài: ellipsis thay vì tràn */
 .gc-cat[data-cat^="c_"] .gc-cat-n{overflow:hidden!important;text-overflow:ellipsis!important}
 #phone #m-send{width:40px!important;height:40px!important;min-width:40px!important;flex-shrink:0!important;flex:0 0 40px!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important}
@@ -1439,8 +1435,10 @@ body.is-mobile-portrait #phone>.island,body.is-mobile-portrait #phone>.statusbar
 #s-receipt .rc-amt{letter-spacing:-1.1px;font-variant-numeric:tabular-nums}
 #s-receipt .card{border:1px solid #eee6f3;box-shadow:0 4px 7px #44284c05,0 18px 35px #44284c08}
 #s-qr .qrtabs{background:#ffffffed;backdrop-filter:blur(18px);border-top:1px solid #ece3f1}
+#s-qr .qrtabs{position:sticky;left:auto;right:auto;bottom:0;flex:0 0 auto}
 #s-qr .qrtabs button{min-height:56px;font-size:10px}
-#s-qr .scanframe{filter:drop-shadow(0 0 18px #c99be33d)}
+#s-qr .cam-fabs small{display:none}
+#s-qr .scanframe{filter:drop-shadow(0 0 18px #ff4d8d33)}
 #s-bank input,#s-p2p input{font-variant-numeric:tabular-nums}
 
 /* Loop 1: screen motion and tactile press feedback. */
@@ -1448,3 +1446,8 @@ body.is-mobile-portrait #phone>.island,body.is-mobile-portrait #phone>.statusbar
 .can-motion button:active,.can-motion [role=button]:active{filter:brightness(.97)}
 @keyframes vmScreenIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.can-motion .screen:not(.hide){animation:none}}
+
+/* Loop 2: category rows react and the focused slice reads clearly. */
+#sp-cats .sp-cat{min-height:48px;cursor:pointer;border-radius:14px;transition:background .18s,box-shadow .18s}
+#sp-cats .sp-cat:hover,#sp-cats .sp-cat:focus-visible{background:#F8F5FC;outline:none}
+#sp-cats .sp-cat.focused{background:#F3ECFA;box-shadow:inset 0 0 0 1px #E4D6F2}
