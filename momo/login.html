@@ -53,7 +53,7 @@
         radial-gradient(circle at 18% 18%, rgba(216, 45, 139, 0.24) 0%, transparent 46%),
         radial-gradient(circle at 82% 84%, rgba(79, 70, 229, 0.28) 0%, transparent 50%),
         #0b0514;
-      min-height: 100vh;
+      min-height: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -85,7 +85,7 @@
       }
       .vm-phone-frame {
         width: 100vw;
-        height: 100dvh;
+        height: 100%;
         max-height: none;
         border-radius: 0;
         box-shadow: none;
@@ -377,7 +377,7 @@
       .login-char, .char-wrap, #char svg, #vm-char-stage, #vm-login-char{
         max-height:38dvh !important;transform-origin:top center;
       }
-      .vm-phone-frame{height:var(--app-height,100dvh) !important;max-height:var(--app-height,100dvh) !important}
+      .vm-phone-frame{height:var(--app-height,100%) !important;max-height:var(--app-height,100%) !important}
       .cta-footer, #vm-submit-btn{bottom:0}
       #vm-submit-btn{min-height:48px}
     }
@@ -1658,8 +1658,8 @@ input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #fff inset!important;-webki
 <style id="login-fit-mobile">
 @media(max-width:540px) and (orientation:portrait){
   html,body{height:100%!important;max-height:100%!important;overflow:hidden!important;margin:0!important;padding:0!important}
-  #phone-frame,.vm-phone-frame{width:100vw!important;height:100dvh!important;max-height:100dvh!important;border:0!important;border-radius:0!important;box-shadow:none!important}
-  .vm-login-root{display:flex!important;flex-direction:column!important;justify-content:space-between!important;height:100dvh!important;padding:10px 16px calc(10px + env(safe-area-inset-bottom,8px))!important;gap:6px!important}
+  #phone-frame,.vm-phone-frame{width:100vw!important;height:100%!important;max-height:100%!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+  .vm-login-root{display:flex!important;flex-direction:column!important;justify-content:space-between!important;height:100%!important;padding:10px 16px calc(10px + env(safe-area-inset-bottom,8px))!important;gap:6px!important}
   .vm-login-root .vm-glass-card{padding-top:10px!important;padding-bottom:10px!important}
   #vm-char-stage{height:clamp(96px,18dvh,150px)!important;min-height:0!important;margin-bottom:0!important}
   .vm-field,.vm-input-wrap{margin-bottom:6px!important}
