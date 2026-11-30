@@ -1489,3 +1489,7 @@ iframe::-webkit-scrollbar{display:none;width:0;height:0}
 @media(max-width:540px){#s-qr .scanframe{transform:translateY(14px)}}
 /* Custom category dài: ellipsis thay vì tràn */
 .gc-cat[data-cat^="c_"] .gc-cat-n{overflow:hidden!important;text-overflow:ellipsis!important}
+
+
+/* AUDIT FIX: #m-send 40x40 (specificity cao) */
+#phone #m-send,#msgr-popover #m-send{width:40px!important;height:40px!important;min-width:40px!important;flex-shrink:0!important}
