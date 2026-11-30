@@ -42,15 +42,25 @@ function spentRatio() {
   return spent > 0 ? 1 : 0;
 }
 function currentMood() {
-  if (!S) return "happy";
-  const rig = window.VaultCharacterRig;
-  // VaultCharacterRig.moodFromRatio(spent, cap) is the single source of truth.
-  if (rig && typeof rig.moodFromRatio === "function") {
-    const m = rig.moodFromRatio(Number(S.spent_today) || 0, Number(S.daily_cap) || 0);
-    if (MOOD_LIST.includes(m)) return m;
+  let base = "happy";
+  if (S) {
+    const rig = window.VaultCharacterRig;
+    if (rig && typeof rig.moodFromRatio === "function") {
+      const m = rig.moodFromRatio(Number(S.spent_today) || 0, Number(S.daily_cap) || 0);
+      if (MOOD_LIST.includes(m)) base = m;
+      else {
+        const r = spentRatio();
+        base = r >= 1 ? "crying" : r > 0.8 ? "angry" : r > 0.5 ? "warning" : "happy";
+      }
+    } else {
+      const r = spentRatio();
+      base = r >= 1 ? "crying" : r > 0.8 ? "angry" : r > 0.5 ? "warning" : "happy";
+    }
   }
-  const r = spentRatio();
-  return r >= 1 ? "crying" : r > 0.8 ? "angry" : r > 0.5 ? "warning" : "happy";
+  if (window.MomonEmotion && typeof window.MomonEmotion.getEffectiveMood === "function") {
+    return window.MomonEmotion.getEffectiveMood(base);
+  }
+  return base;
 }
 function moodCtx() { return MOOD_CTX[currentMood()] || "good"; }
 function walletCtx() { return moodCtx(); }
@@ -560,6 +570,7 @@ function syncHomeFrame() {
       total_balance: S.total_balance, persona: S.persona,
       persona_name: S.persona_name, user_name: S.user && S.user.name,
       characterId: (window.__vmCharacter && window.__vmCharacter.characterId) || null,
+      mood: currentMood(),
     }
   }, "*");
 }
@@ -868,6 +879,37 @@ function renderChat() {
   $("#ch-badge").classList.toggle("hide", unread === 0 || chatOpen);
 }
 
+function vmEmotionCtx() {
+  const vc = window.__vmCharacter;
+  return {
+    persona: (vc && vc.characterId) || (S && S.persona) || "girlfriend",
+    persona_name: (S && S.persona_name) || (vc && vc.name) || "?",
+    user_name: (S && S.user && S.user.name) || "bạn",
+    wallet_allowance: (S && S.wallet_allowance) || 0,
+    daily_cap: (S && S.daily_cap) || 200000,
+    spent_today: (S && S.spent_today) || 0
+  };
+}
+function vmApplyEmotionReply(text, replyObj) {
+  if (!S) S = { chat: [], history: [], wallet_allowance: 200000, vault_locked: 1500000, total_balance: 1700000, daily_cap: 200000, spent_today: 0 };
+  S.chat = S.chat || [];
+  const parsed = window.MomonEmotion ? window.MomonEmotion.parseMoodTag(replyObj.text) : { mood: replyObj.mood || null, cleanText: replyObj.text };
+  S.chat.push({ from: "user", kind: "text", text, ts: new Date().toISOString() });
+  S.chat.push({ from: "ai", kind: "text", text: parsed.cleanText, ts: new Date().toISOString() });
+  if (replyObj.grantAllowance && replyObj.grantAllowance > 0) {
+    S.wallet_allowance = (S.wallet_allowance || 0) + replyObj.grantAllowance;
+    if (typeof S.vault_locked === "number") S.vault_locked = Math.max(0, S.vault_locked - replyObj.grantAllowance);
+    S.total_balance = (S.wallet_allowance || 0) + (S.vault_locked || 0);
+  }
+  const targetMood = parsed.mood || replyObj.mood || currentMood();
+  if (targetMood && window.MomonEmotion) {
+    const em = window.MomonEmotion.getState();
+    em.currentMood = targetMood;
+    window.MomonEmotion.saveState(em);
+  }
+  const hs = $("#s-home"); if (hs && targetMood) hs.dataset.mood = targetMood;
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch (e) {}
+}
 async function send(text) {
   if (!text.trim()) return;
   const body = $("#m-body");
@@ -875,9 +917,50 @@ async function send(text) {
     `<div class="bub me">${text.replace(/</g, "&lt;")}</div><div class="bub typing"><i></i><i></i><i></i></div>`);
   body.scrollTop = body.scrollHeight;
   $("#m-input").value = "";
+  const emo = window.MomonEmotion;
+  const ctx = vmEmotionCtx();
+  let handledLocally = false;
   try {
-    const r = await api("/api/chat", { text });
-    S = r.state;
+    if (emo) {
+      const est = emo.getState();
+      const now = Date.now();
+      const inCooldown = est.cooldownUntil && now < est.cooldownUntil;
+      const hasPending = est.pendingFriction && (now - (est.pendingFriction.askedAt || 0)) < 15 * 60 * 1000;
+      const scamCheck = emo.detectScamKeywords(text);
+      const lower = text.toLowerCase();
+      const hasExcuse = ["đổ xăng","mua thuốc","ăn uống","học phí","gấp","mượn","công việc","shipper","quà"].some(k => lower.includes(k));
+      if (scamCheck.isScam || inCooldown || hasPending || hasExcuse) {
+        const local = emo.generateLocalReply(text, ctx);
+        vmApplyEmotionReply(text, local);
+        handledLocally = true;
+      }
+    }
+    if (!handledLocally) {
+      const sysPrompt = emo ? emo.buildSystemPrompt(ctx.persona, ctx) : "";
+      const r = await api("/api/chat", { text, system_prompt: sysPrompt });
+      const apiReply = r && r.reply;
+      if (apiReply && apiReply.risk_reasons && apiReply.risk_reasons.includes("llm_unavailable") && emo) {
+        const local = emo.generateLocalReply(text, ctx);
+        vmApplyEmotionReply(text, local);
+      } else {
+        S = r.state;
+        if (emo && S && Array.isArray(S.chat) && S.chat.length) {
+          const lastAi = S.chat[S.chat.length - 1];
+          if (lastAi && lastAi.from === "ai" && typeof lastAi.text === "string") {
+            const parsed = emo.parseMoodTag(lastAi.text);
+            lastAi.text = parsed.cleanText;
+            if (parsed.mood) {
+              const em = emo.getState(); em.currentMood = parsed.mood; emo.saveState(em);
+            }
+          }
+        }
+      }
+    }
+  } catch (err) {
+    if (emo) {
+      const local = emo.generateLocalReply(text, ctx);
+      vmApplyEmotionReply(text, local);
+    }
   } finally {
     const t = body.querySelector(".typing"); if (t) t.remove();
   }
@@ -1585,6 +1668,11 @@ async function moveMoney({ amount, payee, kind, receiver }) {
   if (!amount || amount <= 0) { toast("Số tiền không hợp lệ"); return false; }
   const info = receiver || {};
   if (info.scam) {
+    if (window.MomonEmotion) {
+      const vc = window.__vmCharacter;
+      window.MomonEmotion.evaluateTransaction({ type: "qr", amount, payee: info.payee || payee, category: info.category, dailyCap: S.daily_cap, charId: (vc && vc.characterId) || S.persona, scam: true });
+      syncHomeFrame();
+    }
     S.chat.push({ from: "system", kind: "scam_block", payee: info.payee || payee, amount, reasons: SCAM_REASONS, ts: new Date().toISOString() });
     renderChat();
     openScamSheet(info.payee || payee, amount);
@@ -1603,6 +1691,11 @@ async function moveMoney({ amount, payee, kind, receiver }) {
     S.__vaultBroken = true; S.vault_locked = S.__brkVault || S.vault_locked;
     _brkHist.forEach(function(h){ if (!(S.history || []).some(function(x){ return x.id === h.id; })) S.history.unshift(h); });
     S.total_balance = (S.wallet_allowance || 0) + (S.vault_locked || 0);
+  }
+  if (window.MomonEmotion) {
+    const vc = window.__vmCharacter;
+    const ev = window.MomonEmotion.evaluateTransaction({ type: "transfer", amount, payee: payee || kind, category: info.category, dailyCap: S.daily_cap, charId: (vc && vc.characterId) || S.persona });
+    if (ev && ev.speech && window.VaultMateChatHead) window.VaultMateChatHead.notify(ev.speech);
   }
   closeSheet(); renderChat(); renderHome(); syncHomeFrame();
   const ratioSp = S.daily_cap ? S.spent_today / S.daily_cap : 0;
@@ -2023,6 +2116,10 @@ function openMoneySheet(kind) {
       S.wallet_allowance = (S.wallet_allowance || 0) + a;
       S.total_balance = (S.total_balance || 0) + a;
       S.history = [{ id: "dep" + Date.now(), payee: `Nạp từ ${b.name}`, amount: a, dir: "in", category: "topup", status: "auto_approved", ts: new Date().toISOString() }].concat(S.history || []);
+      if (window.MomonEmotion) {
+        const vc = window.__vmCharacter;
+        window.MomonEmotion.evaluateTransaction({ type: "topup", amount: a, payee: `Nạp từ ${b.name}`, category: "topup", dailyCap: S.daily_cap, charId: (vc && vc.characterId) || S.persona });
+      }
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch (e) {}
       closeSheet(); renderChat(); renderHome(); syncHomeFrame();
       return showReceipt({ title: "Nạp tiền thành công", amount: a, payee: `Nạp từ ${b.name}`, bank: b.id, id: S.history[0].id, ts: S.history[0].ts, category: "topup" });
@@ -2366,8 +2463,14 @@ function openBreakVaultSheet() {
     if (!$("#s-history").classList.contains("hide")) renderHistory();
     /* Nhân vật phản ứng: engine rig dùng sad/angry (không phải 'crying'),
        app rig dùng crying/angry — set cả để mọi lớp đều đổi mood. */
-    var _hs = $("#s-home"); if (_hs) _hs.dataset.mood = "crying";
-    try { var _hf = $("#home-frame"); if (_hf && _hf.contentWindow) _hf.contentWindow.postMessage({ type: "VM_SET_MOOD", mood: "crying" }, "*"); } catch (e) {}
+    var _brkMood = all ? "crying" : "angry";
+    if (window.MomonEmotion) {
+      window.MomonEmotion.recordVaultBreak({ isFull: all, amount: amt });
+      _brkMood = window.MomonEmotion.getEffectiveMood(_brkMood);
+    }
+    var _hs = $("#s-home"); if (_hs) _hs.dataset.mood = _brkMood;
+    try { var _hf = $("#home-frame"); if (_hf && _hf.contentWindow) _hf.contentWindow.postMessage({ type: "VM_SET_MOOD", mood: _brkMood }, "*"); } catch (e) {}
+    syncHomeFrame();
     if (window.HomeEngine && HomeEngine.rig && HomeEngine.rig.setMood) HomeEngine.rig.setMood("sad");
     if (window.charRig && charRig.setMood) charRig.setMood("sad");
     if (homeRig && homeRig.setMood) homeRig.setMood("crying");
@@ -2626,7 +2729,7 @@ try {
 /* ---- AUDIT FIX: Reset Demo xoá sạch localStorage ---- */
 (function(){
   function wipe(){
-    ["momon_custom_categories","momon_coach_done","vaultmate_selected_character","vm_display_name"].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+    ["momon_custom_categories","momon_coach_done","vaultmate_selected_character","vm_display_name","momon_emotion_state"].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
     try { S = null; window.__vmCharacter = null; } catch(e){}
     location.reload();
   }
