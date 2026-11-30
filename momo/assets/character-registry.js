@@ -912,7 +912,7 @@
           finalMouthsSVG = mouthsSVG
             .replace('class="mouth-smile"', `class="mouth-smile" opacity="${mood === 'smile' ? '1' : '0'}"`)
             .replace('class="mouth-happy" opacity="0"', `class="mouth-happy" opacity="${mood === 'happy' ? '1' : '0'}"`)
-            .replace('class="mouth-warning" d=', `class="mouth-warning" opacity="${mood === 'warning' ? '1' : '0'}" d=`)
+            .replace('class="mouth-warning" d=', `class="mouth-warning" data-mood="warning" d=`)
             .replace('class="mouth-warning" opacity="0"', `class="mouth-warning" opacity="${mood === 'warning' ? '1' : '0'}"`)
             .replace('class="mouth-angry" opacity="0"', `class="mouth-angry" opacity="${mood === 'angry' ? '1' : '0'}"`)
             .replace('class="mouth-crying" opacity="0"', `class="mouth-crying" opacity="${mood === 'crying' ? '1' : '0'}"`);
