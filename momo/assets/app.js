@@ -283,9 +283,10 @@ function show(id) {
   el.classList.remove("hide");
   el.style.animation = "none"; void el.offsetWidth; el.style.animation = "";
   if (id === "s-home") syncHomeFrame();
-  // Single source of truth: chathead is visible on every screen, hidden only
-  // while the messenger is open. Screen changes never override that state.
-  setChatHeadVisible(!chatOpen);
+  // Chathead: ẩn ở onboarding/login/persona/name (chưa chọn nhân vật xong);
+  // hiện từ #s-greet trở đi. Messenger mở thì luôn ẩn.
+  const NO_CH = ["s-login","s-onboard","s-persona","s-name"];
+  setChatHeadVisible(!chatOpen && !NO_CH.includes(id));
 }
 
 /* ---------------- onboarding ---------------- */
@@ -2379,6 +2380,8 @@ window.addEventListener("message", (e) => {
       "xin-tien": () => openChat(),
       "pha-ket": () => openBreakVaultSheet(),
       "home": () => show("s-home"),
+      "chathead-show": () => { CH.hidden = false; setChatHeadVisible(true); toast("Đã bật lại bong bóng chat"); },
+      "chathead-hide": () => { CH.hidden = true; setChatHeadVisible(false); },
     })[t]?.();
     /* Quay về trang chủ: đồng bộ số dư + nhân vật ngay */
     setTimeout(() => { try { syncHomeFrame(); } catch (err) {} }, 120);
