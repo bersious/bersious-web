@@ -9,6 +9,8 @@
   const TEN_MIN_MS = 10 * 60 * 1000;
   const FIFTEEN_MIN_MS = 15 * 60 * 1000;
   const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
+  let _cachedRaw = null;
+  let _cachedState = null;
 
   const EXCUSE_KEYWORDS = [
     "đổ xăng",
@@ -182,7 +184,12 @@
   function loadState() {
     try {
       const raw = global.localStorage && global.localStorage.getItem(STORAGE_KEY);
-      if (!raw) return defaultState();
+      if (raw === _cachedRaw && _cachedState) return _cachedState;
+      _cachedRaw = raw;
+      if (!raw) {
+        _cachedState = defaultState();
+        return _cachedState;
+      }
       const parsed = JSON.parse(raw);
       const base = defaultState();
       return {
@@ -202,9 +209,12 @@
   }
 
   function saveState(st) {
+    _cachedState = st;
     try {
       if (global.localStorage) {
-        global.localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+        const json = JSON.stringify(st);
+        _cachedRaw = json;
+        global.localStorage.setItem(STORAGE_KEY, json);
       }
     } catch (e) {}
     return st;
@@ -630,7 +640,6 @@
         : `Nãy giờ bạn lấy lý do "${excuseInfo.keyword}" mấy lần rồi đấy! Không duyệt thêm kiểu này đâu nha, nói thật đi.`;
       return { text: `${repTxt} [MOOD:${st.currentMood}]`, mood: st.currentMood, grantAllowance: 0, isRepeatedExcuse: true };
     }
-    saveState(st);
 
     // 5. Allowance / Shopping / Spending Request -> 10-Character Policy + Socratic Friction
     const isAskingMoney = /xin|thêm|mở|mua|shopping|shopee|chuyển|rút|trả|đóng/.test(lower) || amt > 0;
@@ -746,10 +755,12 @@
   }
 
   function reset() {
+    _cachedRaw = null;
+    _cachedState = defaultState();
     try {
       if (global.localStorage) global.localStorage.removeItem(STORAGE_KEY);
     } catch (e) {}
-    return defaultState();
+    return _cachedState;
   }
 
   global.MomonEmotion = {

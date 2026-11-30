@@ -904,8 +904,10 @@ function vmApplyEmotionReply(text, replyObj) {
   const targetMood = parsed.mood || replyObj.mood || currentMood();
   if (targetMood && window.MomonEmotion) {
     const em = window.MomonEmotion.getState();
-    em.currentMood = targetMood;
-    window.MomonEmotion.saveState(em);
+    if (em.currentMood !== targetMood) {
+      em.currentMood = targetMood;
+      window.MomonEmotion.saveState(em);
+    }
   }
   const hs = $("#s-home"); if (hs && targetMood) hs.dataset.mood = targetMood;
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch (e) {}
@@ -2289,7 +2291,7 @@ function tickClock() {
 }
 tickClock(); setInterval(tickClock, 20000);
 
-api("/api/session", {}).then((s) => {
+api("/api/session", {}).catch(() => null).then((s) => {
   S = s; renderHome();
   // login screen is the default first screen; don't auto-show onboarding here
   const login = $("#s-login");
