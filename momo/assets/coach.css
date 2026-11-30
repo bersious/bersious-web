@@ -196,7 +196,7 @@
 .gc-final svg{width:18px;height:18px}
 
 /* ---- chathead: thu nhỏ + dời lên header, nằm trong gutter phải ---- */
-#s-greet.gc-on ~ .chathead{top:0!important;width:40px!important;height:40px!important}
+#s-greet.gc-on ~ .chathead{top:104px!important;width:40px!important;height:40px!important}
 #s-greet.gc-on ~ .chathead .dot{width:10px;height:10px;border-width:2px}
 #s-greet.gc-on ~ .chathead .teaser{display:none!important}
 #s-greet.gc-on:not(.hide)~.chathead{transform:translate3d(var(--gc-head-x,336px),var(--gc-head-y,4px),0)!important;transition:transform .4s cubic-bezier(.34,1.45,.64,1),width .25s,height .25s}
