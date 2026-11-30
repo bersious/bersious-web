@@ -938,7 +938,10 @@ function closeChat() { chClosePopover(); }
 function renderChat() {
   if (!S) return;
   renderChatHUD();
+  window.MomonChat?.sync();
   const html = S.chat.map((m) => {
+    const widget = window.MomonChat?.render(m, S);
+    if (widget) return widget;
     if (m.kind === "scam_block") {
       return `<div class="bub card-b danger">
         <div class="cb-t">${ico("x")} Chặn giao dịch — nguy cơ lừa đảo</div>
@@ -959,7 +962,7 @@ function renderChat() {
         <div class="cb-a"><span>${fmt(m.amount)}</span>${ico("arrow-up-right","arw")}<span>${m.payee}</span></div>
         <div class="muted">${m.text}</div></div>`;
     }
-    return `<div class="bub ${m.from === "ai" ? "ai" : "me"}">${m.text}</div>`;
+    return `<div class="bub ${m.from === "ai" ? "ai" : "me"}">${window.MomonChat ? MomonChat.escape(m.text) : m.text}</div>`;
   }).join("");
   ["#m-body", "#mp-body"].forEach(sel => { const b = $(sel); if (b) { b.className = "chat-body"; b.innerHTML = html; b.scrollTop = b.scrollHeight; } });
   $$("#m-body [data-act], #mp-body [data-act]").forEach((b) => {
@@ -968,9 +971,11 @@ function renderChat() {
       else openSheet("risk");
     };
   });
+  window.MomonChat?.sync();
   const unread = S.chat.filter((m) => m.from !== "user").length;
   $("#ch-badge").textContent = Math.min(unread, 9);
   $("#ch-badge").classList.toggle("hide", unread === 0 || chatOpen);
+  window.MomonChat?.sync();
 }
 
 function vmEmotionCtx() {
@@ -990,14 +995,7 @@ function vmApplyEmotionReply(text, replyObj) {
   const parsed = window.MomonEmotion ? window.MomonEmotion.parseMoodTag(replyObj.text) : { mood: replyObj.mood || null, cleanText: replyObj.text };
   S.chat.push({ from: "user", kind: "text", text, ts: new Date().toISOString() });
   S.chat.push({ from: "ai", kind: "text", text: parsed.cleanText, ts: new Date().toISOString() });
-  if (replyObj.grantAllowance && replyObj.grantAllowance > 0) {
-    normalizeLedger(S);
-    const grant = Math.min(S.vault_locked, Math.max(0, Math.round(replyObj.grantAllowance)));
-    S.wallet_allowance += grant;
-    S.vault_locked -= grant;
-    if (grant) recordLedgerTransaction(grant, "Duyệt thêm hạn mức", "allowance", "in");
-    S.total_balance = (S.wallet_allowance || 0) + (S.vault_locked || 0);
-  }
+  if (window.MomonChat) MomonChat.decorate(text, replyObj, S);
   const targetMood = parsed.mood || replyObj.mood || currentMood();
   if (targetMood && window.MomonEmotion) {
     const em = window.MomonEmotion.getState();
@@ -1010,6 +1008,10 @@ function vmApplyEmotionReply(text, replyObj) {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch (e) {}
 }
 async function send(text) {
+  if (window.MomonChat) return MomonChat.submit(text, sendCore);
+  return sendCore(text);
+}
+async function sendCore(text) {
   if (!text.trim() || !S) return;
   const body = (typeof CH!=="undefined" && CH.open && $("#mp-body")) ? $("#mp-body") : $("#m-body");
   body.insertAdjacentHTML("beforeend",
@@ -1497,6 +1499,23 @@ function chBuildPopover() {
       <div class="composer"><input id="mp-input" placeholder="Nhắn tin"><button class="like" id="mp-send" aria-label="Gửi"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></button></div>
     </div>`;
   $("#phone").appendChild(pop);
+  window.MomonChat?.mount({
+    state: () => S, mood: currentMood, open: () => CH.open, persist: persistLedger,
+    refresh: () => { persistLedger(); renderChat(); renderHome(); },
+    confirm: id => {
+      const m = S.chat.find(x => x.id === id);
+      if (!m || m.done || m.expired || !m.approved) return false;
+      normalizeLedger(S);
+      const value = Math.min(S.vault_locked, m.approved, Math.max(0,Math.round(m.selected || 0)));
+      if (!value) return false;
+      m.before = S.vault_locked; m.confirmed = value; m.after = m.before-value; m.done = true;
+      S.vault_locked -= value; S.wallet_allowance += value;
+      recordLedgerTransaction(value, "Mở thêm hạn mức qua thương lượng", "allowance", "internal");
+      const em = window.MomonEmotion?.getState();
+      if (em) { em.pendingFriction = null; MomonEmotion.saveState(em); }
+      persistLedger(); renderHome(); renderChat(); return true;
+    }
+  });
   $("#mp-scrim").onclick = () => chClosePopover();
   $("#mp-close").onclick = () => chClosePopover();
   $("#mp-send").onclick = () => send($("#mp-input").value);
@@ -2893,3 +2912,5 @@ try {
   document.addEventListener("DOMContentLoaded", pass);
   new MutationObserver(pass).observe(document.getElementById("sheet-body"), {childList:true});
 })();
+
+document.getElementById("vt-emergency").onclick = () => openBreakVaultSheet();
