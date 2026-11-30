@@ -1886,4 +1886,6 @@ class VaultCharacterRig {
       // Bootstrap
       window.addEventListener('DOMContentLoaded', () => {
         applyEnvironmentMode();
-        })();})();
+      });
+    })();
+})();
