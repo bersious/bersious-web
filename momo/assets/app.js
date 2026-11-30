@@ -2432,7 +2432,7 @@ try {
     ban_trai:     (n, r) => `${n} thương nhất, ${r} sẵn sàng giữ két đến tận răng!`,
     ba:           (n, r) => `${n} ơi, ${r} đã kinh nghiệm giữ két mấy chục năm rồi.`,
     co_van:       (n, r) => `Anh ${n} cứ hỏi ${r}, chi tiêu thông minh là két đầy.`,
-    meo_than_tai: (n, r) => `Meo meo! ${r} tr canh két cho ${n}, ai đụng vào là gấu nha!`
+    meo_than_tai: (n, r) => `Meo meo! ${r} canh két cho ${n}, ai đụng vào là gấu nha!`
   };
   const FALLBACK = (n, r) => `Chào ${n}! Từ giờ ${r} sẽ giữ két thật chặt cho anh nha!`;
   const EMPTY_LINE = "Bạn muốn gọi mình là gì nào?";
@@ -2520,22 +2520,28 @@ try {
   }
 
   // Chạy sau app.js (đã gán #ob-go/#ps-go) để không đụng handler cũ.
-  const goPs = () => { mountAvatar(); renderChips(); bindNameStage(); };
-  const oldOb = document.querySelector("#ob-go");
-  if (oldOb) oldOb.addEventListener("click", () => setTimeout(goPs, 0));
-  const oldPs = document.querySelector("#ps-go");
-  if (oldPs) oldPs.addEventListener("click", () => {
+  // Dùng setInterval ngắn: #ps-name được mount lại mỗi lần vào #s-name
+  // (app.js gán .value theo nhân vật vừa chọn), nên chỉ bind 1 lần lúc load là trượt.
+  let lastRole = null, lastVal = null;
+  const tick = setInterval(() => {
+    const screen = document.querySelector("#s-name");
+    if (!screen || screen.classList.contains("hide")) return;
+    bindNameStage();
+    const role = currentRole();
+    const val = inp() ? inp().value : "";
+    if (role !== lastRole) { lastRole = role; lastVal = null; mountAvatar(); renderChips(); }
+    if (val !== lastVal) {
+      lastVal = val;
+      if (clearBtn()) clearBtn().classList.toggle("hide", !val);
+      updateBubble();
+    }
+  }, 120);
+  // Confetti khi bấm HOÀN TẤT & MỞ KÉT (listener riêng, không sửa handler cũ).
+  const psGo = document.querySelector("#ps-go");
+  if (psGo) psGo.addEventListener("click", () => {
     if (window.VaultMateFX && typeof window.VaultMateFX.confetti === "function") {
       try { window.VaultMateFX.confetti(); } catch (e) {}
     }
   });
-  window.addEventListener("message", (e) => {
-    const f = document.querySelector("#picker-frame");
-    if (f && e.source === f.contentWindow && e.data && e.data.type === "VAULTMATE_CHARACTER_SELECTED") {
-      setTimeout(goPs, 0);
-    }
-  });
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", goPs);
-  else goPs();
-  window.__vmNameStage = { renderChips, updateBubble, mountAvatar, nudgeAvatar };
+  window.__vmNameStage = { renderChips, updateBubble, mountAvatar, nudgeAvatar, stop: () => clearInterval(tick) };
 })();
