@@ -1513,10 +1513,20 @@ function chDragRelease(vx=0, vy=0) {
     if(moved)chDragMove(ox+dx,oy+dy);
   });
   function finish(e,cancelled=false){
-    if(e.pointerId!==pointer)return;pointer=null;
-    if(cancelled||moved){if(performance.now()-last>90)vx=vy=0;chDragRelease(vx,vy);}
-    else {CH.dragging=false;el.classList.remove("dragging");el.style.scale="";chTogglePopover();}
+    if(e.pointerId!==pointer)return;
+    // pointerup runs first and consumes the tap; the implicit release that follows
+    // fires lostpointercapture for the SAME tap and must not toggle the popover again.
+    pointer=null;
+    if(cancelled){chDragRelease(0,0);return;}
+    if(moved){if(performance.now()-last>90)vx=vy=0;chDragRelease(vx,vy);}
+    else {CH.dragging=false;el.classList.remove("dragging");el.style.scale="";}
   }
+  // Activate on click, after the touch compatibility sequence has finished.
+  // Opening during pointerup retargets the following click onto the new scrim.
+  el.addEventListener("click", e => {
+    e.preventDefault();
+    if (!moved) chTogglePopover();
+  });
   el.addEventListener("pointerup",e=>finish(e));
   el.addEventListener("pointercancel",e=>finish(e,true));
   el.addEventListener("lostpointercapture",e=>finish(e,true));
@@ -1606,6 +1616,7 @@ function chOpenPopover() {
     .map((q) => `<button data-q="${q.replace(/<[^>]+>/g, "")}">${q}</button>`).join("");
   $$("#mp-quick button").forEach((b) => (b.onclick = () => send(b.dataset.q)));
   renderChat();
+  renderMomonSendError();
 }
 function chClosePopover(instant) {
   CH.open = false; chatOpen = false;
@@ -1865,8 +1876,14 @@ const SCAM_REASONS = [
   "Mẫu giao dịch giống các vụ mạo danh thương hiệu đã bị chặn.",
 ];
 let momonRequestBusy = false;
-async function requestMomonReply(text, event = "") {
-  if (momonRequestBusy) throw new Error("Người giữ két đang trả lời, vui lòng đợi một chút.");
+let momonRequestTail = Promise.resolve();
+function requestMomonReply(text, event = "") {
+  // A user message waits for an in-flight situation instead of becoming a false error.
+  const request = momonRequestTail.then(() => performMomonRequest(text, event));
+  momonRequestTail = request.catch(() => {});
+  return request;
+}
+async function performMomonRequest(text, event) {
   momonRequestBusy = true;
   try {
     const response = await fetch("/api/momon-llm", {

@@ -1876,6 +1876,15 @@
         b.innerHTML = '<span class="shell-chat-av"></span><span class="shell-chat-dot" hidden></span><span class="shell-chat-preview" hidden><span></span></span>';
         el.iphone.appendChild(b);
         let sx=0,sy=0,ox=0,oy=0,lx=0,ly=0,last=0,vx=0,vy=0,moved=false,activePointer=null;
+        // Open on click, not pointerup: the touch compatibility click must finish
+        // on this button before the iframe is exposed underneath it.
+        b.addEventListener("click", e => {
+          e.preventDefault(); e.stopPropagation();
+          if (moved) return;
+          el.windows.momon.classList.add("shell-chat-open");
+          el.momonIframe.contentDocument.documentElement.classList.add("shell-chat-mode");
+          bridge.open(); syncShellChat();
+        });
         b.addEventListener("pointerdown", e => {
           if (activePointer !== null || e.button !== 0) return;
           activePointer=e.pointerId;sx=lx=e.clientX;sy=ly=e.clientY;last=performance.now();vx=vy=0;moved=false;bridge.dragStart();
@@ -1897,11 +1906,10 @@
         b.addEventListener("pointerup", e => {
           if (e.pointerId !== activePointer) return;
           activePointer = null;
+          // pointerup consumes this tap; the implicit release fires lostpointercapture
+          // for the same pointer and must not run dragRelease/open a second time.
           if (moved) { if(performance.now()-last>90)vx=vy=0;bridge.dragRelease(vx,vy);return; }
           bridge.dragRelease(0,0);
-          el.windows.momon.classList.add("shell-chat-open");
-          el.momonIframe.contentDocument.documentElement.classList.add("shell-chat-mode");
-          bridge.open(); syncShellChat();
         });
         syncShellChat();
       }
