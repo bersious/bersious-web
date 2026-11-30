@@ -1493,3 +1493,9 @@ iframe::-webkit-scrollbar{display:none;width:0;height:0}
 
 /* AUDIT FIX: #m-send 40x40 (specificity cao) */
 #phone #m-send,#msgr-popover #m-send{width:40px!important;height:40px!important;min-width:40px!important;flex-shrink:0!important}
+
+
+/* AUDIT FIX: popover desktop căn giữa tuyệt đối (inline left/width không đè được !important) */
+@media(min-width:541px){
+  #msgr-popover .msgr-pop{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:320px!important;max-width:calc(100vw - 48px)!important;margin:0 auto!important}
+}
