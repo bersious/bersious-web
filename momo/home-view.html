@@ -543,6 +543,26 @@
     .arc-wrap.is-open {
       pointer-events: auto;
     }
+    .arc-exit {
+      position: absolute;
+      right: 8px;
+      top: -42px;
+      z-index: 40;
+      min-height: 38px;
+      padding: 0 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid #e9d5ff;
+      border-radius: 999px;
+      background: #fff;
+      color: #6d28d9;
+      box-shadow: 0 4px 14px rgba(91, 33, 182, .16);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .arc-exit[hidden] { display: none; }
     .arc-bg-svg {
       position: absolute;
       inset: 0;
@@ -818,6 +838,7 @@
 
         <!-- Toggleable Purple Curved Orbital Arc Menu -->
         <div class="arc-wrap" id="arc-menu-wrapper">
+          <button type="button" class="arc-exit" id="arc-exit" hidden aria-label="Thoát ứng dụng về màn hình chính iOS"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v10"/><path d="M6.3 5.8a8 8 0 1 0 11.4 0"/></svg>Thoát app</button>
           <svg viewBox="0 0 356 136" class="arc-bg-svg" aria-hidden="true">
             <defs>
               <linearGradient id="purple-arc-grad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -1241,6 +1262,13 @@
       /* ===================================================================
        * 3. PURPLE CURVED ORBITAL ARC MENU (5 DIRECT ACTIONS)
        * =================================================================== */
+      const exitButton = document.getElementById("arc-exit");
+      if (window.parent !== window && window.parent.document.documentElement.classList.contains("in-ios-shell")) {
+        exitButton.hidden = false;
+        exitButton.addEventListener("click", () => {
+          window.parent.postMessage({type: "VM_NAVIGATE", target: "thoat-app"}, location.origin);
+        });
+      }
       const ARC_ITEMS = [
         {
           target: "chuyen-tien",

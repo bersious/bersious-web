@@ -1838,6 +1838,37 @@ const SCAM_REASONS = [
   "Tên chủ tài khoản không khớp với nội dung giao dịch.",
   "Mẫu giao dịch giống các vụ mạo danh thương hiệu đã bị chặn.",
 ];
+const momonSituations = {
+  exhausted: ["Hạn mức hôm nay vừa hết rồi. Khoản tiếp theo có gấp không? Mình cùng xem trước nhé.", "Ví hôm nay đã dùng hết hạn mức. Còn việc gì thực sự cần chi không?", "Hết hạn mức rồi nha. Kể tôi nghe khoản nào còn cần, mình cùng cân nhắc."],
+  night: ["Muộn rồi mà vẫn có khoản chuyển tiền. Bạn kiểm tra lại người nhận giúp tôi nhé?", "Giờ này vẫn đang chi tiền à? Khoản vừa rồi là cho việc gì vậy?", "Đêm khuya dễ quyết định vội. Giao dịch vừa rồi có đúng người nhận không?"],
+  spending: ["Khoản vừa rồi bạn dùng vào việc gì vậy? Tôi muốn hiểu để cùng bạn giữ ngân sách.", "Hôm nay khoản chi này thuộc việc gì nhỉ? Kể tôi nghe một chút nhé.", "Bạn vừa chi một khoản. Đó là nhu cầu thiết yếu hay chuyện vui bất ngờ vậy?", "Tiền vừa đi đâu thế? Kể tôi nghe, không phán xét đâu."],
+  checkin: ["Hôm nay bạn thế nào? Có khoản nào sắp tới đang làm bạn băn khoăn không?", "Tôi ghé hỏi thăm một chút: hôm nay bạn có ổn không?", "Mọi việc hôm nay ổn chứ? Khi nào cần xem lại chi tiêu thì nhắn tôi nhé.", "Một ngày của bạn thế nào rồi? Nhớ nghỉ ngơi nữa nhé."],
+  half: ["Hôm nay đã dùng hơn nửa hạn mức rồi. Những khoản còn lại có đủ cho việc cần thiết không?", "Ví đã vơi quá nửa rồi nha. Mình thử để dành phần còn lại cho những việc quan trọng nhé."],
+  low: ["Hạn mức sắp hết rồi, bạn có dự định chi thêm gì không?", "Ví hôm nay còn ít rồi. Có khoản nào mình nên ưu tiên không?"]
+};
+function momonSituation(type) {
+  if (!S || S._fresh || !momonSituations[type]) return;
+  const now = Date.now(), key = "momon_situation_" + type;
+  const cooldown = type === "checkin" ? 24 * 60 * 60 * 1000 : 3 * 60 * 60 * 1000;
+  try { if (now - Number(localStorage.getItem(key) || 0) < cooldown) return; localStorage.setItem(key, String(now)); } catch (_) {}
+  const options = momonSituations[type];
+  let text = options[Math.floor(Math.random() * options.length)];
+  const role = (window.__vmCharacter && window.__vmCharacter.characterId) || S.persona;
+  if (role === "me" || role === "mom") text = "Mẹ hỏi nhé: " + text;
+  else if (role === "ba" || role === "dad") text = "Ba hỏi nhé: " + text;
+  else if (role === "thu_ky" || role === "secretary") text = "Báo cáo: " + text;
+  else if (role === "con_vit" || role === "duck") text = "Quạc! " + text;
+  else if (role === "meo_than_tai" || role === "lucky_cat") text = "Meo! " + text;
+  S.chat = S.chat || [];
+  S.chat.push({from: "ai", kind: "text", text, ts: new Date().toISOString()});
+  persistLedger();
+  if (window.VaultMateChatHead) window.VaultMateChatHead.notify(text);
+  if (typeof CH !== "undefined" && CH.open) renderChat();
+}
+setInterval(() => {
+  if (document.visibilityState === "visible" && S && !S._fresh && !chatOpen && !document.querySelector("#s-home.hide")) momonSituation("checkin");
+}, 15 * 60 * 1000);
+
 async function moveMoney({ amount, payee, kind, receiver }) {
   if (!amount || amount <= 0) { toast("Số tiền không hợp lệ"); return false; }
   // Guard: state có thể chưa nạp xong (boot async) — không để TypeError giết luồng tiền.
@@ -1880,9 +1911,12 @@ async function moveMoney({ amount, payee, kind, receiver }) {
   }
   closeSheet(); renderChat(); renderHome(); syncHomeFrame();
   const ratioSp = S.daily_cap ? S.spent_today / S.daily_cap : 0;
-  if (ratioSp >= 1) VaultMateChatHead.notify('Đã dùng hết hạn mức hôm nay rồi nha!');
-  else if (ratioSp >= 0.8) VaultMateChatHead.notify('Sắp hết hạn mức hôm nay rồi đó!');
-  else if (ratioSp >= 0.5) VaultMateChatHead.notify('Đã chi hơn nửa hạn mức hôm nay rồi nha.');
+  const hour = new Date().getHours();
+  if (S.wallet_allowance <= 0) momonSituation("exhausted");
+  else if (hour >= 23 || hour < 4) momonSituation("night");
+  else if (ratioSp >= 0.8) momonSituation("low");
+  else if (ratioSp >= 0.5) momonSituation("half");
+  else momonSituation("spending");
   const last = S.history[0] || {};
   showReceipt({
     title: kind, amount, payee: info.payee || payee,
@@ -2686,6 +2720,7 @@ window.addEventListener("message", (e) => {
   if (e.data && e.data.type === "VM_NAVIGATE") {
     const t = e.data.target;
     ({
+      "thoat-app": () => { if (new URLSearchParams(location.search).get("ios_shell") === "1" && window.parent !== window) window.parent.postMessage({type: "MOMON_EXIT_APP"}, location.origin); },
       "chuyen-tien": () => openTransfer(),
       "quet-qr": () => show("s-qr"),
       "chi-tieu": () => { show("s-history"); setT2("sp"); },
