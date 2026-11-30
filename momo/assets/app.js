@@ -1112,8 +1112,12 @@ function openSheet(kind) {
   if ($("#sh-go")) $("#sh-go").onclick = async () => {
     const amt = Number($("#sh-amt").value) || 0;
     const r = await api("/api/transfer", { payee: "Chuyển tay", amount: amt });
+    if (!r || !r.state) { toast("Chưa thể chuyển tiền, bạn thử lại nhé."); return; }
     S = r.state; closeSheet(); renderChat(); renderHome();
-    if (r.decision === "HOLD") openChat();
+    if (r.decision === "HOLD") { openChat(); return; }
+    const tx = S.history[0];
+    if (tx) showReceipt({ title: tx.payee || "Chuyển tay", amount: Math.abs(Number(tx.amount) || amt),
+      payee: tx.payee || "Chuyển tay", bank: tx.bank, stk: tx.stk, id: tx.id, ts: tx.ts, category: tx.category });
   };
 }
 function closeSheet() {
@@ -1284,7 +1288,14 @@ function spData() {
   return base.sort((a, b) => b.value - a.value);
 }
 
-function drawDonut() {
+let spAnim = 1, spRaf = 0, spFocus = null;
+function drawDonut(reset) {
+  if (reset !== false) { spAnim = 0; spFocus = null; }
+  cancelAnimationFrame(spRaf);
+  paintDonut();
+  if (spAnim < 1) spRaf = requestAnimationFrame(() => { spAnim = Math.min(1, spAnim + 0.055); paintDonut(); });
+}
+function paintDonut() {
   const cv = $("#donut"); if (!cv || !S) return;
   const ctx = cv.getContext("2d");
   const W = 420, C = W / 2, R = 148, INNER = 94;
@@ -1300,7 +1311,7 @@ function drawDonut() {
     $("#sp-cats").innerHTML = "";
     return;
   }
-  const p = Math.min(performance.now() / 700, 1); // rotate-in
+  const p = spAnim;
   const ease = 1 - Math.pow(1 - p, 3);
   const gap = 0.028; // radians, white gap between slices
   let a0 = -Math.PI / 2;
@@ -1311,7 +1322,7 @@ function drawDonut() {
     if (a1 > a0) {
       ctx.beginPath();
       ctx.arc(C, C, (R + INNER) / 2, a0 + (1 - ease) * 0.35, a1, false);
-      ctx.strokeStyle = d.color; ctx.lineWidth = R - INNER - 2; ctx.stroke();
+      ctx.strokeStyle = d.color; ctx.lineWidth = R - INNER - 2 + (spFocus === d.id ? 6 : 0); ctx.stroke();
     }
     a0 += sweep;
   });
@@ -1349,20 +1360,53 @@ function drawDonut() {
   $("#sp-banner-text").textContent = spOffset === 0
     ? "Chi tiêu tháng này thấp hơn tháng trước 12%. Bạn đang giữ nhịp tốt!"
     : "Xem lại tháng trước để so sánh thói quen chi tiêu của bạn.";
-  $("#sp-cats").innerHTML = data.map((d) => `
-    <div class="sp-cat">
+  renderSpCats();
+}
+function renderSpCats() {
+  const data = spData();
+  const total = data.reduce((a, d) => a + d.value, 0);
+  const box = $("#sp-cats");
+  if (!box) return;
+  if (!total) { box.innerHTML = ""; return; }
+  box.innerHTML = data.map((d) => `
+    <div class="sp-cat${spFocus === d.id ? " focused" : ""}" data-cat="${d.id}" role="button" tabindex="0">
       <div class="sci" style="background:${d.color}1F">${catIco(d.id)}</div>
       <div class="scm"><b>${d.name}</b><div class="scbar"><i style="width:${Math.round(d.value / total * 100)}%;background:${d.color}"></i></div></div>
       <div class="sca"><b>${fmt(d.value)}</b><small>${Math.round(d.value / total * 100)}%</small></div>
     </div>`).join("");
+  $$("#sp-cats .sp-cat").forEach((row) => {
+    const pick = () => {
+      const id = row.dataset.cat;
+      spFocus = spFocus === id ? null : id;
+      spAnim = 1;
+      paintDonut();
+      renderSpCats();
+      if (window.MomonRealism?.sfx?.tap) window.MomonRealism.sfx.tap();
+    };
+    row.onclick = pick;
+    row.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } };
+  });
 }
 $("#sp-prev").onclick = () => { spOffset = -1; drawDonut(); };
 $("#sp-next").onclick = () => { spOffset = 0; drawDonut(); };
+$$("#sp-cats .sp-cat").forEach((row) => {
+  const pick = () => {
+    const id = row.dataset.cat;
+    spFocus = spFocus === id ? null : id;
+    spAnim = 1;
+    paintDonut();
+    renderSpCats();
+    $$("#sp-cats .sp-cat").forEach((r) => r.classList.toggle("focused", r.dataset.cat === spFocus));
+    if (window.MomonRealism?.sfx?.tap) window.MomonRealism.sfx.tap();
+  };
+  row.onclick = pick;
+  row.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } };
+});
 $$("[data-sptab]").forEach((b) => (b.onclick = () => {
   $$("[data-sptab]").forEach((x) => x.classList.remove("active"));
   b.classList.add("active");
   if (b.dataset.sptab === "cal" || b.dataset.sptab === "rec" || b.dataset.sptab === "util")
-    showTeaser(`Tab "${b.textContent.trim()}" sẽ có ở bản sau nhé.`);
+    showTeaser(`Momon đang tổng hợp dữ liệu cho mục "${b.textContent.trim()}".`);
 }));
 $("#sp-add").onclick = () => openCashExpenseSheet();
 
