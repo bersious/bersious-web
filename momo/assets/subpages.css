@@ -1467,3 +1467,10 @@ iframe::-webkit-scrollbar{display:none;width:0;height:0}
 @media (max-width:540px) and (orientation:portrait){
   iframe#login-frame,iframe#home-frame,iframe#picker-frame{height:852px!important;min-height:852px!important}
 }
+
+
+/* FIX: screen chứa iframe phải cao 852 local (không lấy 100% của phone scale) */
+@media (max-width:540px) and (orientation:portrait){
+  #s-home, #s-login, #s-persona{height:852px!important;min-height:852px!important;bottom:auto!important}
+  #s-home iframe,#s-login iframe,#s-persona iframe{height:852px!important}
+}
