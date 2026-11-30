@@ -392,7 +392,14 @@
     try { localStorage.setItem(DONE_KEY, "1"); } catch (e) {}
     syncCategoriesToApp(activeCats());
     var screen = $("#s-greet");
-    if (screen) screen.classList.remove("gc-on");
+    if (screen) {
+      /* Cờ đã bật: ẩn hẳn layer coach để màn greet cũ hiện đúng (không lặp). */
+      screen.classList.remove("gc-on");
+      var root = $(".gc-root", screen);
+      if (root) root.style.display = "none";
+      var legacy = $("#gr-go");
+      if (legacy) legacy.style.display = "";
+    }
     if (typeof window.show === "function") window.show("s-home");
     else if (typeof show === "function") show("s-home");
     try { if (typeof window.renderHome === "function") window.renderHome(); } catch (e) {}
