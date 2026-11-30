@@ -1623,5 +1623,37 @@
     })();
     /* === END LOGIN MODULE JS === */
   </script>
+<style id="anti-jitter-patch">
+/* 1. Zero-CLS: khóa cứng sân khấu nhân vật + icon nhỏ */
+#vm-char-stage{width:224px!important;height:168px!important;min-height:168px!important;contain:layout style}
+#vm-login-char,#vm-login-char svg{width:224px!important;height:168px!important}
+#vm-brand-header img,.vm-floating-label~svg,.vm-eye-btn svg{width:20px!important;height:20px!important;min-width:20px}
+/* 2. is-booting: tắt transition/animation lúc mount */
+body.is-booting *,body.is-booting *::before,body.is-booting *::after{transition:none!important;animation-play-state:paused!important}
+/* 3. Autofill đè nhãn */
+input:-webkit-autofill+label,input:-webkit-autofill~.vm-floating-label{transform:translateY(-14px) scale(.72)!important;color:#D82D8B!important}
+input:not(:placeholder-shown)+label,input:not(:placeholder-shown)~.vm-floating-label{transform:translateY(-14px) scale(.72)!important}
+input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #fff inset!important;-webkit-text-fill-color:#1E293B!important}
+</style>
+<script id="anti-jitter-js">
+(function(){
+  /* Thêm is-booting sớm nhất có thể */
+  document.documentElement.classList.add('is-booting');
+  document.addEventListener('DOMContentLoaded',function(){
+    document.body&&document.body.classList.add('is-booting');
+    try{ if(typeof fitPhoneToViewport==='function') fitPhoneToViewport(); }catch(e){}
+    requestAnimationFrame(function(){setTimeout(function(){
+      document.documentElement.classList.remove('is-booting');
+      document.body&&document.body.classList.remove('is-booting');
+    },60);});
+    /* Autofill: blur/change/input đều đẩy nhãn */
+    document.querySelectorAll('input').forEach(function(inp){
+      var fix=function(){ if(inp.value.trim()!=='') inp.classList.add('has-val'); else inp.classList.remove('has-val'); };
+      inp.addEventListener('blur',fix); inp.addEventListener('input',fix);
+      setTimeout(fix,300); setTimeout(fix,1200);
+    });
+  });
+})();
+</script>
 </body>
 </html>

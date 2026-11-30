@@ -618,5 +618,20 @@
   } else { boot(); }
 })();
 </script>
+<style id="anti-jitter-patch">
+body.is-booting *,body.is-booting *::before,body.is-booting *::after{transition:none!important;animation-play-state:paused!important}
+input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #fff inset!important;-webkit-text-fill-color:#1E293B!important}
+</style>
+<script id="anti-jitter-js">
+document.documentElement.classList.add('is-booting');
+document.addEventListener('DOMContentLoaded',function(){
+  document.body&&document.body.classList.add('is-booting');
+  try{ if(typeof fitPhoneToViewport==='function') fitPhoneToViewport(); }catch(e){}
+  requestAnimationFrame(function(){setTimeout(function(){
+    document.documentElement.classList.remove('is-booting');
+    document.body&&document.body.classList.remove('is-booting');
+  },60);});
+});
+</script>
 </body>
 </html>
