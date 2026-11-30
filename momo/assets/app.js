@@ -1396,6 +1396,7 @@ function chBuildPopover() {
 }
 function chTogglePopover() { CH.open ? chClosePopover() : chOpenPopover(); }
 function chOpenPopover() {
+  if (!S) { vmChatEmptyState(); return; }
   setTimeout(vmChatEmptyState, 60);
   chBuildPopover();
   CH.open = true; chatOpen = true;
