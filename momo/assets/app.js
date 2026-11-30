@@ -295,7 +295,7 @@ function show(id) {
   if (id === "s-home") syncHomeFrame();
   // Chathead: ẩn ở onboarding/login/persona/name (chưa chọn nhân vật xong);
   // hiện từ #s-greet trở đi. Messenger mở thì luôn ẩn.
-  const NO_CH = ["s-login","s-onboard","s-persona","s-name"];
+  const NO_CH = ["s-login","s-onboard","s-persona","s-name","s-greet"];
   setChatHeadVisible(!chatOpen && !NO_CH.includes(id));
 }
 

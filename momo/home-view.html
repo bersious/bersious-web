@@ -618,7 +618,7 @@
         </div>
 
         <!-- Discreet Hint Below Feet (Fades out when Arc Menu is Open) -->
-        <div id="tap-hint" class="relative z-20 -mt-2 mx-auto px-3 py-1 rounded-full bg-white/75 backdrop-blur-sm border border-purple-200/70 text-[11px] font-semibold text-purple-800 shadow-xs flex items-center gap-1.5 pointer-events-none" style="left:50%;transform:translateX(-50%);white-space:nowrap;max-width:260px">
+        <div id="tap-hint" class="relative z-20 -mt-2 mx-auto px-3 py-1 rounded-full bg-white/75 backdrop-blur-sm border border-purple-200/70 text-[11px] font-semibold text-purple-800 shadow-xs flex items-center gap-1.5 pointer-events-none" style="white-space:nowrap;max-width:260px;align-self:center">
           <span class="w-1.5 h-1.5 rounded-full bg-momo animate-ping"></span>
           <span>Chạm vào để mở menu</span>
         </div>
@@ -2068,7 +2068,7 @@
       // Collapse menu gently when opening a functional sheet
       arcMenu.toggle(false);
       if (['transfer','quet-qr','nap-tien','pha-ket','chathead-show'].includes(item.id)) {
-        const tgt = item.id === 'quet-qr' ? 'quet-qr' : item.id === 'nap-tien' ? 'nap-tien' : item.id === 'pha-ket' ? 'pha-ket' : item.id;
+        const tgt = item.id === 'transfer' ? 'chuyen-tien' : item.id;
         window.parent.postMessage({ type: 'VM_NAVIGATE', target: tgt }, '*');
         return;
       }
