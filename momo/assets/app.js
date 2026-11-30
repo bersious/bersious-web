@@ -1224,7 +1224,7 @@ function chRest() {
   const el = $("#chathead"); if (!el) return;
   const zone = document.createElement("div");
   zone.id = "ch-dismiss";
-  zone.innerHTML = '<span>\u00d7</span>';
+  zone.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><use href="#i-x"/></svg>';
   $("#phone").appendChild(zone);
   let sx = 0, sy = 0, ox = 0, oy = 0, moved = false, vx = 0, lastT = 0, dragging = false;
 
@@ -1464,6 +1464,7 @@ function drawBarcode(el) {
 
 /* ---------- A) QR screen ---------- */
 const DEMO_QR = [
+  { label: "Vượt hạn mức 300k", payee: "Mua laptop cũ", amount: 300000, bank: "tpbank", stk: "5544332211", icon: ico("alert-circle"), scam: false, over: true },
   { label: "Quán cơm 35k", payee: "Quán cơm Bình Minh", amount: 35000, bank: "vcb", stk: "0123456789", icon: ico("utensils"), scam: false },
   { label: "Shop uy tín 120k", payee: "Shop Uy Tín Official", amount: 120000, bank: "mbbank", stk: "0987654321", icon: ico("shopping-bag"), scam: false },
   { label: "Tài khoản nghi lừa đảo 450k", payee: "Cong ty TNHH Vang Chanh", amount: 450000, bank: "acb", stk: "9988776655", icon: ico("alert-triangle"), scam: true },
@@ -1595,7 +1596,14 @@ async function moveMoney({ amount, payee, kind, receiver }) {
     return false;
   }
   const r = await api("/api/transfer", { payee: payee || kind, amount, category: info.category });
+  var _brk = S.__vaultBroken, _brkHist = (S.history || []).filter(function(h){ return /phá két/i.test(h.payee); });
   S = r.state;
+  if (typeof S.vault_locked !== "number") S.vault_locked = Math.max((S.total_balance || 0) - (S.wallet_allowance || 0), 0);
+  if (_brk) {
+    S.__vaultBroken = true; S.vault_locked = S.__brkVault || S.vault_locked;
+    _brkHist.forEach(function(h){ if (!(S.history || []).some(function(x){ return x.id === h.id; })) S.history.unshift(h); });
+    S.total_balance = (S.wallet_allowance || 0) + (S.vault_locked || 0);
+  }
   closeSheet(); renderChat(); renderHome(); syncHomeFrame();
   const ratioSp = S.daily_cap ? S.spent_today / S.daily_cap : 0;
   if (ratioSp >= 1) VaultMateChatHead.notify('Đã dùng hết hạn mức hôm nay rồi nha!');
@@ -1722,7 +1730,7 @@ function openBankFromQR(q) {
   bkState.holder = q.payee.toUpperCase();
   $("#bk-amt").value = groupThousand(String(q.amount));
   bkState.amount = q.amount;
-  $("#bk-msg").textContent = noAccent(q.payee).toLowerCase().replace(/\s+/g, " ") + " chuyen tien qua MoMo";
+  $("#bk-msg").textContent = noAccent(q.payee).toLowerCase().replace(/\s+/g, " ") + " chuyen tien qua Momon";
   updateMsgCount();
   $("#bk-account").classList.remove("hide");
   $("#bk-holder").textContent = bkState.holder;
@@ -1816,7 +1824,7 @@ function openP2P(info) {
   $("#p2p-amt-chips").innerHTML = [50000, 100000, 200000, 500000].map((a) => `<button data-pa="${a}">${a / 1000}k</button>`).join("");
   $$("#p2p-amt-chips [data-pa]").forEach((el) => (el.onclick = () => setP2PAmount(+el.dataset.pa)));
   $("#p2p-note-text").textContent = scam
-    ? "MoMo AI đã phát hiện rủi ro. Giao dịch này sẽ bị chặn để bảo vệ bạn."
+    ? "Momon AI đã phát hiện rủi ro. Giao dịch này sẽ bị chặn để bảo vệ bạn."
     : "Giao dịch được Momon kiểm tra theo thời gian thực. Nếu vượt hạn mức, bạn sẽ nhắn cho người giữ két để xin duyệt.";
   setP2PAmount(p2p.amount || 0);
 }
@@ -1834,7 +1842,7 @@ $("#p2p-next").onclick = () => {
     receiver: { payee: info.payee || info.name, bank: info.bank, stk: info.stk, phone: info.phone, scam: info.scam, category: info.category },
   });
 };
-$("#p2p-shield").onclick = () => toast("MoMo AI đang bảo vệ giao dịch của bạn");
+$("#p2p-shield").onclick = () => toast("Momon AI đang bảo vệ giao dịch của bạn");
 
 /* ---------- E) receipt ---------- */
 let lastReceipt = null;
@@ -2007,10 +2015,19 @@ function openMoneySheet(kind) {
   };
   $$("#sheet-body [data-msa]").forEach((b) => (b.onclick = () => { inp.value = groupThousand(b.dataset.msa); inp.dispatchEvent(new Event("input")); }));
   const bankSel = $("#ms-bank");
-  $("#ms-go").onclick = () => {
+  $("#ms-go").onclick = async () => {
     const a = parseAmount(inp.value);
     const b = bankById(bankSel.value);
-    moveMoney({ amount: a, kind: cfg.title, payee: kind === "nap" ? `Nạp từ ${b.name}` : kind === "rut" ? `Rút về ${b.name}` : "Tiết kiệm",
+    if (kind === "nap") {
+      if (!a || a <= 0) return toast("Số tiền không hợp lệ");
+      S.wallet_allowance = (S.wallet_allowance || 0) + a;
+      S.total_balance = (S.total_balance || 0) + a;
+      S.history = [{ id: "dep" + Date.now(), payee: `Nạp từ ${b.name}`, amount: a, dir: "in", category: "topup", status: "auto_approved", ts: new Date().toISOString() }].concat(S.history || []);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch (e) {}
+      closeSheet(); renderChat(); renderHome(); syncHomeFrame();
+      return showReceipt({ title: "Nạp tiền thành công", amount: a, payee: `Nạp từ ${b.name}`, bank: b.id, id: S.history[0].id, ts: S.history[0].ts, category: "topup" });
+    }
+    moveMoney({ amount: a, kind: cfg.title, payee: kind === "rut" ? `Rút về ${b.name}` : "Tiết kiệm",
       receiver: { bank: b.id, stk: "0123456789", category: kind === "save" ? "shopping" : null } });
   };
 }
@@ -2334,6 +2351,8 @@ function openBreakVaultSheet() {
     S.total_balance = before.t;
     S.wallet_allowance = before.w + amt;
     S.vault_locked = S.total_balance - S.wallet_allowance;
+    S.__vaultBroken = true; S.__brkVault = S.vault_locked;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch (e) {}
     S.history = S.history || [];
     S.history.unshift({
       id: "brk" + Math.random().toString(36).slice(2, 10),
@@ -2347,10 +2366,13 @@ function openBreakVaultSheet() {
     if (!$("#s-history").classList.contains("hide")) renderHistory();
     /* Nhân vật phản ứng: engine rig dùng sad/angry (không phải 'crying'),
        app rig dùng crying/angry — set cả để mọi lớp đều đổi mood. */
+    var _hs = $("#s-home"); if (_hs) _hs.dataset.mood = "crying";
+    try { var _hf = $("#home-frame"); if (_hf && _hf.contentWindow) _hf.contentWindow.postMessage({ type: "VM_SET_MOOD", mood: "crying" }, "*"); } catch (e) {}
     if (window.HomeEngine && HomeEngine.rig && HomeEngine.rig.setMood) HomeEngine.rig.setMood("sad");
     if (window.charRig && charRig.setMood) charRig.setMood("sad");
     if (homeRig && homeRig.setMood) homeRig.setMood("crying");
     if (vaultRig && vaultRig.setMood) vaultRig.setMood("crying");
+    if (window.__vmRig && window.__vmRig.setMood) window.__vmRig.setMood("crying");
     if (window.VaultMateFX) {
       VaultMateFX.alertShake();
       if (VaultMateFX.toast) VaultMateFX.toast("Đã chuyển " + fmt(amt) + " sang ví", "danger");
@@ -2583,4 +2605,74 @@ try {
     }
   });
   window.__vmNameStage = { renderChips, updateBubble, mountAvatar, nudgeAvatar, stop: () => clearInterval(tick) };
+})();
+
+
+/* ---- AUDIT FIX: no-character fallback (?) ---- */
+(function(){
+  function qSvg(){ return '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round"><path d="M9.1 9a3 3 0 1 1 4.6 2.6c-1 .7-1.7 1.3-1.7 2.4"/><circle cx="12" cy="17.5" r=".6" fill="#7C3AED"/></svg>'; }
+  function fixNoChar(){
+    var ch = window.__vmCharacter;
+    if (ch && ch.characterId) return;
+    var g = document.getElementById("greet-name"); if (g) g.textContent = "?";
+    var m = document.getElementById("m-name"); if (m && !m.dataset.charSet) m.textContent = "?";
+    var ce = document.getElementById("ch-emoji");
+    if (ce && ce.tagName === "IMG") { var d = document.createElement("div"); d.id = "ch-emoji"; d.className = "avatar-svg"; d.style.cssText = "width:30px;height:30px;border-radius:50%;background:#FCE7F3;display:flex;align-items:center;justify-content:center"; d.innerHTML = qSvg(); ce.replaceWith(d); }
+  }
+  document.addEventListener("DOMContentLoaded", fixNoChar);
+  setInterval(fixNoChar, 1500);
+})();
+
+/* ---- AUDIT FIX: Reset Demo xoá sạch localStorage ---- */
+(function(){
+  function wipe(){
+    ["momon_custom_categories","momon_coach_done","vaultmate_selected_character","vm_display_name"].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+    try { S = null; window.__vmCharacter = null; } catch(e){}
+    location.reload();
+  }
+  document.addEventListener("click", function(ev){
+    var t = ev.target && ev.target.closest ? ev.target.closest("#sim-reset-demo,#sim-reset-full") : null;
+    if (t) { ev.preventDefault(); ev.stopImmediatePropagation(); wipe(); }
+  }, true);
+})();
+
+/* ---- AUDIT FIX: VaultBreakFX layer tự dọn (fallback setTimeout) ---- */
+(function(){
+  var orig = window.VaultBreakFX && window.VaultBreakFX.play;
+  if (!orig) return;
+  window.VaultBreakFX.play = function(){
+    var r = orig.apply(this, arguments);
+    setTimeout(function(){
+      document.querySelectorAll("body > svg").forEach(function(s2){
+        if ((s2.getAttribute("style")||"").indexOf("9999") >= 0) s2.remove();
+      });
+    }, 2200);
+    return r;
+  };
+})();
+
+
+/* ---- AUDIT FIX: strip emoji runtime injected vào document.title ---- */
+(function(){
+  function cleanTitle(){
+    var t = document.title || "";
+    if (/[^\x00-\x7F\u00C0-\u024F\u1E00-\u1EFF\u2000-\u206F\u20A0-\u20CF\u2190-\u21FF\u2200-\u22FF]/.test(t.replace(/Momon|Trợ lý giữ két thông minh|—/g, ""))) {
+      document.title = t.replace(/^[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]+\s*/u, "");
+    }
+  }
+  setInterval(cleanTitle, 2000);
+  document.addEventListener("DOMContentLoaded", cleanTitle);
+})();
+
+
+/* ---- AUDIT FIX: chip tiền dùng fmt() ---- */
+(function(){
+  function fmtChip(el){
+    var v = el.getAttribute("data-set-cap") || el.getAttribute("data-msa") || el.getAttribute("data-cea") || el.getAttribute("data-amt") || el.getAttribute("data-pa");
+    if (v && /^\d+$/.test(v)) { var n = parseInt(v, 10); if (n >= 1000) el.textContent = groupThousand(String(n)) ; }
+    else if (/^\d+k$/i.test(el.textContent.trim())) { el.textContent = groupThousand(el.textContent.trim().slice(0, -1) + "000"); }
+  }
+  function pass(){ document.querySelectorAll("#s-onboard [data-set-cap], #sheet-body [data-msa], #sheet-body [data-cea], #s-bank [data-amt], #s-p2p [data-amt], #s-phone [data-pa], .sh-chips button").forEach(fmtChip); }
+  document.addEventListener("DOMContentLoaded", pass);
+  setInterval(pass, 2500);
 })();

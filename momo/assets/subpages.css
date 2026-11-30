@@ -1427,3 +1427,21 @@ iframe::-webkit-scrollbar{display:none;width:0;height:0}
   #phone .msgr-pop.open .msgr-pop,#msgr-popover.open .msgr-pop{transform:translateY(0)!important}
   #phone .msgr-pop.closing .msgr-pop{transform:translateY(105%)!important}
 }
+
+
+/* ---- AUDIT FIX batch (2026-11-30) ---- */
+/* desktop popover căn giữa + #m-send 40x40 */
+#msgr-popover .msgr-pop{left:50%!important;right:auto!important;transform:translateX(-50%)!important;margin:0 auto!important}
+@media(max-width:540px){#msgr-popover .msgr-pop{left:12px!important;right:12px!important;width:auto!important;transform:translateY(0)!important}}
+#m-send{width:40px!important;height:40px!important;min-width:40px!important;flex-shrink:0!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important}
+/* QR scanframe căn giữa dọc desktop */
+@media(min-width:541px){#s-qr .scanframe{transform:translateY(6px)}}
+/* clipping nhỏ */
+.sb-back{overflow:visible!important;flex:0 0 40px!important}
+.rc-receiver .rr-av{max-width:100%!important}
+/* $ glyph -> ẩn text, dùng SVG nếu có; fallback giữ nguyên */
+#s-vault .vb-icon{font-size:0!important}
+#s-vault .vb-icon svg{width:18px;height:18px}
+
+/* persona confirm button không bị cắt trên desktop thấp */
+@media(min-width:541px){#picker-frame{max-height:calc(100dvh - 140px)!important}#s-persona{overflow-y:auto!important}}
