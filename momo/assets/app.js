@@ -2380,6 +2380,8 @@ window.addEventListener("message", (e) => {
       "pha-ket": () => openBreakVaultSheet(),
       "home": () => show("s-home"),
     })[t]?.();
+    /* Quay về trang chủ: đồng bộ số dư + nhân vật ngay */
+    setTimeout(() => { try { syncHomeFrame(); } catch (err) {} }, 120);
   }
 });
 
