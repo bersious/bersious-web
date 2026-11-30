@@ -76,22 +76,27 @@ function vmCharSvgOrNull() {
 /* Repoint một <img id> sang container div.avatar-svg (giữ nguyên id/class/style).
    Trả node hiện tại: div.avatar-svg nếu có SVG, <img> cũ nếu không. */
 function mountAvatarSvg(sel) {
-  const el = $(sel);
-  if (!el) return null;
+  const els = $$(sel);
+  if (!els.length) return null;
   const svg = vmCharSvgOrNull();
-  if (!svg) return el;
-  let box = el;
-  if (el.tagName.toLowerCase() === "img") {
-    box = document.createElement("div");
-    for (const a of el.attributes) box.setAttribute(a.name, a.value);
-    el.replaceWith(box);
-  }
-  // Node vừa thay thế: dataset còn trống -> luôn vẽ lần đầu.
-  if (box.classList.contains("avatar-svg") && box.dataset.vmAvatarSvg === svg) return box;
-  box.classList.add("avatar-svg");
-  box.innerHTML = svg;
-  box.dataset.vmAvatarSvg = svg;
-  return box;
+  if (!svg) return els[0];
+  let first = null;
+  els.forEach((el) => {
+    let box = el;
+    if (el.tagName.toLowerCase() === "img") {
+      box = document.createElement("div");
+      for (const a of el.attributes) box.setAttribute(a.name, a.value);
+      el.replaceWith(box);
+    }
+    // Node vừa thay thế: dataset còn trống -> luôn vẽ lần đầu.
+    if (!(box.classList.contains("avatar-svg") && box.dataset.vmAvatarSvg === svg)) {
+      box.classList.add("avatar-svg");
+      box.innerHTML = svg;
+      box.dataset.vmAvatarSvg = svg;
+    }
+    if (!first) first = box;
+  });
+  return first;
 }
 /* Chathead: bong bóng nổi #ch-emoji (div svg hoặc img PNG). */
 function renderChatHead() {
@@ -286,8 +291,12 @@ function show(id) {
 $("#ob-go").onclick = () => { show("s-persona"); renderPersonas(); };
 
 function renderPersonas() {
+  // The persona screen is now the character-picker iframe (#picker-frame), so
+  // #persona-grid is gone. Guard instead of throwing on every onboarding tap.
+  const grid = $("#persona-grid");
+  if (!grid) return;
   api("/api/personas", null, "GET").then((d) => {
-    $("#persona-grid").innerHTML = d.items.map((p) => `
+    grid.innerHTML = d.items.map((p) => `
       <div class="p" data-id="${p.id}">
         <img src="${pAv(p.id)}" alt="">
         <b>${p.label}</b>
