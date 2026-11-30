@@ -1400,3 +1400,19 @@ iframe::-webkit-scrollbar{display:none;width:0;height:0}
   }
   .island,.home-indicator,.statusbar{display:none!important}
 }
+
+/* ---- COACH + LOGIN mobile fit (2026-11-30) ---- */
+@media(max-width:540px){
+  .phone,.stage,.screen{padding-top:0!important;margin-top:0!important}
+  .gc-shell,#s-greet .gc-shell{height:var(--app-height,100dvh)!important;max-height:var(--app-height,100dvh)!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+  .gc-head,.gc-steps{flex-shrink:0!important}
+  .gc-scroll,.gc-body{flex:1!important;min-height:0!important;overflow-y:auto!important;padding-bottom:16px!important;-webkit-overflow-scrolling:touch}
+  .gc-foot{position:sticky!important;bottom:0!important;flex-shrink:0!important;background:#fff!important;padding:10px 16px calc(12px + env(safe-area-inset-bottom,8px))!important;box-shadow:0 -4px 16px rgba(15,23,42,.06)!important;z-index:40!important}
+}
+/* danh mục: chữ không cắt, × gọn góc */
+.gc-cat{padding:8px 10px!important;gap:6px!important}
+.gc-cat-n{overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important}
+.gc-cat .gc-x,.gc-cat [class*=x]{width:18px!important;height:18px!important;min-width:18px!important;position:absolute!important;top:3px!important;right:3px!important}
+.gc-cat{position:relative!important}
+/* avatar coach đồng bộ */
+.gc-av svg{width:100%;height:100%;display:block}

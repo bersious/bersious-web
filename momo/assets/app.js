@@ -1201,7 +1201,7 @@ function chPlace(x, y, animate) {
   const sc = (window.__vmPhoneScale && window.__vmPhoneScale()) || 1;
   const w = (el.getBoundingClientRect().width || 56) / sc;
   const phw = ph.width / sc, phh = ph.height / sc;
-  x = Math.min(Math.max(x, 10), phw - w - 10);
+  x = Math.min(Math.max(x, 12), phw - w - 12);
   y = Math.min(Math.max(y, CH.open ? 14 : 60), phh - w - 20);
   if (animate === false) el.style.transition = "none";
   el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
