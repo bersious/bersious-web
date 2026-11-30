@@ -2054,6 +2054,12 @@
     const sheetContent = document.getElementById('sheet-content');
 
     function openSheet(html) {
+      /* Momon: modal nội bộ bị ngắt — chuyển hướng sang app cha */
+      try {
+        var m = /Nạp Data/i.test(html) ? 'nap-data' : (/Chuyển tiền/i.test(html) ? 'chuyen-tien' : (/Rút tiền/i.test(html) ? 'rut-tien' : (/két|Két/i.test(html) ? 'gui-tiet-kiem' : 'chi-tieu')));
+        window.parent.postMessage({ type: 'VM_NAVIGATE', target: m }, '*');
+      } catch (e) {}
+      return;
       sheetContent.innerHTML = html;
       scrim.classList.remove('hidden');
       sheet.classList.remove('hidden');
@@ -2394,7 +2400,7 @@
   document.addEventListener('click',function(ev){
     var el=ev.target&&ev.target.closest?ev.target.closest('[data-nav],[data-arc],.nav-tab,.arc-item'):null;
     if(!el)return;
-    var t=el.getAttribute('data-nav')||el.getAttribute('data-arc')||el.getAttribute('data-target')||'';
+    var t=el.getAttribute('data-nav')||el.getAttribute('data-arc')||el.getAttribute('data-target')||el.getAttribute('data-tab')||'';
     if(NAV[t])post('VM_NAVIGATE',{target:NAV[t]});
   },true);
   var MOOD_BG={happy:'linear-gradient(180deg,#FDF2F8 0%,#F5F3FF 100%)',warning:'linear-gradient(180deg,#FFFBEB 0%,#FEF3C7 100%)',angry:'linear-gradient(180deg,#FEF2F2 0%,#FEE2E2 100%)',crying:'linear-gradient(180deg,#F0FDF4 0%,#E0F2FE 100%)'};
