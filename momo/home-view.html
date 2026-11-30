@@ -168,10 +168,13 @@
 
 <style id="vm-fit-100">
 html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden}
-#phone-frame{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-height:0!important;border-radius:0!important;box-shadow:none!important;display:flex;flex-direction:column;border:0!important}
+#phone-frame{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-height:0!important;border-radius:0!important;box-shadow:none!important;display:flex;flex-direction:column;border:0!important;position:relative!important;overflow:hidden!important}
+/* Iframe content taller than the frame must scroll INSIDE, not push the tabbar out of view */
+#home-stage{min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+body,#phone-frame{height:100%!important;max-height:100%!important;overflow:hidden!important}
 #phone-frame>div:has(#status-time){display:none!important}
 #home-stage{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 14px 8px;overflow:hidden}
-#phone-frame>nav{flex:0 0 auto;height:68px;padding:6px 6px calc(8px + env(safe-area-inset-bottom,6px))}
+#phone-frame>nav{flex:0 0 auto;height:68px;padding:6px 6px calc(8px + env(safe-area-inset-bottom,6px));position:relative;z-index:40;background:#fff}
 #character-hit-area{margin-left:auto;margin-right:auto}
 #tap-hint{align-self:center}
 </style>

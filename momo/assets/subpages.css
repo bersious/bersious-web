@@ -1492,7 +1492,7 @@ iframe::-webkit-scrollbar{display:none;width:0;height:0}
 
 
 /* AUDIT FIX: #m-send 40x40 (specificity cao) */
-#phone #m-send,#msgr-popover #m-send{width:40px!important;height:40px!important;min-width:40px!important;flex-shrink:0!important}
+#phone #m-send,#msgr-popover #m-send,#phone #mp-send,#msgr-popover #mp-send{width:40px!important;height:40px!important;min-width:40px!important;flex-shrink:0!important;flex:0 0 40px!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important}
 
 
 /* AUDIT FIX: popover desktop căn giữa tuyệt đối (inline left/width không đè được !important) */

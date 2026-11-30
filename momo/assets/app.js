@@ -296,7 +296,7 @@ function show(id) {
   if (id === "s-home") syncHomeFrame();
   // Chathead: ẩn ở onboarding/login/persona/name (chưa chọn nhân vật xong);
   // hiện từ #s-greet trở đi. Messenger mở thì luôn ẩn.
-  const NO_CH = ["s-login","s-onboard","s-persona","s-name","s-greet"];
+  const NO_CH = ["s-login","s-onboard","s-persona","s-name"];
   setChatHeadVisible(!chatOpen && !NO_CH.includes(id));
 }
 
@@ -1687,6 +1687,9 @@ const SCAM_REASONS = [
 ];
 async function moveMoney({ amount, payee, kind, receiver }) {
   if (!amount || amount <= 0) { toast("Số tiền không hợp lệ"); return false; }
+  // Guard: state có thể chưa nạp xong (boot async) — không để TypeError giết luồng tiền.
+  if (!S) { toast("Két đang khởi tạo, bạn thử lại sau 1 giây nhé!"); return false; }
+  S.chat = S.chat || []; S.history = S.history || []; S.categories = S.categories || [];
   const info = receiver || {};
   if (info.scam) {
     if (window.MomonEmotion) {
@@ -1969,7 +1972,7 @@ function showReceipt(d) {
   const dt = d.ts ? new Date(d.ts) : new Date();
   $("#rc-time").textContent = dt.toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" });
   $("#rc-id").textContent = d.id ? (d.id + "48291").slice(0, 12).padEnd(12, "0") : String(Math.floor(Math.random() * 9e11) + 1e11);
-  const cat = (S.categories || []).find((c) => c.id === d.category);
+  const cat = ((S && S.categories) || []).find((c) => c.id === d.category);
   $("#rc-cat").innerHTML = (cat ? cat.name : "Khác") + " " + ico("chevron-down");
   const b = d.bank ? bankById(d.bank) : null;
   const rows = [];
