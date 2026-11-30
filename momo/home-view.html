@@ -1962,7 +1962,7 @@ html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden}
         });
       });
 
-      document.getElementById('sim-reset-full').addEventListener('click', () => {
+      var _s1=document.getElementById('sim-reset-full'); if(_s1) _s1.addEventListener('click', () => {
         switchTab('home');
         AppState.dailyCap = 200000;
         AppState.vaultBalance = 1500000;
@@ -1972,7 +1972,7 @@ html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden}
         showToast('Đã reset hạn mức về 200.000 VND');
       });
 
-      document.getElementById('sim-reset-demo').addEventListener('click', () => {
+      var _s2=document.getElementById('sim-reset-demo'); if(_s2) _s2.addEventListener('click', () => {
         switchTab('home');
         loadDemoTransactions();
         syncAllUI({ customQuote: 'Hôm nay xài khéo quá nha anh!' });
