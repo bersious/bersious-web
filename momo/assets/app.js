@@ -1176,6 +1176,19 @@ $$("[data-sptab]").forEach((b) => (b.onclick = () => {
 $("#sp-add").onclick = () => openCashExpenseSheet();
 
 /* ---------------- chat head v2: Messenger-style popover ---------------- */
+/* Scale hiện tại của #phone (1 trên mobile dọc). Ưu tiên biến do fitPhoneToViewport
+   ghi; fallback đọc matrix transform nếu script head chưa chạy. */
+window.__vmPhoneScale = function () {
+  const explicit = window.__vmPhoneScaleValue;
+  if (typeof explicit === "number" && isFinite(explicit) && explicit > 0) return explicit;
+  const t = getComputedStyle(document.getElementById("phone")).transform;
+  if (!t || t === "none") return 1;
+  const m = t.match(/matrix\(([^)]+)\)/);
+  if (m) { const a = parseFloat(m[1].split(",")[0]); if (a > 0) return a; }
+  const m3 = t.match(/matrix3d\(([^)]+)\)/);
+  if (m3) { const a = parseFloat(m3[1].split(",")[0]); if (a > 0) return a; }
+  return 1;
+};
 const CH = { x: null, y: null, side: "right", unread: 0, hidden: false, open: false };
 function chPlace(x, y, animate) {
   const el = $("#chathead"); if (!el) return;
@@ -1222,7 +1235,10 @@ function chRest() {
   });
   el.addEventListener("pointermove", (e) => {
     if (!dragging) return;
-    const dx = e.clientX - sx, dy = e.clientY - sy;
+    /* Phone frame có thể bị scale (desktop/tablet): chia delta con trỏ cho scale
+       để bong bóng bám đúng vị trí ngón tay/con trỏ. */
+    const sc = (window.__vmPhoneScale && window.__vmPhoneScale()) || 1;
+    const dx = (e.clientX - sx) / sc, dy = (e.clientY - sy) / sc;
     if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
     const t = performance.now(), dt = Math.max(t - lastT, 1);
     vx = dx / dt; lastT = t;

@@ -2412,7 +2412,7 @@
         var d=document.createElement('div');d.className='vm-char-host';d.innerHTML=window.VaultMateCharacters.renderSVG(s.characterId);
         var st=host.querySelector('.character-stage')||host;st.appendChild(d);
         if(typeof charRig!=='undefined'&&charRig&&charRig.kill)try{charRig.kill();}catch(e){}
-        if(window.VaultCharacterRig&&d.querySelector('svg')){try{charRig=new window.VaultCharacterRig(d.querySelector('svg'));}catch(e){}}
+        var RigCls=window.VaultCharacterRig||window.CharacterRig;if(RigCls&&d.querySelector('svg')){try{var rr=d.querySelector('svg').querySelector('g');if(rr)rr.id='rig-root';charRig=new RigCls(d.querySelector('svg'));if(charRig&&charRig.play)charRig.play();}catch(e){}}
         post('VM_CHARACTER_CHANGED',{characterId:s.characterId});
       }
       if(s.characterName){var n=document.querySelector('.character-name-label')||document.querySelector('#char-name');if(n)n.textContent=s.characterName;}
@@ -2425,5 +2425,6 @@
   post('VM_HOME_READY',{});
 })();
 </script>
+<script>try{window.CharacterRig=CharacterRig;}catch(e){}</script>
 </body>
 </html>

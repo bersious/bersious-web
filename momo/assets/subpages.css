@@ -1367,3 +1367,34 @@ iframe::-webkit-scrollbar{display:none;width:0;height:0}
 #s-name .nm-chips.chip-3d .nm-chip.on:active{
   transform:translateY(2px);box-shadow:0 1px 0 #D82D8B;
 }
+
+/* ============================================================
+   DEVICE_FRAME_393 — append-only. Khung 393x852 tự scale trên
+   desktop/tablet; mobile dọc tràn viền, không chrome giả.
+   ============================================================ */
+@media (min-width:541px){
+  .stage{
+    display:flex;align-items:center;justify-content:center;
+    width:100vw;height:100dvh;overflow:hidden;
+    background:
+      radial-gradient(120px at 20% 15%, rgba(216,45,139,.14), transparent 45%),
+      radial-gradient(120px at 80% 85%, rgba(124,58,237,.16), transparent 50%),
+      #F3F0F7;
+  }
+  .phone{
+    border-radius:46px!important;
+    box-shadow:0 32px 80px -18px rgba(45,10,68,.28),
+               0 0 0 10px #18181b,
+               0 0 0 12px #3f3f46!important;
+    flex-shrink:0;
+  }
+}
+@media (max-width:540px) and (orientation:portrait){
+  .phone{
+    width:100vw!important;
+    height:var(--app-height,100dvh)!important;
+    border:0!important;border-radius:0!important;
+    box-shadow:none!important;transform:none!important;
+  }
+  .island,.home-indicator,.statusbar{display:none!important}
+}
