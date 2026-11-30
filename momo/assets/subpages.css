@@ -1393,6 +1393,8 @@ iframe::-webkit-scrollbar{display:none;width:0;height:0}
   .phone{
     width:100vw!important;
     height:var(--app-height,100dvh)!important;
+    /* max-height:94vh của app.css vẫn cắt khung 393x852 trên desktop/tablet */
+    max-width:none!important;max-height:none!important;
     border:0!important;border-radius:0!important;
     box-shadow:none!important;transform:none!important;
   }
