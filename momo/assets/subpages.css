@@ -1445,3 +1445,19 @@ iframe::-webkit-scrollbar{display:none;width:0;height:0}
 
 /* persona confirm button không bị cắt trên desktop thấp */
 @media(min-width:541px){#picker-frame{max-height:calc(100dvh - 140px)!important}#s-persona{overflow-y:auto!important}}
+
+
+/* FIX: mobile cố định 393x852, scale đồng tỷ lệ (override rule transform:none!important cũ) */
+@media (max-width:540px) and (orientation:portrait){
+  #phone.phone{
+    width:393px!important;
+    height:852px!important;
+    transform:scale(var(--vm-phone-scale,1))!important;
+    transform-origin:top left!important;
+    position:absolute!important;
+    left:50%!important;
+    top:50%!important;
+    margin-left:calc(-393px * var(--vm-phone-scale,1) / 2)!important;
+    margin-top:calc(-852px * var(--vm-phone-scale,1) / 2)!important;
+  }
+}
