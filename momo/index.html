@@ -507,6 +507,15 @@
       bottom: 28px;
       background: #F4F5F8;
     }
+    #app-momon:not(.ready) .momon-iframe { visibility: hidden; }
+    #app-momon::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #F4F5F8 url('/momo/assets/momon-logo-64.png') center / 64px 64px no-repeat;
+      pointer-events: none;
+    }
+    #app-momon.ready::before { display: none; }
     .momon-iframe {
       width: 100%;
       height: 100%;
@@ -1632,7 +1641,7 @@
 
       // Đổi đường dẫn này nếu bạn đặt file ios-shell.html cùng cấp với index.html
       const CONFIG = {
-        momonUrl: "/momo/app?ios_shell=1&v=20261201llm-avatar1",
+        momonUrl: "/momo/app?ios_shell=1&v=20261201launch1",
         defaultSacombankBalance: 15500000
       };
 
@@ -1765,6 +1774,13 @@
         if (appId === "momon") {
           el.momonBadge.style.display = "none";
           if (!State.momonLoaded) {
+            el.momonIframe.addEventListener("load", () => {
+              if (el.momonIframe.getAttribute("src") !== CONFIG.momonUrl) return;
+              // The outer load waits for nested frames; reveal only after layout has painted.
+              requestAnimationFrame(() => requestAnimationFrame(() => {
+                el.windows.momon.classList.add("ready");
+              }));
+            }, { once: true });
             el.momonIframe.src = CONFIG.momonUrl;
             State.momonLoaded = true;
           }
