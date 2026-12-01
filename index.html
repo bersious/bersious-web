@@ -1195,21 +1195,25 @@
     /* ---------- 2.2 Tuyết phủ trên 2 nút CTA Hero ---------- */
     .btn-snowcap {
       position: absolute;
-      top: -6px;
+      top: -5px;
       left: 0;
       width: 100%;
-      height: 20px;
+      height: 18px;
       pointer-events: none;
       overflow: visible;
       z-index: 3;
-      opacity: 0.95;
+      /* Hai đầu tan dần vào nền để không lộ mép cắt lơ lửng */
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 15%, #000 85%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 15%, #000 85%, transparent 100%);
     }
     .btn-snowcap svg {
       display: block;
       width: 100%;
       height: 100%;
       overflow: visible;
-      filter: drop-shadow(0 1px 1.5px rgba(11, 13, 18, 0.35)) drop-shadow(0 2px 8px rgba(224, 242, 254, 0.25));
+      /* Chỉ đổ bóng tối mảnh xuống dưới — KHÔNG dùng quầng sáng xanh trắng */
+      filter: drop-shadow(0 1px 1px rgba(11, 13, 18, 0.5));
+      opacity: 0.9;
     }
     /* Nút cần chừa chỗ cho lớp tuyết không bị overflow:hidden cắt mất */
     .btn-primary {
@@ -1227,66 +1231,96 @@
     }
     .xmas-corner {
       position: absolute;
-      right: 120px;       /* chừa chỗ cho nút Back to top ↑ ở góc phải */
-      bottom: calc(100% + 2px);
-      width: 96px;
-      height: 88px;
+      right: 128px;       /* chừa chỗ cho nút Back to top ↑ ở góc phải */
+      bottom: calc(100% + 10px);
+      width: 184px;
+      height: 176px;
       pointer-events: none;
       z-index: 4;
+      overflow: visible;
     }
     .xmas-corner .xmas-hit {
       pointer-events: auto;
       cursor: pointer;
     }
-    .xmas-tree-ground {
-      opacity: 0;
+    /* Đất tuyết — vành cong mềm, có bóng đổ nhẹ */
+    .xmas-snowbank {
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
+    }
+    /* Thân cây đung đưa cực nhẹ */
+    .xmas-tree {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation: xmasTreeSway 6.5s ease-in-out infinite;
+    }
+    @keyframes xmasTreeSway {
+      0%, 100% { transform: rotate(-0.7deg); }
+      50% { transform: rotate(0.7deg); }
     }
     .xmas-light {
-      animation: xmasBlink 3.2s ease-in-out infinite;
+      animation: xmasBlink 2.4s ease-in-out infinite;
       transform-box: fill-box;
       transform-origin: center;
     }
     .xmas-light:nth-of-type(1) { animation-delay: 0s; }
-    .xmas-light:nth-of-type(2) { animation-delay: 0.4s; }
-    .xmas-light:nth-of-type(3) { animation-delay: 0.8s; }
-    .xmas-light:nth-of-type(4) { animation-delay: 1.2s; }
-    .xmas-light:nth-of-type(5) { animation-delay: 1.6s; }
-    .xmas-light:nth-of-type(6) { animation-delay: 2.0s; }
+    .xmas-light:nth-of-type(2) { animation-delay: 0.3s; }
+    .xmas-light:nth-of-type(3) { animation-delay: 0.6s; }
+    .xmas-light:nth-of-type(4) { animation-delay: 0.9s; }
+    .xmas-light:nth-of-type(5) { animation-delay: 1.2s; }
+    .xmas-light:nth-of-type(6) { animation-delay: 1.5s; }
+    .xmas-light:nth-of-type(7) { animation-delay: 1.8s; }
+    .xmas-light:nth-of-type(8) { animation-delay: 2.1s; }
     @keyframes xmasBlink {
-      0%, 100% { opacity: 0.25; }
+      0%, 100% { opacity: 0.2; }
       50% { opacity: 1; }
     }
     .xmas-star {
-      animation: xmasStarTwinkle 4s ease-in-out infinite;
+      animation: xmasStarTwinkle 3.2s ease-in-out infinite;
       transform-box: fill-box;
       transform-origin: center;
+      filter: drop-shadow(0 0 7px rgba(251, 191, 36, 0.85));
     }
     @keyframes xmasStarTwinkle {
-      0%, 100% { opacity: 0.75; transform: scale(0.94); }
-      50% { opacity: 1; transform: scale(1.08); }
+      0%, 100% { opacity: 0.8; transform: scale(0.93) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1.12) rotate(8deg); }
     }
-    .xmas-gifts {
+    .xmas-gift {
       transform-box: fill-box;
       transform-origin: 50% 100%;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    .xmas-gifts.shaking {
-      animation: giftShake 0.62s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    .xmas-corner:hover .xmas-gift { transform: translateY(-3px); }
+    .xmas-gifts.shaking .xmas-gift { animation: giftPop 0.8s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .xmas-gifts.shaking .xmas-gift:nth-child(2) { animation-delay: 0.09s; }
+    .xmas-gifts.shaking .xmas-gift:nth-child(3) { animation-delay: 0.18s; }
+    @keyframes giftPop {
+      0% { transform: translateY(0) rotate(0deg) scale(1); }
+      30% { transform: translateY(-11px) rotate(-9deg) scale(1.08); }
+      60% { transform: translateY(-3px) rotate(7deg) scale(0.97); }
+      100% { transform: translateY(0) rotate(0deg) scale(1); }
     }
     /* Hạt lấp lánh khi bấm vào hộp quà */
     .xmas-spark {
       position: absolute;
-      width: 4px;
-      height: 4px;
+      width: 5px;
+      height: 5px;
       border-radius: 50%;
       pointer-events: none;
       background: var(--xmas-gold);
-      box-shadow: 0 0 6px currentColor;
-      animation: xmasSparkFall 1.1s ease-out forwards;
+      box-shadow: 0 0 8px currentColor;
+      animation: xmasSparkFly 1.25s cubic-bezier(0.15, 0.6, 0.4, 1) forwards;
     }
-    @keyframes xmasSparkFall {
-      0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
-      15% { opacity: 1; transform: translate(var(--dx, 0), -6px) scale(1); }
-      100% { opacity: 0; transform: translate(calc(var(--dx, 0) * 2), 34px) scale(0.3); }
+    .xmas-spark.is-star {
+      width: 9px;
+      height: 9px;
+      background: none;
+      box-shadow: none;
+      border-radius: 0;
+    }
+    @keyframes xmasSparkFly {
+      0% { opacity: 0; transform: translate(0, 0) scale(0.3) rotate(0deg); }
+      18% { opacity: 1; }
+      100% { opacity: 0; transform: translate(var(--dx, 0), var(--dy, -50px)) scale(0.25) rotate(200deg); }
     }
 
     /* ---------- 2.4 Floating Music Box ---------- */
@@ -1391,14 +1425,16 @@
         font-size: 0.7rem;
       }
       .xmas-corner {
-        width: 72px;
-        height: 70px;
+        width: 136px;
+        height: 130px;
+        right: 92px;
+        bottom: calc(100% + 8px);
       }
       .logo-santa {
         width: 14px;
         height: 14px;
         top: -9px;
-        left: -7px;
+        left: 1px;
       }
     }
 
@@ -1408,12 +1444,15 @@
       .logo-santa,
       .xmas-light,
       .xmas-star,
+      .xmas-tree,
+      .xmas-gift,
       .xmas-box .xmas-box-dot,
       .xmas-wave span {
         animation: none !important;
+        transition: none !important;
       }
       .xmas-light { opacity: 0.85 !important; }
-      .xmas-gifts.shaking { animation: none !important; }
+      .xmas-gifts.shaking .xmas-gift { animation: none !important; }
       .xmas-spark { display: none !important; }
     }
   </style>
@@ -1671,41 +1710,107 @@
     <!-- Footer -->
     <footer class="footer-xmas">
       <!-- 2.3 Cụm cây thông & hộp quà ngồi trên viền footer -->
-      <svg class="xmas-corner" viewBox="0 0 96 88" aria-hidden="true">
+      <svg class="xmas-corner" viewBox="0 0 176 168" aria-hidden="true">
         <defs>
-          <linearGradient id="treeFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="rgba(16,185,129,0.28)"/>
-            <stop offset="1" stop-color="rgba(16,185,129,0.10)"/>
+          <linearGradient id="gT1" x1="0" y1="0" x2="0.3" y2="1">
+            <stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#065f46"/>
           </linearGradient>
+          <linearGradient id="gT2" x1="0" y1="0" x2="0.3" y2="1">
+            <stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#047857"/>
+          </linearGradient>
+          <linearGradient id="gT3" x1="0" y1="0" x2="0.3" y2="1">
+            <stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#065f46"/>
+          </linearGradient>
+          <linearGradient id="gT4" x1="0" y1="0" x2="0.3" y2="1">
+            <stop offset="0" stop-color="#6ee7b7"/><stop offset="1" stop-color="#059669"/>
+          </linearGradient>
+          <linearGradient id="gSnow" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#bae6fd"/>
+          </linearGradient>
+          <radialGradient id="gStar" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stop-color="#fde68a" stop-opacity="0.55"/>
+            <stop offset="1" stop-color="#fbbf24" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="gB1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#1d4ed8"/>
+          </linearGradient>
+          <linearGradient id="gB2" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#f472b6"/><stop offset="1" stop-color="#be185d"/>
+          </linearGradient>
+          <linearGradient id="gB3" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fb7185"/><stop offset="1" stop-color="#be123c"/>
+          </linearGradient>
+          <filter id="fSoft" x="-30%" y="-30%" width="160%" height="170%">
+            <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#020617" flood-opacity="0.55"/>
+          </filter>
+          <filter id="fTree" x="-30%" y="-20%" width="160%" height="160%">
+            <feDropShadow dx="0" dy="4" stdDeviation="4.5" flood-color="#020617" flood-opacity="0.5"/>
+          </filter>
         </defs>
-        <!-- Đất tuyết -->
-        <path class="xmas-tree-ground" d="M2 85 Q 30 80 60 84 T 94 84 L 94 88 L 2 88 Z" fill="#e0f2fe" opacity="0.5"/>
-        <!-- Cây thông 3 tầng -->
-        <g stroke-linejoin="round">
-          <path d="M48 30 L 66 56 L 30 56 Z" fill="url(#treeFill)" stroke="#10b981" stroke-width="1.2"/>
-          <path d="M48 18 L 62 42 L 34 42 Z" fill="url(#treeFill)" stroke="#10b981" stroke-width="1.2"/>
-          <path d="M48 8 L 58 28 L 38 28 Z" fill="url(#treeFill)" stroke="#10b981" stroke-width="1.2"/>
-          <rect x="45" y="56" width="6" height="7" rx="1" fill="#7f5539" stroke="#5a3a22" stroke-width="0.8"/>
+
+        <!-- 1. Dải tuyết liền mạch làm mặt đất -->
+        <g class="xmas-snowbank" filter="url(#fSoft)">
+          <path d="M6 157 C 26 149 44 152 62 150 C 80 148 96 153 114 152 C 134 151 152 156 170 154 L 170 165 C 148 168 128 164 108 166 C 88 168 68 164 48 166 C 30 168 16 165 6 165 Z" fill="url(#gSnow)"/>
+          <path d="M6 157 C 26 149 44 152 62 150 C 80 148 96 153 114 152 C 134 151 152 156 170 154" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.9"/>
         </g>
-        <!-- Ngôi sao đỉnh -->
-        <path class="xmas-star" d="M48 2 l1.6 3.4 3.7.4-2.8 2.5.8 3.6L48 10.1 44.7 12l.8-3.6-2.8-2.5 3.7-.4Z" fill="#fbbf24"/>
-        <!-- Đèn trang trí -->
-        <circle class="xmas-light" cx="40" cy="36" r="2" fill="#fbbf24"/>
-        <circle class="xmas-light" cx="56" cy="46" r="2.2" fill="#60a5fa"/>
-        <circle class="xmas-light" cx="43" cy="50" r="1.8" fill="#ec4899"/>
-        <circle class="xmas-light" cx="52" cy="24" r="1.8" fill="#fbbf24"/>
-        <circle class="xmas-light" cx="36" cy="52" r="1.8" fill="#60a5fa"/>
-        <circle class="xmas-light" cx="50" cy="54" r="1.8" fill="#ec4899"/>
-        <!-- Hộp quà dưới gốc cây -->
-        <g class="xmas-gifts xmas-hit" role="button" tabindex="0" aria-label="Mở quà Giáng sinh">
-          <rect x="14" y="64" width="20" height="18" rx="2" fill="#60a5fa" stroke="#1e3a8a" stroke-width="1"/>
-          <rect x="22" y="64" width="4" height="18" fill="#fbbf24"/>
-          <rect x="14" y="70" width="20" height="3.5" fill="#fbbf24"/>
-          <path d="M24 64 q-6 -5 -9 -1 q2 4 9 1 q7 -5 9 -1 q-2 4 -9 1" fill="#f8fafc"/>
-          <rect x="60" y="68" width="17" height="14" rx="2" fill="#f43f5e" stroke="#7f1d1d" stroke-width="1"/>
-          <rect x="66.5" y="68" width="3.5" height="14" fill="#f8fafc"/>
-          <rect x="60" y="73" width="17" height="3" fill="#f8fafc"/>
-          <path d="M68 68 q-5 -4 -7.5 -1 q1.5 3.5 7.5 1 q5 -4 7.5 -1 q-1.5 3.5 -7.5 1" fill="#fbbf24"/>
+
+        <!-- 2. Thân cây (nằm SAU tán, chỉ lộ phần dưới) -->
+        <rect x="81" y="118" width="14" height="30" rx="3" fill="#8b5e34" filter="url(#fTree)"/>
+        <rect x="81" y="118" width="6" height="30" fill="#a97142" opacity="0.75"/>
+
+        <!-- 3. Tán: vẽ tầng DƯỚI trước, mỗi tầng ĐỤC để che viền tầng dưới -->
+        <g filter="url(#fTree)">
+        <g class="xmas-tree">
+          <path d="M88 70 L 131 133 Q 88 143 45 133 Z" fill="url(#gT1)" stroke="#022c22" stroke-width="1.1" stroke-linejoin="round"/>
+          <path d="M88 50 L 122 109 Q 88 118 54 109 Z" fill="url(#gT2)" stroke="#022c22" stroke-width="1.1" stroke-linejoin="round"/>
+          <path d="M88 34 L 114 85 Q 88 93 62 85 Z" fill="url(#gT3)" stroke="#022c22" stroke-width="1.1" stroke-linejoin="round"/>
+          <path d="M88 20 L 107 59 Q 88 66 69 59 Z" fill="url(#gT4)" stroke="#022c22" stroke-width="1.1" stroke-linejoin="round"/>
+
+          <!-- Dây đèn nằm trên tán -->
+          <path d="M64 95 Q 88 105 112 95" fill="none" stroke="#fbbf24" stroke-width="1" opacity="0.55"/>
+          <path d="M53 121 Q 88 133 123 121" fill="none" stroke="#60a5fa" stroke-width="1" opacity="0.5"/>
+
+          <!-- Đèn: nằm gọn trong silhouette -->
+          <circle class="xmas-light" cx="78" cy="46" r="2.4" fill="#fbbf24"/>
+          <circle class="xmas-light" cx="99" cy="66" r="2.6" fill="#60a5fa"/>
+          <circle class="xmas-light" cx="70" cy="88" r="2.4" fill="#ec4899"/>
+          <circle class="xmas-light" cx="107" cy="88" r="2.4" fill="#fbbf24"/>
+          <circle class="xmas-light" cx="88" cy="100" r="2.2" fill="#f8fafc"/>
+          <circle class="xmas-light" cx="62" cy="115" r="2.6" fill="#60a5fa"/>
+          <circle class="xmas-light" cx="114" cy="115" r="2.6" fill="#ec4899"/>
+          <circle class="xmas-light" cx="88" cy="125" r="2.2" fill="#fbbf24"/>
+
+          <!-- Ngôi sao -->
+          <circle cx="88" cy="15" r="16" fill="url(#gStar)"/>
+          <path class="xmas-star" d="M88 2 l4.2 8.8 9.7 1.3-7.1 6.8 1.8 9.6L88 24.1l-8.6 4.6 1.8-9.6-7.1-6.8 9.7-1.3Z" fill="#fbbf24" stroke="#b45309" stroke-width="0.9" stroke-linejoin="round"/>
+          <circle cx="88" cy="13" r="1.9" fill="#fffbeb"/>
+        </g>
+
+        </g>
+
+        <!-- 4. Hộp quà: ĐỨNG TRÊN dải tuyết, nơ to có viền -->
+        <g class="xmas-gifts" filter="url(#fSoft)">
+          <g class="xmas-gift xmas-hit" role="button" tabindex="0" aria-label="Mở hộp quà xanh">
+            <rect x="27" y="130" width="36" height="27" rx="3.5" fill="url(#gB1)" stroke="#0c1e4a" stroke-width="1.3"/>
+            <rect x="41" y="130" width="8" height="27" fill="#fbbf24"/>
+            <rect x="27" y="140" width="36" height="7" fill="#fbbf24"/>
+            <path d="M45 130 C 36 118 26 121 30 127 C 33 131 40 131 45 130 C 50 131 57 131 60 127 C 64 121 54 118 45 130 Z" fill="#fef3c7" stroke="#b45309" stroke-width="1.1" stroke-linejoin="round"/>
+            <circle cx="45" cy="130" r="2.6" fill="#f59e0b"/>
+          </g>
+          <g class="xmas-gift xmas-hit" role="button" tabindex="0" aria-label="Mở hộp quà hồng">
+            <rect x="67" y="138" width="28" height="19" rx="3.5" fill="url(#gB2)" stroke="#500724" stroke-width="1.2"/>
+            <rect x="78" y="138" width="6.5" height="19" fill="#f8fafc"/>
+            <rect x="67" y="145.5" width="28" height="5.5" fill="#f8fafc"/>
+            <path d="M81 138 C 74 129 66 131 69 136 C 71 139 77 139 81 138 C 85 139 91 139 93 136 C 96 131 88 129 81 138 Z" fill="#fbbf24" stroke="#b45309" stroke-width="1" stroke-linejoin="round"/>
+            <circle cx="81" cy="138" r="2.2" fill="#f59e0b"/>
+          </g>
+          <g class="xmas-gift xmas-hit" role="button" tabindex="0" aria-label="Mở hộp quà đỏ">
+            <rect x="110" y="134" width="32" height="23" rx="3.5" fill="url(#gB3)" stroke="#4c0519" stroke-width="1.2"/>
+            <rect x="122.5" y="134" width="7" height="23" fill="#fbbf24"/>
+            <rect x="110" y="143" width="32" height="6" fill="#fbbf24"/>
+            <path d="M126 134 C 118 124 108 127 111 132 C 113 135 121 135 126 134 C 131 135 139 135 141 132 C 144 127 134 124 126 134 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1" stroke-linejoin="round"/>
+            <circle cx="126" cy="134" r="2.4" fill="#e2e8f0"/>
+          </g>
         </g>
       </svg>
       <div class="footer-left">
@@ -2054,31 +2159,44 @@
         });
       }
 
-      /* ---------- 2.3 Gift easter egg (giftShake + sparkles) ---------- */
+      /* ---------- 2.3 Gift easter egg (giftPop + sparkles) ---------- */
       var gifts = document.querySelector('.xmas-gifts');
       var corner = document.querySelector('.xmas-corner');
       if (gifts && corner) {
-        function burst() {
+        function burst(ev) {
           if (reduceMotion) return;
           gifts.classList.remove('shaking');
           void gifts.getBoundingClientRect();
           gifts.classList.add('shaking');
-          var colors = ['#fbbf24', '#60a5fa', '#ec4899', '#f8fafc'];
-          for (var i = 0; i < 9; i++) {
+          setTimeout(function () { gifts.classList.remove('shaking'); }, 1000);
+
+          // Lấy tâm cụm quà để hạt lấp lánh bắn ra từ đó
+          var cb = corner.getBoundingClientRect();
+          var ox = ev && ev.clientX ? ev.clientX - cb.left : cb.width / 2;
+          var oy = ev && ev.clientY ? ev.clientY - cb.top : cb.height * 0.78;
+
+          var colors = ['#fbbf24', '#60a5fa', '#ec4899', '#f8fafc', '#34d399'];
+          for (var i = 0; i < 14; i++) {
             var s = document.createElement('span');
-            s.className = 'xmas-spark';
-            s.style.left = (40 + Math.random() * 20) + 'px';
-            s.style.top = (60 + Math.random() * 8) + 'px';
-            s.style.setProperty('--dx', (Math.random() * 20 - 10).toFixed(1) + 'px');
-            s.style.background = colors[i % colors.length];
-            s.style.color = colors[i % colors.length];
+            var isStar = i % 4 === 0;
+            s.className = 'xmas-spark' + (isStar ? ' is-star' : '');
+            s.style.left = ox + 'px';
+            s.style.top = oy + 'px';
+            var ang = Math.random() * Math.PI * 2;
+            var dist = 26 + Math.random() * 46;
+            s.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(1) + 'px');
+            s.style.setProperty('--dy', (Math.sin(ang) * dist - 26).toFixed(1) + 'px');
+            var c = colors[i % colors.length];
+            s.style.background = isStar ? 'none' : c;
+            s.style.color = c;
+            if (isStar) s.textContent = '✦';
             corner.appendChild(s);
-            (function (el) { setTimeout(function () { el.remove(); }, 1150); })(s);
+            (function (el) { setTimeout(function () { el.remove(); }, 1300); })(s);
           }
         }
         gifts.addEventListener('click', burst);
         gifts.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); burst(); }
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); burst(null); }
         });
       }
 
@@ -2093,26 +2211,30 @@
         var nextNoteTime = 0;
         var noteIndex = 0;
 
-        // Silent Night — giai điệu êm dịu (mã hoá nốt: [tần số Hz, số phách])
-        var N = {
-          G4: 392.00, A4: 440.00, B4: 493.88, C5: 523.25, D5: 587.33,
-          E5: 659.25, F5: 698.46, G5: 783.99, REST: 0
+        // Jingle Bells — điệp khúc (giai điệu James Lord Pierpont, 1857)
+        // Nốt được đối chiếu với bản piano C-major: E E E / E E E / E G C D E / F F F F / F E E E E / E D D E D G
+        var J = {
+          C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, REST: 0
         };
-        // Silent Night (phong cách hộp nhạc, nhịp chậm)
         var MELODY = [
-          [N.G5,1],[N.E5,3],[N.G5,1],[N.E5,3],           // Si-lent night
-          [N.D5,2],[N.D5,2],[N.B4,4],                    // ho-ly night
-          [N.C5,2],[N.C5,2],[N.G4,4],                    // All is calm
-          [N.A4,2],[N.A4,2],[N.C5,1],[N.B4,1],[N.A4,2],  // all is bright
-          [N.G5,1],[N.E5,3],[N.G5,1],[N.E5,3],           // Round yon virgin
-          [N.D5,2],[N.D5,2],[N.F5,1],[N.D5,1],[N.B4,2],[N.C5,2],[N.E5,4], // mother and child
-          [N.C5,1],[N.E5,1],[N.G5,2],[N.E5,1],[N.C5,1],  // Holy infant so
-          [N.D5,2],[N.F5,2],[N.B4,1],[N.D5,1],[N.C5,4],  // tender and mild
-          [N.E5,2],[N.G5,2],[N.E5,2],[N.C5,2],           // sleep in heav-enly
-          [N.G5,2],[N.E5,2],[N.D5,2],[N.C5,4],           // peace
-          [N.REST,4]
+          // "Jingle bells, jingle bells, jingle all the way"
+          [J.E5,1],[J.E5,1],[J.E5,2],
+          [J.E5,1],[J.E5,1],[J.E5,2],
+          [J.E5,1],[J.G5,1],[J.C5,1.5],[J.D5,0.5],[J.E5,4],
+          // "Oh what fun it is to ride in a one-horse open sleigh"
+          [J.F5,1],[J.F5,1],[J.F5,1],[J.F5,1],
+          [J.F5,1],[J.E5,1],[J.E5,1],[J.E5,0.5],[J.E5,0.5],
+          [J.E5,1],[J.D5,1],[J.D5,1],[J.E5,1],[J.D5,1],[J.G5,2],
+          // lặp lại điệp khúc
+          [J.E5,1],[J.E5,1],[J.E5,2],
+          [J.E5,1],[J.E5,1],[J.E5,2],
+          [J.E5,1],[J.G5,1],[J.C5,1.5],[J.D5,0.5],[J.E5,4],
+          [J.F5,1],[J.F5,1],[J.F5,1],[J.F5,1],
+          [J.F5,1],[J.E5,1],[J.E5,1],[J.E5,0.5],[J.E5,0.5],
+          [J.G5,1],[J.G5,1],[J.F5,1],[J.D5,1],[J.C5,3],
+          [J.REST,2]
         ];
-        var BEAT = 0.62; // giây / phách — chậm rãi
+        var BEAT = 0.45; // nhịp hộp nhạc tươi nhưng không gắt
 
         function ensureCtx() {
           if (audioCtx) return true;
