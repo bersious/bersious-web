@@ -3007,10 +3007,13 @@
         return (Date.now() - t0) / 60000;
       }
 
+      // Mỗi STAGE có một mốc tương ứng, mốc phụ ev2b đi cùng stage 2.
+      var STAGE_MINUTES = [4, 12, 20, 28, 36, 44, 52, 60, 68, 76];
+
       function stageFromClock() {
-        var m = elapsedMin(), n = 1;
-        EVENTS.forEach(function (e) { if (m >= e.at) n++; });
-        return Math.max(1, Math.min(10, n));
+        var m = elapsedMin(), s = 1;
+        for (var i = 0; i < STAGE_MINUTES.length; i++) if (m >= STAGE_MINUTES[i]) s = i + 1;
+        return Math.max(1, Math.min(10, s));
       }
 
       function pushBadge(app) {
@@ -3118,14 +3121,10 @@
       }
 
       window.applyMomonVisitStage = function (stage) {
-        // tua nhanh: nhảy đồng hồ tới mốc của stage đó và bắn ngay (chỉ dùng khi trình diễn)
+        // Tua nhanh: nhảy đồng hồ tới đúng mốc của stage (chỉ dùng khi trình diễn).
         stage = Math.max(1, Math.min(10, parseInt(stage, 10) || 1));
-        // EVENTS có 11 mốc (ev2 và ev2b cùng ~phút 5) nên không thể map stage→index 1:1;
-        // mốc cuối (ev10, phút 45) là đích của stage 10, các stage khác lấy mốc tương ứng.
-        var target = stage >= 10 ? EVENTS[EVENTS.length - 1]
-          : EVENTS.filter(function (e) { return e.at <= EVENTS[stage - 1].at + 0.001; }).pop();
-        if (!target) return;
-        localStorage.setItem(CLOCK_KEY, String(Date.now() - target.at * 60000 - 1000));
+        var minute = STAGE_MINUTES[stage - 1];
+        localStorage.setItem(CLOCK_KEY, String(Date.now() - minute * 60000 - 1000));
         tick();
       };
 
