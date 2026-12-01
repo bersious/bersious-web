@@ -23,7 +23,7 @@
 @keyframes mc-avatar-crying{50%{transform:translateY(3px) rotate(-3deg)}}
 #msgr-pop .who{min-width:0;flex:1}
 #msgr-pop .who b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.3px}
-#msgr-pop .who small{display:block;font-size:10px;color:var(--mc-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+#msgr-pop .who small{display:block;font-size:10px;color:var(--mc-ink);white-space:normal;overflow-wrap:break-word;line-height:1.32;margin-top:3px}
 #msgr-pop .mc-export{width:32px;height:32px;min-width:32px;padding:7px;border-radius:10px;color:var(--mc-ink);background:#ffffffb3;box-shadow:none}
 #msgr-pop .mc-clear{display:inline-flex;align-items:center;gap:4px;padding:6px 9px;border-radius:999px;color:#b53651;background:#fff1f5;font-size:11px;font-weight:700}
 #msgr-pop .mc-clear .ic{width:14px;height:14px}

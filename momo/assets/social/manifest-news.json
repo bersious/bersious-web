@@ -1,0 +1,49 @@
+{
+  "generated": "2026-12-02",
+  "note": "og:image covers from real Vietnamese news articles; demo use for anti-scam coursework",
+  "articles": [
+    {
+      "file": "news-laodong.jpg",
+      "publisher": "laodong.vn",
+      "article_url": "https://laodong.vn/phap-luat/nguoi-dan-suyt-mat-tien-vi-ke-gia-shipper-biet-ro-don-hang-1753377.ldo",
+      "title": "Người dân suýt mất tiền vì kẻ giả shipper biết rõ đơn hàng",
+      "og_image": "https://media-cdn-v2.laodong.vn/storage/newsportal/2026/8/20/1753377/Shiper.jpg?w=800&h=420&crop=auto&scale=both"
+    },
+    {
+      "file": "news-cafebiz.jpg",
+      "publisher": "cafebiz.vn",
+      "article_url": "https://cafebiz.vn/66-gen-z-viet-nam-chu-dong-tiet-kiem-va-dau-tu-som-176250906134602147.chn",
+      "title": "66% Gen Z Việt Nam chủ động tiết kiệm và đầu tư sớm",
+      "og_image": "https://cafebiz.cafebizcdn.vn/thumb_w/1200/162123310254002176/2025/9/6/quan-ca-phe-220230404161524-1757140049361144065902-1757141056341-1757141056681788726950-40-0-576-1024-crop-1757141138145770738758.jpg"
+    },
+    {
+      "file": "news-kenh14.jpg",
+      "publisher": "kenh14.vn",
+      "article_url": "https://kenh14.vn/gen-z-va-bai-toan-quan-ly-chi-tieu-cong-nghe-tai-chinh-vao-cuoc-215260818122014839.chn",
+      "title": "Gen Z và bài toán quản lý chi tiêu: Công nghệ tài chính vào cuộc",
+      "og_image": "https://kenh14cdn.com/thumb_w/1200/203336854389633024/2026/8/18/photo1787023346532-1787023346880241143726-17870304178892129210840.png"
+    },
+    {
+      "file": "news-genk.jpg",
+      "publisher": "genk.vn",
+      "article_url": "https://genk.vn/xu-huong-tieu-dung-moi-cua-gen-z-that-chat-chi-tieu-nhung-khong-cat-giam-trai-nghiem-165260905030328864.chn",
+      "title": "Xu hướng tiêu dùng mới của Gen Z: Thắt chặt chi tiêu nhưng không cắt giảm trải nghiệm",
+      "og_image": "https://genk.mediacdn.vn/thumb_w/1200/139269124445442048/2026/9/4/photo-1788551946398-17885519466321228403696-181-0-600-800-crop-1788552144406419329561.jpeg"
+    },
+    {
+      "file": "news-congan.jpg",
+      "publisher": "congan.com.vn (Cổng TTĐT Công an TP.HCM / CATP)",
+      "article_url": "https://congan.com.vn/vu-an/phong-chong-toi-pham-tren-khong-gian-mang/canh-bao-thu-doan-lua-dao-bang-ai-deepfake-nham-vao-lanh-dao-doanh-nghiep_197922.html",
+      "title": "Cảnh báo thủ đoạn lừa đảo bằng AI, deepfake nhắm vào lãnh đạo doanh nghiệp (2026)",
+      "og_image": "https://cloud.tienlenquyetthang.com/thumbnail/CATP-480-2026-9-21/10a-6153-1_2243_1346_338.jpg",
+      "note": "downloaded higher-res variant CATP-1200 of the same thumbnail path"
+    },
+    {
+      "file": "news-cafef.jpg",
+      "publisher": "cafef.vn",
+      "article_url": "https://cafef.vn/thu-nhap-15-trieu-thang-that-chat-chi-tieu-ma-cuoi-thang-van-can-tui-hay-thu-ap-dung-quy-tac-50-30-20-188250912112724088.chn",
+      "title": "Thu nhập 15 triệu/tháng, thắt chặt chi tiêu mà cuối tháng vẫn cạn túi, hãy thử áp dụng quy tắc 50/30/20",
+      "og_image": "https://cafefcdn.com/thumb_w/1200/203337114487263232/2025/9/12/avatar1757651188386-1757651188847668352970.jpg"
+    }
+  ]
+}

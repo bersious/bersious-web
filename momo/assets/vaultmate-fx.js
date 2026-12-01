@@ -320,7 +320,9 @@
     if (!rafId) rafId = requestAnimationFrame(tickParticles);
   }
 
+  /* Phá két là sự cố, không phải thành công: KHÔNG bắn pháo hoa ăn mừng. */
   function confetti(options = {}) {
+    if (window.__MOMON_NO_CONFETTI__) return;
     if (REDUCED_MOTION) return;
     ensureOverlays();
     resizeCanvas();

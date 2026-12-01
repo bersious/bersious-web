@@ -7,16 +7,21 @@
      *                 (Chat Bubble ON/OFF toggle with distinct icons, QR Scan, Spending)
      *  - Right Panel: Cozy Arched Window Portrait synced with selected app character
      *                 & live mood (GSAP 60fps). Tap -> cute reaction (no menu).
-     *  - Default OFF until enabled in iOS Settings or Momon Profile ("Tôi").
+     *  - Default ON (chỉ ghi "0" khi user chủ động tắt trong Cài đặt / hồ sơ "Tôi").
+     *  - Số liệu & mood lấy trực tiếp từ sổ cái "momon_app_state" (nguồn sự thật),
+     *    đồng bộ 2 chiều tức thời qua storage event + BroadcastChannel.
      * ============================================================================
      */
     (function () {
       "use strict";
       if (window.MomonIOSWidget) return;
 
-      const ENABLED_KEY = "momon_ios_widget_enabled"; // "1" = ON, unset/"0" = OFF (default OFF!)
+      const ENABLED_KEY = "momon_ios_widget_enabled"; // "0" = OFF (user tắt), unset/"1" = ON (mặc định BẬT)
       const CHATHEAD_KEY = "momon_chathead_enabled";  // "0" = OFF, default ON ("1")
+      const MOTION_KEY = "momon_widget_motion";       // "0" = tắt hiệu ứng động (nhẹ hơn)
       const SNAPSHOT_KEY = "momon_widget_snapshot";
+      const LEDGER_KEY = "momon_app_state";           // Nguồn sự thật về ví/chi tiêu
+      const SULKING_KEY = "momon_vault_sulking_until"; // Đang dỗi sau phá két
 
       const DEFAULT_SNAPSHOT = {
         allowance: 200000,
@@ -576,11 +581,72 @@
        * 2. SHARED STATE & CROSS-FRAME SYNC
        * ====================================================================== */
       function isEnabled() {
-        try { return localStorage.getItem(ENABLED_KEY) === "1"; } catch (_) { return false; }
+        try { return localStorage.getItem(ENABLED_KEY) !== "0"; } catch (_) { return true; }
       }
 
       function isChatheadOn() {
         try { return localStorage.getItem(CHATHEAD_KEY) !== "0"; } catch (_) { return true; }
+      }
+
+      // Khi tắt hiệu ứng: bỏ blur nền (tốn GPU nhất), dừng animation và transition.
+      function applyMotionPreference() {
+        const on = isMotionOn();
+        let st = document.getElementById("momon-widget-lite-css");
+        if (!on) {
+          if (!st) { st = document.createElement("style"); st.id = "momon-widget-lite-css"; document.head.appendChild(st); }
+          st.textContent = ".miw-char-stage.css-idle{animation:none!important}"
+            + ".miw-root,.miw-root *{transition:none!important;animation:none!important;"
+            + "backdrop-filter:none!important;-webkit-backdrop-filter:none!important;will-change:auto!important}";
+        } else if (st) st.remove();
+        document.documentElement.classList.toggle("momon-widget-lite", !on);
+      }
+
+      function isMotionOn() {
+        try { return localStorage.getItem(MOTION_KEY) !== "0"; } catch (_) { return true; }
+      }
+
+      function setMotion(on) {
+        try { localStorage.setItem(MOTION_KEY, on ? "1" : "0"); } catch (_) {}
+        applyMotionPreference();
+        notifyAll();
+        return !!on;
+      }
+
+      // Đọc sổ cái "momon_app_state" (nguồn sự thật do iframe app.js ghi).
+      function readLedger() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(LEDGER_KEY) || "null");
+          if (raw && typeof raw === "object" && !raw._fresh) return raw;
+        } catch (_) {}
+        return null;
+      }
+
+      function sulkingActive() {
+        try {
+          const until = Number(localStorage.getItem(SULKING_KEY) || 0);
+          return until > Date.now();
+        } catch (_) { return false; }
+      }
+
+      // Mood suy ra từ ledger: r = spent_today / daily_cap.
+      // "Hết ví" (crying) CHỈ khi cap > 0 VÀ spent >= cap VÀ ví thực tế đã cạn.
+      function moodFromLedger(led, currentMood) {
+        const cap = Number(led.daily_cap) || 0;
+        const spent = Number(led.spent_today) || 0;
+        const allowance = Number(led.wallet_allowance) || 0;
+        if (sulkingActive()) return "angry";
+        if (cap <= 0) return allowance > 0 ? "happy" : "warning";
+        const r = spent / cap;
+        // Chỉ "crying" khi vừa vượt hạn mức VÀ ví thực đã hết tiền — tránh
+        // mâu thuẫn "còn 1.350.000đ nhưng Hết ví" do mood cũ trong snapshot.
+        if (r >= 1 && allowance <= 0) return "crying";
+        if (r >= 0.85 && allowance <= 0) return "crying";
+        if (r > 0.8) return "angry";
+        if (r > 0.5) return "warning";
+        // Cuối cùng, tôn trọng mood nhân vật (emotion-engine) nếu nó không
+        // mâu thuẫn với ví còn tiền.
+        if (currentMood && MOOD_META[currentMood] && currentMood !== "crying") return currentMood;
+        return "happy";
       }
 
       function getSnapshot() {
@@ -589,6 +655,20 @@
           const saved = JSON.parse(localStorage.getItem(SNAPSHOT_KEY) || "null");
           if (saved && typeof saved === "object") Object.assign(snap, saved);
         } catch (_) {}
+        // Ưu tiên TUYỆT ĐỐI số liệu từ sổ cái nếu có (không để snapshot cũ
+        // đè ví thật). Snapshot chỉ là bộ nhớ đệm khi app chưa từng chạy.
+        const led = readLedger();
+        if (led) {
+          if (led.wallet_allowance != null) snap.allowance = Number(led.wallet_allowance) || 0;
+          if (led.daily_cap != null) snap.dailyCap = Number(led.daily_cap) || 0;
+          if (led.vault_locked != null) snap.vaultLocked = Number(led.vault_locked) || 0;
+          else if (led.total_balance != null)
+            snap.vaultLocked = Math.max(0, (Number(led.total_balance) || 0) - snap.allowance);
+          snap.spentToday = Number(led.spent_today) || 0;
+          snap.mood = moodFromLedger(led, snap.mood);
+        } else {
+          snap.spentToday = Number(snap.spentToday) || 0;
+        }
         try {
           const vc = JSON.parse(localStorage.getItem("vaultmate_selected_character") || "null");
           if (vc && vc.characterId) {
@@ -633,10 +713,29 @@
         return flag;
       }
 
+      function broadcastState() {
+        try {
+          if (window.MomonBus && typeof window.MomonBus.post === "function") {
+            window.MomonBus.post("STATE_SYNC", { source: "widget" });
+            return;
+          }
+          if (bc) bc.postMessage({ type: "STATE_SYNC", ts: Date.now() });
+        } catch (_) {}
+      }
+
       function updateSnapshot(partial) {
         const next = Object.assign(getSnapshot(), partial || {});
+        // Nếu sổ cái có mặt, KHÔNG bao giờ để snapshot cũ ghi đè ví thật.
+        const led = readLedger();
+        if (led && partial && typeof partial === "object") {
+          if (led.wallet_allowance != null) next.allowance = Number(led.wallet_allowance) || 0;
+          if (led.daily_cap != null) next.dailyCap = Number(led.daily_cap) || 0;
+          if (led.spent_today != null) next.spentToday = Number(led.spent_today) || 0;
+          next.mood = moodFromLedger(led, partial.mood);
+        }
         try { localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(next)); } catch (_) {}
         notifyAll();
+        broadcastState();
         return next;
       }
 
@@ -878,9 +977,18 @@
           }
 
           const snap = getSnapshot();
-          const cap = Math.max(1, Number(snap.dailyCap) || 200000);
+          // Tỷ lệ ví còn lại trên hạn mức ngày — tính từ số liệu thật trong
+          // sổ cái (spent_today + wallet_allowance), KHÔNG hardcode 100%.
+          const capRaw = Number(snap.dailyCap) || 0;
+          const cap = Math.max(1, capRaw);
           const amt = Math.max(0, Number(snap.allowance) || 0);
-          const pct = Math.min(100, Math.round((amt / cap) * 100));
+          const spent = Math.max(0, Number(snap.spentToday) || 0);
+          // Nếu ledger có spent_today, dùng cap - spent để phản ánh đúng mức
+          // đã chi; nếu không, dùng trực tiếp allowance. Luôn kẹp [0, 100].
+          const remain = capRaw > 0 && spent > 0
+            ? Math.min(amt, Math.max(0, cap - spent))
+            : amt;
+          const pct = Math.max(0, Math.min(100, Math.round((remain / cap) * 100)));
           const mood = MOOD_META[snap.mood] ? snap.mood : "happy";
           const mInfo = MOOD_META[mood];
 
@@ -961,20 +1069,40 @@
       /* ======================================================================
        * 6. GLOBAL LISTENERS & AUTO-MOUNT
        * ====================================================================== */
+      // Kênh đồng bộ 2 chiều tức thời với iframe app.js / tab khác (không cần poll).
+      // Ưu tiên momon-bus.js (nếu trang có nạp); nếu không, tự mở BroadcastChannel.
+      let bc = null;
+      if (window.MomonBus && typeof window.MomonBus.subscribe === "function") {
+        window.MomonBus.subscribe(() => notifyAll());
+      } else {
+        try { if (window.BroadcastChannel) bc = new BroadcastChannel("momon_widget_bus"); } catch (_) {}
+      }
+
       window.addEventListener("storage", (e) => {
-        if ([ENABLED_KEY, CHATHEAD_KEY, SNAPSHOT_KEY, "vaultmate_selected_character"].includes(e.key)) {
+        if ([ENABLED_KEY, CHATHEAD_KEY, SNAPSHOT_KEY, LEDGER_KEY, SULKING_KEY, MOTION_KEY, "vaultmate_selected_character"].includes(e.key)) {
           notifyAll();
         }
       });
+
+      // App / tab khác vừa ghi sổ cái -> phát STATE_SYNC để mọi widget tự vẽ lại.
+      if (bc) bc.onmessage = () => notifyAll();
+
+      // Nguồn sự thật đổi (mở khoá / phá két / chi tiêu) ngay trong trang này.
+      window.addEventListener("momon-widget-sync-state", () => notifyAll());
 
       window.addEventListener("message", (e) => {
         const d = e && e.data;
         if (!d || typeof d !== "object") return;
         if (d.type === "MOMON_IOS_WIDGET_TOGGLE") {
-          try { localStorage.setItem(ENABLED_KEY, d.enabled ? "1" : "0"); } catch (_) {}
+          // Chỉ ghi "0" khi user chủ động tắt; bật thì xoá cờ để về mặc định ON.
+          try {
+            if (d.enabled) localStorage.removeItem(ENABLED_KEY);
+            else localStorage.setItem(ENABLED_KEY, "0");
+          } catch (_) {}
           notifyAll();
         } else if (d.type === "MOMON_WIDGET_SYNC_STATE" && d.snapshot) {
           updateSnapshot(d.snapshot);
+          broadcastState();
         } else if (d.type === "MOMON_CHATHEAD_TOGGLE") {
           try { localStorage.setItem(CHATHEAD_KEY, d.enabled ? "1" : "0"); } catch (_) {}
           notifyAll();
@@ -986,6 +1114,8 @@
         setEnabled,
         isChatheadOn,
         setChathead,
+        isMotionOn,
+        setMotion,
         getSnapshot,
         updateSnapshot,
         mountWidget,

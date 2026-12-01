@@ -52,7 +52,7 @@
         lbl.textContent = amtTxt;
         setTimeout(() => lbl.remove(), 2200);
       }
-      if (window.VaultMateFX && VaultMateFX.confetti) try { VaultMateFX.confetti(); } catch (e) {}
+      // Phá két là sự cố — KHÔNG ăn mừng: tắt hẳn pháo hoa/confetti ở đây.
       if (opts && opts.onDone) setTimeout(opts.onDone, 500);
     }
   };

@@ -363,11 +363,18 @@ html.shell-chat-mode #msgr-popover .msgr-pop-scrim{background:rgba(15,23,42,.35)
       <iframe id="profile-frame" src="/momo/momon-profile-hub.html?embed=1" allowtransparency="true" style="width:100%;height:100%;border:none;display:block;overflow:hidden;background:transparent"></iframe>
     </div>
 
-    <!-- VŨ TRỤ TIỆN ÍCH: overlay toàn màn, trượt lên từ dưới (80 dịch vụ / 7 danh mục) -->
-    <div class="screen hide" id="s-all-services" style="position:fixed;inset:0;z-index:95;transform:translateY(100%);transition:transform .38s cubic-bezier(.22,1,.36,1)">
+    <!-- VŨ TRỤ TIỆN ÍCH: overlay toàn màn KHUNG ĐIỆN THOẠI, trượt lên từ dưới (80 dịch vụ / 7 danh mục).
+         position:absolute (không fixed) để nằm gọn trong .phone đang scale trên desktop;
+         inset:0 phủ trọn khung iPhone (kể cả statusbar) như một overlay toàn màn. -->
+    <div class="screen hide" id="s-all-services" style="position:absolute;inset:0;z-index:89;transform:translateY(100%);transition:transform .38s cubic-bezier(.22,1,.36,1)">
       <iframe id="all-services-frame" src="/momo/momon-all-services.html?embed=1" style="width:100%;height:100%;border:0;display:block"></iframe>
     </div>
-<style>#s-all-services.open{transform:translateY(0)!important}</style>
+<style id="s-all-services-motion">
+/* Overlay trượt lên bằng transition riêng; chặn animation chung của .screen
+   (.screenIn / vmScreenIn) đè transform translateY(100%) lúc vừa mở. */
+#s-all-services{animation:none!important}
+#s-all-services.open{transform:translateY(0)!important}
+</style>
 
     <!-- VAULT -->
     <div class="screen hide" id="s-vault">

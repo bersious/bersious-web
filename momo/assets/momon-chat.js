@@ -7,6 +7,97 @@
   const icon = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 
   /* =======================================================================
+   * XƯNG HÔ THEO PERSONA — tutorial → home → chat cùng một giọng.
+   * Bạn Gái/Vợ: em ↔ anh · Cố Vấn AI: tôi ↔ bạn · Con Vịt: quạc/tớ ↔ bạn.
+   * ======================================================================= */
+  const PRONOUNS = {
+    vit: { i: 'tớ', you: 'bạn', head: 'Quạc quạc! ' },
+    meo: { i: 'tớ', you: 'bạn', head: 'Meo meo! ' },
+    advisor: { i: 'tôi', you: 'bạn', head: '' },
+    male: { i: 'anh', you: 'em', head: '' },
+    dad: { i: 'ba', you: 'con', head: '' },
+    mom: { i: 'mẹ', you: 'con', head: '' },
+    female: { i: 'em', you: 'anh', head: '' }
+  };
+  function pronouns(persona) {
+    const k = String(persona || '').toLowerCase().trim();
+    if (/vit|duck/.test(k)) return PRONOUNS.vit;
+    if (/meo|lucky_cat/.test(k)) return PRONOUNS.meo;
+    if (/co_van|advisor|thu_ky|secretary/.test(k)) return PRONOUNS.advisor;
+    if (/chong|husband|ban_trai|boyfriend/.test(k)) return PRONOUNS.male;
+    if (k === 'ba' || k === 'dad') return PRONOUNS.dad;
+    if (k === 'me' || k === 'mom') return PRONOUNS.mom;
+    return PRONOUNS.female;
+  }
+
+  /* Dán tin nhắn lừa đảo để hỏi kiểm chứng → cộng +2, khen cảnh giác. */
+  const SCAM_ASK = /(lừa đảo|lừa gạt|scam|giả mạo|đáng tin|lừa không|có thật không|thật không|có phải thật|tin được không)/i;
+  const SCAM_EVIDENCE = /(chuyển\s*(?:tiền|khoản)|otp|mã xác nhận|công an|viện kiểm sát|tòa án|shipper|https?:\/\/|www\.|số tài khoản|stk|tài khoản|gấp|khẩn cấp|giữ bí mật|zalo|telegram)/i;
+  function isScamCheckQuestion(text) {
+    const t = String(text || '');
+    if (t.trim().length < 8) return false;
+    const asks = SCAM_ASK.test(t) || /(kiểm tra|check|soi|xem giúp|đọc giúp)/i.test(t);
+    return asks && (SCAM_EVIDENCE.test(t) || t.split(/\s+/).length >= 14);
+  }
+  function scamCheckPraise(persona) {
+    const p = pronouns(persona);
+    if (p === PRONOUNS.advisor) {
+      return `${p.head}Rất đúng quy trình: kiểm chứng trước khi chuyển tiền. Tôi soi giúp ${p.you} ngay — chưa có đồng nào rời ví.`;
+    }
+    return `${p.head}May mà ${p.you} hỏi ${p.i} trước khi chuyển! Đưa ${p.i} xem, ${p.i} soi từng dấu hiệu cho ${p.you} nhé — chưa có đồng nào rời ví đâu.`;
+  }
+  function clearChatInputs() {
+    ['mp-input', 'm-input'].forEach(id => {
+      const i = document.getElementById(id);
+      if (i && i.value) { i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); }
+    });
+  }
+  /* Khen + cộng trước lượt LLM; floor chặn mọi phụ trừ (deny -1, lặp lý do -4). */
+  function rewardScamCheck(persona, floor) {
+    const em = window.MomonEmotion;
+    const s = bridge && bridge.state();
+    if (s && s.chat) s.chat.push({ from: 'ai', kind: 'text', text: scamCheckPraise(persona), ts: new Date().toISOString() });
+    if (em && typeof em.getState === 'function' && typeof em.saveState === 'function') {
+      const st = em.getState();
+      const target = Math.max(Number(floor) || 0, Math.min(100, (Number(st.trustScore) || 0) + 2));
+      if (st.trustScore !== target) { st.trustScore = target; em.saveState(st); }
+    }
+    if (s) { bridge.persist(); bridge.refresh(); }
+    feedback(true);
+  }
+  /* "done" → "Hoàn tất"; giao dịch 0đ không hiện ở danh sách chính. */
+  function polishHistoryDom() {
+    document.querySelectorAll('#tx-list .tx').forEach(row => {
+      const amt = row.querySelector('.a');
+      if (amt && Number(String(amt.textContent).replace(/[^\d]/g, '')) === 0) { row.remove(); return; }
+      row.querySelectorAll('.badge-s').forEach(b => {
+        const t = b.textContent.trim().toLowerCase();
+        if (t === 'done' || t === 'đã xong') b.textContent = 'Hoàn tất';
+      });
+    });
+  }
+  function hookHistoryPolish() {
+    const cur = window.renderHistory;
+    if (typeof cur !== 'function' || cur.__mcPolish) return !!cur;
+    const wrapped = function () {
+      const r = cur.apply(this, arguments);
+      try { polishHistoryDom(); } catch (_) {}
+      return r;
+    };
+    wrapped.__mcPolish = true;
+    window.renderHistory = wrapped;
+    return true;
+  }
+  let historyHookTries = 0;
+  function scheduleHistoryHook() {
+    if (hookHistoryPolish()) return;
+    if (++historyHookTries > 24) return;
+    setTimeout(scheduleHistoryHook, 250);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scheduleHistoryHook);
+  else scheduleHistoryHook();
+
+  /* =======================================================================
    * AI DATA-ACCESS GATE — Momon không được đọc dữ liệu app bên thứ ba khi
    * người dùng chưa cấp quyền (localStorage "momon_linked_apps").
    * Nguồn sự thật duy nhất là màn "Tôi" (momon-profile-hub.html).
@@ -121,26 +212,38 @@
       state.chat.push({from:'ai',kind:'action',action:reply.action,ts:new Date().toISOString()});
     }
     const grant = Math.max(0, Math.round(reply.approved_amount || 0));
-    // Khi từ chối thẳng: không vẽ thẻ kéo tiền 0 VND.
-    const asking = ["approve","partial","clarify"].includes(reply.decision) && reply.requested_amount > 0;
-    if (grant || asking) {
+    // mc-offer CHỈ hiện khi đã duyệt > 0đ. 'clarify' / 0đ → ẩn hoàn toàn.
+    if (grant > 0) {
       // A newer proposal supersedes old ones; an old card cannot unlock again.
-      state.chat.filter(m => m.kind === 'negotiation' && !m.done).forEach(m => { m.expired = true; });
+      state.chat.filter(m => m.kind === 'negotiation' && !m.done && !m.expired).forEach(m => {
+        m.expired = true;
+        // Freeze the ledger at the moment the offer is superseded; never read
+        // S.vault_locked for an expired card (it changes on later unlocks).
+        m.frozenBefore = state.vault_locked;
+        m.frozenSelected = Math.min(Number(m.selected) || 0, Number(m.approved) || 0);
+        m.frozenAfter = Math.max(0, state.vault_locked - m.frozenSelected);
+      });
       const requested = reply.requested_amount || grant;
-      state.chat.push({from:'ai',kind:'negotiation',id:'offer-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),requested,approved:grant,selected:Math.min(grant || requested,state.vault_locked),done:false});
+      state.chat.push({from:'ai',kind:'negotiation',id:'offer-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),requested,approved:grant,selected:Math.min(grant || requested,state.vault_locked),done:false,ts:new Date().toISOString()});
     } else if (reply.show_balance) {
       state.chat.push({from:'ai',kind:'balance_summary',wallet:state.wallet_allowance,vault:state.vault_locked,spent:state.spent_today,cap:state.daily_cap});
     }
   }
   function render(m, s) {
     if (m.kind === 'action' && Object.hasOwn(actions, m.action)) {
-      return `<article class="mc-card"><div class="mc-eyebrow">${icon('arrow-right')} THAO TÁC TRONG ỨNG DỤNG</div><button class="mc-confirm" type="button" data-persona-action="${m.action}">${esc(actions[m.action])}</button><small>Chỉ mở màn hình, không chuyển tiền.</small></article>`;
+      return `<article class="mc-card"><div class="mc-eyebrow">${icon('arrow-right')} THAO TÁC TRONG ỨNG DỤNG</div><button class="mc-confirm" type="button" data-persona-action="${m.action}">${esc(actions[m.action])}</button><small>Chạm để xem nhanh — không phát sinh giao dịch</small></article>`;
     }
     if (m.kind === 'negotiation') {
+      // Không bao giờ vẽ thẻ 0đ / thẻ của lượt hỏi lại (clarify).
+      if (!(Number(m.approved) > 0)) return null;
       const ceiling = Math.max(0, Math.min(s.vault_locked, m.approved || 0));
       const selected = Math.min(ceiling, Math.max(0,m.selected || 0));
       const locked = m.done || m.expired || !ceiling;
-      return `<article class="mc-card mc-offer" data-offer="${esc(m.id)}"><div class="mc-eyebrow">${icon('lock')} THƯƠNG LƯỢNG KÉT SẮT</div><h3>${m.done ? 'Đã mở thêm hạn mức' : m.expired ? 'Đề xuất đã được thay thế' : 'Một khoản linh hoạt, có kiểm soát'}</h3><p>${m.done ? 'Tiền đã chuyển nội bộ từ két sang ví. Tổng quỹ không đổi.' : m.approved ? 'Người giữ két đã duyệt. Bạn chọn số tiền muốn mở.' : 'Chưa được duyệt. Hãy giải thích mục đích chi tiêu trước khi mở khóa.'}</p><strong class="mc-amount" data-value>${money(m.done ? m.confirmed : selected)}</strong>${!locked ? `<input class="mc-range" type="range" min="0" max="${ceiling}" step="1000" value="${selected}" aria-label="Số tiền xin mở thêm"><div class="mc-presets">${[30000,50000,100000].map(v=>`<button type="button" data-amount="${v}" ${v>ceiling?'disabled':''}>${v/1000}k</button>`).join('')}</div>` : ''}<div class="mc-ledger"><span>Két trước<b data-before>${money(m.done ? m.before : s.vault_locked)}</b></span>${icon('arrow-right')}<span>Két sau<b data-after>${money(m.done ? m.after : s.vault_locked-selected)}</b></span></div><button class="mc-confirm" type="button" ${m.done || m.expired || (m.approved && !ceiling)?'disabled':''} data-confirm>${icon(m.done?'check':'lock')} ${m.done?'Đã chuyển vào ví':m.expired?'Đề xuất cũ':m.approved?'Xác nhận mở khóa':'Bổ sung lý do chi tiêu'}</button><small>Điều phối nội bộ Ví ↔ Két, không phải giao dịch ngân hàng.</small>${!locked ? '<button class="mc-dismiss" type="button" data-dismiss>Đóng đề xuất</button>' : ''}</article>`;
+      // Expired cards show their frozen snapshot; done cards use before/after
+      // written by bridge.confirm; live cards still preview from vault_locked.
+      const shownBefore = m.done ? m.before : (m.expired && m.frozenBefore != null) ? m.frozenBefore : s.vault_locked;
+      const shownAfter = m.done ? m.after : (m.expired && m.frozenAfter != null) ? m.frozenAfter : Math.max(0, s.vault_locked - selected);
+      return `<article class="mc-card mc-offer" data-offer="${esc(m.id)}"><div class="mc-eyebrow">${icon('lock')} THƯƠNG LƯỢNG KÉT SẮT</div><h3>${m.done ? 'Đã mở thêm hạn mức' : m.expired ? 'Đề xuất đã được thay thế' : 'Một khoản linh hoạt, có kiểm soát'}</h3><p>${m.done ? 'Tiền đã chuyển nội bộ từ két sang ví. Tổng quỹ không đổi.' : m.approved ? 'Người giữ két đã duyệt. Bạn chọn số tiền muốn mở.' : 'Chưa được duyệt. Hãy giải thích mục đích chi tiêu trước khi mở khóa.'}</p><strong class="mc-amount" data-value>${money(m.done ? m.confirmed : m.expired ? m.frozenSelected : selected)}</strong>${!locked ? `<input class="mc-range" type="range" min="0" max="${ceiling}" step="1000" value="${selected}" aria-label="Số tiền xin mở thêm"><div class="mc-presets">${[30000,50000,100000].map(v=>`<button type="button" data-amount="${v}" ${v>ceiling?'disabled':''}>${v/1000}k</button>`).join('')}</div>` : ''}<div class="mc-ledger"><span>Két trước<b data-before>${money(shownBefore)}</b></span>${icon('arrow-right')}<span>Két sau<b data-after>${money(shownAfter)}</b></span></div><button class="mc-confirm" type="button" ${m.done || m.expired || (m.approved && !ceiling)?'disabled':''} data-confirm>${icon(m.done?'check':'lock')} ${m.done?'Đã chuyển vào ví':m.expired?'Đề xuất cũ':m.approved?'Xác nhận mở khóa':'Bổ sung lý do chi tiêu'}</button><small>Điều phối nội bộ Ví ↔ Két, không phải giao dịch ngân hàng.</small>${!locked ? '<button class="mc-dismiss" type="button" data-dismiss>Đóng đề xuất</button>' : ''}</article>`;
     }
     if (m.kind === 'security' || m.kind === 'scam_block') {
       return `<article class="mc-card mc-security"><div class="mc-eyebrow">${icon('shield')} LÁ CHẮN AN TOÀN</div><div class="mc-risk"><h3>Dừng lại để bảo vệ tiền của bạn</h3><strong>${Math.max(0,Math.min(100,m.score || 94))}<small>/100</small></strong></div><p>Mức cảnh báo theo quy tắc mô phỏng; không phải kết quả xác minh từ ngân hàng.</p><ol>${(m.reasons || ['Yêu cầu chuyển tiền có dấu hiệu bất thường.']).map(r=>`<li>${esc(r)}</li>`).join('')}</ol><div class="mc-security-actions"><button data-safe="stop">${icon('lock')} Không chuyển tiền</button><button data-safe="verify">Cách xác minh</button></div></article>`;
@@ -254,12 +357,29 @@
       if(card && b.hasAttribute('data-amount')){updateOffer(card,Number(b.dataset.amount));feedback();}
       if(card && b.hasAttribute('data-dismiss')){
         const m=bridge.state().chat.find(x=>x.id===card.dataset.offer);
-        if(m && !m.done){m.expired=true;bridge.persist();bridge.refresh();feedback();}
+        if(m && !m.done){
+          m.expired=true;
+          const s=bridge.state();
+          m.frozenBefore=s.vault_locked;
+          m.frozenSelected=Math.min(Number(m.selected)||0,Number(m.approved)||0);
+          m.frozenAfter=Math.max(0,s.vault_locked-m.frozenSelected);
+          bridge.persist();bridge.refresh();feedback();
+        }
         return;
       }
       if(card && b.hasAttribute('data-confirm')){
         const m=bridge.state().chat.find(x=>x.id===card.dataset.offer);if(!m||m.done||m.expired)return;
         if(!m.approved){const i=document.getElementById('mp-input');i.value='Khoản này cần thiết vì ';i.focus();return;}
+        // Confirming an AI-approved offer is the compliant path: clear any
+        // pending repeated-excuse flag so the unrelated next turn keeps trust.
+        window.__momonLastExcuse = null;
+        if (window.MomonEmotion) {
+          const em0 = window.MomonEmotion.getState();
+          if (em0) {
+            em0.recentExcuses = [];
+            window.MomonEmotion.saveState(em0);
+          }
+        }
         if(bridge.confirm(m.id)){feedback(true);document.getElementById('mp-body').querySelector(`[data-offer="${m.id}"]`)?.classList.add('mc-unlocked');}
       }
       if(b.dataset.safe==='stop'){bridge.state().chat.push({from:'ai',kind:'text',text:'Đã dừng yêu cầu này. Không có tiền nào được chuyển.'});bridge.refresh();feedback();}
@@ -269,17 +389,23 @@
   }
   async function submit(text, run) {
     if(busy || !text.trim())return;
+    const scamCheck = isScamCheckQuestion(text);
+    const scamFloor = (window.MomonEmotion?.getState().trustScore ?? 70);
     // Chặn TRƯỚC khi gọi LLM / đọc bất kỳ dữ liệu đơn nào.
     const gate = permissionGate(text);
     if (gate) {
       const s = bridge && bridge.state();
       const priv = privacyReply(gate.appId, s && s.persona_name);
+      // Bị gate → xoá sạch ô nhập ngay (không bắt người dùng xoá tay).
+      clearChatInputs();
       if (s) {
         s.chat.push({from:'user',kind:'text',text,ts:new Date().toISOString()});
         s.chat.push({from:'ai',kind:'text',text:priv.text,ts:new Date().toISOString()});
         s.chat.push({from:'ai',kind:'permission',appId:gate.appId,ts:new Date().toISOString()});
         bridge.persist(); bridge.refresh();
       }
+      // Hỏi kiểm chứng lừa đảo vẫn được cộng +2 dù vướng gate.
+      if (scamCheck) rewardScamCheck(s && s.persona, scamFloor + 2);
       feedback();
       return;
     }
@@ -303,7 +429,16 @@
     const p=document.getElementById('msgr-pop');
     if(p){p.classList.add('mc-thinking');const role=bridge?.state()?.persona; p.dataset.typing=/me|ba|mom|dad/.test(role||'')?'Cân nhắc thật kỹ cho bạn…':/vit|duck/.test(role||'')?'Đang tính từng đồng…':'Đang xem lại kế hoạch của bạn…';}
     feedback();
-    try { await new Promise(r=>setTimeout(r,420));await run(text); }
+    try {
+      await new Promise(r=>setTimeout(r,420));
+      await run(scamCheck ? `${text} [HỎI KIỂM CHỨNG lừa đảo, KHÔNG phải yêu cầu chuyển tiền; decision=clarify, approved_amount=0, không trừ tin cậy]` : text);
+      // Hỏi kiểm chứng → thưởng +2, đồng thời triệt tiêu mọi phụ trừ của LLM.
+      if (scamCheck) rewardScamCheck(bridge?.state()?.persona, scamFloor + 2);
+    } catch (err) {
+      // LLM lỗi vẫn phải giữ lời khen +2 cho người dùng cảnh giác.
+      if (scamCheck) rewardScamCheck(bridge?.state()?.persona, scamFloor + 2);
+      throw err;
+    }
     finally{busy=false;if(b)b.disabled=false;p?.classList.remove('mc-thinking');sync();}
   }
   window.MomonChat={mount,render,decorate,sync,submit,escape:esc};

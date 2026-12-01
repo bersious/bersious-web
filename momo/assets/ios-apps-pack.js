@@ -1342,13 +1342,46 @@
       this.renderSMSInbox();
       this._bindPaySheet();
       window.addEventListener("message", (e) => {
-        if (!e.data || e.data.type !== "MOMON_VISIT_STAGE") return;
-        this.refresh();
+        const d = e.data || {};
+        if (d.type === "MOMON_VISIT_STAGE") { this.refresh(); this.receiveEvents(); return; }
+        if (d.type === "MOMON_INBOX_EVENT" && d.event && d.event.app === "sms") this.receiveEvents();
       });
+      this.receiveEvents();
     }
 
     getOrders() { return loadOrders(); }
     getThreads() { return this.smsThreads; }
+
+    /* Tin mới từ hệ thống (momon_inbox_events) → hiện trong đúng app, không chỉ banner. */
+    receiveEvents() {
+      let events = [];
+      try { events = JSON.parse(localStorage.getItem("momon_inbox_events") || "[]"); } catch (_) {}
+      if (!Array.isArray(events)) return;
+      let seen = [];
+      try { seen = JSON.parse(localStorage.getItem("momon_iap_seen_ids") || "[]"); } catch (_) {}
+      if (!Array.isArray(seen)) seen = [];
+      let changedSms = false;
+      events.forEach((ev) => {
+        if (!ev || seen.indexOf(ev.id) >= 0) return;
+        seen.push(ev.id);
+        if (ev.app === "sms") {
+          let th = this.smsThreads.find((t) => t.id === ev.threadId || t.displayName === ev.sender);
+          if (!th) {
+            th = { id: ev.threadId || ("sms_" + ev.id), sender: ev.sender || "Tin nhắn", displayName: ev.sender || "Tin nhắn",
+                   avatarText: (ev.sender || "?").slice(0, 2).toUpperCase(), avatarBg: "#8E8E93",
+                   unread: true, time: "Bây giờ", preview: ev.text, messages: [] };
+            this.smsThreads.unshift(th);
+          }
+          th.messages.push({ from: "them", time: "Bây giờ", text: ev.text });
+          th.preview = ev.text; th.time = "Bây giờ";
+          th.unread = this.activeThreadId !== th.id;
+          changedSms = true;
+          if (this.activeThreadId === th.id) this._renderBubbles();
+        }
+      });
+      try { localStorage.setItem("momon_iap_seen_ids", JSON.stringify(seen)); } catch (_) {}
+      if (changedSms) this.renderSMSInbox();
+    }
 
     _toast(msg) {
       let t = this.host.querySelector("#iap-toast");
@@ -1796,9 +1829,8 @@
 
     /** Gọi lại khi stage thay đổi từ Cài đặt để mở/đóng Flash Sale ngay. */
     refresh() {
-      try {
-        window.postMessage({ type: "MOMON_VISIT_STAGE", stage: getVisitStage() }, location.origin);
-      } catch (_) {}
+      // Không tự phát lại MOMON_VISIT_STAGE: listener của chính pack này gọi
+      // refresh() khi nhận message đó, phát lại sẽ tạo vòng lặp vô hạn.
       this._renderSuggestions("shopee");
       this._renderSuggestions("tiktok");
       this.renderShopee();

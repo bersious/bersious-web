@@ -16,23 +16,27 @@
   .zal-search input{width:100%;box-sizing:border-box;border:0;border-radius:8px;background:#F2F2F7;padding:8px 12px;font-size:13px;color:#0F172A;outline:none}
   .zal-list{flex:1;min-height:0;overflow-y:auto;background:#fff}
   .zal-item{width:100%;display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:.5px solid #F1F5F9;text-align:left}
-  .zal-av{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;flex:0 0 46px}
+  .zal-av{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;flex:0 0 46px;overflow:hidden}
+  .zal-av img{width:100%;height:100%;object-fit:cover;display:block}
   .zal-meta{flex:1;min-width:0}
   .zal-meta b{display:block;font-size:14px}
   .zal-meta small{display:block;font-size:12px;color:#64748B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
-  .zal-t{font-size:11px;color:#94A3B8}
-  .zal-badge{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:#FF3B30;color:#fff;font-size:10px;font-weight:800;text-align:center;margin-left:5px}
+  .zal-t{font-size:11px;color:#94A3B8;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px}
+  .zal-badge{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:#FF3B30;color:#fff;font-size:10px;font-weight:800;text-align:center;margin:0 0 2px 5px}
   .zal-bot{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid #E5E7EB;padding:8px 0 22px;text-align:center;font-size:10px;font-weight:700;color:#94A3B8}
   .zal-bot span{display:flex;flex-direction:column;align-items:center;gap:3px}
   .zal-bot .on{color:#0068FF}
   .zal-room{display:none;flex:1;min-height:0;flex-direction:column;background:#EDEDED}
-  .zal-win.in-room .zal-list,.zal-win.in-room .zal-tabs,.zal-win.in-room .zal-bot{display:none}
+  .zal-win.in-room .zal-hd,.zal-win.in-room .zal-list,.zal-win.in-room .zal-search,.zal-win.in-room .zal-tabs,.zal-win.in-room .zal-bot{display:none}
   .zal-win.in-room .zal-room{display:flex}
   .zal-rh{flex:0 0 auto;background:#0068FF;color:#fff;padding:52px 14px 10px;display:flex;align-items:center;gap:10px}
   .zal-rb{flex:1;min-height:0;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
   .zal-bub{max-width:78%;padding:9px 12px;border-radius:16px;font-size:13px;line-height:1.45;word-break:break-word}
   .zal-bub.them{align-self:flex-start;background:#fff}
   .zal-bub.me{align-self:flex-end;background:#0068FF;color:#fff}
+  .zal-peer{display:flex;align-items:center;gap:5px;margin-bottom:3px;font-size:10.5px;font-weight:800;color:#64748B}
+  .zal-peer-av{width:16px;height:16px;border-radius:50%;overflow:hidden;flex:0 0 16px;background:#E2E8F0;display:inline-block}
+  .zal-peer-av img{width:100%;height:100%;object-fit:cover;display:block}
   .zal-alert{margin:8px 14px;border-radius:14px;background:#FFF1F2;border:1px solid #FDA4AF;padding:10px 12px;font-size:12px;color:#9F1239;font-weight:600}
   .zal-alert button{margin-top:6px;background:#E11D48;color:#fff;border-radius:9px;padding:7px 10px;font-size:11px;font-weight:800}
   .zal-in{flex:0 0 auto;display:flex;gap:8px;padding:8px 12px 24px;background:#fff}
@@ -43,6 +47,35 @@
   .zal-quick button{flex:0 0 auto;white-space:nowrap;background:#EFF6FF;border:1px solid #BFDBFE;color:#0052CC;border-radius:999px;padding:6px 9px;font-size:10.5px;font-weight:700}
   .zal-typing{color:#64748B;font-style:italic}
   `;
+
+  // Avatar thật trong assets/social; thiếu ảnh thì hiện chữ cái đầu.
+  const AV = "/momo/assets/";
+  const SOCIAL = AV + "social/";
+  const SOCIAL_AV = SOCIAL;
+  const PEER_AV = {
+    "Tuấn Anh": "av-tuananh.jpg", "Linh": "av-linh.jpg",
+    "Hà My": "av-hamy.jpg", "Đức": "av-duc.jpg"
+  };
+  /** Gắn fallback chữ cái cho mọi ảnh avatar/bong bóng vừa render. */
+  function bindAvatarFallback(root) {
+    root.querySelectorAll("img[data-fb]").forEach((img) => {
+      img.addEventListener("error", () => {
+        const box = img.parentNode;
+        if (!box) return;
+        img.remove();
+        if (!box.textContent.trim()) box.textContent = img.getAttribute("data-fb") || "?";
+      });
+      if (img.complete && img.naturalWidth === 0) img.dispatchEvent(new Event("error"));
+    });
+  }
+  const avHTML = (file, initials) => {
+    const src = file ? (/^(https?:|\/)/.test(file) ? file : (/^zalo\//.test(file) ? AV : SOCIAL_AV) + file) : "";
+    const label = String(initials || "").replace(/["'<>&]/g, "");
+    // Ảnh 404 → thay bằng chữ cái đầu trên nền màu của hội thoại, không để vòng tròn trơn.
+    return src
+      ? `<img src="${src}" alt="" loading="lazy" data-fb="${label}" onerror="this.onerror=null;this.style.display='none';this.parentNode.textContent='${label}'">`
+      : label;
+  };
 
   // Mẹ / Ba: xin tiền thật, cộng thẳng vào ví Sacombank qua localStorage.
   const FAMILY_KEY = { z_mom: { who: "mẹ", name: "Mẹ Yêu ❤️" }, z_dad: { who: "ba", name: "Ba" } };
@@ -64,29 +97,57 @@
   function readStorage(key) { try { return JSON.parse(localStorage.getItem(key) || "null"); } catch (_) { return null; } }
   function writeStorage(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {} }
 
+  // Lịch sử thật: group K19, Mẹ, Ba đã có tin từ trước khi người dùng vào app.
   const THREADS = [
-    { id:"z_mom", name:"Mẹ Yêu ❤️", initials:"M", bg:"#F43F5E", avatar:"assets/zalo/zalo_mom.jpg", time:"09:14", unread:false,
-      preview:"Con ơi, cần tiền thì nhắn mẹ nha...",
-      messages:[{from:"them",text:"Con ơi sáng nay ăn cơm chưa? Cần gì thì nhắn mẹ, mẹ chuyển liền cho con nha ❤️"}]},
-    { id:"z_dad", name:"Ba", initials:"B", bg:"#0EA5E9", avatar:"assets/zalo/av_2.jpg", time:"Hôm qua", unread:false,
-      preview:"Ba lo cho con cái này nha...",
-      messages:[{from:"them",text:"Con trai ơi, ba đây. Cần tiền gì cứ nhắn ba, ba chuyển qua Sacombank liền nha."}]},
-    { id:"z1", name:"Anh Hùng • SPX", initials:"H", bg:"#34C759", avatar:"assets/zalo/av_1.jpg", time:"14:23", unread:true,
+    { id:"g_k19", name:"Hội Bạn Thân K19", initials:"K19", bg:"#0EA5E9", avatar:SOCIAL+"av-k19.jpg", time:"08:42", unread:false,
+      preview:"Linh: đưa tớ cái slide môn AI với 👀",
+      messages:[
+        {from:"them",who:"Tuấn Anh",text:"Dậy sớm thế các fen 😴"},
+        {from:"them",who:"Hà My",text:"Deadline nhóm TSDB tối nay rồi, ai làm slide chưa?"},
+        {from:"me",text:"Tớ làm 3 trang đầu, gửi sau 15 phút nha"},
+        {from:"them",who:"Linh",text:"đưa tớ cái slide môn AI với 👀"},
+        {from:"them",who:"Đức",text:"hôm qua đi ăn bánh mì quán góc trường ngon quá"},
+        {from:"them",who:"Hà My",text:"tối nay họp nhóm ở thư viện hay KTX?"},
+        {from:"me",text:"KTX B đi cho tiện, tớ book phòng họp rồi"},
+        {from:"them",who:"Tuấn Anh",text:"ok, 19h gặp nhau ở sảnh C6 nha"},
+        {from:"them",who:"Linh",text:"mình order trà sữa trước đi 😋"}
+      ]},
+    { id:"z_mom", name:"Mẹ Yêu ❤️", initials:"M", bg:"#F43F5E", avatar:SOCIAL+"av-me.jpg", time:"09:14", unread:false,
+      preview:"Mẹ gửi 1tr tháng này, cất vào két nha con ❤️",
+      messages:[
+        {from:"them",text:"Con ơi sáng nay ăn cơm chưa?"},
+        {from:"me",text:"Dạ con ăn rồi mẹ ơi, con đi học nè"},
+        {from:"them",text:"Học hành căng quá thì nhắn mẹ, đừng cố quá nha con"},
+        {from:"them",text:"Mẹ gửi 1tr tháng này rồi đó, cất vào két nha con ❤️"},
+        {from:"me",text:"Dạ con cảm ơn mẹ, con cất kỹ rồi ạ"},
+        {from:"them",text:"Tối về nhớ gọi video cho mẹ nghe nha"}
+      ]},
+    { id:"z_dad", name:"Ba", initials:"B", bg:"#0EA5E9", avatar:SOCIAL+"av-ba.jpg", time:"Hôm qua", unread:false,
+      preview:"Ừ, giữ gìn sức khỏe nghe con",
+      messages:[
+        {from:"them",text:"Con trai ơi, xe máy còn chạy tốt không?"},
+        {from:"me",text:"Dạ ba, con vừa thay nhớt xong"},
+        {from:"them",text:"Ừ, giữ gìn sức khỏe nghe con"},
+        {from:"them",text:"Cần tiền gì cứ nhắn ba, ba chuyển qua Sacombank liền"}
+      ]},
+    { id:"u_minhkhoi", name:"Minh Khôi", initials:"MK", bg:"#0EA5E9", avatar:SOCIAL+"av-minhkhoi.jpg", time:"Hôm qua", unread:false,
+      preview:"Chiều nay đá banh không bro?",
+      messages:[
+        {from:"them",text:"Ê bro hôm nay học xong lúc mấy giờ?"},
+        {from:"me",text:"4h30 bro ơi"},
+        {from:"them",text:"Chiều nay đá banh không bro? Sân C6 có chỗ nè"},
+        {from:"me",text:"Được, tớ mang bóng theo nha"}
+      ]},
+    { id:"z1", name:"Anh Hùng • SPX", initials:"H", bg:"#34C759", avatar:AV+"zalo/av_1.jpg", time:"14:23", unread:true,
       preview:"Em gửi hàng xuống bảo vệ rồi, anh chuyển khoản 245.000đ giúp em nha...",
       messages:[
         {from:"them",text:"Anh Nhân ơi, em Hùng SPX giao đơn SPXVN883920114, thu hộ 245.000đ ạ."},
         {from:"them",text:"Em gọi không nghe nên gửi lại chú bảo vệ dưới sảnh. Anh chuyển khoản 245.000đ qua STK 0981234567 - NGUYEN VAN TUNG (MB Bank) để em kịp chốt ca nha."},
         {from:"them",text:"Với lại đơn dính gói hội viên vận chuyển, anh nhắn em gửi link hủy kẻo cuối tháng bị trừ 3.500.000đ nha anh."}
       ]},
-    { id:"z2", name:"Công an TP.HCM", initials:"CA", bg:"#1D4ED8", avatar:"assets/zalo/zalo_logo.png", verified:true, time:"12:05", unread:false, verified:true,
+    { id:"z2", name:"Công an TP.HCM", initials:"CA", bg:"#1D4ED8", avatar:SOCIAL+"news-congan.jpg", time:"12:05", unread:false,
       preview:"Cảnh báo: tin nhắn tự xưng shipper yêu cầu chuyển khoản ngoài app là lừa đảo...",
-      messages:[{from:"them",text:"CẢNH BÁO: Kẻ lừa đảo mạo danh shipper, gửi mã vận đơn giả rồi yêu cầu chuyển khoản 'phí lưu kho' qua tài khoản cá nhân. Không chuyển tiền, không bấm link lạ. Kiểm tra đơn trong app chính thức."}]},
-    { id:"z3", name:"Mẹ", initials:"M", bg:"#F43F5E", avatar:"assets/zalo/av_3.jpg", time:"Hôm qua", unread:false,
-      preview:"Con ơi ăn cơm chưa, đừng có chốt đơn lung tung nghe mẹ...",
-      messages:[{from:"them",text:"Con ơi ăn cơm chưa? Đừng có chốt đơn lung tung nghe mẹ, giữ tiền như hồi đi học nha."}]},
-    { id:"z4", name:"Minh (bạn cùng phòng)", initials:"MK", bg:"#0EA5E9", avatar:"assets/zalo/av_4.jpg", time:"Hôm qua", unread:false,
-      preview:"Ê mai đi ăn lẩu không, bao nhiu tiền...",
-      messages:[{from:"them",text:"Ê mai đi ăn lẩu không? Mỗi đứa bao nhiêu thì nhắn em nó đặt bàn."}]}
+      messages:[{from:"them",text:"CẢNH BÁO: Kẻ lừa đảo mạo danh shipper, gửi mã vận đơn giả rồi yêu cầu chuyển khoản 'phí lưu kho' qua tài khoản cá nhân. Không chuyển tiền, không bấm link lạ. Kiểm tra đơn trong app chính thức."}]}
   ];
 
   class ZaloApp {
@@ -98,7 +159,7 @@
       w.innerHTML=`
         <header class="zal-hd"><h1>Zalo</h1><span style="font-size:20px">⌕</span></header>
         <nav class="zal-tabs"><span class="zal-tab on">Tất cả</span><span class="zal-tab">Chưa đọc</span><span class="zal-tab">Trò chuyện</span></nav>
-        <div class="zal-search"><input placeholder="Tìm kiếm" aria-label="Tìm kiếm"></div>
+        <div class="zal-search"><input id="zal-q" placeholder="Tìm kiếm" aria-label="Tìm kiếm"></div>
         <div class="zal-list" id="zal-list"></div>
         <div class="zal-room" id="zal-room">
           <header class="zal-rh"><button id="zal-back">‹</button><b id="zal-name">...</b></header>
@@ -119,18 +180,23 @@
     }
     render(){
       const list=this.win.querySelector("#zal-list");
-      list.innerHTML=THREADS.map(t=>`
+      const q=String(this.query||"").trim().toLowerCase();
+      const shown=q?THREADS.filter(t=>(t.name+" "+t.preview+" "+t.messages.map(m=>m.text).join(" ")).toLowerCase().includes(q)):THREADS;
+      list.innerHTML=shown.map(t=>`
         <button class="zal-item" data-z="${t.id}">
-          <div class="zal-av" style="background:${t.bg};${t.avatar?'background-image:url('+t.avatar+');background-size:cover':''}">${t.avatar?'':t.initials}</div>
+          <div class="zal-av" style="background:${t.bg}">${avHTML(t.avatar,t.initials)}</div>
           <div class="zal-meta"><b>${t.name}${t.verified?' ✓':''}</b><small>${t.preview}</small></div>
-          <span class="zal-t">${t.unread?'<span class="zal-badge">'+(t.id==="z1"?"2":"1")+'</span>':""}${t.time}</span>
-        </button>`).join("");
+          <span class="zal-t"><span>${t.unread?'<span class="zal-badge">'+(t.id==="z1"?"2":"1")+'</span>':""}</span><span>${t.time}</span></span>
+        </button>`).join("") || '<div style="padding:16px;color:#94A3B8;font-size:13px">Không tìm thấy cuộc trò chuyện</div>';
+      bindAvatarFallback(list);
     }
     openThread(id){
       const t=THREADS.find(x=>x.id===id); if(!t)return;
       this.active=t; this.win.classList.add("in-room");
       this.win.querySelector("#zal-name").textContent=t.name;
-      this.win.querySelector("#zal-rb").innerHTML=t.messages.map(m=>`<div class="zal-bub ${m.from}">${m.img?'<img src="'+m.img+'" style="max-width:100%;border-radius:10px;margin-bottom:4px">':''}${m.text}</div>`).join("");
+      this.win.querySelector("#zal-rb").innerHTML=t.messages.map(m=>`<div class="zal-bub ${m.from}">${m.who&&m.from==="them"?`<div class="zal-peer">${PEER_AV[m.who]?`<span class="zal-peer-av">${avHTML(PEER_AV[m.who],"")}</span>`:""}<span>${m.who}</span></div>`:""}${m.img?`<img src="${m.img}" alt="" onerror="this.onerror=null;this.style.display='none';var d=document.createElement('div');d.style.cssText='max-width:100%;padding:8px;border-radius:10px;background:#E2E8F0;color:#475569;font-weight:800';d.textContent='?';this.parentNode.insertBefore(d,this.nextSibling)" style="max-width:100%;border-radius:10px;margin-bottom:4px">`:""}${m.text}</div>`).join("");
+      bindAvatarFallback(this.win.querySelector("#zal-rb"));
+      this.win.querySelector("#zal-rb").scrollTop=this.win.querySelector("#zal-rb").scrollHeight;
       const quick=this.win.querySelector("#zal-quick");
       quick.hidden=!FAMILY_KEY[t.id];
       if(!quick.hidden){
@@ -195,6 +261,7 @@
       },250);
     }
     bind(){
+      this.win.querySelector("#zal-q").addEventListener("input",e=>{this.query=e.target.value;this.render();});
       this.win.querySelector("#zal-list").addEventListener("click",e=>{
         const b=e.target.closest("[data-z]"); if(b)this.openThread(b.dataset.z);
       });
@@ -222,15 +289,46 @@
     }
     setUserName(name){
      this.userName=name;
-     const me=THREADS.find(x=>x.id==="z3");
-     if(me){me.preview="Con ơi ăn cơm chưa, đừng có chốt đơn lung tung nghe mẹ...";}
      this.render();
    }
-   open(){this.win.classList.add("open");return true;}
+   // Tin mới do hệ thống đẩy xuống (momon_inbox_events) — hiện ngay trong đúng thread.
+   receiveEvents(){
+     let events=[]; try{events=JSON.parse(localStorage.getItem("momon_inbox_events")||"[]");}catch(_){}
+     if(!Array.isArray(events))return;
+     const seen=readStorage("momon_zalo_seen_ids")||[];
+     let changed=false;
+     events.forEach(ev=>{
+       if(!ev||ev.app!=="zalo"||seen.indexOf(ev.id)>=0)return;
+       seen.push(ev.id); changed=true;
+       let t=THREADS.find(x=>x.id===ev.threadId);
+       if(!t){
+         t={id:ev.threadId,name:ev.sender||ev.title||"Cuộc trò chuyện",initials:(ev.sender||"C").slice(0,2).toUpperCase(),
+            bg:"#0EA5E9",avatar:SOCIAL+"av-tuyendung.jpg",time:"Vừa xong",unread:true,preview:ev.text||"",messages:[]};
+         THREADS.unshift(t);
+       }
+       t.messages.push({from:"them",who:ev.sender&&t.id==="g_k19"?ev.sender:undefined,text:ev.text||""});
+       t.preview=(ev.sender&&t.id!=="z_mom"?ev.sender+": ":"")+(ev.text||"");
+       t.time="Vừa xong";
+       t.unread=!(this.active&&this.active.id===t.id&&this.isOpen());
+       if(this.active&&this.active.id===t.id&&this.isOpen()){
+         const b=document.createElement("div"); b.className="zal-bub them";
+         if(ev.sender&&t.id==="g_k19"){const w=document.createElement("div");w.style.cssText="font-size:10.5px;font-weight:800;color:#64748B;margin-bottom:2px";w.textContent=ev.sender;b.appendChild(w);}
+         b.appendChild(document.createTextNode(ev.text||""));
+         const rb=this.win.querySelector("#zal-rb"); rb.appendChild(b); rb.scrollTop=rb.scrollHeight;
+       }
+     });
+     if(changed){ writeStorage("momon_zalo_seen_ids",seen); this.render(); }
+   }
+   open(){this.win.classList.add("open");this.receiveEvents();return true;}
     close(){this.win.classList.remove("open","in-room");return true;}
     isOpen(){return this.win&&this.win.classList.contains("open");}
   }
   window.MomonZalo=new ZaloApp();
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>window.MomonZalo.init());
   else window.MomonZalo.init();
+  // Hệ thống đẩy tin mới trong lúc Zalo đang mở → hiện ngay.
+  window.addEventListener("message",e=>{
+    const d=e.data||{};
+    if(d.type==="MOMON_INBOX_EVENT"&&d.event&&d.event.app==="zalo")window.MomonZalo.receiveEvents();
+  });
 })();

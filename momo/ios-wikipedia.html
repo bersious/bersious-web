@@ -1170,7 +1170,27 @@
             <div class="text-[11px] font-extrabold uppercase tracking-wider w-muted mb-2.5">Xem thêm nghiên cứu liên quan</div>
             <div class="space-y-2">${relatedHTML}</div>
           </section>
+
+          <!-- Momon Christmas Easter Egg: 3 taps at the very end of the article -->
+          <section class="mt-6 pt-3 border-t w-border"><div id="mxe-wiki-egg"></div></section>
         `;
+
+        // Gắn module Giáng Sinh (tự tải từ launcher hoặc trực tiếp trong iframe).
+        (function mountXmasEgg() {
+          const host = document.getElementById("mxe-wiki-egg");
+          if (!host) return;
+          const boot = () => {
+            if (!window.MomonXmasEgg || host.firstChild) return;
+            window.MomonXmasEgg.mountEgg(host);
+          };
+          boot();
+          if (!window.MomonXmasEgg) {
+            const sc = document.createElement("script");
+            sc.src = "/momo/assets/momon-xmas-egg.js?v=20261202xmas2";
+            sc.onload = boot;
+            document.head.appendChild(sc);
+          }
+        })();
 
         // Bind collapsible Wikipedia section accordions
         $("#art-body").querySelectorAll(".sec-toggle").forEach((btn) => {

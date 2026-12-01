@@ -209,6 +209,18 @@
       overflow: hidden;
     }
     .msign-sheet.open { transform: translateY(0); }
+    /* Khi ẩn hẳn sau xác thực: không giữ lại lớp mờ/lớp sheet che CTA. */
+    #msign-scrim[hidden], #msign-sheet[hidden] { display: none !important; }
+    /* 2 nút CTA: icon SVG luôn 18px, không được phóng to làm vỡ nút. */
+    #btn-open-msign svg, #btn-go-picker svg {
+      width: 18px !important;
+      height: 18px !important;
+      min-width: 18px;
+      max-width: 18px;
+      flex: 0 0 18px;
+      display: block;
+      pointer-events: none;
+    }
 
     /* Authentic iOS Bank Push Notification Banner */
     .bank-push {
@@ -672,6 +684,7 @@
         txId: "",
         authSettled: false,
         autoFaceTimer: null,
+        msignHideTimer: null,
         pushTimer: null
       };
 
@@ -808,6 +821,8 @@
         $("#face-status").className = "text-[13px] font-bold text-slate-700";
 
         switchAuthTab("face");
+        $("#msign-scrim").removeAttribute("hidden");
+        $("#msign-sheet").removeAttribute("hidden");
         $("#msign-scrim").classList.add("open");
         requestAnimationFrame(() => $("#msign-sheet").classList.add("open"));
 
@@ -820,8 +835,16 @@
 
       function closeMSignModal() {
         clearTimeout(State.autoFaceTimer);
-        $("#msign-scrim").classList.remove("open");
-        $("#msign-sheet").classList.remove("open");
+        clearTimeout(State.msignHideTimer);
+        const scrim = $("#msign-scrim");
+        const sheet = $("#msign-sheet");
+        scrim.classList.remove("open");
+        sheet.classList.remove("open");
+        // Trượt xuống xong mới display:none để modal không còn che nút CTA phía dưới.
+        State.msignHideTimer = setTimeout(() => {
+          sheet.setAttribute("hidden", "");
+          scrim.setAttribute("hidden", "");
+        }, 360);
       }
 
       function switchAuthTab(tab) {

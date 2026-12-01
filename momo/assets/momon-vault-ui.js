@@ -641,6 +641,42 @@
       color: #64748B;
       text-align: center;
     }
+
+    /* ==================== 6. SULK / PHÁ KÉT: NỀN LẠNH + RUNG ==================== */
+    #s-vault.mv-pro.mv-sulk-bg {
+      background:
+        radial-gradient(circle at 82% 8%, rgba(100, 116, 139, 0.16) 0%, transparent 48%),
+        radial-gradient(circle at 12% 38%, rgba(71, 85, 105, 0.12) 0%, transparent 52%),
+        #EEF1F5 !important;
+      transition: background 0.28s ease;
+    }
+    #s-vault.mv-pro.mv-sulk-bg .mv-hero {
+      background: linear-gradient(150deg, #1F2430 0%, #33415A 55%, #4B5563 100%);
+      box-shadow: 0 20px 40px -16px rgba(30, 41, 59, 0.5), inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+    #s-vault.mv-pro.mv-sulk-bg .mv-stage-card { background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%); }
+    /* Rung cảnh báo — dùng khi VaultMateFX.alertShake() không có */
+    @keyframes mvAlertShake {
+      0%, 100% { transform: translateX(0); }
+      15% { transform: translateX(-7px); }
+      30% { transform: translateX(6px); }
+      45% { transform: translateX(-5px); }
+      60% { transform: translateX(4px); }
+      80% { transform: translateX(-2px); }
+    }
+    #s-vault.mv-pro.mv-alert-shake { animation: mvAlertShake 0.46s ease-in-out; }
+    @media (prefers-reduced-motion: reduce) {
+      #s-vault.mv-pro.mv-alert-shake { animation: none; }
+    }
+
+    /* ==================== 7. MÀU TIỀN THEO HƯỚNG DÒNG ==================== */
+    /* Nội bộ Ví ↔ Két: tím/xanh nhạt. Ra ngoài: đỏ/cam. Nạp Sacombank: xanh lá. */
+    #tx-list .tx.mv-money-internal .a,
+    #tx-list .tx.mv-money-internal .dotc { color: #6D28D9 !important; }
+    #tx-list .tx.mv-money-internal .badge-s { background: #F5F3FF !important; color: #6D28D9 !important; }
+    #tx-list .tx.mv-money-out .a { color: #DC2626 !important; }
+    #tx-list .tx.mv-money-in .a { color: #059669 !important; }
+    #tx-list .tx.mv-money-in .badge-s { background: #ECFDF5 !important; color: #047857 !important; }
   `;
 
   const ICONS = {
@@ -747,6 +783,7 @@
 
       this._buildUI(screen);
       this._hookRenderVault();
+      this._hookNoBreakConfetti();
       this.render();
     }
 
@@ -1022,20 +1059,41 @@
       return true;
     }
 
-    /* Số dư count-up 0.65s + thanh tiến trình trượt 0 → % thực */
+    /* Số dư count-up ~350ms + thanh tiến trình trượt 0 → % thực */
     _animateBalance(el, value) {
       if (!el) return;
       const target = Math.max(0, Math.round(Number(value) || 0));
+      const prev = this.lastVaultValue;
       const g = window.gsap;
-      if (!g || this.lastVaultValue === target) { el.textContent = fmtVND(target); return; }
-      const isFirst = this.lastVaultValue == null;
+      if (!g || prev === target) { el.textContent = fmtVND(target); this.lastVaultValue = target; return; }
+      const isFirst = prev == null;
       this.lastVaultValue = target;
-      const proxy = { v: isFirst ? 0 : target };
+      const proxy = { v: isFirst ? 0 : prev };
       el.textContent = fmtVND(proxy.v);
       g.to(proxy, {
         v: target,
-        duration: 0.65,
-        ease: "power3.out",
+        duration: 0.35,
+        ease: "power2.out",
+        onUpdate: () => { el.textContent = fmtVND(proxy.v); },
+        onComplete: () => { el.textContent = fmtVND(target); }
+      });
+    }
+
+    /* Count-up ~350ms cho số dư Ví (metric) — dùng chung khi ví/két đổi. */
+    _animateMetric(el, value) {
+      if (!el) return;
+      const target = Math.max(0, Math.round(Number(value) || 0));
+      this._metricPrev = this._metricPrev || new Map();
+      const prev = this._metricPrev.has(el) ? this._metricPrev.get(el) : target;
+      this._metricPrev.set(el, target);
+      const g = window.gsap;
+      if (!g || prev === target) { el.textContent = fmtVND(target); return; }
+      const proxy = { v: prev };
+      g.killTweensOf(proxy);
+      g.to(proxy, {
+        v: target,
+        duration: 0.35,
+        ease: "power2.out",
         onUpdate: () => { el.textContent = fmtVND(proxy.v); },
         onComplete: () => { el.textContent = fmtVND(target); }
       });
@@ -1085,8 +1143,107 @@
     }
 
     _getMood() {
+      const sulkDays = (typeof window.getSulkingDaysLeft === "function") ? window.getSulkingDaysLeft() : 0;
+      if (sulkDays > 0) return "angry";
       if (typeof window.currentMood === "function") return window.currentMood();
       return "happy";
+    }
+
+    /* Câu dỗi — nhân vật tự nói ngôi 1, đúng xưng hô persona đang chọn. */
+    _sulkingLine(daysLeft) {
+      const cid = this._getActiveCharId();
+      const p = /vit|duck/.test(cid) ? { i: "tớ", you: "bạn", head: "Quạc quạc! " }
+        : /meo|lucky_cat/.test(cid) ? { i: "tớ", you: "bạn", head: "Meo meo! " }
+        : /co_van|advisor|thu_ky|secretary/.test(cid) ? { i: "tôi", you: "bạn", head: "" }
+        : /chong|husband|ban_trai|boyfriend/.test(cid) ? { i: "anh", you: "em", head: "" }
+        : (cid === "ba") ? { i: "ba", you: "con", head: "" }
+        : (cid === "me") ? { i: "mẹ", you: "con", head: "" }
+        : { i: "em", you: "anh", head: "" };
+      return p.head + "Hứ! " + p.you + " vừa phá két xong, " + daysLeft + " ngày nữa " + p.i + " mới nguôi. Đừng hòng nhờ " + p.i + " giữ hộ nữa!";
+    }
+
+    /* Phá két: TẮT confetti → rung cảnh báo + nền lạnh + giận/dỗi + khoá nạp ngay. */
+    _applyBreakSulk() {
+      const screen = document.getElementById("s-vault");
+      const days = (typeof window.getSulkingDaysLeft === "function") ? window.getSulkingDaysLeft() : 30;
+      if (window.VaultMateFX && typeof window.VaultMateFX.alertShake === "function") {
+        try { window.VaultMateFX.alertShake(); } catch (_) {}
+      } else if (screen) {
+        screen.classList.remove("mv-alert-shake");
+        void screen.offsetWidth;
+        screen.classList.add("mv-alert-shake");
+        setTimeout(() => screen.classList.remove("mv-alert-shake"), 500);
+      }
+      if (screen) screen.classList.add("mv-sulk-bg");
+      // Khoá nạp lại ngay tại thời điểm xác nhận phá két.
+      if (typeof window.startSulking === "function" && !(typeof window.getSulkingDaysLeft === "function" && window.getSulkingDaysLeft() > 0)) {
+        try { window.startSulking(); } catch (_) {}
+      }
+      const em = window.MomonEmotion;
+      if (em && em.getState && em.saveState) {
+        try {
+          const st = em.getState();
+          st.trustScore = 0; st.currentMood = "angry"; st.disciplineStreak = 0;
+          em.saveState(st);
+        } catch (_) {}
+      }
+      try {
+        if (typeof S !== "undefined" && S) {
+          S.chat = S.chat || [];
+          S.chat.push({ from: "ai", kind: "text", text: this._sulkingLine(days), ts: new Date().toISOString() });
+          if (typeof window.renderChat === "function") window.renderChat();
+          if (typeof window.persistLedger === "function") window.persistLedger();
+        }
+      } catch (_) {}
+      this.render();
+    }
+
+    /* Bọc nút "Xác nhận phá két" của sheet (app.js) để tắt confetti + dỗi ngay. */
+    _hardenBreakConfirm(attempt) {
+      this._hookNoBreakConfetti();
+      const btn = document.getElementById("brk-confirm");
+      if (!btn || btn.__mvSulkHook) return;
+      btn.__mvSulkHook = true;
+      btn.addEventListener("click", () => {
+        // Sheet đóng ngay sau khi xác nhận → chạy ở tick sau, không chặn app.js.
+        setTimeout(() => {
+          // Chỉ phản ứng khi lần phá két này đã thành công (sổ két đã đổi / đã dỗi).
+          const s = getS();
+          const sulking = (typeof window.getSulkingDaysLeft === "function") && window.getSulkingDaysLeft() > 0;
+          if ((s && s.__vaultBroken) || sulking) this._applyBreakSulk();
+        }, 0);
+      }, { capture: true });
+      if ((attempt || 0) < 4) setTimeout(() => this._hardenBreakConfirm((attempt || 0) + 1), 400);
+    }
+
+    /* Chặn confetti phát sinh từ phá két (VaultBreakFX/VaultMateFX). */
+    _hookNoBreakConfetti() {
+      const fx = window.VaultMateFX;
+      if (fx && typeof fx.confetti === "function" && !fx.__mvNoBreakConfetti) {
+        const orig = fx.confetti;
+        const wrapped = function (opts) {
+          const o = opts || {};
+          if (o.__mvBreak || o.breakVault || o.vaultBreak) return;
+          return orig.apply(this, arguments);
+        };
+        wrapped.__mvNoBreakConfetti = true;
+        fx.confetti = wrapped;
+      }
+      const bfx = window.VaultBreakFX;
+      if (bfx && typeof bfx.play === "function" && !bfx.__mvNoConfetti) {
+        const origPlay = bfx.play;
+        bfx.play = function (opts) {
+          const o = Object.assign({}, opts || {}, { __mvBreak: true });
+          if (fx && typeof fx.confetti === "function") {
+            const saved = fx.confetti;
+            fx.confetti = function () {};
+            try { return origPlay.call(this, o); }
+            finally { fx.confetti = saved; }
+          }
+          return origPlay.call(this, o);
+        };
+        bfx.__mvNoConfetti = true;
+      }
     }
 
     _cycleQuote() {
@@ -1094,6 +1251,11 @@
       const cid = this._getActiveCharId();
       const mood = this._getMood();
       const meta = reg && reg.byId ? reg.byId(cid) : null;
+      if (typeof window.getSulkingDaysLeft === "function" && window.getSulkingDaysLeft() > 0) {
+        this.el.quote.textContent = this._sulkingLine(window.getSulkingDaysLeft());
+        if (window.gsap) gsap.fromTo(this.el.quote, { scale: 0.94, y: 3 }, { scale: 1, y: 0, duration: 0.24, ease: "back.out(2)" });
+        return;
+      }
       const lines = (meta && meta.dialogues && meta.dialogues[mood]) || [
         "Tiền vẫn nằm yên trong két, cứ thế phát huy nhé!"
       ];
@@ -1111,7 +1273,12 @@
         : 0;
 
       if (vaultBal > 0) {
-        if (typeof window.openBreakVaultSheet === "function") window.openBreakVaultSheet();
+        if (typeof window.openBreakVaultSheet === "function") {
+          window.openBreakVaultSheet();
+          // Hardening tại vault-ui (không sửa app.js): chặn confetti + phản ứng dỗi
+          // ngay khi người dùng xác nhận phá két.
+          this._hardenBreakConfirm();
+        }
         return;
       }
 
@@ -1152,6 +1319,7 @@
 
     render() {
       if (!this.mounted) return;
+      const screen = document.getElementById("s-vault");
       const s = getS() || {
         persona_name: "Bạn Gái",
         daily_cap: 200000,
@@ -1216,7 +1384,8 @@
       }
 
       const lines = (meta && meta.dialogues && meta.dialogues[mood]) || ["Tiền vẫn nằm yên trong két, cứ thế phát huy nhé!"];
-      this.el.quote.textContent = lines[0];
+      const sulkNow = (typeof window.getSulkingDaysLeft === "function" && window.getSulkingDaysLeft() > 0);
+      this.el.quote.textContent = sulkNow ? this._sulkingLine(window.getSulkingDaysLeft()) : lines[0];
 
       // 3. Break / Relock Toggle Button
       if (vault > 0) {
@@ -1231,14 +1400,16 @@
 
       // 4. Unified 3-Column Metrics
       this.el.cap.textContent = fmtVND(cap);
-      this.el.my.textContent = fmtVND(wallet);
+      this._animateMetric(this.el.my, wallet);
       this.el.spent.textContent = fmtVND(spentMonth);
 
       // 5. 7-Day Discipline Streak & Trust Score
       const em = window.MomonEmotion && window.MomonEmotion.getState ? window.MomonEmotion.getState() : null;
       const sulkDays = (typeof window.getSulkingDaysLeft === "function") ? window.getSulkingDaysLeft() : 0;
       const trust = sulkDays > 0 ? 0 : Math.round((em && em.trustScore != null) ? em.trustScore : 70);
-      if (sulkDays > 0) {
+      const sulkingNow = sulkDays > 0;
+      if (sulkingNow) {
+        screen.classList.add("mv-sulk-bg");
         this.el.trustBadge.textContent = "Uy tín 0% • Đang dỗi (còn " + sulkDays + " ngày)";
         this.el.trustBadge.classList.add("sulking");
         this.el.trustBadge.style.background = "linear-gradient(135deg,#FEE2E2,#FECACA)";
@@ -1246,8 +1417,9 @@
         this.el.trustBadge.style.borderColor = "rgba(185,28,28,.35)";
         this.el.days.textContent = "Đang dỗi (còn " + sulkDays + " ngày)";
         this.el.lockText.textContent = "Từ chối giữ két";
-        this.el.quote.textContent = (typeof window.sulkingDialogue === "function") ? window.sulkingDialogue() : "Đang dỗi, không giữ két nữa!";
+        this.el.quote.textContent = this._sulkingLine(sulkDays);
       } else {
+        screen.classList.remove("mv-sulk-bg");
         this.el.trustBadge.textContent = "Tin cậy " + trust + "%";
         this.el.trustBadge.classList.remove("sulking");
         this.el.trustBadge.style.background = "";
@@ -1281,6 +1453,27 @@
         .join("");
     }
 
+    /* Tô màu + icon khoá/mở khoá cho dòng tiền nội bộ Ví↔Két / ra ngoài / nạp Sacombank. */
+    _tintLedgerRows() {
+      const rows = document.querySelectorAll("#tx-list .tx");
+      rows.forEach(row => {
+        const lump = `${row.textContent || ""} ${row.querySelector(".dotc")?.innerHTML || ""}`;
+        const internal = /Điều phối nội bộ|phá két|Ví ↔ Két|két sang ví/i.test(lump);
+        const topup = /Nạp quỹ|nạp tiền|Sacombank/i.test(lump);
+        row.classList.toggle("mv-money-internal", internal);
+        row.classList.toggle("mv-money-out", !internal && !topup);
+        row.classList.toggle("mv-money-in", topup);
+        // Icon: khoá / mở khoá cho tiền nội bộ, giữ icon gốc cho chi tiêu & nạp.
+        const dot = row.querySelector(".dotc");
+        if (!dot) return;
+        if (internal && !dot.querySelector(".mv-flow-ic")) {
+          dot.insertAdjacentHTML("afterbegin", '<span class="mv-flow-ic" aria-hidden="true" style="font-size:13px">🔓</span>');
+        } else if (!internal && dot.querySelector(".mv-flow-ic")) {
+          dot.querySelector(".mv-flow-ic").remove();
+        }
+      });
+    }
+
     _hookRenderVault() {
       const self = this;
       const origRenderVault = window.renderVault;
@@ -1290,17 +1483,30 @@
         }
         self.render();
         self._purgeDuplicateVaultButtons();
+        self._tintLedgerRows();
       };
 
       const origShow = window.show;
       if (typeof origShow === "function" && !origShow.__mvWrapped) {
         const wrapped = function (id) {
           const r = origShow.apply(this, arguments);
-          if (id === "s-vault") { self.render(); self.playEntrance(); self._purgeDuplicateVaultButtons(); }
+          if (id === "s-vault") { self.render(); self.playEntrance(); self._purgeDuplicateVaultButtons(); self._tintLedgerRows(); }
           return r;
         };
         wrapped.__mvWrapped = true;
         window.show = wrapped;
+      }
+
+      // Bảng lịch sử render sau #s-vault → tô màu lại mỗi lần renderHistory chạy.
+      const origHistory = window.renderHistory;
+      if (typeof origHistory === "function" && !origHistory.__mvTint) {
+        const tinted = function () {
+          const r = origHistory.apply(this, arguments);
+          try { self._tintLedgerRows(); } catch (_) {}
+          return r;
+        };
+        tinted.__mvTint = true;
+        window.renderHistory = tinted;
       }
     }
 

@@ -357,11 +357,14 @@
     var s = userS() || {};
     var cap = Number(s.daily_cap) || 200000;
     var spent = Number(s.spent_today) || 0;
-    var left = Math.max(0, cap - spent);
+    var wallet = Number(s.wallet_allowance);
+    if (!isFinite(wallet)) wallet = cap;
+    var left = Math.max(0, wallet);
+    var leftDaily = Math.max(0, cap - spent);
     var keeper = esc(keeperName());
     if (/ví|bao nhiêu|số dư/i.test(q)) return keeper + ' giữ <b>' + money(left) + '</b> ví cho bạn hôm nay. Cứ thoải mái tiêu trong hạn mức nhé!';
     if (/xin thêm|100k|tăng|thương lượng/i.test(q)) return keeper + ' giữ <b>' + money(left) + '</b> dự phòng. Bạn muốn chi thêm <b>100.000 VND</b> cho khoản nào?';
-    return 'Hạn mức hôm nay là <b>' + money(cap) + '</b>, bạn đã dùng <b>' + money(spent) + '</b>. Còn <b>' + money(left) + '</b> để tiêu tiếp!';
+    return 'Hạn mức hôm nay là <b>' + money(cap) + '</b>, bạn đã dùng <b>' + money(spent) + '</b>. Còn <b>' + money(leftDaily) + '</b> để tiêu tiếp!';
   }
   function renderQuick() {
     var box = $("#gc-quick3");

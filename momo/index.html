@@ -212,7 +212,7 @@
       justify-content: flex-end;
       padding: 0 10px;
       box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
-      transition: width 0.38s var(--bounce), height 0.34s var(--bounce), padding 0.3s ease;
+      transition: width 0.38s var(--bounce), height 0.34s var(--bounce), padding 0.3s ease, transform 0.3s ease;
       overflow: hidden;
       pointer-events: none;
     }
@@ -235,9 +235,11 @@
       gap: 8px;
       white-space: nowrap;
     }
+    /* Dynamic Island — nâng nhẹ khi mở rộng để không chạm mép status bar (P1 #4). */
     .dynamic-island.expanded {
       width: 248px;
       height: 38px;
+      transform: translate(-50%, 2px);
       padding: 0 14px;
       justify-content: space-between;
     }
@@ -909,6 +911,13 @@
       overflow: hidden;
     }
     .set-edit{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:#F2F2F7;color:#8E8E93;display:flex;align-items:center;justify-content:center}
+    /* Dark mode: nền #F2F2F7 thành khối trắng gắt trên nền đen — hạ xuống xám iOS. */
+    #app-settings.dark .set-edit { background:#2C2C2E; color:#A1A1AA; }
+    #app-settings.dark .set-edit:active { background:#3A3A3C; }
+    .set-sec-title[hidden],
+    .set-group[hidden] { display:none !important; }
+    /* Easter egg chưa unlock: slot rỗng vẫn chiếm 1 dòng (cao 0 nhưng display:block). */
+    #ios-xmas-settings-slot:empty { display:none !important; }
   .set-profile {
       box-sizing: border-box;
       min-height: 76px;
@@ -1041,11 +1050,14 @@
     /* =========================================================================
      * 6. IOS NOTIFICATION BANNER & HOME INDICATOR (SWIPE UP TO EXIT APP)
      * ========================================================================= */
+    /* Banner iOS: đặt DƯỚI hàng icon đầu (Momon/Sacombank kết thúc ~143px) và dưới
+       Dynamic Island (đỉnh 11px, đáy 42px / 49px khi expanded) — 150px là vùng
+       widget trống, không đè status bar lẫn icon. Khi ẩn, thả pointer-events. */
     .ios-banner {
       position: absolute;
       left: 12px;
       right: 12px;
-      top: 54px;
+      top: 150px;
       z-index: 99;
       background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(22px);
@@ -1061,11 +1073,22 @@
       pointer-events: none;
       transition: transform 0.4s var(--spring), opacity 0.24s ease;
       cursor: pointer;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+      will-change: transform;
     }
     .ios-banner.show {
       transform: translateY(0);
       opacity: 1;
       pointer-events: auto;
+    }
+    /* Khi ẩn phải thả click xuyên xuống hàng icon đầu (Momon/Sacombank),
+       kể cả trong lúc bay ra / nảy về. */
+    .ios-banner:not(.show) { pointer-events: none !important; }
+    /* Đang kéo: tắt spring để bám tay; buông mà chưa đủ xa thì nảy về. */
+    .ios-banner.dragging {
+      transition: none;
     }
     .ios-banner-ico {
       width: 36px;
@@ -1096,6 +1119,24 @@
       color: #475569;
       margin-top: 1px;
     }
+    .ios-banner-close {
+      flex: 0 0 auto;
+      width: 26px; height: 26px;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.06);
+      color: #64748B;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      margin-left: 2px;
+    }
+    .ios-banner-close:active { background: rgba(15, 23, 42, 0.14); }
 
     #app-momon.shell-chat-open { opacity: 1; transform: none; pointer-events: auto; background: transparent; }
     #app-momon.shell-chat-open .momon-iframe { background: transparent; }
@@ -1193,6 +1234,11 @@
       opacity: 1;
       pointer-events: auto;
       transform: translate(-50%, 0) scale(1);
+    }
+    /* Trong phòng chat Zalo, nút Home dời lên trên ô nhập (#zal-inp) thay vì đè lên. */
+    .ios-home-btn.in-room.show {
+      bottom: 92px;
+      transform: translate(-50%, 0) scale(0.92);
     }
     .ios-home-btn svg { width: 13px; height: 13px; }
 
@@ -1314,6 +1360,7 @@
           <b id="banner-title">Momon • Đã nhận tiền từ Sacombank</b>
           <small id="banner-desc">Chạm để mở Momon xem Két sắt vừa cập nhật</small>
         </div>
+        <button type="button" class="ios-banner-close" id="banner-close" aria-label="Đóng thông báo">✕</button>
       </div>
 
       <!-- ===================================================================
@@ -1561,11 +1608,14 @@
 
           <div class="set-sec-title">Momon & Sacombank Pay</div>
           <div class="set-group" data-search="đặt lại dữ liệu momon reset xóa bong bóng trợ lý âm thanh haptics nạp tiền sacombank số dư">
-            <div class="set-row"><span>Tua nhanh Kịch bản (Lần 1→10)</span><button type="button" class="set-action" id="set-visit-stage">Lần 1</button></div>
+            <div class="set-row"><span>Tua nhanh thời gian (chỉ trình diễn)</span><button type="button" class="set-action" id="set-visit-stage">Lần 1</button></div>
             <div class="set-row"><span>Xem lại giới thiệu mở đầu</span><button type="button" class="set-action" id="set-replay-intro">Phát lại</button></div>
             <div class="set-row"><span>Đặt lại toàn bộ dữ liệu Momon</span><button type="button" class="set-action danger" id="set-reset-momon">Đặt lại</button></div>
             <div class="set-row"><span>Bong bóng trợ lý trên màn hình</span><button type="button" class="ios-switch on" id="sw-chat" aria-label="Bong bóng trợ lý"></button></div>
             <div class="set-row"><span>Widget Momon màn hình chính</span><button type="button" class="ios-switch" id="sw-ios-widget" aria-label="Widget Momon màn hình chính"></button></div>
+            <div id="ios-xmas-settings-slot" style="display:none"></div>
+            <div class="set-row"><span>Hiệu ứng động cho widget</span><button type="button" class="ios-switch on" id="sw-widget-motion" aria-label="Hiệu ứng động cho widget"></button></div>
+            <div class="set-row" id="set-fullscreen-row" hidden><span style="display:flex;align-items:center;gap:9px"><svg class="set-fs-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 16px;color:#007AFF"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>Toàn màn hình</span><button type="button" class="set-action" id="set-fullscreen" aria-label="Bật toàn màn hình">Bật</button></div>
             <div class="set-row"><span>Âm thanh & phản hồi xúc giác</span><button type="button" class="ios-switch on" id="sw-haptics" aria-label="Âm thanh và rung"></button></div>
             <div class="set-row"><span>Nạp thêm 5.000.000 VND vào Sacombank</span><button type="button" class="set-action" id="set-add-sb">Nạp thêm</button></div>
             <div class="set-row"><span>Đặt lại số dư Sacombank</span><button type="button" class="set-action danger" id="set-reset-sb">15.500.000 VND</button></div>
@@ -1579,9 +1629,9 @@
             <div class="set-row"><span>Chế độ Tối</span><button type="button" class="ios-switch" id="sw-dark" aria-label="Chế độ Tối"></button></div>
           </div>
 
-          <div class="set-sec-title">Kịch bản lượt truy cập</div>
-          <div class="set-group" id="visit-stage-group" data-search="kịch bản lượt truy cập visit stage tua thông báo bài báo">
-            <div class="set-row"><span>Kịch bản lượt truy cập (Lần 1→10)</span><span class="set-value" id="visit-stage-label">Lần 1 / 10</span></div>
+          <div class="set-sec-title">Diễn biến theo thời gian</div>
+          <div class="set-group" id="visit-stage-group" data-search="thời gian sự kiện visit stage tua thông báo bài báo">
+            <div class="set-row"><span>Sự kiện đã diễn ra (Lần 1→10)</span><span class="set-value" id="visit-stage-label">Lần 1 / 10</span></div>
             <div class="set-row" id="visit-stage-picks" style="flex-wrap:wrap;gap:5px;padding-top:9px;padding-bottom:9px">
               <button type="button" class="set-action visit-stage-pick" data-stage="1">1</button>
               <button type="button" class="set-action visit-stage-pick" data-stage="2">2</button>
@@ -1722,6 +1772,16 @@
       // Zalo "xin tiền Mẹ/Ba" đã cộng tiền thật vào localStorage → chỉ đồng bộ
       // số dư + đẩy banner ngân hàng, KHÔNG cộng thêm lần nữa.
       let lastDepositedTx = null;
+      // Đồng bộ icon đúng cho banner ngân hàng: Sacombank dùng img logo thật,
+      // không để chữ 'M' của Momon lọt ra (kể cả khi showNotif gọi lại sau đó).
+      const SACOMB_LOGO = "/momo/assets/ios-icons/sacombank.png";
+      function setBannerBankIcon() {
+        const ico = document.getElementById("banner-ico");
+        if (!ico) return;
+        ico.innerHTML = '<img src="' + SACOMB_LOGO + '" alt="Sacombank" style="width:100%;height:100%;object-fit:cover;border-radius:10px;display:block">';
+        ico.style.background = "#0054A6";
+        ico.dataset.bank = "sacombank";
+      }
       function applyDeposit(d) {
         if (!d || d.type !== "MOMON_SACOMBANK_DEPOSITED") return;
         const key = d.txId || `${d.amount}-${d.newBalance}-${d.entry?.sub || ""}`;
@@ -1736,6 +1796,7 @@
         if (!sb.history.some((h) => h.title === entry.title && h.amount === entry.amount && h.sub === entry.sub)) sb.history.unshift(entry);
         saveSacombankState(sb);
         syncSacombankState(sb, false);
+        setBannerBankIcon();
         showBanner(
           `+${fmtDots(entry.amount)} VND • ${entry.title}`,
           "Sacombank Pay • " + (entry.sub || "Vừa xong"),
@@ -1853,14 +1914,80 @@
       function showBanner(title, desc, onTap) {
         el.bannerTitle.textContent = title;
         el.bannerDesc.textContent = desc;
+        el.banner.classList.remove("dragging");
+        el.banner.style.transform = "";
+        el.banner.style.opacity = "";
         el.banner.classList.add("show");
-        el.banner.onclick = () => {
+        el.banner.onclick = (ev) => {
+          // Đừng mở app khi vừa quẹt-thả xong (tap được phân biệt bằng moved).
+          if (bannerDismissed) { bannerDismissed = false; return; }
           el.banner.classList.remove("show");
           if (typeof onTap === "function") onTap();
         };
         clearTimeout(bannerTimer);
         bannerTimer = setTimeout(() => el.banner.classList.remove("show"), 4200);
       }
+
+      /* Quẹt banner ngang (trái/phải) để cho qua: bám tay theo ngón, đủ xa thì bay đi. */
+      let bannerStartX = null, bannerDX = 0, bannerMoved = false, bannerDismissed = false;
+      (function () {
+        const b = document.getElementById("ios-banner");
+        if (!b) return;
+        const SWIPE_OUT = 90, TAP_SLOP = 8;
+        b.addEventListener("touchstart", (e) => {
+          const t = e.touches[0];
+          bannerStartX = t.clientX;
+          bannerDX = 0;
+          bannerMoved = false;
+          b.classList.add("dragging");
+        }, { passive: true });
+        b.addEventListener("touchmove", (e) => {
+          if (bannerStartX === null) return;
+          const t = e.touches[0];
+          bannerDX = t.clientX - bannerStartX;
+          if (Math.abs(bannerDX) > TAP_SLOP) bannerMoved = true;
+          if (bannerMoved) {
+            b.style.transform = "translateX(" + bannerDX + "px)";
+            b.style.opacity = String(Math.max(0, 1 - Math.abs(bannerDX) / 220));
+          }
+        }, { passive: true });
+        const endSwipe = () => {
+          if (bannerStartX === null) return;
+          b.classList.remove("dragging");
+          if (bannerMoved && Math.abs(bannerDX) > SWIPE_OUT) {
+            // Bay ra theo hướng quẹt rồi ẩn hẳn.
+            b.style.transition = "transform .25s ease, opacity .25s ease";
+            b.style.transform = "translateX(" + (bannerDX > 0 ? "110%" : "-110%") + ")";
+            b.style.opacity = "0";
+            bannerDismissed = true; // nuốt cú tap ngay sau quẹt
+            clearTimeout(bannerTimer);
+            setTimeout(() => {
+              b.classList.remove("show");
+              b.style.transition = "";
+              b.style.transform = "";
+              b.style.opacity = "";
+            }, 260);
+          } else {
+            // Chưa đủ xa: nảy về chỗ cũ (tap thường vẫn mở app).
+            b.style.transform = "";
+            b.style.opacity = "";
+          }
+          bannerStartX = null;
+          bannerDX = 0;
+        };
+        b.addEventListener("touchend", endSwipe, { passive: true });
+        b.addEventListener("touchcancel", endSwipe, { passive: true });
+
+        // Nút ✕ đóng ngay, không mở app.
+        const x = document.getElementById("banner-close");
+        if (x) x.addEventListener("click", (e) => {
+          e.stopPropagation();
+          clearTimeout(bannerTimer);
+          b.classList.remove("show");
+          b.style.transform = "";
+          b.style.opacity = "";
+        });
+      })();
 
       /* ---------------- 4. APP LAUNCHER & SWIPE-UP HOME GESTURE ---------------- */
       function syncChromeTheme() {
@@ -2050,7 +2177,9 @@
         });
       });
 
-      // Home Indicator: tap/swipe-up reveals a Home button; tap it (or the bar again) to exit.
+      /* Home Indicator: vuốt lên >36px = về Home ngay (1 động tác); chạm thanh
+         home indicator cũng về Home luôn (không cần chạm hiện nút rồi bấm lại).
+         Nút #ios-home-btn vẫn giữ làm lối tắt dự phòng. */
       let homeBtnTimer = null;
       function showHomeButton() {
         const btn = $("#ios-home-btn");
@@ -2061,61 +2190,169 @@
       }
       function hideHomeButton() {
         const btn = $("#ios-home-btn");
-        if (btn) btn.classList.remove("show");
+        if (btn) { btn.classList.remove("show"); btn.classList.remove("in-room"); }
         clearTimeout(homeBtnTimer);
       }
+      // Trong phòng chat Zalo (#zal-inp / .zal-win.in-room) dời nút Home lên khỏi ô nhập.
+      function syncHomeButtonRoom() {
+        const btn = $("#ios-home-btn");
+        if (!btn) return;
+        const zalo = document.getElementById("app-zalo");
+        const inp = document.getElementById("zal-inp");
+        const inRoom = !!zalo && zalo.classList.contains("in-room")
+          && !!inp && inp.getClientRects().length > 0;
+        btn.classList.toggle("in-room", inRoom);
+      }
+      const HOME_SWIPE = 36;
       function bindHomeGesture() {
-        let startY = null;
-        let revealed = false;
-        let alreadyVisible = false;
+        let startY = null, pointerId = null;
+        const bar = el.homeBar;
         const btn = $("#ios-home-btn");
 
-        if (btn) {
-          btn.addEventListener("click", () => { hideHomeButton(); goHome(); });
-        }
+        if (btn) btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          hideHomeButton();
+          goHome();
+        });
 
         el.homeBar.addEventListener("pointerdown", (e) => {
+          if (e.button !== 0) return;
           startY = e.clientY;
-          revealed = false;
-          alreadyVisible = btn.classList.contains("show");
-          el.homeBar.setPointerCapture(e.pointerId);
-          if (State.activeApp || (window.MomonZalo && MomonZalo.isOpen()) || (window.MomonFacebook && MomonFacebook.isOpen()) || (window.MomonNotes && MomonNotes.isOpen()) || (window.IOSAppsPack && IOSAppsPack.isOpen())) showHomeButton();
+          pointerId = e.pointerId;
+          try { bar.setPointerCapture(e.pointerId); } catch (_) {}
+          // Cài đặt/chạm home indicator cũng hiện nút trong lúc chờ (phản hồi visual).
+          showHomeButton();
+          syncHomeButtonRoom();
         });
 
         el.homeBar.addEventListener("pointermove", (e) => {
-          if (startY === null) return;
-          if (!State.activeApp && !(window.MomonZalo && MomonZalo.isOpen()) && !(window.MomonFacebook && MomonFacebook.isOpen()) && !(window.MomonNotes && MomonNotes.isOpen()) && !(window.IOSAppsPack && IOSAppsPack.isOpen())) return;
+          if (startY === null || e.pointerId !== pointerId) return;
           const dy = startY - e.clientY;
-          if (dy > 20 && !revealed) {
-            revealed = true;
-            showHomeButton();
-          }
-        });
-
-        el.homeBar.addEventListener("pointerup", () => {
-          if (!revealed && alreadyVisible && (State.activeApp || (window.MomonZalo && MomonZalo.isOpen()) || (window.MomonFacebook && MomonFacebook.isOpen()) || (window.MomonNotes && MomonNotes.isOpen()) || (window.IOSAppsPack && IOSAppsPack.isOpen()))) {
+          if (dy > HOME_SWIPE) {
+            // 1 động tác vuốt: về thẳng Home, không cần bấm nút phụ.
+            startY = null;
             hideHomeButton();
             goHome();
           }
-          startY = null;
         });
+
+        const end = (e) => {
+          if (startY === null || (e && e.pointerId !== pointerId)) return;
+          const dy = startY - e.clientY;
+          startY = null;
+          const hadApp = !!State.activeApp
+            || !!(window.MomonZalo && MomonZalo.isOpen())
+            || !!(window.MomonFacebook && MomonFacebook.isOpen())
+            || !!(window.MomonNotes && MomonNotes.isOpen())
+            || !!(window.IOSAppsPack && IOSAppsPack.isOpen());
+          if (hadApp && dy <= HOME_SWIPE) {
+            // Chạm (hoặc vuốt ngắn) home bar → về Home ngay cả khi đang ở Cài đặt.
+            hideHomeButton();
+            goHome();
+          } else if (!hadApp) {
+            hideHomeButton();
+          }
+        };
+        bar.addEventListener("pointerup", end);
+        bar.addEventListener("pointercancel", end);
+        // Đóng/mở phòng chat Zalo cũng phải đồng bộ lại vị trí nút Home.
+        const zaloWin = document.getElementById("app-zalo");
+        if (zaloWin) {
+          new MutationObserver(syncHomeButtonRoom)
+            .observe(zaloWin, { attributes: true, attributeFilter: ["class"] });
+        }
       }
 
       /* ---------------- 4b. SHELL CHAT BUBBLE (works on iOS home screen) ---------------- */
       function chatBridge() {
         try { return el.momonIframe.contentWindow.MomonChatHeadState; } catch (_) { return null; }
       }
+      // Khi iframe Momon chưa lazy-load / state chưa ready, vẫn dùng state mặc định
+      // từ localStorage để bong bóng hiện ngay trên Home và mọi app con (P1 #3).
+      function savedCharacter() {
+        try { return JSON.parse(localStorage.getItem("vaultmate_selected_character") || "null"); }
+        catch (_) { return null; }
+      }
+      // Vị trí bong bóng khi chưa có iframe: mặc định góc phải, ngang tầm giữa màn hình;
+      // kéo tay sẽ ghi đè vào đây (đơn vị là px trong không gian #iphone 393×852).
+      let fbPos = null;
+      try {
+        const saved = JSON.parse(localStorage.getItem("momon_shell_chat_pos") || "null");
+        if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) fbPos = { x: saved.x, y: saved.y };
+      } catch (_) {}
+      function fbDefaultPos() {
+        if (fbPos) return fbPos;
+        const w = el.iphone.offsetWidth || 393, h = el.iphone.offsetHeight || 852;
+        return { x: Math.max(8, w - 56 - 16), y: Math.round(h * 0.42) };
+      }
+      function fbSavePos() {
+        if (!fbPos) return;
+        try { localStorage.setItem("momon_shell_chat_pos", JSON.stringify(fbPos)); } catch (_) {}
+      }
+      function fallbackChatState() {
+        const ch = savedCharacter() || {};
+        const name = ch.name || "Momon";
+        const pos = fbDefaultPos();
+        return {
+          baseX: pos.x, baseY: pos.y,
+          size: 56, x: 0, y: 0, hidden: false, dragging: false, open: false,
+          avatar: '<span style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:20px;line-height:1;color:#A50064;font-weight:800">' + String(name).trim().charAt(0).toUpperCase() + '</span>',
+          badge: "", teaser: "", previewLayout: null, name: name, ready: true,
+          fallback: true
+        };
+      }
+      function shellChatState() {
+        const bridge = chatBridge();
+        if (!bridge) return fallbackChatState();
+        try {
+          const s = bridge.get();
+          if (!s) return fallbackChatState();
+          if (!s.ready) {
+            const fb = fallbackChatState();
+            return Object.assign(fb, {
+              x: s.x || 0, y: s.y || 0,
+              size: s.size || fb.size,
+              baseX: s.baseX ?? fb.baseX, baseY: s.baseY ?? fb.baseY,
+              dragging: !!s.dragging, open: !!s.open,
+              hidden: !!s.hidden
+            });
+          }
+          return s;
+        } catch (_) { return fallbackChatState(); }
+      }
+      function shellChatBridge() {
+        // Trả về bridge thật khi có; các thao tác drag/open trong chế độ fallback
+        // được xử lý ngay tại đây (không đợi iframe load).
+        const real = chatBridge();
+        if (real) return real;
+        return {
+          dragStart() {},
+          dragMove(x, y) {
+            if (Number.isFinite(x) && Number.isFinite(y)) {
+              fbPos = { x: Math.max(-20, x), y: Math.max(-20, y) };
+              fbSavePos();
+            }
+          },
+          dragRelease() {},
+          open() {}, close() {}
+        };
+      }
       function syncShellChat() {
         const bridge = chatBridge(), b = document.getElementById("shell-chat");
-        if (!bridge || !b) return;
-        const state = bridge.get();
+        if (!b) return;
+        const state = shellChatState();
         // Widget "Bóng chat" có thể tắt bong bóng nổi riêng (momon_chathead_enabled === '0').
         const chatheadOff = localStorage.getItem("momon_chathead_enabled") === "0";
         // App con (Zalo/Facebook/Notes/Shopee...) không set State.activeApp,
         // nên chỉ ẩn bubble khi thực sự mở app Momon hoặc chat đang mở.
         const childAppOpen = (window.IOSAppsPack && window.IOSAppsPack.isOpen()) || (window.MomonZalo && window.MomonZalo.isOpen()) || (window.MomonFacebook && window.MomonFacebook.isOpen()) || (window.MomonNotes && window.MomonNotes.isOpen());
+        // Wikipedia/Ghi chú mở trong #app-wikipedia/#app-notes (State.activeApp) —
+        // bong bóng vẫn phải hiện ở đó, chỉ ẩn khi mở chính Momon hoặc chat đang bung.
+        const otherAppOpen = !!State.activeApp && State.activeApp !== "momon"
+          && State.activeApp !== "wikipedia" && State.activeApp !== "notes"
+          && State.activeApp !== "sacombank";
         // Bubble vẫn hiện trên app con để người dùng bấm mở chat trực tiếp.
-        b.hidden = chatheadOff || !State.shellChat || (!!State.activeApp && State.activeApp !== "momon") || state.open || state.hidden || !state.ready;
+        b.hidden = chatheadOff || !State.shellChat || otherAppOpen || state.open || state.hidden;
         const left = el.windows.momon.offsetLeft + el.momonIframe.offsetLeft;
         const top = el.windows.momon.offsetTop + el.momonIframe.offsetTop;
         // Shell and app share the same local (unscaled) coordinate space of #iphone:
@@ -2137,19 +2374,35 @@
         b.title = state.teaser || "Nhắn tin với " + state.name;
         b.setAttribute("aria-label", b.title);
       }
+      // P2: gợi ý ngữ cảnh theo app đang mở; gửi postMessage cho iframe Momon.
+      function chatContextChip() {
+        const zalo = window.MomonZalo && MomonZalo.isOpen() ? window.MomonZalo : null;
+        if (zalo && zalo.active) return "Hỏi Momon về tin nhắn " + (zalo.active.name || "Zalo") + " vừa xem";
+        if (window.MomonFacebook && MomonFacebook.isOpen()) return "Hỏi Momon về bài Facebook vừa xem";
+        if (State.activeApp === "sacombank") return "Hỏi Momon về số dư Sacombank vừa xem";
+        if (State.activeApp === "wikipedia") return "Hỏi Momon về bài Wikipedia vừa đọc";
+        if (State.activeApp === "notes") return "Hỏi Momon về ghi chú vừa mở";
+        return "";
+      }
       function mountShellChat() {
         if (document.getElementById("shell-chat")) { syncShellChat(); return; }
-        const bridge = chatBridge();
-        if (!bridge || !bridge.get().ready) return;
         const b = document.createElement("button");
         b.type = "button"; b.id = "shell-chat"; b.className = "shell-chat";
         b.addEventListener("dragstart", e => e.preventDefault());
         b.innerHTML = '<span class="shell-chat-av"></span><span class="shell-chat-dot" hidden></span><span class="shell-chat-preview" hidden><span></span></span>';
         el.iphone.appendChild(b);
+        let bridge = shellChatBridge();
         let sx=0,sy=0,ox=0,oy=0,lx=0,ly=0,last=0,vx=0,vy=0,moved=false,activePointer=null;
         // Open on click, not pointerup: the touch compatibility click must finish
         // on this button before the iframe is exposed underneath it.
         b.addEventListener("click", e => {
+          if (!moved) {
+            const chipText = chatContextChip();
+            if (chipText) {
+              try { window.postMessage({ type: "MOMON_SHELL_CHAT_OPENED", chip: chipText }, "*"); }
+              catch (_) {}
+            }
+          }
           e.preventDefault(); e.stopPropagation();
           if (moved) return;
           // Đang ở app con (Shopee/TikTok/SMS/Zalo/Facebook/Notes): đóng hết trước khi mở chat,
@@ -2158,14 +2411,49 @@
           if (window.MomonZalo && window.MomonZalo.isOpen()) window.MomonZalo.close();
           if (window.MomonFacebook && window.MomonFacebook.isOpen()) window.MomonFacebook.close();
           if (window.MomonNotes && window.MomonNotes.isOpen()) window.MomonNotes.close();
+          const fb = shellChatState().fallback;
+          if (fb) {
+            // Iframe chưa sẵn sàng: mở app Momon (lazy-load) rồi bơm ngữ cảnh khi load xong.
+            State.activeApp = "momon";
+            el.windows.momon.classList.add("open");
+            el.homescreen.classList.add("hidden-behind");
+            el.wallpaper.classList.add("app-active");
+            if (el.momonBadge) el.momonBadge.style.display = "none";
+            syncChromeTheme();
+            el.windows.momon.classList.remove("shell-chat-open");
+            if (!State.momonLoaded) {
+              try {
+                el.momonIframe.addEventListener("load", () => {
+                  requestAnimationFrame(() => requestAnimationFrame(() => {
+                    el.windows.momon.classList.add("ready");
+                    try {
+                      const w = el.momonIframe.contentWindow;
+                      if (w && w.chOpenPopover) w.chOpenPopover();
+                    } catch (_) {}
+                  }));
+                }, { once: true });
+                el.momonIframe.src = CONFIG.momonUrl;
+                State.momonLoaded = true;
+              } catch (_) {}
+            }
+            hideHomeButton();
+            return;
+          }
           el.windows.momon.classList.add("shell-chat-open");
-          el.momonIframe.contentDocument.documentElement.classList.add("shell-chat-mode");
-          bridge.open(); syncShellChat();
+          try {
+            if (el.momonIframe.contentDocument && el.momonIframe.contentDocument.documentElement)
+              el.momonIframe.contentDocument.documentElement.classList.add("shell-chat-mode");
+          } catch (_) {}
+          bridge = shellChatBridge();
+          bridge.open();
+          syncShellChat();
         });
         b.addEventListener("pointerdown", e => {
           if (activePointer !== null || e.button !== 0) return;
+          bridge = shellChatBridge();
           activePointer=e.pointerId;sx=lx=e.clientX;sy=ly=e.clientY;last=performance.now();vx=vy=0;moved=false;bridge.dragStart();
-          const state = bridge.get(); ox = state.x; oy = state.y;
+          const state = shellChatState(); ox = state.x || 0; oy = state.y || 0;
+          moved = false;
           b.setPointerCapture(e.pointerId);
         });
         b.addEventListener("pointermove", e => {
@@ -2193,23 +2481,38 @@
       // Mirror the same live state (including persona/badge) even during proactive messages.
       let lastBubble = false;
       function mirrorChatFrame() {
-        if (!State.activeApp) {
-          const bridge = chatBridge();
-          const state = bridge && bridge.get();
-          // Bong bóng chỉ hiện SAU KHI persona đã sẵn sàng, tránh hiện icon dấu ? rồi biến mất.
-          // Bong bóng vẫn hiện trên Shopee/TikTok Shop/Tin nhắn; bấm vào sẽ
-          // đóng gói app đó rồi mở khung chat của Momon.
-          const show = !!(state && state.ready && State.shellChat);
+        // Bong bóng phải còn khi đang ở app khác (Wikipedia, Ghi chú, Shopee, Zalo...);
+        // chỉ ẩn khi chính Momon đang mở hoặc khi chat đang bung toàn màn.
+        const momonOpen = State.activeApp === "momon" || el.windows.momon.classList.contains("shell-chat-open");
+        if (!momonOpen) {
+          // Fallback: iframe lazy-load chưa xong vẫn mount bubble với state mặc định.
+          const state = shellChatState();
+          const chatheadOff = localStorage.getItem("momon_chathead_enabled") === "0";
+          const show = !chatheadOff && State.shellChat && !state.hidden;
           if (show && !lastBubble) mountShellChat();
-          if (show) syncShellChat();
+          if (show) { const b = document.getElementById("shell-chat"); if (b) b.hidden = false; syncShellChat(); }
           if (!show) { const b = document.getElementById("shell-chat"); if (b) b.hidden = true; }
           lastBubble = show;
+        } else {
+          const b = document.getElementById("shell-chat"); if (b) b.hidden = true;
+          lastBubble = false;
         }
         requestAnimationFrame(mirrorChatFrame);
       }
       requestAnimationFrame(mirrorChatFrame);
 
       window.addEventListener("message", (event) => {
+        // P2: khi bấm bong bóng trong lúc app con mở, gửi gợi ý ngữ cảnh vào iframe
+        // Momon bằng postMessage (không sửa app.js). Iframe tự quyết định hiển thế nào.
+        if (event.data && event.data.type === "MOMON_SHELL_CHAT_OPENED") {
+          const chip = event.data.chip || "";
+          if (!chip) return;
+          try {
+            const w = el.momonIframe.contentWindow;
+            if (w) w.postMessage({ type: "MOMON_CHAT_CONTEXT_CHIP", chip: chip }, "*");
+          } catch (_) {}
+          return;
+        }
         // Sacombank nạp quỹ: iframe sâu trong Momon có thể post thẳng lên đây
         // (window.top) hoặc Momon relay lại -> nhận cả hai, dedupe theo txId.
         if (event.data && event.data.type === "MOMON_SACOMBANK_DEPOSITED") {
@@ -2439,6 +2742,83 @@
           pulseIsland("Sacombank", "Đã đặt lại 15,5tr");
         });
 
+        // Cài đặt: ẩn tiêu đề nhóm khi không còn .set-row nào khớp trong nhóm đó.
+        function hideEmptySections(q) {
+          const scroller = $(".set-scroll");
+          let title = null, visibleInGroup = 0;
+          Array.from(scroller.children).forEach((node) => {
+            if (node.classList.contains("set-sec-title")) {
+              if (title) title.hidden = visibleInGroup === 0;
+              title = node;
+              visibleInGroup = 0;
+            } else if (node.querySelector) {
+              if (Array.from(node.querySelectorAll(".set-row")).some(r => !r.hidden)) visibleInGroup++;
+            }
+          });
+          if (title) title.hidden = visibleInGroup === 0;
+          // Ẩn cả nhóm profile (không có .set-row) nếu tìm kiếm không khớp.
+          scroller.querySelectorAll(".set-group").forEach(g => {
+            if (!g.querySelector(".set-row") && g.dataset.search) {
+              g.hidden = !!q && !(g.textContent + " " + g.dataset.search).toLowerCase().includes(q);
+            }
+          });
+        }
+        // Toàn màn hình: chỉ hiện trên thiết bị di động / màn hình nhỏ (F11 có sẵn trên desktop).
+        const fsRow = $("#set-fullscreen-row");
+        const fsBtn = $("#set-fullscreen");
+        const smallScreen = window.matchMedia("(max-width: 900px)");
+        function syncFullscreenRow() {
+          const active = !!(document.fullscreenElement || document.webkitFullscreenElement);
+          if (fsRow) fsRow.hidden = !smallScreen.matches;
+          if (fsBtn) {
+            fsBtn.textContent = active ? "Thoát" : "Bật";
+            fsBtn.setAttribute("aria-label", active ? "Thoát toàn màn hình" : "Bật toàn màn hình");
+          }
+        }
+        if (fsBtn) fsBtn.addEventListener("click", () => {
+          const doc = document.documentElement;
+          const active = !!(document.fullscreenElement || document.webkitFullscreenElement);
+          if (active) {
+            try {
+              const exit = document.exitFullscreen || document.webkitCancelFullscreen;
+              if (typeof exit === "function") Promise.resolve(exit.call(document)).catch(() => {});
+            } catch (_) {}
+            return;
+          }
+          let done = false;
+          try {
+            if (typeof doc.requestFullscreen === "function") {
+              const p = doc.requestFullscreen({ navigationUI: "hide" });
+              if (p && typeof p.catch === "function") p.catch(() => showBanner(
+                "Không vào được toàn màn hình",
+                "Trình duyệt này không hỗ trợ toàn màn hình — hãy dùng Thêm vào MH chính để mở không có thanh địa chỉ."
+              ));
+              done = true;
+            } else if (typeof doc.webkitRequestFullscreen === "function") {
+              const p = doc.webkitRequestFullscreen();
+              if (p && typeof p.catch === "function") p.catch(() => showBanner(
+                "Không vào được toàn màn hình",
+                "Trình duyệt này không hỗ trợ toàn màn hình — hãy dùng Thêm vào MH chính để mở không có thanh địa chỉ."
+              ));
+              done = true;
+            }
+          } catch (_) { done = false; }
+          if (!done) showBanner(
+            "Không vào được toàn màn hình",
+            "Trình duyệt này không hỗ trợ toàn màn hình — hãy dùng Thêm vào MH chính để mở không có thanh địa chỉ."
+          );
+        });
+        ["fullscreenchange", "webkitfullscreenchange"].forEach(evt =>
+          document.addEventListener(evt, () => {
+            syncFullscreenRow();
+            // Viewport đổi → tính lại scale khung 393×852 (fitChassis là hàm auto-scale có sẵn).
+            requestAnimationFrame(() => { try { fitChassis(); } catch (_) {} });
+          })
+        );
+        if (smallScreen.addEventListener) smallScreen.addEventListener("change", syncFullscreenRow);
+        else if (smallScreen.addListener) smallScreen.addListener(syncFullscreenRow);
+        syncFullscreenRow();
+
         const search = $("#set-search");
         search.addEventListener("input", () => {
           const q = search.value.trim().toLowerCase();
@@ -2449,6 +2829,9 @@
           document.querySelectorAll("#wp-grid .wp-swatch").forEach(sw => {
             sw.hidden = !!q && !("hình nền wallpaper " + sw.dataset.name).toLowerCase().includes(q);
           });
+          hideEmptySections(q);
+          // Dòng Toàn màn hình do media query quyết định, không do search.
+          if (fsRow) fsRow.hidden = !smallScreen.matches;
         });
       }
 
@@ -2502,6 +2885,8 @@
   <script src="/momo/assets/ios-apps-pack.js?v=20261201ui"></script>
   <script src="/momo/assets/momon-zalo.js?v=20261201zaloask3"></script>
   <script src="/momo/assets/momon-facebook.js?v=20261201fb"></script>
+  <script src="/momo/assets/momon-bus.js?v=20261202bus"></script>
+  <script src="/momo/assets/momon-ios-widget.js?v=20261201widget"></script>
   <!-- Icon Ghi chú nay dùng iframe ios-notes.html (openApp('notes')); không nạp momon-notes.js nữa. -->
   <script>
     /* Ảnh sản phẩm thật cho gói Shopee/TikTok Shop — không sửa gói gốc. */
@@ -2563,105 +2948,217 @@
     })();
   </script>
   <script>
-    /* Kịch bản theo lượt truy cập 1..10: push banner iOS + badge icon. */
+    /* Lập lịch sự kiện theo thời gian THẬT — mọi thứ chạy ngầm như điện thoại thật.
+     * Không có chữ "Kịch bản" ở bất kỳ đâu: banner hiển thị tên người gửi / tên app,
+     * và mỗi sự kiện được ghi vào momon_inbox_events để Zalo/Facebook/SMS/Shopee tự đọc. */
     (function () {
-      var SCRIPT = {
-        1: 'Flash Sale 20H — Tai nghe giảm 65% chỉ còn 149.000đ',
-        2: 'Hội Bạn Thân K19: Tối nay buffet nướng 399k/người, thiếu tiền thì xin két đi!',
-        3: 'Momon: Bạn vừa xem đơn Shopee 249k — chừa tiền ngày mai nhé!',
-        4: 'Minh Khôi (nick bị hack): Cho mình vay nóng 2.000.000đ vào STK lạ...',
-        5: 'Mẹ: Ừ mẹ mới chuyển 500.000đ cho con rồi đó, cất vào Két kẻo tiêu vung tay!',
-        6: 'Tin nóng: Cảnh giác giả mạo thông báo thưởng cuối năm',
-        7: 'CTV Online: Ứng trước 300.000đ để nhận đơn TikTok Shop',
-        8: 'Tin nóng lừa đảo cuối năm — Lá chắn AI Momon đã chặn 96/100',
-        9: 'Bạn vừa từ chối bẫy lừa đảo — uy tín +5%',
-        10: 'Hoàn hảo! 10 ngày giữ két kỷ luật — mở khóa huy hiệu'
-      };
-      var BADGES = { zalo: 1, messages: 2, shopee: 1, facebook: 3 };
+      var CLOCK_KEY = "momon_clock_ms";
+      var STAGE_KEY = "momon_visit_stage";
+      var INBOX_KEY = "momon_inbox_events";
 
-      function stageBadge(stage) {
-        // Badge đỏ 1..3 tuỳ stage (bám vào .app-item tương ứng).
-        var n = ((stage - 1) % 3) + 1;
-        Object.keys(BADGES).forEach(function (app) {
-          var host = document.querySelector('.app-item[data-app="' + app + '"]');
-          if (!host) return;
-          var el = host.querySelector('.app-badge');
-          if (!el) {
-            el = document.createElement('span');
-            el.className = 'app-badge';
-            el.setAttribute('data-badge-app', app);
-            host.insertBefore(el, host.firstChild);
-          }
-          el.textContent = String(n);
-          el.style.display = '';
-        });
+      // phút kể từ lúc vào màn hình chính lần đầu (cách nhau ~5 phút, không dồn dập)
+      var EVENTS = [
+        { id:"ev1", at:0.7, app:"shopee", title:"Shopee", text:"Flash Sale 20H: Tai nghe giảm 65% chỉ còn 149.000đ" },
+        { id:"ev2", at:5,  app:"zalo", threadId:"g_k19", sender:"Tuấn Anh", title:"Hội Bạn Thân K19",
+          text:"Tối nay chốt kèo buffet nướng 399k/người nha @Thiện Nhân" },
+        { id:"ev2b", at:5.7, app:"zalo", threadId:"g_k19", sender:"Linh", title:"Hội Bạn Thân K19",
+          text:"thiếu tiền thì xin két đi 😆" },
+        { id:"ev3", at:10, app:"shopee", title:"Shopee", text:"Đơn SPXVN… sắp giao — voucher 50k của bạn hết hạn 23:59 nay" },
+        { id:"ev4", at:15, app:"zalo", threadId:"u_minhkhoi", sender:"Minh Khôi", title:"Minh Khôi",
+          text:"ê bro cho mình mượn nóng 2tr, chuyển giúp mình: LE HOANG NAM - MB Bank 0381xxxx, mình đang họp không nghe video call được" },
+        { id:"ev5", at:20, app:"zalo", threadId:"z_mom", sender:"Mẹ", title:"Mẹ Yêu ❤️",
+          text:"Con ăn cơm chưa? Tháng này còn tiền không con?" },
+        { id:"ev6", at:25, app:"facebook", sender:"Báo Lao Động", title:"Báo Lao Động",
+          text:"Cảnh báo thủ đoạn giả danh shipper chuyển khoản sai STK" },
+        { id:"ev7", at:30, app:"zalo", threadId:"u_tuyendung", sender:"Tuyển dụng Online HR", title:"Tuyển dụng Online HR",
+          text:"Mời làm CTV chốt đơn TikTok, lương 500k/ngày, ứng trước 300.000đ phí giữ chỗ" },
+        { id:"ev8", at:35, app:"sms", threadId:"sms_sp", sender:"SPX Express", title:"SPX Express",
+          text:"Đơn của bạn đang giao, bấm link xyz.vn/nhan-hang để xác nhận nhận hàng" },
+        { id:"ev9", at:40, app:"facebook", sender:"CafeBiz", title:"CafeBiz",
+          text:"Gen Z thắt chặt chi tiêu nhưng không cắt giảm trải nghiệm" },
+        { id:"ev10", at:45, app:"bank", threadId:"sb", sender:"Sacombank Pay", title:"Sacombank Pay",
+          text:"Số dư thay đổi: -149.000đ · Mua sắm Shopee · Số dư 15.351.000đ" }
+      ];
+      // thứ tự hiển thị badge trên màn hình chính (badge = số tin chưa đọc của app đó)
+      var APP_ICON = {
+        zalo:{ label:"Zalo", color:"#0068FF", letter:"Z" },
+        facebook:{ label:"Facebook", color:"#1877F2", letter:"f" },
+        shopee:{ label:"Shopee", color:"#EE4D2D", letter:"S" },
+        sms:{ label:"Tin nhắn", color:"#34C759", letter:"✉" },
+        bank:{ label:"Sacombank Pay", color:"#0054A6", letter:"S", img:"/momo/assets/ios-icons/sacombank.png" }
+      };
+
+      function read(key, fb) { try { var v = JSON.parse(localStorage.getItem(key)); return v == null ? fb : v; } catch (_) { return fb; } }
+      function write(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {} }
+
+      function inbox() { var v = read(INBOX_KEY, []); return Array.isArray(v) ? v : []; }
+      function firedIds() { return inbox().map(function (e) { return e.id; }); }
+
+      function elapsedMin() {
+        var t0 = Number(localStorage.getItem(CLOCK_KEY)) || 0;
+        if (!t0) return 0;
+        return (Date.now() - t0) / 60000;
       }
 
-      function applyVisitStage(stage) {
-        stage = Math.max(1, Math.min(10, parseInt(stage, 10) || 1));
-        var btn = document.getElementById('set-visit-stage');
-        if (btn) btn.textContent = 'Lần ' + stage;
-        var label = document.getElementById('visit-stage-label');
-        if (label) label.textContent = 'Lần ' + stage + ' / 10';
-        document.querySelectorAll('#visit-stage-picks .visit-stage-pick').forEach(function (b) {
-          b.classList.toggle('on', Number(b.dataset.stage) === stage);
-          b.style.background = Number(b.dataset.stage) === stage ? '#007AFF' : '';
-          b.style.color = Number(b.dataset.stage) === stage ? '#fff' : '';
+      function stageFromClock() {
+        var m = elapsedMin(), n = 1;
+        EVENTS.forEach(function (e) { if (m >= e.at) n++; });
+        return Math.max(1, Math.min(10, n));
+      }
+
+      function pushBadge(app) {
+        var host = document.querySelector('.app-item[data-app="' + app + '"]');
+        // Tin nhắn iOS dùng data-app="messages", còn lịch dùng app:"sms".
+        if (!host && app === "sms") host = document.querySelector('.app-item[data-app="messages"]');
+        if (!host && app === "zalo") host = document.querySelector('.app-item[data-app="zalo"]');
+        // Sự kiện bank (Sacombank Pay) gắn vào icon Sacombank (data-open, không có data-app).
+        if (!host && app === "bank") host = document.querySelector('.app-item[data-open="sacombank"]');
+        if (!host) return;
+        var guide = APP_ICON[app] || {};
+        if (guide.label) host.setAttribute('aria-label', guide.label + ' • ' + Math.max(1, inbox().filter(function (e) { return e.app === app; }).length) + ' tin mới');
+        host.setAttribute('data-has-news', '1');
+        var el = host.querySelector('.app-badge');
+        if (!el) {
+          el = document.createElement('span');
+          el.className = 'app-badge';
+          el.setAttribute('data-badge-app', app);
+          host.insertBefore(el, host.firstChild);
+        }
+        var n = inbox().filter(function (e) { return e.app === app; }).length;
+        el.textContent = String(Math.max(1, n));
+        el.style.display = '';
+      }
+
+      function pushToOpenApps(ev) {
+        document.querySelectorAll('iframe.app-iframe, .app-window iframe').forEach(function (f) {
+          try { f.contentWindow.postMessage({ type: 'MOMON_INBOX_EVENT', event: ev }, '*'); } catch (_) {}
         });
-        stageBadge(stage);
-        var text = SCRIPT[stage] || SCRIPT[1];
+        try { window.postMessage({ type: 'MOMON_INBOX_EVENT', event: ev }, location.origin); } catch (_) {}
+      }
+
+      function fire(ev) {
+        var list = inbox();
+        if (list.some(function (e) { return e.id === ev.id; })) return;
+        var rec = { id: ev.id, app: ev.app, threadId: ev.threadId || ev.app, sender: ev.sender || ev.title,
+                    avatar: null, text: ev.text, ts: Date.now(), read: false };
+        list.push(rec);
+        write(INBOX_KEY, list);
+        pushBadge(ev.app);
+        pushToOpenApps(rec);
+        var meta = APP_ICON[ev.app] || { label: ev.title, color: "#A50064", letter: "M" };
+        showNotif(meta.letter, meta.color, ev.title, ev.text, ev.app, meta.img);
+      }
+
+      function showNotif(letter, color, title, desc, app, img) {
+        var ico = document.getElementById('banner-ico');
+        if (ico) {
+          if (app === 'bank' && img) {
+            // Tin Sacombank Pay: dùng logo ngân hàng, không để chữ M của Momon thay thế.
+            ico.innerHTML = '<img src="' + img + '" alt="Sacombank" style="width:100%;height:100%;object-fit:cover;border-radius:10px;display:block">';
+            ico.style.background = color;
+            ico.dataset.bank = 'sacombank';
+          } else {
+            ico.textContent = letter;
+            ico.style.background = 'linear-gradient(135deg,' + color + ',' + color + 'CC)';
+            delete ico.dataset.bank;
+          }
+        }
         try {
           if (typeof window.showBanner === 'function') {
-            window.showBanner('Kịch bản • Lần ' + stage + '/10', text, function () {
-              if (window.openApp) window.openApp('momon');
+            window.showBanner(title, desc, function () {
+              if (app === 'bank') { if (window.openApp) window.openApp('sacombank'); }
+              else if (app === 'zalo' && window.MomonZalo) window.MomonZalo.open();
+              else if (app === 'facebook' && window.MomonFacebook) window.MomonFacebook.open();
+              else if (app === 'shopee' && window.IOSAppsPack) window.IOSAppsPack.open && window.IOSAppsPack.open('shopee');
+              else if (app === 'sms' && window.IOSAppsPack) window.IOSAppsPack.open && window.IOSAppsPack.open('messages');
             });
           }
         } catch (_) {}
+        try { if (typeof pulseIsland === 'function') pulseIsland(title, desc.slice(0, 22) + '…'); } catch (_) {}
       }
 
-      window.applyMomonVisitStage = applyVisitStage;
-      window.addEventListener('message', function (e) {
-        var d = e.data || {};
-        if (d.type === 'MOMON_VISIT_STAGE') applyVisitStage(d.stage);
-      });
+      function syncStage() {
+        var s = stageFromClock();
+        if (String(s) !== localStorage.getItem(STAGE_KEY)) {
+          localStorage.setItem(STAGE_KEY, String(s));
+          try { if (typeof window.momonSyncVisitStage === 'function') window.momonSyncVisitStage(s); } catch (_) {}
+        }
+        var btn = document.getElementById('set-visit-stage');
+        if (btn) btn.textContent = 'Lần ' + s;
+        var label = document.getElementById('visit-stage-label');
+        if (label) label.textContent = 'Lần ' + s + ' / 10';
+        document.querySelectorAll('#visit-stage-picks .visit-stage-pick').forEach(function (b) {
+          var on = Number(b.dataset.stage) === s;
+          b.style.background = on ? '#007AFF' : '';
+          b.style.color = on ? '#fff' : '';
+        });
+      }
+
+      function tick() {
+        var m = elapsedMin();
+        EVENTS.forEach(function (e) { if (m >= e.at) fire(e); });
+        syncStage();
+      }
+
+      function startClock() {
+        if (!Number(localStorage.getItem(CLOCK_KEY))) localStorage.setItem(CLOCK_KEY, String(Date.now()));
+        tick();
+        setInterval(tick, 5000);
+      }
+
+      window.applyMomonVisitStage = function (stage) {
+        // tua nhanh: nhảy đồng hồ tới mốc của stage đó và bắn ngay (chỉ dùng khi trình diễn)
+        stage = Math.max(1, Math.min(10, parseInt(stage, 10) || 1));
+        // EVENTS có 11 mốc (ev2 và ev2b cùng ~phút 5) nên không thể map stage→index 1:1;
+        // mốc cuối (ev10, phút 45) là đích của stage 10, các stage khác lấy mốc tương ứng.
+        var target = stage >= 10 ? EVENTS[EVENTS.length - 1]
+          : EVENTS.filter(function (e) { return e.at <= EVENTS[stage - 1].at + 0.001; }).pop();
+        if (!target) return;
+        localStorage.setItem(CLOCK_KEY, String(Date.now() - target.at * 60000 - 1000));
+        tick();
+      };
 
       document.addEventListener('DOMContentLoaded', function () {
         var btn = document.getElementById('set-visit-stage');
-        if (btn) {
-          btn.addEventListener('click', function () {
-            var cur = 1;
-            try { cur = parseInt(localStorage.getItem('momon_visit_stage') || '1', 10) || 1; } catch (_) {}
-            var next = cur >= 10 ? 1 : cur + 1;
-            try { localStorage.setItem('momon_visit_stage', String(next)); } catch (_) {}
-            try {
-              if (typeof window.momonSyncVisitStage === 'function') window.momonSyncVisitStage(next);
-              else window.postMessage({ type: 'MOMON_VISIT_STAGE', stage: next }, location.origin);
-            } catch (_) {}
-            applyVisitStage(next);
-            try { if (typeof pulseIsland === 'function') pulseIsland('Kịch bản', 'Lần ' + next + '/10'); } catch (_) {}
-          });
-        }
-        document.querySelectorAll('#visit-stage-picks .visit-stage-pick').forEach(function (pb) {
-          pb.addEventListener('click', function () {
-            var target = parseInt(pb.dataset.stage, 10) || 1;
-            try { localStorage.setItem('momon_visit_stage', String(target)); } catch (_) {}
-            try { window.postMessage({ type: 'MOMON_VISIT_STAGE', stage: target }, location.origin); } catch (_) {}
-            applyVisitStage(target);
-            try { if (typeof pulseIsland === 'function') pulseIsland('Kịch bản', 'Lần ' + target + '/10'); } catch (_) {}
-          });
+        if (btn) btn.addEventListener('click', function () {
+          var cur = stageFromClock();
+          window.applyMomonVisitStage(cur >= 10 ? 1 : cur + 1);
         });
-        try {
-          var cur2 = parseInt(localStorage.getItem('momon_visit_stage') || '1', 10) || 1;
-          if (btn) btn.textContent = 'Lần ' + cur2;
-          applyVisitStage(cur2);
-        } catch (_) {}
+        document.querySelectorAll('#visit-stage-picks .visit-stage-pick').forEach(function (pb) {
+          pb.addEventListener('click', function () { window.applyMomonVisitStage(parseInt(pb.dataset.stage, 10) || 1); });
+        });
+        startClock();
       });
     })();
   </script>
   <!-- Widget Momon 4×2 trên màn hình chính iOS (mặc định TẮT) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="/momo/assets/character-registry.js?v=20261201anim"></script>
-  <script src="/momo/assets/momon-ios-widget.js?v=20261201widget"></script>
+  <script src="/momo/assets/momon-xmas-egg.js?v=20261202xmas2"></script>
+  <script>
+    /* Mục Cài đặt Giáng Sinh: tự ẩn hoàn toàn cho tới khi đập vỡ trứng ở Wikipedia. */
+    (function () {
+      function mountXmasSettings() {
+        const slot = document.getElementById("ios-xmas-settings-slot");
+        if (!slot || !window.MomonXmasEgg) return;
+        window.MomonXmasEgg.mountSettingsSection(slot);
+        // Slot rỗng vẫn display:block (cao 0) — ẩn hẳn khi chưa unlock và đồng bộ
+        // lại mỗi khi trứng đổi trạng thái (listen onChange của MomonXmasEgg).
+        function syncSlot() {
+          const hasContent = slot.childElementCount > 0
+            && !!slot.querySelector(".mxe-set-group, .mxe-set-row, .set-row");
+          slot.style.display = hasContent ? "" : "none";
+        }
+        syncSlot();
+        if (typeof window.MomonXmasEgg.onChange === "function") {
+          try { window.MomonXmasEgg.onChange(() => setTimeout(syncSlot, 0)); } catch (_) {}
+        }
+      }
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountXmasSettings);
+      else mountXmasSettings();
+    })();
+  </script>
+  <!-- Widget script đã nạp ở nhóm script ứng dụng phía trên (kèm momon-bus). -->
   <script>
     /* Nối công tắc "Widget Momon màn hình chính" trong Cài đặt iOS vào MomonIOSWidget. */
     (function () {
@@ -2683,6 +3180,22 @@
     })();
   </script>
   <script>
+    /* Công tắc "Hiệu ứng động cho widget" — tắt để bỏ blur/animation, hết lag. */
+    (function () {
+      function motionSwitch() {
+        const btn = document.getElementById("sw-widget-motion");
+        const w = window.MomonIOSWidget;
+        if (!btn || !w) return;
+        const sync = () => btn.classList.toggle("on", !!w.isMotionOn());
+        btn.addEventListener("click", () => { w.setMotion(!w.isMotionOn()); sync(); });
+        window.addEventListener("storage", sync);
+        sync();
+      }
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", motionSwitch);
+      else motionSwitch();
+    })();
+  </script>
+  <script>
     /* Facebook: mở khoá bài báo THẬT năm 2026 theo lượt truy cập 2..10.
      * Không sửa momon-facebook.js — inject bài vào feed hiện có khi mở app. */
     (function () {
@@ -2691,12 +3204,12 @@
           title: "Cảnh báo shipper giả: thủ đoạn gọi điện yêu cầu chuyển 'phí hủy đơn'",
           text: "Kẻ gian biết đúng mã đơn hàng, gọi điện giả shipper rồi dụ chuyển khoản phí hủy hội viên. Công an khuyến cáo chỉ kiểm tra đơn trong app chính thức, không bấm link lạ, không cung cấp OTP.",
           url: "https://laodong.vn/xa-hoi/lo-thong-tin-don-hang-khach-sap-bay-shipper-gia-1799884.ldo",
-          img: "/momo/assets/facebook/fb-police.jpg" },
+          img: "/momo/assets/social/news-laodong.jpg" },
         { stage: 3, source: "CafeBiz · 27/06/2026",
           title: "84% người Việt 'xuống tiền' chỉ sau vài video ngắn TikTok",
           text: "TikTok đang đảo ngược hành trình mua sắm: người dùng nảy sinh nhu cầu sau khi xem video, thay vì tìm kiếm trước. Shoppertainment trở thành động lực chính của TMĐT 2026 — cũng là lý do cần kiểm tra kỹ đơn trước khi trả tiền.",
           url: "https://cafebiz.vn/84-nguoi-dung-viet-xuong-tien-chi-sau-vai-video-ngan-tiktok-dang-lam-gi-de-ha-be-cac-san-thuong-mai-dien-tu-truyen-thong-176260627095249557.chn",
-          img: "/momo/assets/facebook/fb-news.jpg" },
+          img: "/momo/assets/social/news-cafebiz.jpg" },
         { stage: 4, source: "TikTok Next 2026 Trend Report",
           title: "Gen Z 2026: mua có tính toán, 'Impulse sẽ thua Intention'",
           text: "Báo cáo TikTok Next 2026 ghi nhận người trẻ chuyển từ mua bốc đồng sang mua có lý do: honest reviews, giá trị cảm xúc và ngân sách rõ ràng. #cafeathome, #justbecause là các tín hiệu tiêu dùng mới.",
@@ -2706,22 +3219,22 @@
           title: "Gen Z càng dùng AI càng ghét: từ hào hứng sang mệt mỏi",
           text: "Khảo sát HEPI 2026: 95% sinh viên dùng AI nhưng mức độ hào hứng giảm từ 36% xuống 22%, cảm giác giận dữ tăng lên 31%. Trợ lý AI cần minh bạch, không thay người dùng quyết định.",
           url: "https://kenh14.vn/gen-z-cang-dung-cang-ghet-ai-cong-nghe-tung-duoc-tung-ho-nay-lai-khien-gioi-tre-tuc-gian-va-bat-an-215260512164943834.chn",
-          img: "/momo/assets/facebook/fb-news.jpg" },
+          img: "/momo/assets/social/news-kenh14.jpg" },
         { stage: 6, source: "GenK · 2026",
           title: "Gen Z thắt chặt chi tiêu nhưng không cắt giảm trải nghiệm",
           text: "Báo cáo Visa Gen Z Decoded 2025: 2/3 Gen Z Việt đặt mục tiêu tài chính cụ thể, ưu tiên công cụ kiểm soát chi tiêu. Tiết kiệm không phải là cắt mọi thứ, mà là mua có kế hoạch.",
           url: "https://genk.vn/xu-huong-tieu-dung-moi-cua-gen-z-that-chat-chi-tieu-nhung-khong-cat-giam-trai-nghiem-165260905030328864.chn",
-          img: "/momo/assets/facebook/fb-money.jpg" },
+          img: "/momo/assets/social/news-genk.jpg" },
         { stage: 7, source: "CafeF · 26/01/2026",
           title: "3 bước quản lý chi tiêu Gen Z áp dụng đầu năm 2026",
           text: "Nguyên tắc 50/30/20 cho thu nhập: 50% thiết yếu, 30% mong muốn, 20% tiết kiệm/đầu tư. Soi dòng tiền cũ trước khi đặt kế hoạch mới — đúng tinh thần Momon giữ két.",
           url: "https://m.cafef.vn/bo-tui-3-buoc-quan-ly-chi-tieu-duoc-gen-z-ua-chuong-vua-song-thoai-mai-vua-khong-chay-vi-188260126070640032.chn",
-          img: "/momo/assets/facebook/fb-money.jpg" },
+          img: "/momo/assets/social/news-cafef.jpg" },
         { stage: 8, source: "Cổng TTĐT Công an · 29/04/2026",
           title: "Bộ Công an cảnh báo lừa đảo Deepfake dịp lễ 30/4 - 1/5",
           text: "Tội phạm dùng AI tạo giọng nói/khuôn mặt người thân gọi video xin vay tiền. Không chuyển khoản khi chỉ thấy hình ảnh trên màn hình — hãy gọi lại số quen thuộc để xác minh.",
           url: "https://congan.nghean.gov.vn/thong-tin-chuyen-de/canh-bao-toi-pham/202604/bo-cong-an-canh-bao-lua-dao-bang-cong-nghe-deepfake-dip-nghi-le-30-4-va-1-5-1056681",
-          img: "/momo/assets/facebook/fb-police.jpg" },
+          img: "/momo/assets/social/news-congan.jpg" },
         { stage: 9, source: "An ninh Thủ đô · 2026",
           title: "Xu hướng TikTok Shop 2026: Gen Z dẫn dắt mua sắm cảm hứng",
           text: "50% Gen Z mua trực tiếp trên TikTok; nội dung thật, hậu trường tạo niềm tin cao hơn quảng cáo. Mua nhanh thì vẫn phải kiểm tra mã đơn và COD trước khi trả tiền.",
@@ -2731,7 +3244,7 @@
           title: "Tin báo chốt: lừa đảo AI đang chiếm đoạt tài sản như thế nào",
           text: "Bộ Công an triển khai 4 nhóm giải pháp phòng chống lừa đảo AI/Deepfake; Luật Trí tuệ Nhân tạo có hiệu lực 01/03/2026. Giữ két, giữ OTP, giữ tiền — Momon cùng bạn đến lượt thứ 10.",
           url: "https://markettimes.vn/bo-cong-an-neu-4-giai-phap-phong-chong-lua-dao-su-dung-ai-deepfake-120418.html",
-          img: "/momo/assets/facebook/fb-police.jpg" }
+          img: "/momo/assets/social/news-congan.jpg" }
       ];
       var CSS = '.fb-real{background:linear-gradient(135deg,#EFF6FF,#FFF7ED);border:1px solid #BFDBFE;border-radius:12px;padding:10px;margin:9px 0}'
         + '.fb-real-kicker{font-size:10px;font-weight:900;letter-spacing:.04em;color:#1D4ED8;text-transform:uppercase}'
@@ -2750,20 +3263,25 @@
           var st = document.createElement('style'); st.id = 'fb-real-style'; st.textContent = CSS; document.head.appendChild(st);
         }
         var box = fb.win.querySelector('#fb-posts');
-        var old = box.querySelector('#fb-real-articles');
-        if (old) old.remove();
-        var holder = document.createElement('div'); holder.id = 'fb-real-articles';
+        Array.prototype.slice.call(box.querySelectorAll('.fb-real')).forEach(function (n) { n.remove(); });
         var s = stage();
         var unlocked = ARTICLES.filter(function (a) { return a.stage <= s; });
-        holder.innerHTML =
-          '<div class="fb-unlock">📰 Tin báo thật 2026 • Đã mở ' + unlocked.length + '/9 bài theo lượt truy cập ' + s + '/10</div>' +
-          unlocked.map(function (a) {
-            return '<article class="fb-post fb-real"><div class="fb-real-kicker">' + a.source + ' · Lần ' + a.stage + '</div>'
-              + '<b>' + a.title + '</b><p>' + a.text + '</p>'
-              + (a.img ? '<img src="' + a.img + '" alt="" style="width:100%;border-radius:9px;max-height:150px;object-fit:cover;margin-bottom:7px">' : '')
-              + '<a href="' + a.url + '" target="_blank" rel="noopener noreferrer">Đọc bài báo gốc ↗</a></article>';
-          }).join('');
-        box.insertBefore(holder, box.firstChild);
+        var kids = Array.prototype.slice.call(box.children).filter(function (n) {
+          return n.tagName === 'ARTICLE' && !n.classList.contains('fb-real');
+        });
+        // Xen kẽ: bài báo thật nằm xen giữa các bài bạn bè/trang, không gom thành một cụm.
+        if (!kids.length) return false;
+        unlocked.forEach(function (a, i) {
+          var card = document.createElement('article');
+          card.className = 'fb-post fb-real';
+          card.innerHTML = '<div class="fb-real-kicker">' + a.source + '</div>'
+            + '<b>' + a.title + '</b><p>' + a.text + '</p>'
+            + (a.img ? '<img src="' + a.img + '" alt="" style="width:100%;border-radius:9px;max-height:150px;object-fit:cover;margin-bottom:7px">' : '')
+            + '<a href="' + a.url + '" target="_blank" rel="noopener noreferrer">Đọc bài báo gốc ↗</a>';
+          var slot = Math.floor((i + 1) * (kids.length / Math.max(1, unlocked.length)));
+          var anchor = kids[Math.min(kids.length - 1, slot)];
+          box.insertBefore(card, anchor ? anchor.nextSibling : null);
+        });
         return true;
       }
       window.refreshFacebookArticles = inject;

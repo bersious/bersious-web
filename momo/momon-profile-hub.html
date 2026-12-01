@@ -128,6 +128,23 @@
     }
     .view-pane.active { display: flex; }
 
+    /* Header tím của Trang cá nhân là shrink-0 (không sticky), nhưng khi cuộn
+       #profile-scroll phần tử cuối vẫn có thể trượt dưới viền header. Ghim
+       header + chừa scroll-padding để anchor/scrollIntoView không bị header đè. */
+    #view-profile > header {
+      position: sticky; top: 0; z-index: 20;
+    }
+    #profile-scroll {
+      scroll-padding-top: 8px;
+    }
+    #profile-scroll > section {
+      scroll-margin-top: 12px;
+    }
+    /* Cuộn tới cuối: chừa khoảng cho header sticky (149px) + an toàn cảm ứng. */
+    #profile-scroll {
+      padding-bottom: calc(24px + 148px + env(safe-area-inset-bottom, 0px));
+    }
+
     /* Highlight Pulse when jumped from 10s Nudge */
     @keyframes sectionSpotlight {
       0%, 100% { box-shadow: 0 0 0 0 rgba(216, 45, 139, 0); border-color: rgba(216, 45, 139, 0.18); }
@@ -463,7 +480,7 @@
             </div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5">
-                <span id="prof-keeper-nick" class="text-[14.5px] font-black text-slate-900 truncate">Bé Mỡ Giữ Két</span>
+                <span id="prof-keeper-nick" class="text-[14.5px] font-black text-slate-900 truncate">Đang tải...</span>
                 <span id="prof-keeper-role" class="px-2 py-0.5 rounded-full bg-pink-50 text-momo-dark text-[10px] font-extrabold shrink-0">Bạn Gái</span>
               </div>
               <p class="text-[11.5px] text-slate-500 mt-0.5">Đang giám sát hạn mức &amp; kiểm duyệt mở két</p>
@@ -508,7 +525,7 @@
           <!-- Privacy Guarantee Footer -->
           <div class="mt-2.5 pt-2.5 border-t border-slate-100 flex items-center gap-2 text-[10.5px] text-slate-500 font-medium">
             <svg class="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            <span>Chuẩn ủy quyền <b>OAuth 2.0 Chỉ-đọc</b>. Bạn có thể thu hồi quyền bất kỳ lúc nào chỉ với 1 chạm.</span>
+            <span>Liên kết chỉ đọc • Chỉ xem đơn hàng Shopee, không thể tự ý thanh toán.</span>
           </div>
         </section>
 
@@ -729,11 +746,19 @@
         };
         try {
           const p = JSON.parse(localStorage.getItem(PROF_KEY) || "null");
-          if (p && typeof p === "object") Object.assign(base, p);
+          if (p && typeof p === "object" && !p.keeperFromPicker) Object.assign(base, p);
+        } catch (_) {}
+        // Người giữ két đang dùng là nguồn sự thật duy nhất: localStorage
+        // vaultmate_selected_character (do character-picker.html ghi khi chốt vai).
+        // Không hardcode "Bé Mỡ Giữ Két / Cố vấn AI": luôn hiện đúng tên/vai đang chọn.
+        try {
           const vc = JSON.parse(localStorage.getItem("vaultmate_selected_character") || "null");
-          if (vc && vc.name) {
+          if (vc && (vc.characterId || vc.name)) {
             base.keeperId = vc.characterId || base.keeperId;
-            base.keeperRole = vc.name;
+            base.keeperRole = vc.name || base.keeperRole;
+            const known = KEEPERS.find((k) => k.id === base.keeperId);
+            base.keeperNickname = known ? known.defaultNick : base.keeperRole;
+            base.keeperFromPicker = true;
           }
         } catch (_) {}
         return base;
@@ -964,7 +989,6 @@
             </div>
             <div class="text-[17px] font-black mt-1">${esc(app.authTitle)}</div>
 
-            <!-- Two-App Bridge Visual: [Momon] <---🔒---> [Third-Party App] -->
             <div class="mt-4 flex items-center justify-center gap-4">
               <div class="flex flex-col items-center gap-1">
                 <div class="w-13 h-13 rounded-2xl bg-gradient-to-br from-[#A50064] to-[#D82D8B] border-2 border-white/80 shadow-lg flex items-center justify-center font-black text-xl text-white">M</div>
@@ -1198,6 +1222,13 @@
             State.profile.keeperId = k.id;
             State.profile.keeperRole = k.name;
             State.profile.keeperNickname = k.defaultNick;
+            // Sync nguồn sự thật để màn hình khác (vault/home) và lần mở lại đều thấy đúng vai.
+            try {
+              localStorage.setItem("vaultmate_selected_character", JSON.stringify({
+                characterId: k.id, name: k.name, role: k.name
+              }));
+            } catch (_) {}
+            State.profile.keeperFromPicker = true;
             saveProfile(State.profile);
             renderProfileUI();
             closeAllModals();
