@@ -1722,6 +1722,16 @@
         if (window.MomonZalo) window.MomonZalo.close();
         if (window.MomonFacebook) window.MomonFacebook.close();
         if (window.MomonNotes) window.MomonNotes.close();
+        // App con (Zalo/Facebook/Notes) không set State.activeApp — vẫn phải đóng & về home.
+        const hadChildApp = (window.MomonZalo && MomonZalo.isOpen()) || (window.MomonFacebook && MomonFacebook.isOpen()) || (window.MomonNotes && MomonNotes.isOpen()) || (window.IOSAppsPack && IOSAppsPack.isOpen());
+        if (hadChildApp) {
+          Object.values(el.windows).forEach((win) => win.classList.remove("open"));
+          el.homescreen.classList.remove("hidden-behind");
+          el.wallpaper.classList.remove("app-active");
+          syncChromeTheme();
+          State.activeApp = null;
+          return;
+        }
         if (!State.activeApp) return;
         const wasMomon = State.activeApp === "momon";
         State.activeApp = null;
@@ -1761,11 +1771,12 @@
           revealed = false;
           alreadyVisible = btn.classList.contains("show");
           el.homeBar.setPointerCapture(e.pointerId);
-          if (State.activeApp) showHomeButton();
+          if (State.activeApp || (window.MomonZalo && MomonZalo.isOpen()) || (window.MomonFacebook && MomonFacebook.isOpen()) || (window.MomonNotes && MomonNotes.isOpen()) || (window.IOSAppsPack && IOSAppsPack.isOpen())) showHomeButton();
         });
 
         el.homeBar.addEventListener("pointermove", (e) => {
-          if (startY === null || !State.activeApp) return;
+          if (startY === null) return;
+          if (!State.activeApp && !(window.MomonZalo && MomonZalo.isOpen()) && !(window.MomonFacebook && MomonFacebook.isOpen()) && !(window.MomonNotes && MomonNotes.isOpen()) && !(window.IOSAppsPack && IOSAppsPack.isOpen())) return;
           const dy = startY - e.clientY;
           if (dy > 20 && !revealed) {
             revealed = true;
@@ -1774,7 +1785,7 @@
         });
 
         el.homeBar.addEventListener("pointerup", () => {
-          if (!revealed && alreadyVisible && State.activeApp) {
+          if (!revealed && alreadyVisible && (State.activeApp || (window.MomonZalo && MomonZalo.isOpen()) || (window.MomonFacebook && MomonFacebook.isOpen()) || (window.MomonNotes && MomonNotes.isOpen()) || (window.IOSAppsPack && IOSAppsPack.isOpen()))) {
             hideHomeButton();
             goHome();
           }

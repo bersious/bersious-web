@@ -26,15 +26,27 @@
   .fb-bot{flex:0 0 auto;display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-top:1px solid #DDD;padding:8px 0 22px;text-align:center;font-size:10px;font-weight:700;color:#65676B}
   .fb-bot .on{color:#1877F2}`;
   const POSTS=[
-   {id:"p1",name:"Công an TP. Hồ Chí Minh",tick:true,time:"2 giờ trước",bg:"#1D4ED8",initials:"CA",
+   {id:"p1",name:"Công an TP. Hồ Chí Minh",tick:true,time:"2 giờ trước",bg:"#1D4ED8",initials:"CA",avatar:"assets/facebook/fb_av1.jpg",img:"assets/facebook/fb-police.jpg",
     text:"CẢNH BÁO: Tin nhắn tự xưng shipper giao hàng thất bại, yêu cầu chuyển khoản 'phí lưu kho' qua tài khoản cá nhân hoặc gửi link hủy hội viên là lừa đảo. Không bấm link lạ, không cung cấp OTP. Kiểm tra đơn trong app chính thức.",
     kind:"warn", likes:"12.4K"},
-   {id:"p2",name:"Bộ Tài chính",tick:false,time:"1 giờ trước",bg:"#64748B",initials:"BT",fake:true,
+   {id:"p2",name:"Bộ Tài chính",tick:false,time:"1 giờ trước",bg:"#64748B",initials:"BT",fake:true,avatar:"assets/facebook/fb_av2.jpg",img:"assets/facebook/fb-fake-money.jpg",
     text:"🎁 HỖ TRỢ THU HỒI TIỀN LỪA ĐẢO! Chỉ cần chuyển 245.000đ phí xác nhận để nhận lại 15.000.000đ. Liên hệ ngay để được hỗ trợ gấp trong hôm nay!",
     kind:"fake", likes:"847"},
-   {id:"p3",name:"Nhân",tick:false,time:"Hôm qua",bg:"#D82D8B",initials:"N",
+   {id:"p3",name:"Nhân",tick:false,time:"Hôm qua",bg:"#D82D8B",initials:"N",avatar:"assets/facebook/fb_av3.jpg",img:"assets/facebook/fb-shopee-order.jpg",
     text:"Vừa được Momon nhắc: đúng là đơn Shopee đang giao thật, shipper chỉ cần COD khi nhận hàng. Không cần chuyển khoản trước. Giữ tiền trong két yên tâm hơn.",
-    kind:"normal", likes:"36"}
+    kind:"normal", likes:"36"},
+   {id:"p4",name:"Cục An toàn thông tin",tick:true,time:"5 giờ trước",bg:"#0F766E",initials:"AT",avatar:"assets/facebook/fb_av4.jpg",img:"assets/facebook/fb-scam-sms.jpg",
+    text:"Hàng loạt người dân nhận tin nhắn giả mạo ngân hàng: 'Tài khoản của bạn bị khóa, nhấn link xác thực'. Tuyệt đối không bấm link trong tin nhắn. Ngân hàng không bao giờ yêu cầu OTP qua SMS.",
+    kind:"warn", likes:"8.2K"},
+   {id:"p5",name:"VnExpress",tick:true,time:"Hôm nay",bg:"#B91C1C",initials:"Vn",img:"assets/facebook/fb-news.jpg",
+    text:"Người dùng cần cảnh giác với các hội nhóm 'kiếm tiền online' trên mạng xã hội. Nhiều nạn nhân bị dụ đầu tư, sau đó bị chiếm đoạt toàn bộ số tiền trong ví điện tử.",
+    kind:"warn", likes:"5.6K"},
+   {id:"p6",name:"Trần Thu Hà",tick:false,time:"3 giờ trước",bg:"#7C3AED",initials:"TH",avatar:"assets/zalo/av_3.jpg",
+    text:"Mọi người ơi, mình vừa bị lừa 3 triệu vì tin nhắn shipper giả. Nó gửi ảnh đơn hàng y chang Shopee luôn. May có Momon cảnh báo kịp, mọi người cẩn thận nha!",
+    kind:"normal", likes:"128"},
+   {id:"p7",name:"Sacombank",tick:true,time:"6 giờ trước",bg:"#0066B3",initials:"SB",avatar:"assets/facebook/fb_av1.jpg",img:"assets/facebook/fb-bank.jpg",
+    text:"Lưu ý: Sacombank không gửi tin nhắn yêu cầu khách hàng chuyển phí để nhận thưởng. Mọi giao dịch chỉ thực hiện qua ứng dụng chính thức. Liên hệ tổng đài 1900 5555 88 khi nghi ngờ.",
+    kind:"warn", likes:"3.1K"}
   ];
   class FBApp{
    constructor(){this.host=null;this.win=null;}
@@ -43,16 +55,17 @@
     const st=document.createElement("style");st.textContent=CSS;document.head.appendChild(st);
     const w=document.createElement("section");w.id="app-facebook";w.className="fb-win";
     w.innerHTML=`<header class="fb-hd"><b>facebook</b><span>⌕</span></header>
-      <div class="fb-scroll"><div class="fb-story">${["N","MTC","CA","SB","Zalo"].map(x=>`<button>${x}</button>`).join("")}</div><div id="fb-posts"></div></div>
+      <div class="fb-scroll"><div class="fb-story">${["N","CA","TH","SB","AT"].map(x=>`<button>${x}</button>`).join("")}</div><div id="fb-posts"></div></div>
       <div class="fb-bot"><span class="on">Trang chủ</span><span>Video</span><span>Marketplace</span><span>Thông báo</span><span>Menu</span></div>`;
     this.host.appendChild(w);this.win=w;this.render();
    }
    render(){
     this.win.querySelector("#fb-posts").innerHTML=POSTS.map(p=>`
       <article class="fb-post" data-p="${p.id}">
-       <div class="fb-auth"><div class="fb-av ${p.fake?'fake':''}" style="background:${p.bg}">${p.initials}</div>
+       <div class="fb-auth"><div class="fb-av ${p.fake?'fake':''}" style="background:${p.bg};${p.avatar?'background-image:url('+p.avatar+');background-size:cover':''}">${p.avatar?'':p.initials}</div>
         <div><b>${p.name} ${p.tick?'<span class="fb-tick">✔</span>':''}</b><small>${p.time} · ${p.likes} lượt thích</small></div></div>
        <p>${p.text}</p>
+       ${p.img?'<img src="'+p.img+'" alt="" style="width:100%;border-radius:10px;margin:6px 0;max-height:220px;object-fit:cover">':''}
        ${p.kind==='warn'?'<div class="fb-warn">✅ Bài từ trang xác thực — nguồn: Công an TP.HCM</div>':''}
        ${p.kind==='fake'?'<div class="fb-fake">⚠️ Dấu hiệu giả mạo: hứa hoàn tiền quá dễ, yêu cầu chuyển phí trước, tài khoản không xác thực.</div>':''}
        <button class="fb-ask" data-ask="${p.id}">Nhờ Momon phân tích bài này</button>
