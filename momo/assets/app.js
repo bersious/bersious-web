@@ -1561,6 +1561,14 @@ function chBuildPopover() {
   window.MomonChat?.mount({
     state: () => S, mood: currentMood, open: () => CH.open, persist: persistLedger,
     refresh: () => { persistLedger(); renderChat(); renderHome(); },
+    navigate: action => {
+      const screens = {open_history:"s-history",open_spending:"s-history",open_vault:"s-vault",open_qr:"s-qr"};
+      const target = screens[action];
+      if (!target || !document.getElementById(target)) return;
+      chClosePopover();
+      if (action === "open_qr") openQR("scan");
+      else { show(target); if (action === "open_history" || action === "open_spending") { renderHistory(); setT2(action === "open_spending" ? "sp" : "tx"); } }
+    },
     confirm: id => {
       const m = S.chat.find(x => x.id === id);
       if (!m || m.done || m.expired || !m.approved) return false;
@@ -1891,6 +1899,7 @@ async function performMomonRequest(text, event) {
       method: "POST", headers: {"Content-Type":"application/json"},
       body: JSON.stringify({text, event, context: {...vmEmotionCtx(),
         vault_locked:S.vault_locked, total_balance:S.total_balance,
+        pending_offer:[...(S.chat || [])].reverse().find(m => m.kind === "negotiation" && !m.expired) || null,
         history:(S.history || []).slice(0,8), emotion:window.MomonEmotion?.getState(),
         local_time:new Date().toString()},
         messages:(S.chat || []).filter(m => m.kind === "text" && typeof m.text === "string")

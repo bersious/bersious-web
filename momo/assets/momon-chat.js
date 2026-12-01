@@ -9,11 +9,15 @@
     const r = window.MomonRealism;
     if (r && r.sfx) { const fn = success ? r.sfx.success : r.sfx.tap; if (typeof fn === 'function') fn.call(r.sfx); }
   }
+  const actions = {open_history:'Mở lịch sử giao dịch',open_spending:'Xem chi tiêu',open_vault:'Mở két sắt',open_qr:'Mở quét QR'};
   function decorate(text, reply, state) {
     const scam = reply.isScam;
     if (scam) {
       state.chat.push({from:'ai',kind:'security',score:94,reasons:['Dấu hiệu mạo danh hoặc yêu cầu cung cấp thông tin nhạy cảm.','Không chia sẻ OTP, mật khẩu hoặc chuyển tiền theo hướng dẫn chưa xác minh.'],ts:new Date().toISOString()});
       return;
+    }
+    if (Object.hasOwn(actions, reply.action)) {
+      state.chat.push({from:'ai',kind:'action',action:reply.action,ts:new Date().toISOString()});
     }
     const grant = Math.max(0, Math.round(reply.approved_amount || 0));
     const asking = ["approve","partial","deny","clarify"].includes(reply.decision) && reply.requested_amount > 0;
@@ -27,6 +31,9 @@
     }
   }
   function render(m, s) {
+    if (m.kind === 'action' && Object.hasOwn(actions, m.action)) {
+      return `<article class="mc-card"><div class="mc-eyebrow">${icon('arrow-right')} THAO TÁC TRONG ỨNG DỤNG</div><button class="mc-confirm" type="button" data-persona-action="${m.action}">${esc(actions[m.action])}</button><small>Chỉ mở màn hình, không chuyển tiền.</small></article>`;
+    }
     if (m.kind === 'negotiation') {
       const ceiling = Math.max(0, Math.min(s.vault_locked, m.approved || 0));
       const selected = Math.min(ceiling, Math.max(0,m.selected || 0));
@@ -90,6 +97,7 @@
     root.addEventListener('input',e=>{if(e.target.matches('.mc-range'))updateOffer(e.target.closest('[data-offer]'),Number(e.target.value));});
     root.addEventListener('click',e=>{
       const b=e.target.closest('button');if(!b)return;
+      if (Object.hasOwn(actions, b.dataset.personaAction)) { bridge.navigate(b.dataset.personaAction); feedback(); return; }
       const card=b.closest('[data-offer]');
       if(card && b.hasAttribute('data-amount')){updateOffer(card,Number(b.dataset.amount));feedback();}
       if(card && b.hasAttribute('data-confirm')){
