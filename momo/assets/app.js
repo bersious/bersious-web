@@ -307,7 +307,7 @@ function seedHistory() {
     [5, 17, 5, "Mua sách", "study", 98000, "out"],
     [6, 10, 30, "Cà phê sữa đá", "food", 29000, "out"],
   ];
-  return rows.map((r, i) => ({id:"seed-"+i, ts:at(r[0],r[1],r[2]), payee:r[3], category:r[4], amount:r[5], dir:r[6], status: r[6]==="in"?"done":"auto_approved"}));
+  return rows.map((r, i) => ({id:"seed-"+i, ts:at(r[0],r[1],r[2]), payee:r[3], category:r[4], amount:r[5], dir:r[6], status: r[6]==="in"?"done":r[6]==="internal"?"internal":"auto_approved"}));
 }
 function seedCatSpend() {
   const out = {};
@@ -326,11 +326,14 @@ async function api(path, body = {}) {
     const fund = Math.max(0, Math.round(Number(body.month_fund) || 0));
     const cap = Math.max(0, Math.round(Number(body.daily_cap) || 0));
     const wallet = Math.min(cap, fund);
+    const hist = seedHistory();
+    const todayKey = new Date().toDateString();
+    const spentToday = hist.filter(t => t.dir === "out" && new Date(t.ts).toDateString() === todayKey).reduce((n, t) => n + t.amount, 0);
     return normalizeLedger({session_id: "local-" + Date.now(),
       user: {name: body.name, age: body.age, phone: body.phone},
       persona: body.persona, persona_name: body.persona_name, mode_on: true,
       month_fund: fund, daily_cap: cap, wallet_allowance: wallet, vault_locked: fund-wallet,
-      spent_today: 0, history: seedHistory(), cat_spend: seedCatSpend(),
+      spent_today: Math.min(spentToday, wallet), history: hist, cat_spend: seedCatSpend(),
       categories: [
         {id:"food",name:"Ăn uống",color:"#F43F5E"},
         {id:"shopping",name:"Mua sắm",color:"#9B5DE5"},
@@ -346,7 +349,9 @@ async function api(path, body = {}) {
     const amount = Math.round(Number(body.amount));
     if (!Number.isFinite(amount) || amount <= 0) throw new Error("Số tiền không hợp lệ");
     if (amount > S.wallet_allowance) return {state: S, decision:"HOLD"};
+    // Chi tiêu: ví giảm, KÉT giữ nguyên, tổng quỹ KHÔNG đổi (tiền rời ví, không rời quỹ).
     S.wallet_allowance -= amount; S.spent_today += amount;
+    S.total_balance = S.wallet_allowance + S.vault_locked;
     S.cat_spend[body.category || "other"] = (S.cat_spend[body.category || "other"] || 0) + amount;
     recordLedgerTransaction(amount, body.payee, body.category, "out");
     persistLedger();
@@ -2443,8 +2448,9 @@ function openMoneySheet(kind) {
     const b = bankById(bankSel.value);
     if (kind === "nap") {
       if (!a || a <= 0) return toast("Số tiền không hợp lệ");
-      S.wallet_allowance = (S.wallet_allowance || 0) + a;
-      S.total_balance = (S.total_balance || 0) + a;
+      // Tiền mới nạp vào KÉT (Ví 1), không vào ví chi tiêu.
+      S.vault_locked = (S.vault_locked || 0) + a;
+      S.total_balance = (S.wallet_allowance || 0) + S.vault_locked;
       S.history = [{ id: "dep" + Date.now(), payee: `Nạp từ ${b.name}`, amount: a, dir: "in", category: "topup", status: "auto_approved", ts: new Date().toISOString() }].concat(S.history || []);
       if (window.MomonEmotion) {
         const vc = window.__vmCharacter;
@@ -2796,7 +2802,7 @@ function openBreakVaultSheet() {
     S.history.unshift({
       id: "brk" + Math.random().toString(36).slice(2, 10),
       ts: new Date().toISOString(), payee: "Phá két khẩn cấp", amount: amt,
-      category: "other", dir: "in", status: "auto_approved", note: "Mở khóa két khẩn cấp",
+      category: "internal", dir: "internal", status: "internal", note: "Điều phối nội bộ Ví ↔ Két",
       risk_score: 0, reasons: [],
     });
     closeSheet();

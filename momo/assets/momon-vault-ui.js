@@ -67,13 +67,15 @@
       min-width: 0;
     }
     .mv-hdr-mid h2 {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       color: #0F172A;
       letter-spacing: -0.02em;
-      white-space: nowrap;
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
       overflow: hidden;
-      text-overflow: ellipsis;
     }
     .mv-hdr-mid small {
       display: block;

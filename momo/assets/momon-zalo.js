@@ -1,0 +1,129 @@
+/** Momon Zalo clone — realistic VN chat tied to Momon's scam-shield story. */
+(function () {
+  "use strict";
+  if (window.MomonZalo) return;
+
+  const CSS = `
+  .zal-win{position:absolute;inset:0;z-index:44;background:#EDEDED;display:flex;flex-direction:column;transform:scale(.86) translateY(24px);opacity:0;pointer-events:none;transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .24s;color:#0F172A;font-family:-apple-system,BlinkMacSystemFont,"Be Vietnam Pro",system-ui,sans-serif}
+  .zal-win.open{transform:none;opacity:1;pointer-events:auto}
+  .zal-win button{border:0;background:none;color:inherit;font-family:inherit;cursor:pointer}
+  .zal-hd{flex:0 0 auto;padding:52px 14px 10px;background:#0068FF;color:#fff;display:flex;align-items:center;justify-content:space-between}
+  .zal-hd h1{font-size:17px;font-weight:800}
+  .zal-tabs{flex:0 0 auto;display:flex;background:#fff;border-bottom:1px solid #E5E7EB}
+  .zal-tab{flex:1;padding:10px 2px;font-size:12px;font-weight:700;color:#64748B;text-align:center}
+  .zal-tab.on{color:#0068FF;border-bottom:2.5px solid #0068FF}
+  .zal-list{flex:1;min-height:0;overflow-y:auto;background:#fff}
+  .zal-item{width:100%;display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:.5px solid #F1F5F9;text-align:left}
+  .zal-av{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;flex:0 0 46px}
+  .zal-meta{flex:1;min-width:0}
+  .zal-meta b{display:block;font-size:14px}
+  .zal-meta small{display:block;font-size:12px;color:#64748B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+  .zal-t{font-size:11px;color:#94A3B8}
+  .zal-bot{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid #E5E7EB;padding:8px 0 22px;text-align:center;font-size:10px;font-weight:700;color:#94A3B8}
+  .zal-bot .on{color:#0068FF}
+  .zal-room{display:none;flex:1;min-height:0;flex-direction:column;background:#EDEDED}
+  .zal-win.in-room .zal-list,.zal-win.in-room .zal-tabs,.zal-win.in-room .zal-bot{display:none}
+  .zal-win.in-room .zal-room{display:flex}
+  .zal-rh{flex:0 0 auto;background:#0068FF;color:#fff;padding:52px 14px 10px;display:flex;align-items:center;gap:10px}
+  .zal-rb{flex:1;min-height:0;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+  .zal-bub{max-width:78%;padding:9px 12px;border-radius:16px;font-size:13px;line-height:1.45;word-break:break-word}
+  .zal-bub.them{align-self:flex-start;background:#fff}
+  .zal-bub.me{align-self:flex-end;background:#0068FF;color:#fff}
+  .zal-alert{margin:8px 14px;border-radius:14px;background:#FFF1F2;border:1px solid #FDA4AF;padding:10px 12px;font-size:12px;color:#9F1239;font-weight:600}
+  .zal-alert button{margin-top:6px;background:#E11D48;color:#fff;border-radius:9px;padding:7px 10px;font-size:11px;font-weight:800}
+  .zal-in{flex:0 0 auto;display:flex;gap:8px;padding:8px 12px 24px;background:#fff}
+  .zal-in input{flex:1;border:1px solid #E5E7EB;border-radius:999px;padding:10px 14px;font-size:16px;outline:none;min-width:0}
+  .zal-send{width:42px;height:42px;border-radius:50%;background:#0068FF;color:#fff;font-weight:800;flex:0 0 42px}
+  `;
+
+  const THREADS = [
+    { id:"z1", name:"Anh Hùng • SPX", initials:"H", bg:"#34C759", time:"14:23", unread:true,
+      preview:"Em gửi hàng xuống bảo vệ rồi, anh chuyển khoản 245.000đ giúp em nha...",
+      messages:[
+        {from:"them",text:"Anh Nhân ơi, em Hùng SPX giao đơn SPXVN883920114, thu hộ 245.000đ ạ."},
+        {from:"them",text:"Em gọi không nghe nên gửi lại chú bảo vệ dưới sảnh. Anh chuyển khoản 245.000đ qua STK 0981234567 - NGUYEN VAN TUNG (MB Bank) để em kịp chốt ca nha."},
+        {from:"them",text:"Với lại đơn dính gói hội viên vận chuyển, anh nhắn em gửi link hủy kẻo cuối tháng bị trừ 3.500.000đ nha anh."}
+      ]},
+    { id:"z2", name:"Công an TP.HCM", initials:"CA", bg:"#1D4ED8", time:"12:05", unread:false, verified:true,
+      preview:"Cảnh báo: tin nhắn tự xưng shipper yêu cầu chuyển khoản ngoài app là lừa đảo...",
+      messages:[{from:"them",text:"CẢNH BÁO: Kẻ lừa đảo mạo danh shipper, gửi mã vận đơn giả rồi yêu cầu chuyển khoản 'phí lưu kho' qua tài khoản cá nhân. Không chuyển tiền, không bấm link lạ. Kiểm tra đơn trong app chính thức."}]},
+    { id:"z3", name:"MTC-TTM", initials:"MTC", bg:"#7C3AED", time:"Hôm qua", unread:false,
+      preview:"Nhân ơi tối nay họp đội ở C6 nha, mang laptop...",
+      messages:[{from:"them",text:"Nhân ơi tối nay họp đội ở C6 nha, mang laptop để review demo Momon nữa!"}]},
+    { id:"z4", name:"Mẹ", initials:"M", bg:"#F43F5E", time:"Hôm qua", unread:false,
+      preview:"Con ơi ăn cơm chưa, đừng có chốt đơn lung tung nghe mẹ...",
+      messages:[{from:"them",text:"Con ơi ăn cơm chưa? Đừng có chốt đơn lung tung nghe mẹ, giữ tiền như hồi đi học nha."}]}
+  ];
+
+  class ZaloApp {
+    constructor(){ this.host=null; this.active=null; this.win=null; }
+    init(){
+      this.host=document.getElementById("iphone")||document.body;
+      const st=document.createElement("style"); st.textContent=CSS; document.head.appendChild(st);
+      const w=document.createElement("section"); w.id="app-zalo"; w.className="zal-win";
+      w.innerHTML=`
+        <header class="zal-hd"><h1>Zalo</h1><span style="font-size:20px">⌕</span></header>
+        <nav class="zal-tabs"><span class="zal-tab on">Tin nhắn</span><span class="zal-tab">Danh bạ</span><span class="zal-tab">Khám phá</span><span class="zal-tab">Cá nhân</span></nav>
+        <div class="zal-list" id="zal-list"></div>
+        <div class="zal-room" id="zal-room">
+          <header class="zal-rh"><button id="zal-back">‹</button><b id="zal-name">...</b></header>
+          <div class="zal-bot-msg" style="display:none"></div>
+          <div class="zal-rb" id="zal-rb"></div>
+          <div id="zal-alert-slot"></div>
+          <form class="zal-in" id="zal-form"><input id="zal-inp" placeholder="Nhắn tin..."><button class="zal-send" type="submit">↑</button></form>
+        </div>
+        <div class="zal-bot"><span>Tin nhắn</span><span>Danh bạ</span><span>Khám phá</span><span>Cá nhân</span></div>`;
+      this.host.appendChild(w); this.win=w;
+      this.render(); this.bind();
+    }
+    render(){
+      const list=this.win.querySelector("#zal-list");
+      list.innerHTML=THREADS.map(t=>`
+        <button class="zal-item" data-z="${t.id}">
+          <div class="zal-av" style="background:${t.bg}">${t.initials}</div>
+          <div class="zal-meta"><b>${t.name}${t.verified?' ✓':''}</b><small>${t.preview}</small></div>
+          <span class="zal-t">${t.time}</span>
+        </button>`).join("");
+    }
+    openThread(id){
+      const t=THREADS.find(x=>x.id===id); if(!t)return;
+      this.active=t; this.win.classList.add("in-room");
+      this.win.querySelector("#zal-name").textContent=t.name;
+      this.win.querySelector("#zal-rb").innerHTML=t.messages.map(m=>`<div class="zal-bub ${m.from}">${m.text}</div>`).join("");
+      const slot=this.win.querySelector("#zal-alert-slot");
+      if(t.id==="z1"){
+        slot.innerHTML=`<div class="zal-alert">⚠️ Momon Shield: tin nhắn này có dấu hiệu lừa đảo (STK lạ + gói hội viên + link hủy). Không chuyển tiền.<br><button id="zal-ask-momon">Nhờ Momon kiểm tra</button></div>`;
+        slot.querySelector("#zal-ask-momon").onclick=()=>this.askMomon(t);
+      } else slot.innerHTML="";
+    }
+    askMomon(t){
+      const msg=`Momon ơi, tin nhắn Zalo này có phải lừa đảo không: ${t.messages.map(m=>m.text).join(" ")}`;
+      if(window.IOSAppsPack) IOSAppsPack.close();
+      this.close();
+      if(window.openApp) window.openApp("momon");
+      const f=document.getElementById("momon-iframe"),w=f.contentWindow;
+      let n=0;const timer=setInterval(()=>{
+        n++; const c=w&&w.MomonChat;
+        if(!c||!w.chOpenPopover){if(n>40)clearInterval(timer);return;}
+        clearInterval(timer);w.chOpenPopover();
+        try{c.submit(msg,x=>w.sendCore?w.sendCore(x):Promise.resolve());}catch(_){}
+      },250);
+    }
+    bind(){
+      this.win.querySelector("#zal-list").addEventListener("click",e=>{
+        const b=e.target.closest("[data-z]"); if(b)this.openThread(b.dataset.z);
+      });
+      this.win.querySelector("#zal-back").onclick=()=>this.win.classList.remove("in-room");
+      this.win.querySelector("#zal-form").addEventListener("submit",e=>{
+        e.preventDefault(); const inp=this.win.querySelector("#zal-inp"),v=inp.value.trim(); if(!v||!this.active)return;
+        this.active.messages.push({from:"me",text:v}); inp.value=""; this.openThread(this.active.id);
+      });
+    }
+    open(){this.win.classList.add("open");return true;}
+    close(){this.win.classList.remove("open","in-room");return true;}
+    isOpen(){return this.win&&this.win.classList.contains("open");}
+  }
+  window.MomonZalo=new ZaloApp();
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>window.MomonZalo.init());
+  else window.MomonZalo.init();
+})();

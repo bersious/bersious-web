@@ -98,9 +98,10 @@
 
     // Nút nhỏ xoá lịch sử chat (chỉ xoá hội thoại, không đụng sổ tiền).
     const clearButton=document.createElement('button');
-    clearButton.type='button'; clearButton.className='mc-export mc-clear';
+    clearButton.type='button'; clearButton.className='mc-clear';
     clearButton.setAttribute('aria-label','Xoá lịch sử trò chuyện');
-    clearButton.title='Xoá lịch sử chat'; clearButton.innerHTML=icon('x');
+    clearButton.title='Xoá lịch sử chat';
+    clearButton.innerHTML=icon('trash-2')+'<span>Xoá</span>';
     clearButton.addEventListener('click',()=>{
       const s=bridge.state();
       if(!s || !s.chat) return;

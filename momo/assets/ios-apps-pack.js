@@ -807,6 +807,15 @@
       background: #161823;
     }
 
+    /* SMS: chấm chưa đọc sát avatar + đường kẻ rõ hơn */
+    .sms-unread{width:9px;height:9px;border-radius:50%;background:#007AFF;flex:0 0 9px}
+    .sms-item{border-bottom:.5px solid #D1D1D6}
+
+    /* TikTok: chừa đáy để CTA cuối không bị home indicator cắt */
+    #app-tiktok .iap-scroll{padding-bottom:96px}
+    #app-tiktok .ord-actions{flex-wrap:wrap;padding-bottom:6px}
+    #app-tiktok .ord-btn{max-width:100%}
+
     /* ==================== 3. NATIVE IOS 18 MESSAGES (SMS) ==================== */
     #app-sms { background: #FFFFFF; }
     .sms-inbox-view,

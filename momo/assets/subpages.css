@@ -504,8 +504,10 @@ button .ic,.sb-pill .ic{pointer-events:none}
 
 /* ---- history: filter pills row ---- */
 #s-history .tx-tools{flex:0 0 auto;padding:0 var(--pad) 2px}
-#s-history .tx-filter{display:flex;gap:8px;margin:0;padding:0 0 10px;overflow-x:auto;
-  -webkit-overflow-scrolling:touch;scrollbar-width:none}
+#s-history .tx-filter{display:flex;gap:8px;margin:0;padding:0 12px 10px 0;overflow-x:auto;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;
+  mask-image:linear-gradient(90deg,#000 92%,transparent 100%);
+  -webkit-mask-image:linear-gradient(90deg,#000 92%,transparent 100%)}
 #s-history .tx-filter::-webkit-scrollbar{height:0}
 #s-history .tx-filter .pill{flex:0 0 auto;padding:7px 14px;font-size:12px;font-weight:700;
   background:#fff;color:var(--ink2);box-shadow:var(--sh-1);white-space:nowrap}

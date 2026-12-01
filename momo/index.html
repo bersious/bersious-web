@@ -1473,7 +1473,10 @@
       <section class="app-window" id="app-settings" aria-label="Cài đặt iOS">
         <div class="set-header">
           <h1>Cài đặt</h1>
-          <input id="set-search" class="set-search" type="search" placeholder="Tìm kiếm" aria-label="Tìm kiếm cài đặt">
+          <div style="position:relative">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#8E8E93"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="set-search" class="set-search" type="search" placeholder="Tìm kiếm" aria-label="Tìm kiếm cài đặt" style="padding-left:32px">
+          </div>
         </div>
 
         <div class="set-scroll">
@@ -1716,6 +1719,9 @@
       function goHome() {
         // Đóng cả 3 app UI/UX (Shopee, TikTok Shop, Tin nhắn) trước khi về màn hình chính.
         if (window.IOSAppsPack) window.IOSAppsPack.close();
+        if (window.MomonZalo) window.MomonZalo.close();
+        if (window.MomonFacebook) window.MomonFacebook.close();
+        if (window.MomonNotes) window.MomonNotes.close();
         if (!State.activeApp) return;
         const wasMomon = State.activeApp === "momon";
         State.activeApp = null;
@@ -2073,7 +2079,8 @@
       }
 
       /* ---------------- 7. BOOTSTRAP ---------------- */
-      window.addEventListener("DOMContentLoaded", () => {
+      window.openApp = openApp;
+    window.addEventListener("DOMContentLoaded", () => {
         fitChassis();
         window.addEventListener("resize", fitChassis, { passive: true });
 
@@ -2083,6 +2090,21 @@
         // Only interactive apps (Momon, Sacombank, Settings) open on tap
         document.querySelectorAll(".app-item.interactive[data-open]").forEach((btn) => {
           btn.addEventListener("click", () => openApp(btn.dataset.open));
+        });
+        const zaloIcon = document.querySelector('.app-item[data-app="zalo"]');
+        if (zaloIcon) zaloIcon.addEventListener("click", (e) => {
+          e.preventDefault(); e.stopPropagation();
+          if (window.MomonZalo) window.MomonZalo.open();
+        });
+        const fbIcon = document.querySelector('.app-item[data-app="facebook"]');
+        if (fbIcon) fbIcon.addEventListener("click", (e) => {
+          e.preventDefault(); e.stopPropagation();
+          if (window.MomonFacebook) window.MomonFacebook.open();
+        });
+        const notesIcon = document.querySelector('.app-item[data-app="notes"]');
+        if (notesIcon) notesIcon.addEventListener("click", (e) => {
+          e.preventDefault(); e.stopPropagation();
+          if (window.MomonNotes) window.MomonNotes.open();
         });
 
         bindHomeGesture();
@@ -2099,6 +2121,9 @@
     })();
   </script>
   <script src="/momo/assets/ios-apps-pack.js?v=20261201ui"></script>
+  <script src="/momo/assets/momon-zalo.js?v=20261201zalo"></script>
+  <script src="/momo/assets/momon-facebook.js?v=20261201fb"></script>
+  <script src="/momo/assets/momon-notes.js?v=20261201notes"></script>
   <script>
     /* Ảnh sản phẩm thật cho gói Shopee/TikTok Shop — không sửa gói gốc. */
     (function () {
@@ -2116,6 +2141,41 @@
           thumb.style.background = "#F8FAFC";
           thumb.innerHTML = "";
           thumb.appendChild(img);
+        });
+        // Nút "Nhờ Momon kiểm tra đơn" — mở chat với ngữ cảnh đơn hàng.
+        document.querySelectorAll("#app-shopee .ord-card, #app-tiktok .ord-card").forEach(function (card) {
+          if (card.querySelector(".ord-momo")) return;
+          var id = card.getAttribute("data-ord-id");
+          var order = (window.IOSAppsPack && IOSAppsPack.getOrders().filter(function (o) { return o.id === id; })[0]) || null;
+          if (!order) return;
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "ord-btn ord-momo";
+          b.style.cssText = "margin-top:8px;width:100%;background:linear-gradient(120deg,#7f3eb0,#aa498d);color:#fff;border:0;border-radius:10px;padding:9px;font-weight:700;font-size:12px";
+          b.textContent = "Nhờ Momon kiểm tra đơn này";
+          b.addEventListener("click", function (e) {
+            e.stopPropagation();
+            var f = document.getElementById("momon-iframe");
+            var msg = "Kiểm tra giúp mình đơn " + order.trackingCode + " (" + order.productName + ") trạng thái " + order.statusText + ", cod " + order.codAmount + "đ. Có an toàn không?";
+            // Mở Momon + khung chat trước, sau đó mới đóng gói app và gửi tin.
+            if (window.openApp) window.openApp("momon");
+            if (window.IOSAppsPack) IOSAppsPack.close();
+            var tries = 0;
+            var timer = setInterval(function () {
+              var w = f.contentWindow;
+              tries++;
+              var chat = w && w.MomonChat;
+              if (!chat || !w.chOpenPopover) {
+                if (tries > 40) clearInterval(timer);
+                return;
+              }
+              clearInterval(timer);
+              try { w.chOpenPopover(); } catch (_) {}
+              try { w.postMessage({ type: "MOMON_ORDER_CHECK", order: order, text: msg }, location.origin); } catch (_) {}
+              try { chat.submit(msg, function (t) { return w.sendCore ? w.sendCore(t) : Promise.resolve(); }); } catch (_) {}
+            }, 250);
+          });
+          card.appendChild(b);
         });
       }
       var t = setInterval(paint, 400);

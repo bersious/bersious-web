@@ -379,7 +379,8 @@ body.is-booting *,body.is-booting *::before,body.is-booting *::after{transition:
 input:-webkit-autofill{-webkit-box-shadow:0 0 0 50px #F8F7FC inset!important;-webkit-text-fill-color:#1E1B4B!important}
 .vm-input:-webkit-autofill ~ .vm-floating-label,.vm-input:not(:placeholder-shown) ~ .vm-floating-label{top:13px!important;transform:translateY(-50%) scale(0.76)!important;color:#A50064!important;font-weight:700!important}
 /* Trong iframe: ẩn vỏ bezel giả */
-body.embedded .vm-phone-frame,html.is-embedded .vm-phone-frame{width:100%!important;height:100%!important;max-height:none!important;border-radius:0!important;box-shadow:none!important;border:0!important}
+body.embedded .vm-phone-frame,html.is-embedded .vm-phone-frame{width:100%!important;height:100%!important;max-height:none!important;border-radius:0!important;box-shadow:none!important;border:0!important;overflow:hidden!important}
+body.embedded .vm-login-root,html.is-embedded .vm-login-root{overflow:hidden!important}
 body.embedded .vm-status-bar,html.is-embedded .vm-status-bar{display:none!important}
 #vm-char-stage{margin:0 auto -22px;width:216px;height:162px;flex-shrink:0;contain:layout style}
 @media(max-height:680px){#vm-char-stage{transform:scale(0.86);transform-origin:bottom center}}

@@ -763,7 +763,7 @@
           <div class="bar-meta">
             <span class="bar-hint">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5a2 2 0 0 1 4 0v6"/><path d="M13 11V7a2 2 0 0 1 4 0v5"/><path d="M17 12a2 2 0 0 1 4 0v3a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-3l-3-5a2 2 0 0 1 3-2l2 2"/></svg>
-              Chạm vào từng màu để xem chi tiết
+              Chạm vào từng đoạn để xem chi tiết
             </span>
             <span class="bar-cap tabular-nums" id="daily-cap-label">200.000 VND</span>
           </div>
@@ -1709,7 +1709,7 @@
           btn.style.width = pct + "%";
           btn.style.backgroundColor = seg.color;
           if (seg.id === "remaining" && pct >= 14) {
-            btn.innerHTML = '<span class="seg-dollar">$</span>';
+            btn.innerHTML = '<span class="seg-dollar">₫</span>';
           }
           btn.addEventListener("click", (e) => {
             e.stopPropagation();
