@@ -14,7 +14,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 
   <!-- 10-Character Vector Registry -->
-  <script src="/momo/assets/character-registry.js?v=20261130clean"></script>
+  <script src="/momo/assets/character-registry.js?v=20261201anim"></script>
 
   <style>
     /* =====================================================================
@@ -1599,7 +1599,7 @@
             el.charHit.innerHTML = window.VaultMateCharacters.renderSVG(meta.id, { instanceKey: "home", mood: State.mood });
             const svg = el.charHit.querySelector("svg");
             if (svg) {
-              activeRig = new HomeCharacterRig(svg);
+              activeRig = new window.MomonCharacterRig(svg);
               activeRig.setMood(State.mood);
               activeRig.playEntrancePop();
             }
