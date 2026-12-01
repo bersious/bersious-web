@@ -284,6 +284,18 @@ function persistLedger() {
   normalizeLedger(S);
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch (_) {}
 }
+// Đổi tên người dùng từ iOS Settings — đồng bộ vào Momon.
+function applyMomonUserName(name) {
+  try {
+    if (!S) return;
+    S.user_name = name;
+    S.user = S.user || {}; S.user.name = name;
+    persistLedger();
+    const el = document.querySelector("#home-name"); if (el) el.textContent = name;
+  } catch (_) {}
+}
+window.applyMomonUserName = applyMomonUserName;
+
 function recordLedgerTransaction(amount, payee, category, dir) {
   const tx = {id: "tx" + Date.now() + Math.random().toString(36).slice(2,7),
     amount, payee, category: category || "other", dir, status: "auto_approved", ts: new Date().toISOString()};

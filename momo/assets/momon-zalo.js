@@ -133,7 +133,13 @@
         this.active.messages.push({from:"me",text:v}); inp.value=""; this.openThread(this.active.id);
       });
     }
-    open(){this.win.classList.add("open");return true;}
+    setUserName(name){
+     this.userName=name;
+     const me=THREADS.find(x=>x.id==="z3");
+     if(me){me.preview="Con ơi ăn cơm chưa, đừng có chốt đơn lung tung nghe mẹ...";}
+     this.render();
+   }
+   open(){this.win.classList.add("open");return true;}
     close(){this.win.classList.remove("open","in-room");return true;}
     isOpen(){return this.win&&this.win.classList.contains("open");}
   }

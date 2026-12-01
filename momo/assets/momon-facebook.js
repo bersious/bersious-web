@@ -85,6 +85,12 @@
       clearInterval(t);w.chOpenPopover();try{c.submit(msg,x=>w.sendCore?w.sendCore(x):Promise.resolve());}catch(_){}}
       ,250);
    }
+   setUserName(name){
+     this.userName=name;
+     const me=POSTS.find(x=>x.id==="p3");
+     if(me){me.name=name;me.initials=name.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();}
+     this.render();
+   }
    open(){this.win.classList.add("open");return true;}
    close(){this.win.classList.remove("open");return true;}
    isOpen(){return this.win&&this.win.classList.contains("open");}
