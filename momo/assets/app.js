@@ -290,6 +290,30 @@ function recordLedgerTransaction(amount, payee, category, dir) {
   S.history.unshift(tx);
   return tx;
 }
+function seedHistory() {
+  const now = new Date();
+  const at = (daysAgo, h, m) => { const d = new Date(now); d.setDate(d.getDate()-daysAgo); d.setHours(h,m,0,0); return d.toISOString(); };
+  const rows = [
+    [0, 8, 15, "Highlands Coffee", "food", 45000, "out"],
+    [0, 7, 50, "Bảo hiểm y tế", "study", 0, "note"],
+    [1, 19, 30, "Sacombank • Chuyển vào Két", "internal", 200000, "internal"],
+    [1, 12, 10, "Grab ride", "move", 32000, "out"],
+    [1, 9, 5, "Nhận lương tháng 12", "income", 15500000, "in"],
+    [2, 20, 45, "Co.opmart", "grocery", 268000, "out"],
+    [2, 18, 0, "Phở bò", "food", 55000, "out"],
+    [3, 21, 20, "Vé xem phim CGV", "fun", 120000, "out"],
+    [3, 13, 40, "Mở thêm hạn mức", "internal", 100000, "internal"],
+    [4, 11, 25, "Thanh toán điện", "bill", 187000, "out"],
+    [5, 17, 5, "Mua sách", "study", 98000, "out"],
+    [6, 10, 30, "Cà phê sữa đá", "food", 29000, "out"],
+  ];
+  return rows.map((r, i) => ({id:"seed-"+i, ts:at(r[0],r[1],r[2]), payee:r[3], category:r[4], amount:r[5], dir:r[6], status: r[6]==="in"?"done":"auto_approved"}));
+}
+function seedCatSpend() {
+  const out = {};
+  seedHistory().filter(t=>t.dir==="out").forEach(t=>{ out[t.category]=(out[t.category]||0)+t.amount; });
+  return out;
+}
 async function api(path, body = {}) {
   if (path === "/api/session") {
     try {
@@ -306,7 +330,7 @@ async function api(path, body = {}) {
       user: {name: body.name, age: body.age, phone: body.phone},
       persona: body.persona, persona_name: body.persona_name, mode_on: true,
       month_fund: fund, daily_cap: cap, wallet_allowance: wallet, vault_locked: fund-wallet,
-      spent_today: 0, history: [], cat_spend: {},
+      spent_today: 0, history: seedHistory(), cat_spend: seedCatSpend(),
       categories: [
         {id:"food",name:"Ăn uống",color:"#F43F5E"},
         {id:"shopping",name:"Mua sắm",color:"#9B5DE5"},
@@ -371,7 +395,7 @@ function show(id) {
   if (id === "s-home") syncHomeFrame();
   // Chathead: ẩn ở onboarding/login/persona/name (chưa chọn nhân vật xong);
   // hiện từ #s-greet trở đi. Messenger mở thì luôn ẩn.
-  const NO_CH = ["s-login","s-onboard","s-persona","s-name","s-greet"];
+  const NO_CH = ["s-intro","s-login","s-onboard","s-persona","s-name","s-greet"];
   if (id !== "s-home" && chatIntroTimer) { clearTimeout(chatIntroTimer); chatIntroTimer = null; }
   if (id === "s-home") scheduleChatIntroduction();
   setChatHeadVisible(!chatOpen && !NO_CH.includes(id) && !CH.hidden);
@@ -435,6 +459,8 @@ const TX_CAT_ICO = { food: "utensils", fun: "film", shopping: "shopping-bag",
   income: "arrow-down", save: "star" };
 const txBucket = (t) => {
   const c = t.category || "";
+  // Điều phối nội bộ Ví ↔ Két: không phải thu nhập, không phải chi tiêu thực.
+  if (t.dir === "internal" || c === "internal" || c === "allowance" || c === "save") return "internal";
   if (t.dir === "in" || t.kind === "topup" || c === "topup" || c === "income" || Number(t.amount) < 0) return "topup";
   if (/chuyển tiền|chuyen tien|transfer|người nhận|stk|tài khoản/i.test(
         `${t.note || ""} ${t.payee || ""} ${t.channel || ""}`)) return "transfer";
@@ -998,10 +1024,17 @@ function vmApplyEmotionReply(text, replyObj) {
   const targetMood = parsed.mood || replyObj.mood || currentMood();
   if (targetMood && window.MomonEmotion) {
     const em = window.MomonEmotion.getState();
-    if (em.currentMood !== targetMood) {
-      em.currentMood = targetMood;
-      window.MomonEmotion.saveState(em);
-    }
+    let changed = em.currentMood !== targetMood;
+    if (changed) em.currentMood = targetMood;
+    // Tin cậy không được đứng yên: phạt nhẹ khi lặp lý do/spam, thưởng nhẹ khi chặn lừa đảo.
+    const prevTrust = Number(em.trustScore) || 70;
+    let nextTrust = prevTrust;
+    if (window.__momonLastExcuse && window.__momonLastExcuse.isRepeatedExcuse) nextTrust -= 4;
+    if (replyObj && replyObj.isScam === true) nextTrust += 2; // dừng đúng, không chuyển tiền
+    if (replyObj && replyObj.decision === "deny" && replyObj.isScam !== true) nextTrust -= 1;
+    nextTrust = Math.max(0, Math.min(100, nextTrust));
+    if (nextTrust !== prevTrust) { em.trustScore = nextTrust; changed = true; }
+    if (changed) window.MomonEmotion.saveState(em);
   }
   const hs = $("#s-home"); if (hs && targetMood) hs.dataset.mood = targetMood;
   if (!chatOpen) window.VaultMateChatHead?.notify(parsed.cleanText,targetMood);
@@ -1058,7 +1091,8 @@ function scheduleChatIntroduction() {
     chatIntroTimer = null;
     if (!S || $("#s-home").classList.contains("hide")) return;
     S.chatIntroSeen = true;
-    const text = "Nhắn tin với tớ ở bong bóng chat này nhé!";
+    const teaserMap = { wife:"Nhắn với em ở bong bóng này nhé!", husband:"Nhắn với anh ở bong bóng này nhé!", mom:"Ra thưa với mẹ ở bong bóng này nhé!", dad:"Nhắn với ba ở bong bóng này nhé!", girlfriend:"Nhắn với em ở bong bóng này nhé!", boyfriend:"Nhắn với anh ở bong bóng này nhé!", secretary:"Nhắn với tôi ở bong bóng này nhé!", co_van:"Nhắn với tôi ở bong bóng này nhé!", duck:"Quạc, nhắn với tớ ở bong bóng này nhé!", meo_than_tai:"Nhắn với tớ ở bong bóng này nhé!", ba:"Nhắn với ba ở bong bóng này nhé!" };
+    const text = teaserMap[(S && S.persona) || ""] || "Nhắn với người giữ két ở bong bóng này nhé!";
     S.chat.push({from:"ai",kind:"text",text,ts:new Date().toISOString()});
     persistLedger();
     setChatHeadVisible(!CH.hidden && !CH.open);
@@ -1190,12 +1224,13 @@ function txRowHTML(t) {
     .filter((v, i, arr) => arr.findIndex((x) => noAccent(x).toLowerCase() === noAccent(v).toLowerCase()) === i)
     .join(" · ");
   const inflow = txBucket(t) === "topup";
+  const isInternal = txBucket(t) === "internal";
   const amt = fmt(Math.abs(Number(t.amount) || 0));
   return `<div class="tx">
-    <div class="dotc" style="background:${m.color}1F;color:${m.color}">${ico(icon)}</div>
+    <div class="dotc" style="background:${isInternal ? "#EEF2FF1F" : m.color + "1F"};color:${isInternal ? "#4F46E5" : m.color}">${ico(isInternal ? "send" : icon)}</div>
     <div class="m"><b>${t.payee || t.note || "Giao dịch"}</b>
       <small>${sub || "Giao dịch Momon"}</small>
-      ${label ? `<span class="badge-s ${cls}">${label}</span>` : ""}</div>
+      ${isInternal ? `<span class="badge-s" style="background:#EEF2FF;color:#4338CA">Điều phối nội bộ</span>` : label ? `<span class="badge-s ${cls}">${label}</span>` : ""}</div>
     <div class="tx-r">
       <div class="a num ${inflow ? "pos" : ""}">${inflow ? "+" : "-"}${amt}</div>
       <small class="tx-t">${txTime(t.ts)}</small>
@@ -1444,7 +1479,9 @@ function chPlace(x, y, animate) {
   const w = el.offsetWidth || 40;
   const phw = ph.width / sc, phh = ph.height / sc;
   x = Math.min(Math.max(x, 0), phw - w);
-  y = Math.min(Math.max(y, CH.open ? 58 : 64), phh - w - (el.classList.contains("dragging") || CH.open ? 20 : 96));
+  // Chừa thanh Bottom Nav 5 nút (~78px) + home indicator: bong bóng nghỉ không đè tab "Tôi".
+  const bottomGuard = CH.open || el.classList.contains("dragging") ? 20 : 96;
+  y = Math.min(Math.max(y, CH.open ? 58 : 64), phh - w - bottomGuard);
   y = Math.min(Math.max(y, CH.open ? 58 : 64), phh - w - 20);
   if (animate === false) el.style.transition = "none";
   el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
@@ -1894,11 +1931,18 @@ function requestMomonReply(text, event = "") {
 async function performMomonRequest(text, event) {
   momonRequestBusy = true;
   try {
+    let excuse = null;
+    try { excuse = window.MomonEmotion && MomonEmotion.trackExcuse ? MomonEmotion.trackExcuse(text) : null; } catch (_) {}
+    if (excuse && excuse.isRepeatedExcuse) { window.__momonLastExcuse = excuse; }
+    const todayStr = new Date().toDateString();
+    const unlocksToday = (S.chat || []).filter(m => m.kind === "negotiation" && m.done && m.ts && new Date(m.ts).toDateString() === todayStr);
     const response = await fetch("/api/momon-llm", {
       signal: AbortSignal.timeout(55000),
       method: "POST", headers: {"Content-Type":"application/json"},
       body: JSON.stringify({text, event, context: {...vmEmotionCtx(),
         vault_locked:S.vault_locked, total_balance:S.total_balance,
+        repeat_excuse: !!(excuse && excuse.isRepeatedExcuse), repeat_keyword: excuse && excuse.keyword || "",
+        unlocked_today_count: unlocksToday.length, unlocked_today_total: unlocksToday.reduce((n,m)=>n+(Number(m.confirmed)||Number(m.approved)||0),0),
         pending_offer:[...(S.chat || [])].reverse().find(m => m.kind === "negotiation" && !m.expired) || null,
         history:(S.history || []).slice(0,8), emotion:window.MomonEmotion?.getState(),
         local_time:new Date().toString()},
@@ -2686,7 +2730,9 @@ window.addEventListener("message", (ev) => {
   const hn = $("#h-name"); if (hn) hn.textContent = name;
   const login = $("#s-login");
   if (login) login.classList.add("hide");
-  const fresh = !S || !S.persona;
+  // Chưa chọn người giữ két thì TUYỆT ĐỐI không vào thẳng trang chính:
+  // đi qua onboarding -> màn chọn nhân vật -> đặt tên -> coach.
+  const fresh = !S || !S.persona || !localStorage.getItem("vaultmate_selected_character");
   show(fresh ? "s-onboard" : "s-home");
   if (!fresh) renderHome();
   // Chathead: ẩn ở login/onboarding/persona/name; hiện lại TỪ #s-greet trở đi.
@@ -3004,7 +3050,26 @@ try {
     var ce = document.getElementById("ch-emoji");
     if (ce && ce.tagName === "IMG") { var d = document.createElement("div"); d.id = "ch-emoji"; d.className = "avatar-svg"; d.style.cssText = "width:30px;height:30px;border-radius:50%;background:#FCE7F3;display:flex;align-items:center;justify-content:center"; d.innerHTML = qSvg(); ce.replaceWith(d); }
   }
-  document.addEventListener("DOMContentLoaded", fixNoChar);
+  /* ---- intro bridge: first-run cinematic before login ---- */
+window.addEventListener("message", (ev) => {
+  if (!ev || ev.origin !== location.origin) return;
+  if (ev.data && ev.data.type === "MOMON_INTRO_DONE") {
+    try { localStorage.setItem("momon_intro_done", "1"); } catch (_) {}
+    show("s-login");
+  }
+  if (ev.data && ev.data.type === "MOMON_REPLAY_INTRO") {
+    try { localStorage.removeItem("momon_intro_done"); } catch (_) {}
+    const f = document.getElementById("intro-frame");
+    if (f) f.src = "/momo/momon-intro.html?embed=1&t=" + Date.now();
+    show("s-intro");
+  }
+});
+document.addEventListener("DOMContentLoaded", () => {
+  let done = null;
+  try { done = localStorage.getItem("momon_intro_done"); } catch (_) {}
+  if (done !== "1") show("s-intro");
+});
+document.addEventListener("DOMContentLoaded", fixNoChar);
 
 })();
 

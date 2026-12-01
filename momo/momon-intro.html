@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Momon — Câu chuyện 2 Ví Thông Minh</title>
+
+  <!-- Google Fonts: Be Vietnam Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- GSAP 3 for 60fps Cinematic Character & Environment Animations -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            momo: {
+              DEFAULT: '#D82D8B',
+              dark: '#A50064',
+              soft: '#FDF2F8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =========================================================================
+     * MOMON 7-CHAPTER CINEMATIC ONBOARDING STORY
+     * Full responsive: 9:16 phone frame on Desktop, 100% edge-to-edge on Mobile / ?embed=1
+     * ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 20% 14%, rgba(216, 45, 139, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 82% 86%, rgba(124, 58, 237, 0.24) 0%, transparent 48%),
+        #12081F;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Desktop 9:16 Showcase Frame */
+    .intro-shell {
+      position: relative;
+      width: 393px;
+      height: min(852px, 95dvh);
+      border-radius: 46px;
+      overflow: hidden;
+      background: #FFF7ED;
+      box-shadow:
+        0 34px 86px -14px rgba(0, 0, 0, 0.65),
+        0 0 0 10px #18181B,
+        0 0 0 12px #3F3F46;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Edge-to-Edge Mode for Mobile OR Embedded inside Momon Iframe (?embed=1) */
+    body.is-embedded,
+    body.is-mobile {
+      background: transparent;
+      display: block;
+    }
+    body.is-embedded .intro-shell,
+    body.is-mobile .intro-shell {
+      width: 100vw;
+      height: 100dvh;
+      max-height: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    @media (max-width: 540px) {
+      body {
+        background: transparent;
+        display: block;
+      }
+      .intro-shell {
+        width: 100vw;
+        height: 100dvh;
+        max-height: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+
+    /* Smooth Backdrop Crossfade */
+    .scene-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      transition: opacity 650ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Safe Area Spacing */
+    .safe-top {
+      padding-top: max(14px, env(safe-area-inset-top));
+    }
+    .safe-bottom {
+      padding-bottom: max(16px, env(safe-area-inset-bottom));
+    }
+
+    /* Primary CTA Shimmer */
+    .cta-btn {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(112deg, #A50064 0%, #D82D8B 52%, #7C3AED 100%);
+      box-shadow: 0 12px 26px -6px rgba(216, 45, 139, 0.48);
+      transition: transform 140ms ease, box-shadow 200ms ease;
+    }
+    .cta-btn:active {
+      transform: scale(0.97);
+    }
+    .cta-btn::after {
+      content: "";
+      position: absolute;
+      top: -25%;
+      left: -80%;
+      width: 46%;
+      height: 150%;
+      background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.34) 50%, transparent 100%);
+      transform: skewX(-22deg);
+      animation: ctaGloss 3.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes ctaGloss {
+      0%, 55% { left: -80%; }
+      100%    { left: 145%; }
+    }
+
+    /* Story Stage Touch Swipe */
+    #story-stage {
+      touch-action: pan-y;
+    }
+
+    /* Bottom Narrative Glass Sheet */
+    .story-sheet {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 -16px 40px -10px rgba(15, 23, 42, 0.14);
+    }
+
+    /* Typing Dots Animation in Scene 6 */
+    @keyframes typingDot {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+    .t-dot {
+      animation: typingDot 1s infinite ease-in-out;
+    }
+    .t-dot:nth-child(2) { animation-delay: 0.16s; }
+    .t-dot:nth-child(3) { animation-delay: 0.32s; }
+  </style>
+</head>
+<body>
+
+  <!-- Main 9:16 Interactive Cinematic Story Shell -->
+  <div id="intro-shell" class="intro-shell">
+
+    <!-- ==================== 7 ATMOSPHERIC BACKDROPS ==================== -->
+    <!-- Scene 0: Warm Morning Office Sunlight -->
+    <div id="bg-0" class="scene-bg opacity-100" style="background: linear-gradient(180deg, #FFF7ED 0%, #FFEDD5 42%, #FCE7F3 100%);"></div>
+    <!-- Scene 1: Late-Night Moody Office Indigo (Broke on Day 10) -->
+    <div id="bg-1" class="scene-bg opacity-0" style="background: linear-gradient(180deg, #0F172A 0%, #1E1B4B 52%, #17102E 100%);"></div>
+    <!-- Scene 2: Warm Nostalgic School Morning at Home with Mom -->
+    <div id="bg-2" class="scene-bg opacity-0" style="background: linear-gradient(180deg, #FEF9C3 0%, #FFEDD5 48%, #CCFBF1 100%);"></div>
+    <!-- Scene 3: Cozy Cafe Pastel -> Dramatic Cool Contrast -->
+    <div id="bg-3" class="scene-bg opacity-0" style="background: linear-gradient(180deg, #FFF1F2 0%, #FCE7F3 46%, #E2E8F0 100%);"></div>
+    <!-- Scene 4: Momon Hero Studio Spotlight -->
+    <div id="bg-4" class="scene-bg opacity-0" style="background: radial-gradient(circle at 50% 34%, #F472B6 0%, #A50064 46%, #2E0854 100%);"></div>
+    <!-- Scene 5: Fintech Vault Deep Chamber -->
+    <div id="bg-5" class="scene-bg opacity-0" style="background: radial-gradient(circle at 50% 18%, #4C1D95 0%, #1B0E36 54%, #090514 100%);"></div>
+    <!-- Scene 6: Warm 24/7 Connected Desk -->
+    <div id="bg-6" class="scene-bg opacity-0" style="background: radial-gradient(circle at 82% 16%, rgba(216,45,139,0.22) 0%, transparent 45%), radial-gradient(circle at 18% 68%, rgba(124,58,237,0.18) 0%, transparent 48%), linear-gradient(170deg, #FFF5FA 0%, #F5F3FF 55%, #EEF2FF 100%);"></div>
+
+    <!-- Confetti & Sparkle Burst Layer -->
+    <div id="confetti-layer" class="absolute inset-0 z-40 pointer-events-none overflow-hidden"></div>
+
+    <!-- ==================== TOP STORY PROGRESS & CONTROLS ==================== -->
+    <header class="safe-top relative z-30 px-4 pt-3.5 pb-1.5 shrink-0">
+      <!-- 7-Segment Story Track -->
+      <div class="grid grid-cols-7 gap-1.5 mb-2.5" aria-label="Tiến độ giới thiệu">
+        <div class="h-1.5 rounded-full bg-black/15 overflow-hidden"><div class="prog-bar h-full w-full rounded-full bg-momo transition-all duration-500"></div></div>
+        <div class="h-1.5 rounded-full bg-black/15 overflow-hidden"><div class="prog-bar h-full w-0 rounded-full bg-momo transition-all duration-500"></div></div>
+        <div class="h-1.5 rounded-full bg-black/15 overflow-hidden"><div class="prog-bar h-full w-0 rounded-full bg-momo transition-all duration-500"></div></div>
+        <div class="h-1.5 rounded-full bg-black/15 overflow-hidden"><div class="prog-bar h-full w-0 rounded-full bg-momo transition-all duration-500"></div></div>
+        <div class="h-1.5 rounded-full bg-black/15 overflow-hidden"><div class="prog-bar h-full w-0 rounded-full bg-momo transition-all duration-500"></div></div>
+        <div class="h-1.5 rounded-full bg-black/15 overflow-hidden"><div class="prog-bar h-full w-0 rounded-full bg-momo transition-all duration-500"></div></div>
+        <div class="h-1.5 rounded-full bg-black/15 overflow-hidden"><div class="prog-bar h-full w-0 rounded-full bg-momo transition-all duration-500"></div></div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <button id="btn-prev" type="button" aria-label="Trang trước"
+                class="w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-md transition-all active:scale-90 opacity-0 pointer-events-none bg-white/85 text-slate-800 shadow-sm border border-white/70">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+
+
+
+        <div class="flex items-center gap-1.5">
+          <button id="btn-replay-scene" type="button" aria-label="Phát lại cảnh này" title="Phát lại cảnh này"
+                  class="w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-md transition-all active:scale-90 bg-white/85 text-slate-700 border border-white/75 shadow-xs">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+          <button id="btn-skip" type="button"
+                  class="px-3 py-1 rounded-full text-[11px] font-bold backdrop-blur-md bg-white/85 text-slate-600 hover:text-slate-900 border border-white/75 shadow-xs active:scale-95 transition-all">
+            Bỏ qua
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== CENTRAL 7-SCENE ANIMATION STAGE ==================== -->
+    <main id="story-stage" class="relative z-10 flex-1 min-h-0 flex items-center justify-center overflow-hidden">
+
+      <!-- ══════════════════════════════════════════════════════════════════
+           SCENE 0: VĂN PHÒNG SÁNG MÙNG 1 NHẬN LƯƠNG (+15.000.000 VND)
+           ══════════════════════════════════════════════════════════════════ -->
+      <div id="scene-0" class="story-scene absolute inset-0 flex flex-col items-center justify-center px-3 opacity-100">
+        <!-- Bank Ting-Ting Banner -->
+        <div id="s0-ping" class="relative z-30 w-full max-w-[318px] bg-white/95 backdrop-blur-md rounded-2xl px-3.5 py-2 shadow-lg border border-amber-200/80 flex items-center justify-between gap-2 mb-1.5">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white flex items-center justify-center font-black text-sm shadow-xs">₫</div>
+            <div>
+              <div class="text-[10.5px] font-extrabold text-emerald-700 uppercase tracking-wide">Ting Ting • Mùng 1</div>
+              <div class="text-[13px] font-black text-slate-900 tabular-nums">+15.000.000 VND</div>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[10.5px] font-extrabold">Lương về!</span>
+        </div>
+
+        <!-- Detailed Morning Office + Articulated Character SVG -->
+        <div class="w-full max-w-[350px] aspect-[360/300] flex items-center justify-center">
+          <svg viewBox="0 0 360 300" class="w-full h-full overflow-visible" aria-label="Văn phòng sáng nhận lương và ăn chơi xả láng">
+            <defs>
+              <linearGradient id="s0-sunbeam" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.45"/><stop offset="100%" stop-color="#FEF08A" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="s0-hair" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#F472B6"/><stop offset="100%" stop-color="#BE185D"/>
+              </linearGradient>
+              <linearGradient id="s0-outfit" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#6D28D9"/>
+              </linearGradient>
+              <clipPath id="s0-win-clip"><rect x="22" y="16" width="146" height="110" rx="12"/></clipPath>
+            </defs>
+
+            <!-- Bright Modern Office Room -->
+            <rect x="8" y="6" width="344" height="278" rx="26" fill="#FFFBF5" stroke="#FED7AA" stroke-width="2"/>
+            <!-- Office Floor Strip -->
+            <rect x="8" y="232" width="344" height="52" rx="22" fill="#FFEDD5" opacity="0.65"/>
+
+            <!-- Office Window with City Skyline, Sun & Drifting Clouds -->
+            <g clip-path="url(#s0-win-clip)">
+              <rect x="22" y="16" width="146" height="110" fill="#BAE6FD"/>
+              <circle cx="52" cy="44" r="14" fill="#FEF08A"/>
+              <g id="s0-cloud">
+                <path d="M 86 44 C 86 38 94 36 98 40 C 103 34 114 36 116 42 C 122 42 124 50 118 52 H 88 C 82 52 82 44 86 44 Z" fill="#FFFFFF" opacity="0.92"/>
+              </g>
+              <!-- City Buildings -->
+              <rect x="28" y="86" width="24" height="44" fill="#93C5FD"/>
+              <rect x="58" y="72" width="28" height="58" fill="#60A5FA"/>
+              <rect x="92" y="88" width="22" height="42" fill="#93C5FD"/>
+              <rect x="120" y="78" width="34" height="52" fill="#3B82F6" opacity="0.65"/>
+              <rect x="64" y="80" width="5" height="5" fill="#E0F2FE"/>
+              <rect x="74" y="80" width="5" height="5" fill="#E0F2FE"/>
+              <rect x="64" y="92" width="5" height="5" fill="#E0F2FE"/>
+              <rect x="128" y="88" width="5" height="5" fill="#E0F2FE"/>
+            </g>
+            <rect x="22" y="16" width="146" height="110" rx="12" fill="none" stroke="#FFFFFF" stroke-width="4"/>
+            <line x1="95" y1="16" x2="95" y2="126" stroke="#FFFFFF" stroke-width="3"/>
+            <!-- Diagonal Morning Sunbeam -->
+            <polygon points="62,18 166,18 242,216 116,216" fill="url(#s0-sunbeam)"/>
+
+            <!-- Office Corkboard + Colorful Sticky Notes (Right Wall) -->
+            <g transform="translate(234, 20)">
+              <rect x="0" y="0" width="96" height="62" rx="10" fill="#FDE68A" stroke="#D97706" stroke-width="2.2"/>
+              <rect x="10" y="11" width="22" height="20" rx="3" fill="#F472B6" transform="rotate(-5 21 21)"/>
+              <rect x="38" y="13" width="22" height="20" rx="3" fill="#38BDF8" transform="rotate(4 49 23)"/>
+              <rect x="66" y="10" width="20" height="20" rx="3" fill="#34D399" transform="rotate(-3 76 20)"/>
+              <rect x="24" y="36" width="48" height="15" rx="4" fill="#FFFFFF" opacity="0.9"/>
+              <text x="48" y="46.5" text-anchor="middle" fill="#A50064" font-size="8" font-weight="900">CHỐT ĐƠN!</text>
+            </g>
+
+            <!-- Swaying Potted Monstera Plant (Far Left Floor) -->
+            <g id="s0-plant" transform="translate(26, 162)">
+              <path d="M 18 42 Q 6 24 12 10 Q 22 20 22 42" fill="#10B981"/>
+              <path d="M 22 42 Q 36 22 30 8 Q 18 18 20 42" fill="#059669"/>
+              <path d="M 20 42 Q 20 18 20 2" stroke="#34D399" stroke-width="3" stroke-linecap="round"/>
+              <path d="M 8 42 H 32 L 28 66 H 12 Z" fill="#F97316"/>
+              <rect x="6" y="39" width="28" height="6" rx="3" fill="#EA580C"/>
+            </g>
+
+            <!-- ===== ARTICULATED CHARACTER IN SWIVEL CHAIR ===== -->
+            <g id="s0-char-group">
+              <!-- Swivel Office Chair -->
+              <g id="s0-chair">
+                <rect x="128" y="128" width="84" height="78" rx="22" fill="#4C1D95" stroke="#7C3AED" stroke-width="2.4"/>
+                <rect x="136" y="136" width="68" height="58" rx="16" fill="#5B21B6" opacity="0.7"/>
+                <!-- Chair Stem & Wheels visible under desk -->
+                <rect x="166" y="220" width="8" height="36" fill="#475569"/>
+                <path d="M 142 260 L 170 252 L 198 260" fill="none" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="142" cy="264" r="4.5" fill="#0F172A"/>
+                <circle cx="170" cy="264" r="4.5" fill="#0F172A"/>
+                <circle cx="198" cy="264" r="4.5" fill="#0F172A"/>
+              </g>
+
+              <!-- Kicking Happy Feet under desk -->
+              <g id="s0-leg-l">
+                <rect x="150" y="220" width="11" height="24" rx="4" fill="#F9B4B4"/>
+                <rect x="142" y="240" width="21" height="9" rx="4.5" fill="#4C1D95"/>
+              </g>
+              <g id="s0-leg-r">
+                <rect x="178" y="220" width="11" height="24" rx="4" fill="#F9B4B4"/>
+                <rect x="176" y="240" width="21" height="9" rx="4.5" fill="#4C1D95"/>
+              </g>
+
+              <!-- Torso (White Office Shirt + Purple Overalls) -->
+              <g id="s0-torso">
+                <rect x="140" y="156" width="60" height="48" rx="12" fill="#FFFFFF"/>
+                <path d="M 140 176 H 200 V 196 C 200 204 192 208 182 208 H 158 C 148 208 140 204 140 196 Z" fill="url(#s0-outfit)"/>
+                <rect x="149" y="156" width="10" height="24" fill="url(#s0-outfit)"/>
+                <rect x="181" y="156" width="10" height="24" fill="url(#s0-outfit)"/>
+                <circle cx="154" cy="180" r="3.4" fill="#DDD6FE"/>
+                <circle cx="186" cy="180" r="3.4" fill="#DDD6FE"/>
+              </g>
+
+              <!-- Left Articulated Arm (Shoulder -> Elbow -> Hand holding Cash Fan!) -->
+              <g id="s0-arm-l">
+                <path d="M 142 166 L 116 154" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round"/>
+                <g id="s0-forearm-l">
+                  <path d="M 116 154 L 100 128" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/>
+                  <!-- Cash Fan -->
+                  <g transform="translate(76, 102) rotate(-22)">
+                    <rect x="0" y="6" width="32" height="17" rx="3.5" fill="#10B981" stroke="#047857" stroke-width="1.3"/>
+                    <rect x="6" y="0" width="32" height="17" rx="3.5" fill="#34D399" stroke="#047857" stroke-width="1.3" transform="rotate(14 22 8)"/>
+                    <text x="20" y="14" text-anchor="middle" fill="#FFFFFF" font-size="8" font-weight="900">500K</text>
+                  </g>
+                  <circle cx="100" cy="126" r="8.5" fill="#F9B4B4"/>
+                </g>
+              </g>
+
+              <!-- Right Articulated Arm (Shoulder -> Elbow -> Hand holding Smartphone!) -->
+              <g id="s0-arm-r">
+                <path d="M 198 166 L 224 154" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round"/>
+                <g id="s0-forearm-r">
+                  <path d="M 224 154 L 240 128" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/>
+                  <!-- Smartphone showing Shopping Cart -->
+                  <rect x="234" y="100" width="22" height="34" rx="5" fill="#0F172A" stroke="#38BDF8" stroke-width="1.6" transform="rotate(14 245 117)"/>
+                  <rect x="238" y="106" width="14" height="20" rx="2" fill="#EC4899" transform="rotate(14 245 117)"/>
+                  <circle cx="240" cy="126" r="8.5" fill="#F9B4B4"/>
+                </g>
+              </g>
+
+              <!-- Articulated Head + Cool Sunglasses + Secondary Follow-Through Hair -->
+              <g id="s0-head">
+                <!-- Hair Back -->
+                <circle cx="122" cy="136" r="17" fill="#BE185D"/>
+                <circle cx="218" cy="136" r="17" fill="#BE185D"/>
+                <path d="M 118 92 C 118 66 138 56 170 56 C 202 56 222 66 222 92 L 222 140 C 222 150 212 156 200 156 L 140 156 C 128 156 118 150 118 140 Z" fill="url(#s0-hair)"/>
+                <!-- Face -->
+                <rect x="130" y="82" width="80" height="68" rx="20" fill="#F9B4B4"/>
+                <!-- Hair Bangs -->
+                <path d="M 129 98 L 129 80 C 129 66 142 56 170 56 C 198 56 211 66 211 80 L 211 98 L 198 98 L 192 86 L 184 98 Z" fill="url(#s0-hair)"/>
+                <!-- Mint Leaf Bow (Secondary lag!) -->
+                <g id="s0-bow">
+                  <path d="M 170 58 C 156 58 148 48 148 36 C 159 36 167 40 170 49 Z" fill="#34D399"/>
+                  <path d="M 170 58 C 184 58 192 48 192 36 C 181 36 173 40 170 49 Z" fill="#14B8A6"/>
+                </g>
+                <!-- Cool Boss Sunglasses -->
+                <g id="s0-glasses">
+                  <rect x="137" y="104" width="28" height="18" rx="6" fill="#1E1B4B" stroke="#F59E0B" stroke-width="2"/>
+                  <rect x="175" y="104" width="28" height="18" rx="6" fill="#1E1B4B" stroke="#F59E0B" stroke-width="2"/>
+                  <line x1="165" y1="112" x2="175" y2="112" stroke="#F59E0B" stroke-width="2.4"/>
+                  <line x1="142" y1="108" x2="149" y2="116" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+                  <line x1="180" y1="108" x2="187" y2="116" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+                </g>
+                <!-- Blush & Big Joyful Laugh -->
+                <ellipse cx="140" cy="128" rx="8" ry="4.5" fill="#F43F5E" opacity="0.45"/>
+                <ellipse cx="200" cy="128" rx="8" ry="4.5" fill="#F43F5E" opacity="0.45"/>
+                <path d="M 157 126 L 183 126 C 183 142 176 145 170 145 C 164 145 157 142 157 126 Z" fill="#3B0764"/>
+                <ellipse cx="170" cy="140.5" rx="7.5" ry="3.2" fill="#F43F5E"/>
+              </g>
+            </g>
+
+            <!-- ===== FOREGROUND WOODEN OFFICE DESK + LAPTOP + BUBBLE TEA ===== -->
+            <g id="s0-desk">
+              <rect x="20" y="206" width="320" height="16" rx="7" fill="#D97706" stroke="#B45309" stroke-width="1.5"/>
+              <rect x="26" y="208" width="308" height="4" rx="2" fill="#FBBF24" opacity="0.45"/>
+              <rect x="34" y="222" width="12" height="58" rx="4" fill="#92400E"/>
+              <rect x="314" y="222" width="12" height="58" rx="4" fill="#92400E"/>
+
+              <!-- Sleek Silver Laptop on Desk Left -->
+              <g transform="translate(52, 166)">
+                <rect x="4" y="0" width="58" height="36" rx="5" fill="#334155" stroke="#94A3B8" stroke-width="1.8"/>
+                <rect x="8" y="4" width="50" height="28" rx="3" fill="#0EA5E9" opacity="0.28"/>
+                <circle cx="33" cy="18" r="5" fill="#FFFFFF" opacity="0.65"/>
+                <rect x="0" y="35" width="66" height="5" rx="2.5" fill="#CBD5E1"/>
+              </g>
+
+              <!-- Full-Topping Bubble Tea Cup on Desk Right -->
+              <g transform="translate(264, 166)">
+                <line x1="18" y1="-10" x2="21" y2="12" stroke="#EC4899" stroke-width="3.6" stroke-linecap="round"/>
+                <path d="M 4 8 L 32 8 L 28 40 H 8 Z" fill="#FDE68A" stroke="#D97706" stroke-width="1.4"/>
+                <path d="M 3 8 Q 18 -3 33 8 Z" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+                <circle cx="13" cy="34" r="2.6" fill="#451A03"/><circle cx="19" cy="35" r="2.6" fill="#451A03"/><circle cx="24" cy="33" r="2.6" fill="#451A03"/>
+              </g>
+            </g>
+
+            <!-- Floating Cash Bills & Shopping Bags Overhead -->
+            <g class="s0-float" transform="translate(46, 56) rotate(-14)">
+              <rect x="0" y="0" width="32" height="17" rx="4" fill="#10B981" stroke="#047857" stroke-width="1.2"/>
+              <text x="16" y="11.5" text-anchor="middle" fill="#FFFFFF" font-size="8.5" font-weight="900">₫</text>
+            </g>
+            <g class="s0-float" transform="translate(278, 72) rotate(12)">
+              <rect x="0" y="8" width="24" height="24" rx="5" fill="#EC4899"/>
+              <path d="M 6 8 C 6 1 18 1 18 8" fill="none" stroke="#A50064" stroke-width="2.4"/>
+              <text x="12" y="24" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="900">S</text>
+            </g>
+            <g class="s0-float" transform="translate(242, 34) rotate(-8)">
+              <rect x="0" y="0" width="30" height="16" rx="4" fill="#F59E0B" stroke="#B45309" stroke-width="1.2"/>
+              <text x="15" y="11" text-anchor="middle" fill="#FFFFFF" font-size="8" font-weight="900">SALE</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════════════════════
+           SCENE 1: ĐÊM MÙNG 10 CẠN SẠCH VÍ TẠI BÀN LÀM VIỆC
+           ══════════════════════════════════════════════════════════════════ -->
+      <div id="scene-1" class="story-scene absolute inset-0 flex flex-col items-center justify-center px-3 opacity-0 pointer-events-none">
+        <!-- Draining Balance HUD -->
+        <div class="relative z-30 w-full max-w-[318px] bg-white/10 backdrop-blur-md rounded-2xl p-2.5 border border-white/15 mb-1.5">
+          <div class="flex items-center justify-between text-[11px] font-bold text-indigo-200 mb-1.5">
+            <span id="s1-day-lbl">Lương tháng • Mùng 1</span>
+            <span id="s1-bal-txt" class="text-rose-400 font-black text-[13.5px] tabular-nums">15.000.000 VND</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
+            <div id="s1-bar" class="h-full w-full rounded-full bg-gradient-to-r from-amber-400 via-rose-500 to-red-600"></div>
+          </div>
+        </div>
+
+        <div class="w-full max-w-[350px] aspect-[360/300] flex items-center justify-center">
+          <svg viewBox="0 0 360 300" class="w-full h-full overflow-visible" aria-label="Bàn làm việc tối muộn mùng 10 cạn sạch ví">
+            <defs>
+              <linearGradient id="s1-lamp-cone" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#FDE047" stop-opacity="0.34"/><stop offset="100%" stop-color="#FDE047" stop-opacity="0"/>
+              </linearGradient>
+              <clipPath id="s1-win-clip"><rect x="22" y="16" width="146" height="112" rx="12"/></clipPath>
+            </defs>
+
+            <!-- Late-Night Dim Office Room -->
+            <rect x="8" y="6" width="344" height="278" rx="26" fill="#181230" stroke="#312E81" stroke-width="2"/>
+            <rect x="8" y="226" width="344" height="58" rx="22" fill="#0F0B21" opacity="0.65"/>
+
+            <!-- Night Office Window with Crescent Moon, City Lights & Rain -->
+            <g clip-path="url(#s1-win-clip)">
+              <rect x="22" y="16" width="146" height="112" fill="#0B1120"/>
+              <path d="M 52 38 A 14 14 0 1 0 66 56 A 11 11 0 1 1 52 38 Z" fill="#FDE68A"/>
+              <circle cx="98" cy="36" r="1.5" fill="#FFFFFF" opacity="0.7"/>
+              <circle cx="132" cy="50" r="1.5" fill="#FFFFFF" opacity="0.6"/>
+              <rect x="28" y="88" width="24" height="44" fill="#1E293B"/>
+              <rect x="58" y="76" width="28" height="56" fill="#1E293B"/>
+              <rect x="92" y="92" width="22" height="40" fill="#1E293B"/>
+              <rect x="120" y="82" width="34" height="50" fill="#1E293B"/>
+              <rect x="66" y="86" width="5" height="5" fill="#FDE047" opacity="0.5"/>
+              <rect x="130" y="94" width="5" height="5" fill="#FDE047" opacity="0.4"/>
+              <line class="s1-rain" x1="42" y1="20" x2="36" y2="50" stroke="#60A5FA" stroke-width="1.5" opacity="0.55"/>
+              <line class="s1-rain" x1="88" y1="16" x2="82" y2="48" stroke="#60A5FA" stroke-width="1.5" opacity="0.45"/>
+              <line class="s1-rain" x1="138" y1="22" x2="132" y2="54" stroke="#60A5FA" stroke-width="1.5" opacity="0.55"/>
+            </g>
+            <rect x="22" y="16" width="146" height="112" rx="12" fill="none" stroke="#334155" stroke-width="3.5"/>
+            <line x1="95" y1="16" x2="95" y2="128" stroke="#334155" stroke-width="2.5"/>
+
+            <!-- Wall Clock Showing Late Night -->
+            <g transform="translate(292, 22)">
+              <circle cx="22" cy="22" r="20" fill="#1E1B4B" stroke="#4F46E5" stroke-width="2.5"/>
+              <line x1="22" y1="22" x2="22" y2="11" stroke="#E2E8F0" stroke-width="2.4" stroke-linecap="round"/>
+              <line x1="22" y1="22" x2="31" y2="25" stroke="#F43F5E" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="22" cy="22" r="2" fill="#FFFFFF"/>
+            </g>
+
+            <!-- Floating Gloomy Storm Cloud Above Head -->
+            <g id="s1-gloom-cloud" transform="translate(132, 34)">
+              <path d="M 14 30 C 4 30 0 20 8 14 C 10 4 26 2 34 10 C 44 6 56 14 54 24 C 58 28 52 32 46 32 H 14 Z" fill="#475569" opacity="0.85"/>
+              <path d="M 28 32 L 23 44 L 30 42 L 26 52" fill="none" stroke="#FACC15" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+            </g>
+
+            <!-- Desk Lamp + Warm Spotlight Cone (Left) -->
+            <g transform="translate(24, 134)">
+              <path d="M 16 74 L 10 38 L 32 16" fill="none" stroke="#64748B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M 24 10 L 48 22 L 38 30 L 18 18 Z" fill="#475569"/>
+              <polygon points="36,26 48,22 118,82 20,82" fill="url(#s1-lamp-cone)"/>
+              <rect x="6" y="72" width="24" height="6" rx="3" fill="#475569"/>
+            </g>
+
+            <!-- ===== SLUMPED CRYING CHARACTER AT OFFICE DESK ===== -->
+            <g id="s1-char">
+              <rect x="112" y="134" width="80" height="74" rx="20" fill="#312E81" stroke="#4F46E5" stroke-width="2.4"/>
+              <rect x="122" y="168" width="60" height="46" rx="13" fill="#6D28D9"/>
+              <g id="s1-arm-l">
+                <path d="M 126 182 L 106 164 L 119 142" fill="none" stroke="#E2E8F0" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="121" cy="140" r="8" fill="#F9B4B4"/>
+              </g>
+              <g id="s1-arm-r">
+                <path d="M 178 182 L 198 164 L 185 142" fill="none" stroke="#E2E8F0" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="183" cy="140" r="8" fill="#F9B4B4"/>
+              </g>
+              <g id="s1-head">
+                <path d="M 108 122 C 108 96 126 86 152 86 C 178 86 196 96 196 122 L 196 170 C 196 180 186 185 174 185 L 130 185 C 118 185 108 180 108 170 Z" fill="#BE185D"/>
+                <rect x="118" y="110" width="68" height="64" rx="19" fill="#F9B4B4"/>
+                <path d="M 117 125 L 117 108 C 117 95 130 86 152 86 C 174 86 187 95 187 108 L 187 125 Z" fill="#BE185D"/>
+                <rect x="130" y="145" width="8.5" height="29" rx="4.2" fill="#38BDF8" opacity="0.65"/>
+                <rect x="165.5" y="145" width="8.5" height="29" rx="4.2" fill="#38BDF8" opacity="0.65"/>
+                <circle class="s1-tear" cx="134.2" cy="149" r="3.6" fill="#38BDF8"/>
+                <circle class="s1-tear" cx="169.7" cy="149" r="3.6" fill="#38BDF8"/>
+                <path d="M 127 137 L 142 142 L 127 147" fill="none" stroke="#3B0764" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M 177 137 L 162 142 L 177 147" fill="none" stroke="#3B0764" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <ellipse cx="152" cy="162" rx="7" ry="8" fill="#3B0764"/>
+                <ellipse cx="152" cy="166.5" rx="4.2" ry="2.5" fill="#F43F5E"/>
+              </g>
+            </g>
+
+            <!-- ===== DARK OFFICE DESK: MÌ GÓI, LAPTOP 0 VND, LỊCH 01->10, HÓA ĐƠN, VÍ RỖNG ===== -->
+            <g id="s1-desk">
+              <rect x="20" y="210" width="320" height="16" rx="7" fill="#475569" stroke="#64748B" stroke-width="1.5"/>
+              <rect x="34" y="226" width="12" height="56" rx="4" fill="#334155"/>
+              <rect x="314" y="226" width="12" height="56" rx="4" fill="#334155"/>
+
+              <!-- Instant Noodle Cup -->
+              <g transform="translate(36, 178)">
+                <path d="M 2 4 L 30 4 L 26 32 H 6 Z" fill="#EF4444" stroke="#B91C1C" stroke-width="1.3"/>
+                <rect x="0" y="1" width="32" height="5" rx="2.5" fill="#FDE047"/>
+                <text x="16" y="22" text-anchor="middle" fill="#FFFFFF" font-size="7.5" font-weight="900">MÌ</text>
+              </g>
+
+              <!-- Alert Laptop Showing 0 VND -->
+              <g transform="translate(74, 170)">
+                <rect x="3" y="0" width="58" height="36" rx="5" fill="#1E293B" stroke="#94A3B8" stroke-width="1.8"/>
+                <rect id="s1-screen-glow" x="7" y="4" width="50" height="28" rx="3" fill="#881337"/>
+                <text x="32" y="17" text-anchor="middle" fill="#FDA4AF" font-size="7" font-weight="800">SỐ DƯ</text>
+                <text x="32" y="27" text-anchor="middle" fill="#FFFFFF" font-size="9" font-weight="900">0 VND</text>
+                <rect x="0" y="35" width="64" height="5" rx="2.5" fill="#94A3B8"/>
+              </g>
+
+              <!-- Flipping Desk Calendar (01 -> 10) -->
+              <g id="s1-calendar" transform="translate(154, 168)">
+                <rect x="0" y="6" width="46" height="38" rx="7" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+                <rect x="0" y="6" width="46" height="13" rx="6" fill="#EF4444"/>
+                <text x="23" y="15.5" text-anchor="middle" fill="#FFFFFF" font-size="7.5" font-weight="800">THÁNG</text>
+                <text id="s1-cal-num" x="23" y="38" text-anchor="middle" fill="#0F172A" font-size="18" font-weight="900">01</text>
+              </g>
+
+              <!-- Comically Long Unrolling Receipt -->
+              <g id="s1-receipt" transform="translate(210, 174)">
+                <path d="M 0 0 H 36 V 78 L 30 73 L 24 78 L 18 73 L 12 78 L 6 73 L 0 78 Z" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+                <line x1="6" y1="12" x2="30" y2="12" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/>
+                <line x1="6" y1="22" x2="26" y2="22" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/>
+                <line x1="6" y1="32" x2="30" y2="32" stroke="#F43F5E" stroke-width="2" stroke-linecap="round"/>
+                <line x1="6" y1="42" x2="24" y2="42" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/>
+                <text x="18" y="61" text-anchor="middle" fill="#E11D48" font-size="8" font-weight="900">-15TR</text>
+              </g>
+
+              <!-- Empty Wallet + Fluttering Moth -->
+              <g id="s1-wallet" transform="translate(258, 174)">
+                <rect x="0" y="10" width="60" height="36" rx="9" fill="#334155" stroke="#94A3B8" stroke-width="1.6"/>
+                <path d="M 3 15 L 30 3 L 57 15" fill="#1E293B" stroke="#94A3B8" stroke-width="1.6"/>
+                <text x="30" y="34" text-anchor="middle" fill="#FDA4AF" font-size="10.5" font-weight="900">0 VND</text>
+                <g id="s1-moth" transform="translate(30, 8)">
+                  <ellipse cx="-5" cy="0" rx="5.5" ry="3" fill="#CBD5E1" transform="rotate(-24 -5 0)"/>
+                  <ellipse cx="5" cy="0" rx="5.5" ry="3" fill="#CBD5E1" transform="rotate(24 5 0)"/>
+                  <circle cx="0" cy="0" r="1.8" fill="#64748B"/>
+                </g>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════════════════════
+           SCENE 2: KÝ ỨC THỜI HỌC SINH — MẸ CHO TIỀN ĐỀU ĐẶN MỖI SÁNG!
+           ══════════════════════════════════════════════════════════════════ -->
+      <div id="scene-2" class="story-scene absolute inset-0 flex flex-col items-center justify-center px-3 opacity-0 pointer-events-none">
+        <!-- Morning Routine Weekday Pill -->
+        <div id="shs-pill" class="relative z-30 w-full max-w-[318px] bg-white/95 backdrop-blur-md rounded-2xl px-3.5 py-2 shadow-lg border border-amber-200/90 flex items-center justify-between gap-2 mb-1.5">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-300 to-orange-400 text-amber-950 flex items-center justify-center font-black text-xs shadow-xs">☀</span>
+            <div>
+              <div id="shs-day-txt" class="text-[11px] font-extrabold text-amber-800 uppercase tracking-wide">06:45 • Sáng Thứ 2</div>
+              <div class="text-[12.5px] font-black text-slate-900">Mẹ đưa tiền tiêu vặt đều đặn</div>
+            </div>
+          </div>
+          <span id="shs-amt-badge" class="px-2.5 py-1 rounded-full bg-teal-100 text-teal-800 text-[11px] font-black tabular-nums">+50.000đ</span>
+        </div>
+
+        <div class="w-full max-w-[350px] aspect-[360/300] flex items-center justify-center">
+          <svg viewBox="0 0 360 300" class="w-full h-full overflow-visible" aria-label="Ký ức thời học sinh mỗi sáng được mẹ cho tiền tiêu vặt">
+            <defs>
+              <linearGradient id="shs-sunbeam" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.52"/><stop offset="100%" stop-color="#FEF08A" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="shs-mom-hair" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#44403C"/><stop offset="100%" stop-color="#1C1917"/>
+              </linearGradient>
+              <linearGradient id="shs-mom-top" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#14B8A6"/><stop offset="100%" stop-color="#0F766E"/>
+              </linearGradient>
+              <linearGradient id="shs-kid-hair" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#F472B6"/><stop offset="100%" stop-color="#BE185D"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Cozy Nostalgic Home Interior Backdrop -->
+            <rect x="8" y="6" width="344" height="278" rx="26" fill="#FFFDF5" stroke="#FDE68A" stroke-width="2.2"/>
+            <rect x="8" y="232" width="344" height="52" rx="22" fill="#FEF3C7" opacity="0.72"/>
+
+            <!-- Morning Sunlit Window with Curtains -->
+            <rect x="24" y="20" width="106" height="96" rx="12" fill="#BAE6FD" stroke="#F59E0B" stroke-width="3.5"/>
+            <circle cx="54" cy="46" r="14" fill="#FEF08A"/>
+            <path d="M 24 88 Q 52 72 80 86 Q 108 74 130 88 V 116 H 24 Z" fill="#86EFAC" opacity="0.75"/>
+            <path d="M 24 20 H 44 C 42 52 34 74 24 86 Z" fill="#FFF1F2" opacity="0.88"/>
+            <path d="M 130 20 H 110 C 112 52 120 74 130 86 Z" fill="#FFF1F2" opacity="0.88"/>
+            <polygon points="56,22 130,22 224,236 106,236" fill="url(#shs-sunbeam)"/>
+
+            <!-- Wall Clock 06:45 AM -->
+            <g transform="translate(152, 24)">
+              <circle cx="20" cy="20" r="18" fill="#FFFFFF" stroke="#14B8A6" stroke-width="2.5"/>
+              <line x1="20" y1="20" x2="20" y2="30" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"/>
+              <line x1="20" y1="20" x2="10" y2="20" stroke="#0F172A" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="20" cy="20" r="2" fill="#14B8A6"/>
+              <text x="20" y="48" text-anchor="middle" fill="#0F766E" font-size="8" font-weight="800">06:45 AM</text>
+            </g>
+
+            <!-- Wall Frame Note -->
+            <g transform="translate(226, 26)">
+              <rect x="0" y="0" width="96" height="44" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="2.2"/>
+              <text x="48" y="19" text-anchor="middle" fill="#92400E" font-size="8.5" font-weight="900">ĐỀU ĐẶN MỖI SÁNG</text>
+              <text x="48" y="34" text-anchor="middle" fill="#0F766E" font-size="8.5" font-weight="800">Hết lại chạy về xin!</text>
+            </g>
+
+            <!-- ===== CHARACTER 1 (LEFT): MẸ ===== -->
+            <g id="shs-mom">
+              <ellipse cx="98" cy="252" rx="34" ry="6" fill="#0F766E" opacity="0.16"/>
+              <rect x="84" y="232" width="10" height="16" rx="4" fill="#F6B8AC"/>
+              <rect x="102" y="232" width="10" height="16" rx="4" fill="#F6B8AC"/>
+              <rect x="78" y="244" width="20" height="8" rx="4" fill="#115E59"/>
+              <rect x="98" y="244" width="20" height="8" rx="4" fill="#115E59"/>
+              <path d="M 70 192 L 54 214" stroke="#0F766E" stroke-width="13" stroke-linecap="round"/>
+              <circle cx="52" cy="217" r="8.5" fill="#F6B8AC"/>
+              <rect x="66" y="180" width="64" height="54" rx="14" fill="url(#shs-mom-top)"/>
+              <rect x="89" y="180" width="18" height="54" fill="#FFFFFF"/>
+              <polygon points="80,180 98,194 89,180" fill="#CCFBF1"/>
+              <polygon points="116,180 98,194 107,180" fill="#CCFBF1"/>
+
+              <g id="shs-mom-head">
+                <circle cx="98" cy="96" r="17" fill="url(#shs-mom-hair)"/>
+                <line x1="74" y1="101" x2="124" y2="90" stroke="#14B8A6" stroke-width="3.4" stroke-linecap="round"/>
+                <circle cx="126" cy="89.5" r="4.4" fill="#2DD4BF" stroke="#FFFFFF" stroke-width="1.3"/>
+                <path d="M 52 138 C 52 110 70 102 98 102 C 126 102 144 110 144 138 L 144 174 C 144 182 136 186 128 186 L 68 186 C 60 186 52 182 52 174 Z" fill="url(#shs-mom-hair)"/>
+                <rect x="60" y="118" width="76" height="66" rx="20" fill="#F6B8AC"/>
+                <path d="M 59 135 C 59 112 72 103 98 103 C 124 103 137 112 137 135 C 126 129 112 123 100 118 C 88 126 73 132 59 135 Z" fill="url(#shs-mom-hair)"/>
+                <path d="M 74 156 Q 82 146 90 156" fill="none" stroke="#1C1917" stroke-width="2.8" stroke-linecap="round"/>
+                <path d="M 106 156 Q 114 146 122 156" fill="none" stroke="#1C1917" stroke-width="2.8" stroke-linecap="round"/>
+                <circle cx="82" cy="154" r="13.5" fill="rgba(255,255,255,0.16)" stroke="#D97706" stroke-width="2"/>
+                <circle cx="114" cy="154" r="13.5" fill="rgba(255,255,255,0.16)" stroke="#D97706" stroke-width="2"/>
+                <path d="M 95.5 154 Q 98 151 100.5 154" fill="none" stroke="#D97706" stroke-width="2"/>
+                <ellipse cx="72" cy="166" rx="7" ry="4" fill="#FB7185" opacity="0.4"/>
+                <ellipse cx="124" cy="166" rx="7" ry="4" fill="#FB7185" opacity="0.4"/>
+                <path d="M 90 169 Q 98 176 106 169" fill="none" stroke="#3B0764" stroke-width="2.6" stroke-linecap="round"/>
+              </g>
+
+              <!-- Mom's Giving Arm + 50K Bill -->
+              <g id="shs-mom-arm">
+                <path d="M 126 192 L 158 190" stroke="#0F766E" stroke-width="13" stroke-linecap="round"/>
+                <circle cx="163" cy="190" r="8.5" fill="#F6B8AC"/>
+                <g id="shs-daily-bill" transform="translate(154, 174) rotate(-8)">
+                  <rect x="0" y="0" width="38" height="20" rx="4" fill="#10B981" stroke="#047857" stroke-width="1.5"/>
+                  <rect x="3" y="3" width="32" height="14" rx="2" fill="none" stroke="#A7F3D0" stroke-width="1"/>
+                  <text x="19" y="13.5" text-anchor="middle" fill="#FFFFFF" font-size="8.5" font-weight="900">50K</text>
+                </g>
+              </g>
+            </g>
+
+            <!-- ===== CHARACTER 2 (CENTER-RIGHT): BẠN HỌC SINH ĐEO BALO & KHĂN QUÀNG ===== -->
+            <g id="shs-student">
+              <ellipse cx="222" cy="252" rx="30" ry="5.5" fill="#BE185D" opacity="0.16"/>
+              <rect x="234" y="176" width="26" height="44" rx="9" fill="#0EA5E9" stroke="#0369A1" stroke-width="1.8"/>
+              <rect x="242" y="190" width="14" height="20" rx="4" fill="#BAE6FD"/>
+              <rect x="208" y="232" width="9" height="16" rx="3.5" fill="#F9B4B4"/>
+              <rect x="203" y="244" width="18" height="8" rx="4" fill="#1E293B"/>
+              <rect x="225" y="232" width="9" height="16" rx="3.5" fill="#F9B4B4"/>
+              <rect x="222" y="244" width="18" height="8" rx="4" fill="#1E293B"/>
+              <rect x="194" y="182" width="54" height="34" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.4"/>
+              <path d="M 194 210 H 248 L 252 234 H 190 Z" fill="#1E3A8A"/>
+              <rect x="202" y="182" width="6" height="28" rx="3" fill="#0284C7"/>
+              <rect x="234" y="182" width="6" height="28" rx="3" fill="#0284C7"/>
+              <polygon points="204,182 238,182 221,200" fill="#EF4444"/>
+              <polygon points="217,196 225,196 228,214 221,210 214,214" fill="#DC2626"/>
+
+              <g id="shs-kid-arm-l">
+                <path d="M 198 194 L 174 196" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/>
+                <circle cx="170" cy="196" r="8" fill="#F9B4B4"/>
+              </g>
+              <g id="shs-kid-arm-r">
+                <path d="M 244 196 L 260 212" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/>
+                <circle cx="262" cy="215" r="8" fill="#F9B4B4"/>
+              </g>
+
+              <g id="shs-kid-head">
+                <circle cx="182" cy="160" r="14" fill="#BE185D"/><circle cx="260" cy="160" r="14" fill="#BE185D"/>
+                <path d="M 178 128 C 178 106 194 98 221 98 C 248 98 264 106 264 128 L 264 168 C 264 178 256 184 246 184 L 196 184 C 186 184 178 178 178 168 Z" fill="url(#shs-kid-hair)"/>
+                <rect x="186" y="120" width="70" height="60" rx="18" fill="#F9B4B4"/>
+                <path d="M 185 134 L 185 118 C 185 106 196 98 221 98 C 246 98 257 106 257 118 L 257 134 L 245 134 L 239 124 L 232 134 Z" fill="url(#shs-kid-hair)"/>
+                <path d="M 198 154 C 201 143 213 143 216 154" fill="none" stroke="#3B0764" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M 226 154 C 229 143 241 143 244 154" fill="none" stroke="#3B0764" stroke-width="3.2" stroke-linecap="round"/>
+                <ellipse cx="196" cy="164" rx="7" ry="4" fill="#F43F5E" opacity="0.45"/>
+                <ellipse cx="246" cy="164" rx="7" ry="4" fill="#F43F5E" opacity="0.45"/>
+                <path d="M 211 164 L 231 164 C 231 176 226 178 221 178 C 216 178 211 176 211 164 Z" fill="#3B0764"/>
+                <ellipse cx="221" cy="174.5" rx="6" ry="2.6" fill="#F43F5E"/>
+              </g>
+            </g>
+
+            <!-- ===== SIDE TABLE + GROWING PIGGY BANK (RIGHT) ===== -->
+            <g transform="translate(274, 178)">
+              <rect x="0" y="42" width="66" height="10" rx="4" fill="#F59E0B" stroke="#D97706" stroke-width="1.4"/>
+              <rect x="8" y="52" width="7" height="32" rx="3" fill="#B45309"/>
+              <rect x="51" y="52" width="7" height="32" rx="3" fill="#B45309"/>
+              <g id="shs-drop-coin" transform="translate(33, -10)">
+                <circle cx="0" cy="0" r="9" fill="#FACC15" stroke="#D97706" stroke-width="1.8"/>
+                <text x="0" y="3.5" text-anchor="middle" fill="#78350F" font-size="9" font-weight="900">₫</text>
+              </g>
+              <g id="shs-piggy" transform="translate(4, 4)">
+                <ellipse cx="30" cy="24" rx="24" ry="17" fill="#F472B6" stroke="#DB2777" stroke-width="1.5"/>
+                <ellipse cx="53" cy="24" rx="5.5" ry="6.5" fill="#FBCFE8" stroke="#DB2777" stroke-width="1.2"/>
+                <circle cx="52" cy="22.5" r="1.3" fill="#9D174D"/><circle cx="55" cy="22.5" r="1.3" fill="#9D174D"/>
+                <path d="M 32 17 Q 36 12 40 17" fill="none" stroke="#831843" stroke-width="2.2" stroke-linecap="round"/>
+                <rect x="22" y="7" width="14" height="3" rx="1.5" fill="#831843"/>
+                <rect x="16" y="37" width="7" height="5" rx="2" fill="#DB2777"/>
+                <rect x="36" y="37" width="7" height="5" rx="2" fill="#DB2777"/>
+              </g>
+              <g id="shs-save-pop" transform="translate(33, -24)" opacity="0">
+                <rect x="-26" y="-11" width="52" height="20" rx="10" fill="#10B981"/>
+                <text x="0" y="2.5" text-anchor="middle" fill="#FFFFFF" font-size="9" font-weight="900">+Tiết kiệm!</text>
+              </g>
+            </g>
+
+            <!-- Floating Warm Hearts -->
+            <path class="shs-heart" d="M 158 118 C 158 113 151 112 151 117 C 151 121 158 126 158 126 C 158 126 165 121 165 117 C 165 112 158 113 158 118 Z" fill="#FB7185"/>
+            <path class="shs-heart" d="M 176 96 C 176 92 171 91 171 95 C 171 98 176 102 176 102 C 176 102 181 98 181 95 C 181 91 176 92 176 96 Z" fill="#F472B6"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════════════════════
+           SCENE 3: GÓC BÀN CAFE MƠ MÀNG CÓ NGƯỜI THƯƠNG... NHƯNG ĐỘC THÂN HUHU!
+           ══════════════════════════════════════════════════════════════════ -->
+      <div id="scene-3" class="story-scene absolute inset-0 flex flex-col items-center justify-center px-3 opacity-0 pointer-events-none">
+        <div id="s2-shake-box" class="w-full max-w-[354px] aspect-[360/320] flex items-center justify-center">
+          <svg viewBox="0 0 360 320" class="w-full h-full overflow-visible" aria-label="Ước mơ có người yêu giữ tiền nhưng độc thân">
+            <!-- Cozy Pastel Cafe Interior -->
+            <rect x="8" y="8" width="344" height="296" rx="26" fill="#FFF7FA" stroke="#FBCFE8" stroke-width="2"/>
+            <!-- Hanging Cafe Lamp -->
+            <line x1="86" y1="8" x2="86" y2="38" stroke="#94A3B8" stroke-width="2.2"/>
+            <path d="M 68 54 C 68 40 104 40 104 54 Z" fill="#F472B6"/>
+            <ellipse cx="86" cy="54" rx="14" ry="3.5" fill="#FEF08A"/>
+
+            <!-- Empty Opposite Chair (Subtle "Single" Visual Gag!) -->
+            <g transform="translate(242, 168)" opacity="0.65">
+              <rect x="14" y="0" width="44" height="52" rx="12" fill="#CBD5E1"/>
+              <rect x="6" y="48" width="56" height="10" rx="5" fill="#94A3B8"/>
+              <rect x="14" y="58" width="6" height="44" rx="3" fill="#64748B"/>
+              <rect x="52" y="58" width="6" height="44" rx="3" fill="#64748B"/>
+              <text x="36" y="30" text-anchor="middle" fill="#64748B" font-size="8.5" font-weight="800">TRỐNG</text>
+            </g>
+
+            <!-- ===== DAYDREAMING / CRYING CHARACTER AT CAFE TABLE ===== -->
+            <g id="s2-char" transform="translate(0, 6)">
+              <!-- Chair behind character -->
+              <rect x="64" y="162" width="68" height="66" rx="16" fill="#E9D5FF" stroke="#C084FC" stroke-width="2"/>
+              <!-- Torso -->
+              <rect x="74" y="190" width="54" height="44" rx="12" fill="#8B5CF6"/>
+
+              <!-- Daydream Arms Resting Chin on Table -->
+              <g id="s2-arms-dream">
+                <path d="M 78 204 L 74 188 L 90 176" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="91" cy="175" r="7.5" fill="#F9B4B4"/>
+                <path d="M 124 204 L 128 188 L 112 176" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="111" cy="175" r="7.5" fill="#F9B4B4"/>
+              </g>
+
+              <!-- Crying Arms Raised in Shock (Revealed after Stamp!) -->
+              <g id="s2-arms-cry" opacity="0">
+                <path d="M 76 202 L 60 176 L 74 156" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="75" cy="154" r="7.5" fill="#F9B4B4"/>
+                <path d="M 126 202 L 142 176 L 128 156" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="127" cy="154" r="7.5" fill="#F9B4B4"/>
+              </g>
+
+              <!-- Character Head -->
+              <g id="s2-head">
+                <path d="M 60 144 C 60 120 76 110 101 110 C 126 110 142 120 142 144 L 142 184 C 142 194 134 198 122 198 L 80 198 C 68 198 60 194 60 184 Z" fill="#D82D8B"/>
+                <rect x="69" y="132" width="64" height="58" rx="18" fill="#F9B4B4"/>
+                <path d="M 68 145 L 68 130 C 68 118 80 110 101 110 C 122 110 134 118 134 130 L 134 145 Z" fill="#D82D8B"/>
+
+                <!-- Heart Eyes (Daydream State) -->
+                <g id="s2-face-dream">
+                  <path d="M 88 158 C 88 153 81 152 81 157 C 81 161 88 166 88 166 C 88 166 95 161 95 157 C 95 152 88 153 88 158 Z" fill="#EC4899"/>
+                  <path d="M 114 158 C 114 153 107 152 107 157 C 107 161 114 166 114 166 C 114 166 121 161 121 157 C 121 152 114 153 114 158 Z" fill="#EC4899"/>
+                  <path d="M 94 174 Q 101 180 108 174" fill="none" stroke="#3B0764" stroke-width="2.6" stroke-linecap="round"/>
+                </g>
+
+                <!-- Crying Face (After Twist!) -->
+                <g id="s2-face-cry" opacity="0">
+                  <rect x="81" y="162" width="7.5" height="26" rx="3.7" fill="#38BDF8" opacity="0.65"/>
+                  <rect x="113.5" y="162" width="7.5" height="26" rx="3.7" fill="#38BDF8" opacity="0.65"/>
+                  <path d="M 79 154 L 93 159 L 79 164" fill="none" stroke="#3B0764" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M 123 154 L 109 159 L 123 164" fill="none" stroke="#3B0764" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                  <ellipse cx="101" cy="176" rx="6.5" ry="7.5" fill="#3B0764"/>
+                  <ellipse cx="101" cy="180" rx="3.8" ry="2.2" fill="#F43F5E"/>
+                </g>
+              </g>
+            </g>
+
+            <!-- Cafe Table + Steaming Latte Cup -->
+            <g transform="translate(46, 224)">
+              <rect x="0" y="0" width="212" height="14" rx="7" fill="#F59E0B" stroke="#D97706" stroke-width="1.5"/>
+              <rect x="98" y="14" width="16" height="58" rx="4" fill="#78350F"/>
+              <rect x="66" y="68" width="80" height="8" rx="4" fill="#78350F"/>
+              <!-- Coffee Mug -->
+              <rect x="132" y="-22" width="24" height="22" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+              <path d="M 156 -17 C 163 -17 163 -7 156 -7" fill="none" stroke="#CBD5E1" stroke-width="2.2"/>
+              <path class="s2-steam" d="M 140 -26 Q 137 -33 141 -39" fill="none" stroke="#FDA4AF" stroke-width="2" stroke-linecap="round"/>
+              <path class="s2-steam" d="M 148 -26 Q 151 -33 147 -39" fill="none" stroke="#FDA4AF" stroke-width="2" stroke-linecap="round"/>
+            </g>
+
+            <!-- DREAM CLOUD (IDEAL PARTNER HOLDING VAULT KEY) -->
+            <g id="s2-dream-cloud">
+              <circle cx="144" cy="116" r="6" fill="#FFFFFF" stroke="#F472B6" stroke-width="1.8"/>
+              <circle cx="158" cy="100" r="9" fill="#FFFFFF" stroke="#F472B6" stroke-width="1.8"/>
+              <rect x="150" y="20" width="186" height="78" rx="22" fill="#FFFFFF" stroke="#F472B6" stroke-width="2.4"/>
+              <!-- Dream Partner Mini Icon + Heart + Key -->
+              <circle cx="188" cy="59" r="21" fill="#FCE7F3"/>
+              <path d="M 188 53 C 188 47 179 46 179 52 C 179 57 188 64 188 64 C 188 64 197 57 197 52 C 197 46 188 47 188 53 Z" fill="#EC4899"/>
+              <text x="270" y="47" text-anchor="middle" fill="#BE185D" font-size="11.5" font-weight="900">Có người thương</text>
+              <text x="270" y="65" text-anchor="middle" fill="#475569" font-size="10.5" font-weight="700">giữ chìa khóa két hộ</text>
+              <text x="270" y="81" text-anchor="middle" fill="#D82D8B" font-size="10" font-weight="800">nhắc khéo mỗi ngày~</text>
+              <!-- Shatter Crack Overlay -->
+              <path id="s2-crack" d="M 244 20 L 230 46 L 254 58 L 224 98" fill="none" stroke="#E11D48" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+            </g>
+
+            <!-- Shatter Debris Triangles -->
+            <g id="s2-shards" opacity="0">
+              <polygon class="s2-shard" points="210,55 224,48 220,64" fill="#FBCFE8"/>
+              <polygon class="s2-shard" points="258,42 272,50 260,60" fill="#FDA4AF"/>
+              <polygon class="s2-shard" points="236,74 250,72 244,86" fill="#FFFFFF"/>
+              <polygon class="s2-shard" points="196,70 208,78 194,84" fill="#F9A8D4"/>
+            </g>
+
+            <!-- DRAMATIC COMEDIC STAMP SLAM -->
+            <g id="s2-stamp" opacity="0" transform="translate(180, 76) rotate(-7)">
+              <rect x="-132" y="-36" width="264" height="72" rx="16" fill="#FFE4E6" stroke="#E11D48" stroke-width="4"/>
+              <rect x="-126" y="-30" width="252" height="60" rx="12" fill="none" stroke="#E11D48" stroke-width="1.6" stroke-dasharray="5 4"/>
+              <text x="0" y="-4" text-anchor="middle" fill="#BE123C" font-size="13" font-weight="900">NHƯNG MÀ...</text>
+              <text x="0" y="20" text-anchor="middle" fill="#E11D48" font-size="20" font-weight="900">ĐỘC THÂN HUHU!</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════════════════════
+           SCENE 4: HÃY ĐỂ MOMON GIẢI QUYẾT HỘ BẠN NHÉ! — HERO REVEAL
+           ══════════════════════════════════════════════════════════════════ -->
+      <div id="scene-4" class="story-scene absolute inset-0 flex flex-col items-center justify-center px-3 opacity-0 pointer-events-none">
+        <div class="relative w-full max-w-[344px] aspect-square flex items-center justify-center">
+          <!-- Rotating Studio Lightburst Rays -->
+          <svg id="s3-rays" viewBox="0 0 360 360" class="absolute inset-0 w-full h-full pointer-events-none opacity-35">
+            <g transform="translate(180,180)">
+              <polygon points="0,0 -22,-175 22,-175" fill="#FBCFE8"/>
+              <polygon points="0,0 -22,-175 22,-175" fill="#FDE047" transform="rotate(45)"/>
+              <polygon points="0,0 -22,-175 22,-175" fill="#FBCFE8" transform="rotate(90)"/>
+              <polygon points="0,0 -22,-175 22,-175" fill="#DDD6FE" transform="rotate(135)"/>
+              <polygon points="0,0 -22,-175 22,-175" fill="#FBCFE8" transform="rotate(180)"/>
+              <polygon points="0,0 -22,-175 22,-175" fill="#FDE047" transform="rotate(225)"/>
+              <polygon points="0,0 -22,-175 22,-175" fill="#FBCFE8" transform="rotate(270)"/>
+              <polygon points="0,0 -22,-175 22,-175" fill="#DDD6FE" transform="rotate(315)"/>
+            </g>
+          </svg>
+
+          <!-- Interactive Full-Body Hero Momon Mascot (Tap to Bounce!) -->
+          <svg id="s3-hero-svg" viewBox="0 0 360 320" class="relative z-10 w-full h-full overflow-visible cursor-pointer" aria-label="Linh vật Momon xuất hiện">
+            <defs>
+              <linearGradient id="s3-hair" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#F9A8D4"/><stop offset="100%" stop-color="#DB2777"/>
+              </linearGradient>
+              <linearGradient id="s3-outfit" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#A78BFA"/><stop offset="100%" stop-color="#6D28D9"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Glowing Pedestal Ring -->
+            <ellipse cx="180" cy="274" rx="74" ry="15" fill="#F472B6" opacity="0.28"/>
+            <ellipse id="s3-shadow" cx="180" cy="274" rx="50" ry="9" fill="#1E0536" opacity="0.4"/>
+
+            <!-- Floating Feature Badges Orbiting Momon -->
+            <g class="s3-orb" transform="translate(36, 74)">
+              <rect x="0" y="0" width="82" height="28" rx="14" fill="#FFFFFF" opacity="0.95"/>
+              <text x="41" y="18" text-anchor="middle" fill="#A50064" font-size="10.5" font-weight="900">10 Nhân vật</text>
+            </g>
+            <g class="s3-orb" transform="translate(242, 66)">
+              <rect x="0" y="0" width="84" height="28" rx="14" fill="#FFFFFF" opacity="0.95"/>
+              <text x="42" y="18" text-anchor="middle" fill="#6D28D9" font-size="10.5" font-weight="900">Giữ két 24/7</text>
+            </g>
+            <g class="s3-orb" transform="translate(248, 206)">
+              <rect x="0" y="0" width="80" height="28" rx="14" fill="#ECFDF5"/>
+              <text x="40" y="18" text-anchor="middle" fill="#047857" font-size="10.5" font-weight="900">Lá chắn AI</text>
+            </g>
+
+            <!-- Full Articulated Momon Mascot -->
+            <g id="s3-mascot">
+              <!-- Legs -->
+              <rect x="160" y="242" width="13" height="20" rx="5" fill="#F9B4B4"/>
+              <rect x="187" y="242" width="13" height="20" rx="5" fill="#F9B4B4"/>
+              <rect x="150" y="258" width="26" height="11" rx="5.5" fill="#3B0764"/>
+              <rect x="184" y="258" width="26" height="11" rx="5.5" fill="#3B0764"/>
+
+              <!-- Left Articulated Waving Arm -->
+              <g id="s3-arm-l">
+                <path d="M 140 202 L 100 180" stroke="#FFFFFF" stroke-width="19" stroke-linecap="round"/>
+                <circle cx="94" cy="177" r="13" fill="#F9B4B4"/>
+              </g>
+              <!-- Right Articulated Waving Arm (Holding Golden Vault Key!) -->
+              <g id="s3-arm-r">
+                <path d="M 220 202 L 260 180" stroke="#FFFFFF" stroke-width="19" stroke-linecap="round"/>
+                <g transform="translate(264, 152) rotate(18)">
+                  <circle cx="0" cy="0" r="10" fill="none" stroke="#FDE047" stroke-width="4"/>
+                  <line x1="0" y1="10" x2="0" y2="30" stroke="#FDE047" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="0" y1="22" x2="7" y2="22" stroke="#FDE047" stroke-width="3.5" stroke-linecap="round"/>
+                </g>
+                <circle cx="266" cy="177" r="13" fill="#F9B4B4"/>
+              </g>
+
+              <!-- Torso -->
+              <rect x="138" y="188" width="84" height="58" rx="16" fill="#FFFFFF"/>
+              <path d="M 138 214 H 222 V 232 C 222 244 212 248 198 248 H 162 C 148 248 138 244 138 232 Z" fill="url(#s3-outfit)"/>
+              <rect x="152" y="188" width="14" height="30" fill="url(#s3-outfit)"/>
+              <rect x="194" y="188" width="14" height="30" fill="url(#s3-outfit)"/>
+              <circle cx="159" cy="218" r="4.6" fill="#FDE047"/>
+              <circle cx="201" cy="218" r="4.6" fill="#FDE047"/>
+
+              <!-- Head -->
+              <g id="s3-head">
+                <circle cx="106" cy="166" r="24" fill="#BE185D"/><circle cx="254" cy="166" r="24" fill="#BE185D"/>
+                <path d="M 102 102 C 102 66 128 52 180 52 C 232 52 258 66 258 102 L 258 172 C 258 186 244 194 228 194 L 132 194 C 116 194 102 186 102 172 Z" fill="url(#s3-hair)"/>
+                <circle cx="118" cy="154" r="13" fill="#F9B4B4"/><circle cx="242" cy="154" r="13" fill="#F9B4B4"/>
+                <rect x="122" y="92" width="116" height="96" rx="28" fill="#F9B4B4"/>
+                <path d="M 120 112 L 120 88 C 120 66 138 52 180 52 C 222 52 240 66 240 88 L 240 112 L 222 112 L 214 96 L 204 112 Z" fill="url(#s3-hair)"/>
+                <!-- Mint Leaf Bow -->
+                <g id="s3-bow">
+                  <path d="M 180 54 C 160 54 148 40 148 24 C 164 24 176 30 180 42 Z" fill="#34D399"/>
+                  <path d="M 180 54 C 200 54 212 40 212 24 C 196 24 184 30 180 42 Z" fill="#14B8A6"/>
+                  <ellipse cx="180" cy="46" rx="8" ry="5" fill="#6EE7B7"/>
+                </g>
+                <!-- Happy Arched Eyes -->
+                <path d="M 138 144 C 143 125 165 125 170 144" fill="none" stroke="#3B0764" stroke-width="4.4" stroke-linecap="round"/>
+                <path d="M 190 144 C 195 125 217 125 222 144" fill="none" stroke="#3B0764" stroke-width="4.4" stroke-linecap="round"/>
+                <!-- Rosy Blush -->
+                <ellipse cx="136" cy="158" rx="11" ry="6" fill="#F43F5E" opacity="0.45"/>
+                <ellipse cx="224" cy="158" rx="11" ry="6" fill="#F43F5E" opacity="0.45"/>
+                <!-- Big Warm Smile -->
+                <path d="M 163 156 L 197 156 C 197 176 189 180 180 180 C 171 180 163 176 163 156 Z" fill="#3B0764"/>
+                <ellipse cx="180" cy="174" rx="10" ry="4.4" fill="#F43F5E"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════════════════════
+           SCENE 5: PHÒNG KÉT SẮT CÔNG NGHỆ & CƠ CHẾ 2 VÍ THÔNG MINH
+           ══════════════════════════════════════════════════════════════════ -->
+      <div id="scene-5" class="story-scene absolute inset-0 flex flex-col items-center justify-center px-4 opacity-0 pointer-events-none">
+        <div class="w-full max-w-[328px] flex flex-col items-center">
+
+          <!-- WALLET 1 (TOP): KÉT SẮT TIỀN LƯƠNG + MINI GUARD -->
+          <div id="s4-vault-card" class="w-full rounded-[24px] p-4 bg-gradient-to-br from-purple-900/95 via-indigo-950/95 to-fuchsia-950/95 border border-purple-400/35 shadow-[0_18px_36px_-10px_rgba(0,0,0,0.6)] text-white relative overflow-hidden">
+            <div class="flex items-center justify-between gap-2 relative z-10">
+              <div class="flex items-center gap-3">
+                <!-- Animated Vector Safe Dial -->
+                <div class="w-12 h-12 rounded-2xl bg-purple-500/25 border border-purple-300/40 flex items-center justify-center shrink-0">
+                  <svg viewBox="0 0 44 44" class="w-9 h-9">
+                    <rect x="4" y="6" width="36" height="32" rx="8" fill="#6D28D9" stroke="#DDD6FE" stroke-width="1.8"/>
+                    <g id="s4-dial">
+                      <circle cx="22" cy="22" r="9" fill="#FACC15" stroke="#78350F" stroke-width="1.5"/>
+                      <line x1="22" y1="14" x2="22" y2="18" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+                      <line x1="22" y1="26" x2="22" y2="30" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+                      <line x1="14" y1="22" x2="18" y2="22" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+                      <line x1="26" y1="22" x2="30" y2="22" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+                    </g>
+                  </svg>
+                </div>
+                <div>
+                  <div class="text-[10.5px] font-extrabold uppercase tracking-wider text-pink-300 flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                    Ví 1 • Két Sắt Tiền Lương
+                  </div>
+                  <div id="s4-vault-amt" class="text-[19px] font-black tabular-nums leading-tight mt-0.5">14.800.000 VND</div>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-extrabold shrink-0">Đang khóa</span>
+            </div>
+          </div>
+
+          <!-- LUMINOUS SECURE FLOW PIPE -->
+          <div class="relative w-full h-[78px] flex items-center justify-center">
+            <svg viewBox="0 0 320 78" class="w-full h-full overflow-visible">
+              <defs>
+                <linearGradient id="s4-pipe" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#A78BFA"/><stop offset="100%" stop-color="#F472B6"/>
+                </linearGradient>
+              </defs>
+              <line x1="160" y1="2" x2="160" y2="76" stroke="url(#s4-pipe)" stroke-width="5" stroke-dasharray="6 6" opacity="0.65"/>
+              <circle class="s4-coin" cx="160" cy="8" r="6.5" fill="#FDE047" stroke="#D97706" stroke-width="1.5"/>
+              <circle class="s4-coin" cx="160" cy="8" r="5" fill="#F472B6"/>
+            </svg>
+            <!-- Exclusive Transfer Rule Pill -->
+            <div class="absolute px-3.5 py-1.5 rounded-full bg-slate-900/90 border border-pink-400/50 text-pink-200 text-[10.5px] font-extrabold shadow-lg flex items-center gap-1.5 backdrop-blur-md">
+              <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              <span>Chỉ chuyển vào ví của duy nhất cậu</span>
+            </div>
+          </div>
+
+          <!-- WALLET 2 (BOTTOM): VÍ HÔM NAY -->
+          <div id="s4-daily-card" class="w-full rounded-[24px] p-4 bg-white border border-pink-200/90 shadow-[0_18px_36px_-10px_rgba(216,45,139,0.32)]">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-pink-100 to-amber-100 flex items-center justify-center">
+                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
+                    <rect x="2.5" y="6" width="18" height="14" rx="3.5" fill="#D82D8B"/>
+                    <path d="M5 6V5a2 2 0 0 1 2-2h9.5a2 2 0 0 1 2 2v1" fill="#A50064"/>
+                    <rect x="14.5" y="10.5" width="7" height="5" rx="2" fill="#FDF2F8" stroke="#A50064" stroke-width="1.3"/>
+                    <circle cx="17.5" cy="13" r="1.1" fill="#D82D8B"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="text-[10.5px] font-extrabold uppercase tracking-wider text-momo-dark">Ví 2 • Ví Chi Tiêu Hôm Nay</div>
+                  <div class="text-[18px] font-black text-slate-900 tabular-nums">200.000 VND</div>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">Tự động rót</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-slate-100 p-[2px] mb-2">
+              <div class="h-full w-full rounded-full bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-400"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] font-bold">
+              <span class="text-emerald-600 flex items-center gap-1">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Chính chủ 100%
+              </span>
+              <span class="text-slate-900 tabular-nums">200.000 VND / ngày</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════════════════════
+           SCENE 6: LUÔN ONLINE 24/7 — NHẮN MỌI THỨ & LÁ CHẮN AI BẢO VỆ
+           ══════════════════════════════════════════════════════════════════ -->
+      <div id="scene-6" class="story-scene absolute inset-0 flex flex-col items-center justify-center px-4 opacity-0 pointer-events-none">
+        <div class="w-full max-w-[334px] flex flex-col gap-2.5">
+
+          <!-- Floating 24/7 Online Presence Header -->
+          <div id="s5-head" class="flex items-center justify-between bg-white/95 backdrop-blur-md rounded-2xl px-3.5 py-2.5 shadow-md border border-pink-100">
+            <div class="flex items-center gap-2.5">
+              <div class="relative w-11 h-11 rounded-full bg-gradient-to-br from-pink-100 to-purple-100 ring-2 ring-momo flex items-center justify-center shrink-0">
+                <svg viewBox="0 0 60 60" class="w-10 h-10">
+                  <circle cx="30" cy="30" r="24" fill="#F472B6"/>
+                  <rect x="13" y="18" width="34" height="28" rx="11" fill="#F9B4B4"/>
+                  <path d="M 12 26 C 12 14 20 10 30 10 C 40 10 48 14 48 26 Z" fill="#D82D8B"/>
+                  <path d="M 19 31 Q 23 26 27 31" fill="none" stroke="#3B0764" stroke-width="2.4" stroke-linecap="round"/>
+                  <path d="M 33 31 Q 37 26 41 31" fill="none" stroke="#3B0764" stroke-width="2.4" stroke-linecap="round"/>
+                  <path d="M 25 38 Q 30 43 35 38" fill="none" stroke="#3B0764" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+                <span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white"></span>
+              </div>
+              <div>
+                <div class="text-[13.5px] font-black text-slate-900">Trợ lý Momon</div>
+                <div class="text-[11px] font-bold text-emerald-600 flex items-center gap-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
+                  Luôn online 24/7 cùng cậu
+                </div>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-pink-50 text-momo-dark text-[10.5px] font-extrabold border border-pink-200/70">24/7</span>
+          </div>
+
+          <!-- Simulated Live Chat Room -->
+          <div class="bg-white/90 backdrop-blur-md rounded-[22px] p-3 border border-white shadow-lg flex flex-col gap-2">
+            <!-- Message 1: User Request -->
+            <div id="s5-msg-1" class="self-end max-w-[88%] bg-gradient-to-r from-momo-dark to-momo text-white rounded-2xl rounded-br-sm px-3.5 py-2 text-[12px] font-semibold shadow-sm opacity-0">
+              Tớ vừa đổ xăng &amp; ăn tối, mở thêm 50k nhé!
+            </div>
+
+            <!-- Typing Indicator -->
+            <div id="s5-typing" class="self-start bg-slate-100 rounded-2xl rounded-bl-sm px-3 py-2 flex items-center gap-1 opacity-0">
+              <span class="t-dot w-1.5 h-1.5 rounded-full bg-momo"></span>
+              <span class="t-dot w-1.5 h-1.5 rounded-full bg-momo"></span>
+              <span class="t-dot w-1.5 h-1.5 rounded-full bg-momo"></span>
+            </div>
+
+            <!-- Message 2: Momon Approves + Inline Card -->
+            <div id="s5-msg-2" class="self-start max-w-[92%] bg-emerald-50 border border-emerald-200/90 rounded-2xl rounded-bl-sm p-2.5 shadow-xs opacity-0">
+              <div class="text-[11.5px] font-bold text-slate-800 leading-snug">
+                Lý do hợp lý! Tớ chuyển ngay <b class="text-emerald-700">+50.000 VND</b> từ Két sang Ví hôm nay cho cậu nhé!
+              </div>
+              <div class="mt-1.5 flex items-center justify-between text-[10px] font-extrabold text-emerald-700 bg-white/80 rounded-lg px-2 py-1">
+                <span>✓ Đã duyệt mở két</span>
+                <span class="tabular-nums">Tổng quỹ không đổi</span>
+              </div>
+            </div>
+
+            <!-- Message 3: AI Anti-Scam Shield Alert -->
+            <div id="s5-msg-3" class="w-full bg-gradient-to-r from-rose-50 to-orange-50 border border-rose-200 rounded-2xl p-2.5 flex items-center gap-2.5 shadow-xs opacity-0">
+              <div class="w-9 h-9 rounded-xl bg-rose-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4m0 4h.01"/></svg>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="text-[11.5px] font-black text-rose-700 flex items-center justify-between">
+                  <span>Lá chắn AI chống lừa đảo</span>
+                  <span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9.5px] tabular-nums">94/100</span>
+                </div>
+                <div class="text-[10.5px] font-semibold text-slate-600 mt-0.5 leading-snug">
+                  Phát hiện yêu cầu chuyển khoản đáng ngờ — Đã khóa an toàn!
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+
+    <!-- ==================== BOTTOM NARRATIVE SHEET & CTA ==================== -->
+    <footer class="story-sheet safe-bottom relative z-30 rounded-t-[30px] px-5 pt-4 pb-5 shrink-0">
+      <div id="text-wrap" class="text-center mb-4">
+        <span id="slide-eyebrow" class="inline-block px-3 py-1 rounded-full text-[10.5px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 mb-2">
+          Ngày nhận lương
+        </span>
+        <h1 id="slide-title" class="text-[19px] font-black text-slate-900 tracking-tight leading-snug">
+          Đầu tháng lương về — Tự do tài chính!
+        </h1>
+        <p id="slide-desc" class="text-[12.5px] font-medium text-slate-600 leading-relaxed mt-1.5 min-h-[54px]">
+          Ngồi văn phòng mà nghe ting ting lương về là phấn khởi ngay! Trà sữa full topping, săn sale chốt đơn, ăn chơi xả láng không nhìn giá...
+        </p>
+      </div>
+
+      <button id="btn-next" type="button"
+              class="cta-btn w-full h-[52px] rounded-[18px] text-white font-extrabold text-[14.5px] tracking-tight flex items-center justify-center gap-2 cursor-pointer">
+        <span id="btn-next-label">Tiếp theo</span>
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </button>
+    </footer>
+
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * MOMON 7-CHAPTER INTERACTIVE STORY ENGINE (GSAP 3 + SWIPE + EMBED BRIDGE)
+     * =========================================================================
+     */
+    (function () {
+      "use strict";
+
+      const SLIDES = [
+        {
+          eyebrow: "Ngày nhận lương",
+          eyebrowClass: "bg-amber-100 text-amber-800",
+          title: "Đầu tháng lương về — Tự do tài chính!",
+          desc: "Ngồi văn phòng mà nghe ting ting lương về là phấn khởi ngay! Trà sữa full topping, săn sale chốt đơn, ăn chơi xả láng không nhìn giá...",
+          cta: "Tiếp theo",
+          darkHeader: false
+        },
+        {
+          eyebrow: "Mới mùng 10 đã...",
+          eyebrowClass: "bg-indigo-100 text-indigo-800",
+          title: "Cạn sạch ví, hóa đơn dài ngoằng!",
+          desc: "Chưa kịp tới giữa tháng mà màn hình đã nhảy về 0 VND, hóa đơn mua sắm dài dằng dặc, bướm đêm bay ra từ ví... tối nay lại làm bạn với mì gói!",
+          cta: "Tiếp theo",
+          darkHeader: true
+        },
+        {
+          eyebrow: "Ký ức thời học sinh",
+          eyebrowClass: "bg-teal-100 text-teal-800",
+          title: "Nhớ hồi được mẹ cho tiền mỗi sáng!",
+          desc: "Chợt nhớ thời đi học: sáng nào mẹ cũng đưa tiền tiêu vặt đều đều, hết thì chạy về xin thêm — vậy mà ngày nào cũng đủ đầy, còn dư bỏ heo đất!",
+          cta: "Tiếp theo",
+          darkHeader: false
+        },
+        {
+          eyebrow: "Ước mơ & Sự thật",
+          eyebrowClass: "bg-rose-100 text-rose-700",
+          title: "Giá mà có người thương giữ ví hộ...",
+          desc: "Tưởng tượng có một nửa kia cầm chìa khóa két, nhắc khéo mỗi lần định chốt đơn bốc đồng... Cơ mà sự thật phũ phàng: Mình vẫn ĐỘC THÂN huhu!",
+          cta: "Làm sao bây giờ?",
+          darkHeader: false
+        },
+        {
+          eyebrow: "Cứu tinh xuất hiện",
+          eyebrowClass: "bg-pink-100 text-momo-dark",
+          title: "Hãy để Momon giải quyết hộ bạn nhé!",
+          desc: "Không cần người yêu vẫn có người thương giữ ví! Momon hóa thân thành người bạn đồng hành tài chính, luôn quan tâm từng đồng chi tiêu của cậu.",
+          cta: "Khám phá bí kíp",
+          darkHeader: true
+        },
+        {
+          eyebrow: "Ý tưởng đột phá",
+          eyebrowClass: "bg-purple-100 text-purple-800",
+          title: "Cơ chế 2 Ví — Tớ giữ hộ tiền lương",
+          desc: "Tiền lương được khóa an toàn trong Két Sắt và tớ chỉ có thể chuyển tiền sang Ví Hôm Nay cho duy nhất cậu tiêu — vừa tự chủ vừa không lo tiêu lố!",
+          cta: "Còn gì nữa không?",
+          darkHeader: true
+        },
+        {
+          eyebrow: "Đồng hành 24/7",
+          eyebrowClass: "bg-emerald-100 text-emerald-800",
+          title: "Luôn online 24/7 ngay cạnh bạn",
+          desc: "Tớ luôn trực 24/7 ở đây để cậu nhắn mọi thứ: cần tiêu gấp thì thương lượng mở két, gặp bẫy lừa đảo thì có tớ chắn trước bảo vệ!",
+          cta: "Bắt đầu thiết lập Két Momon",
+          darkHeader: false
+        }
+      ];
+
+      let current = 0;
+      let activeTl = null;
+      let activeLoops = [];
+
+      const el = {
+        shell: document.getElementById("intro-shell"),
+        stage: document.getElementById("story-stage"),
+        confetti: document.getElementById("confetti-layer"),
+        progBars: Array.from(document.querySelectorAll(".prog-bar")),
+        
+        btnPrev: document.getElementById("btn-prev"),
+        btnSkip: document.getElementById("btn-skip"),
+        btnReplay: document.getElementById("btn-replay-scene"),
+        btnNext: document.getElementById("btn-next"),
+        btnNextLabel: document.getElementById("btn-next-label"),
+        textWrap: document.getElementById("text-wrap"),
+        eyebrow: document.getElementById("slide-eyebrow"),
+        title: document.getElementById("slide-title"),
+        desc: document.getElementById("slide-desc")
+      };
+
+      /* ---------------- ENVIRONMENT DETECTION (?embed=1 OR MOBILE) ---------------- */
+      function detectEmbedMode() {
+        const params = new URLSearchParams(window.location.search);
+        let inFrame = false;
+        try { inFrame = window.self !== window.top; } catch (_) { inFrame = true; }
+        if (params.get("embed") === "1" || inFrame) {
+          document.body.classList.add("is-embedded");
+        }
+        document.body.classList.toggle("is-mobile", window.innerWidth <= 540);
+      }
+
+      /* ---------------- CLEANUP ACTIVE SCENE ANIMATIONS ---------------- */
+      function killSceneAnimations() {
+        if (activeTl) {
+          activeTl.kill();
+          activeTl = null;
+        }
+        activeLoops.forEach((t) => t && t.kill());
+        activeLoops = [];
+      }
+
+      /* ---------------- CONFETTI BURST ---------------- */
+      function burstConfetti(count = 24) {
+        el.confetti.innerHTML = "";
+        const colors = ["#D82D8B", "#F472B6", "#FACC15", "#34D399", "#38BDF8", "#A78BFA"];
+        for (let i = 0; i < count; i++) {
+          const d = document.createElement("div");
+          const col = colors[i % colors.length];
+          d.className = "absolute pointer-events-none";
+          d.style.left = "50%";
+          d.style.top = "40%";
+          d.style.width = (6 + Math.random() * 6) + "px";
+          d.style.height = (9 + Math.random() * 6) + "px";
+          d.style.borderRadius = "3px";
+          d.style.background = col;
+          el.confetti.appendChild(d);
+
+          const ang = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.3;
+          const dist = 80 + Math.random() * 140;
+          gsap.fromTo(
+            d,
+            { x: 0, y: 0, scale: 0, opacity: 1, rotation: 0 },
+            {
+              x: Math.cos(ang) * dist,
+              y: Math.sin(ang) * dist + 40,
+              scale: 1,
+              opacity: 0,
+              rotation: (Math.random() - 0.5) * 480,
+              duration: 0.95 + Math.random() * 0.4,
+              ease: "power2.out",
+              onComplete: () => d.remove()
+            }
+          );
+        }
+      }
+
+      /* =====================================================================
+       * SCENE 0: MORNING OFFICE PAYDAY (+15M VND)
+       * ===================================================================== */
+      function animateScene0() {
+        activeTl = gsap.timeline();
+        activeTl
+          .fromTo("#s0-ping", { y: -22, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.46, ease: "back.out(1.7)" })
+          .fromTo("#s0-char-group", { y: 24, opacity: 0, scale: 0.92, svgOrigin: "170 250" }, { y: 0, opacity: 1, scale: 1, duration: 0.52, ease: "elastic.out(1.05, 0.55)" }, "-=0.28");
+
+        activeLoops.push(
+          // Joyful swivel chair bounce & sway
+          gsap.to("#s0-char-group", { y: -6, rotation: 1.5, svgOrigin: "170 250", duration: 0.65, repeat: -1, yoyo: true, ease: "sine.inOut" }),
+          // Articulated upper arms + forearms waving cash & smartphone
+          gsap.fromTo("#s0-arm-l", { rotation: -6, svgOrigin: "142 166" }, { rotation: 14, svgOrigin: "142 166", duration: 0.48, repeat: -1, yoyo: true, ease: "sine.inOut" }),
+          gsap.fromTo("#s0-forearm-l", { rotation: -8, svgOrigin: "116 154" }, { rotation: 12, svgOrigin: "116 154", duration: 0.48, delay: 0.08, repeat: -1, yoyo: true, ease: "sine.inOut" }),
+          gsap.fromTo("#s0-arm-r", { rotation: 6, svgOrigin: "198 166" }, { rotation: -14, svgOrigin: "198 166", duration: 0.48, delay: 0.12, repeat: -1, yoyo: true, ease: "sine.inOut" }),
+          gsap.fromTo("#s0-forearm-r", { rotation: 8, svgOrigin: "224 154" }, { rotation: -10, svgOrigin: "224 154", duration: 0.48, delay: 0.18, repeat: -1, yoyo: true, ease: "sine.inOut" }),
+          // Head & delayed follow-through bow + kicking feet
+          gsap.fromTo("#s0-head", { rotation: -4, svgOrigin: "170 156" }, { rotation: 4, svgOrigin: "170 156", duration: 0.9, repeat: -1, yoyo: true, ease: "sine.inOut" }),
+          gsap.fromTo("#s0-bow", { rotation: -8, svgOrigin: "170 54" }, { rotation: 8, svgOrigin: "170 54", duration: 0.9, delay: 0.16, repeat: -1, yoyo: true, ease: "sine.inOut" }),
+          gsap.fromTo("#s0-leg-l", { rotation: -8, svgOrigin: "155 220" }, { rotation: 10, svgOrigin: "155 220", duration: 0.42, repeat: -1, yoyo: true, ease: "sine.inOut" }),
+          gsap.fromTo("#s0-leg-r", { rotation: 10, svgOrigin: "183 220" }, { rotation: -8, svgOrigin: "183 220", duration: 0.42, repeat: -1, yoyo: true, ease: "sine.inOut" }),
+          // Background life: drifting cloud, swaying plant & floating cash/shopping bags
+          gsap.to("#s0-cloud", { x: 24, duration: 5.5, repeat: -1, yoyo: true, ease: "sine.inOut" }),
+          gsap.to("#s0-plant", { rotation: 3.5, svgOrigin: "20 42", duration: 2.2, repeat: -1, yoyo: true, ease: "sine.inOut" }),
+          gsap.to(".s0-float", { y: -12, rotation: "+=6", duration: 1.4, stagger: 0.28, repeat: -1, yoyo: true, ease: "sine.inOut" })
+        );
+      }
+
+      /* =====================================================================
+       * SCENE 1: LATE-NIGHT BROKE OFFICE (0 VND ON DAY 10)
+       * ===================================================================== */
+      function animateScene1() {
+        const balObj = { v: 15000000 };
+        const dayObj = { d: 1 };
+        const balEl = document.getElementById("s1-bal-txt");
+        const dayLbl = document.getElementById("s1-day-lbl");
+        const calNum = document.getElementById("s1-cal-num");
+
+        gsap.set("#s1-bar", { width: "100%" });
+        gsap.set("#s1-receipt", { scaleY: 0.12, svgOrigin: "228 174" });
+
+        activeTl = gsap.timeline();
+        activeTl
+          .to(balObj, {
+            v: 0,
+            duration: 1.25,
+            ease: "power2.in",
+            onUpdate: () => { if (balEl) balEl.textContent = Math.round(balObj.v).toLocaleString("vi-VN") + " VND"; }
+          })
+          .to(dayObj, {
+            d: 10,
+            duration: 1.25,
+            ease: "power1.inOut",
+            onUpdate: () => {
+              const dd = Math.round(dayObj.d);
+              if (calNum) calNum.textContent = String(dd).padStart(2, "0");
+              if (dayLbl) dayLbl.textContent = "Lương tháng • Mùng " + dd;
+            }
+          }, "<")
+          .to("#s1-bar", { width: "2%", duration: 1.25, ease: "power2.in" }, "<")
+          .to("#s1-receipt", { scaleY: 1, duration: 0.95, ease: "bounce.out" }, "-=0.8")
+          .fromTo("#s1-wallet", { rotation: -10, svgOrigin: "288 196" }, { rotation: 3, duration: 0.45, ease: "elastic.out(1.2, 0.4)" }, "-=0.35");
+
+        // Double-hiccup sobbing + rain + moth + gloom cloud + flashing 0 VND monitor
+        const sob = gsap.timeline({ repeat: -1 });
+        sob
+          .to("#s1-head", { y: -2, rotation: -2, svgOrigin: "152 170", duration: 0.14 })
+          .to("#s1-head", { y: 1, duration: 0.1 })
+          .to("#s1-head", { y: -2.5, rotation: -3, svgOrigin: "152 170", duration: 0.13 })
+          .to("#s1-head", { y: 5, rotation: -5, svgOrigin: "152 170", duration: 0.45, ease: "sine.inOut" })
+          .to("#s1-head", { y: 3, rotation: -3, svgOrigin: "152 170", duration: 0.3 });
+
+        activeLoops.push(
+          sob,
+          gsap.fromTo(".s1-tear", { y: 0, opacity: 1 }, { y: 26, opacity: 0, duration: 0.52, stagger: 0.14, repeat: -1, ease: "power1.in" }),
+          gsap.fromTo(".s1-rain", { y: -20, opacity: 0 }, { y: 80, opacity: 0.55, duration: 0.85, stagger: 0.22, repeat: -1, ease: "none" }),
+          gsap.to("#s1-moth", { x: 24, y: -30, rotation: 16, duration: 1.45, repeat: -1, yoyo: true, ease: "sine.inOut" }),
+          gsap.to("#s1-gloom-cloud", { y: -5, x: 4, duration: 1.4, repeat: -1, yoyo: true, ease: "sine.inOut" }),
+          gsap.to("#s1-screen-glow", { opacity: 0.55, duration: 0.65, repeat: -1, yoyo: true, ease: "sine.inOut" })
+        );
+      }
+
+      /* =====================================================================
+       * SCENE 2: SCHOOL-DAYS MEMORY — MOM HANDING DAILY ALLOWANCE EVERY MORNING
+       * ===================================================================== */
+      function animateSceneSchool() {
+        const weekdays = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6"];
+        const dayTxt = document.getElementById("shs-day-txt");
+        let dayIdx = 0;
+        if (dayTxt) dayTxt.textContent = "06:45 • Sáng Thứ 2";
+
+        gsap.set("#shs-save-pop", { opacity: 0, y: 6, scale: 0.7, svgOrigin: "0 0" });
+        gsap.set("#shs-drop-coin", { y: -14, opacity: 0 });
+        gsap.set("#shs-daily-bill", { x: 0, y: 0, rotation: -8 });
+        gsap.set("#shs-mom-arm", { x: 0, rotation: 0 });
+        gsap.set("#shs-kid-arm-l", { x: 0, rotation: 0 });
+
+        activeTl = gsap.timeline();
+        activeTl
+          .fromTo("#shs-pill", { y: -18, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.44, ease: "back.out(1.6)" })
+          .fromTo("#shs-mom", { x: -24, opacity: 0 }, { x: 0, opacity: 1, duration: 0.46, ease: "back.out(1.4)" }, "-=0.25")
+          .fromTo("#shs-student", { x: 24, opacity: 0 }, { x: 0, opacity: 1, duration: 0.46, ease: "back.out(1.4)" }, "<");
+
+        // Looping Daily Morning Handover Routine (Mom hands 50k -> Kid cheers -> Coin drops into Piggy Bank!)
+        const routine = gsap.timeline({
+          repeat: -1,
+          repeatDelay: 0.45,
+          onRepeat: () => {
+            dayIdx = (dayIdx + 1) % weekdays.length;
+            if (dayTxt) dayTxt.textContent = "06:45 • Sáng " + weekdays[dayIdx];
+            gsap.fromTo("#shs-amt-badge", { scale: 1.2 }, { scale: 1, duration: 0.3, ease: "back.out(2)" });
+          }
+        });
+        routine
+          .to("#shs-mom-head", { rotation: 5, svgOrigin: "98 180", duration: 0.32, ease: "sine.inOut" })
+          .to("#shs-mom-arm", { rotation: -6, x: 8, svgOrigin: "126 192", duration: 0.34, ease: "back.out(1.6)" }, "<")
+          .to("#shs-kid-arm-l", { rotation: 10, x: -5, svgOrigin: "198 194", duration: 0.32, ease: "back.out(1.5)" }, "<+0.08")
+          .to("#shs-daily-bill", { x: 18, y: -4, rotation: 6, duration: 0.28, ease: "power2.out" })
+          .to("#shs-student", { y: -9, scaleY: 1.04, svgOrigin: "222 252", duration: 0.22, ease: "power2.out" }, "<")
+          .to("#shs-student", { y: 0, scaleY: 1, svgOrigin: "222 252", duration: 0.28, ease: "elastic.out(1.1, 0.45)" })
+          .fromTo("#shs-drop-coin", { y: -22, opacity: 0, scale: 0.8 }, { y: 12, opacity: 1, scale: 1, duration: 0.42, ease: "power2.in" }, "-=0.22")
+          .set("#shs-drop-coin", { opacity: 0 })
+          .fromTo("#shs-piggy", { scaleX: 1.15, scaleY: 0.86, svgOrigin: "30 34" }, { scaleX: 1, scaleY: 1, duration: 0.45, ease: "elastic.out(1.2, 0.4)" })
+          .fromTo("#shs-save-pop", { opacity: 0, y: 8, scale: 0.7 }, { opacity: 1, y: -2, scale: 1, duration: 0.32, ease: "back.out(2)" }, "<")
+          .to("#shs-save-pop", { opacity: 0, y: -12, duration: 0.32, delay: 0.35 })
+          .to("#shs-mom-arm", { rotation: 0, x: 0, svgOrigin: "126 192", duration: 0.28 }, "<")
+          .to("#shs-mom-head", { rotation: 0, svgOrigin: "98 180", duration: 0.28 }, "<")
+          .to("#shs-kid-arm-l", { rotation: 0, x: 0, svgOrigin: "198 194", duration: 0.28 }, "<")
+          .set("#shs-daily-bill", { x: 0, y: 0, rotation: -8 });
+
+        activeLoops.push(
+          routine,
+          gsap.fromTo("#shs-kid-head", { rotation: -3.5, svgOrigin: "221 180" }, { rotation: 3.5, svgOrigin: "221 180", duration: 0.9, repeat: -1, yoyo: true, ease: "sine.inOut" }),
+          gsap.fromTo(".shs-heart", { y: 6, opacity: 0.35, scale: 0.8, transformOrigin: "center" }, { y: -10, opacity: 0.95, scale: 1.18, duration: 1.1, stagger: 0.35, repeat: -1, yoyo: true, ease: "sine.inOut" })
+        );
+      }
+
+      /* =====================================================================
+       * SCENE 3: CAFE DAYDREAM -> SHATTERING CLOUD & "ĐỘC THÂN HUHU!" TWIST
+       * ===================================================================== */
+      function animateScene3() {
+        // Reset clean daydream state first
+        gsap.set("#s2-dream-cloud", { opacity: 1, scale: 1, y: 0, svgOrigin: "240 60" });
+        gsap.set("#s2-crack", { opacity: 0 });
+        gsap.set("#s2-shards", { opacity: 0 });
+        gsap.set(".s2-shard", { x: 0, y: 0, rotation: 0, opacity: 1 });
+        gsap.set("#s2-stamp", { opacity: 0, scale: 2.3, rotation: -16, svgOrigin: "0 0" });
+        gsap.set("#s2-face-dream", { opacity: 1 });
+        gsap.set("#s2-face-cry", { opacity: 0 });
+        gsap.set("#s2-arms-dream", { opacity: 1 });
+        gsap.set("#s2-arms-cry", { opacity: 0 });
+        gsap.set("#s2-head", { y: 0, rotation: 0 });
+
+        activeLoops.push(
+          gsap.fromTo(".s2-steam", { y: 4, opacity: 0.2 }, { y: -8, opacity: 0.85, duration: 1.2, stagger: 0.35, repeat: -1, yoyo: true, ease: "sine.inOut" })
+        );
+
+        activeTl = gsap.timeline();
+        activeTl
+          // 1. Dreamy gentle sway for 1.25s
+          .fromTo("#s2-dream-cloud", { scale: 0.82, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(1.7)" })
+          .to("#s2-head", { rotation: 6, svgOrigin: "101 190", duration: 0.45, ease: "sine.inOut" }, "<")
+          .to("#s2-head", { rotation: -4, svgOrigin: "101 190", duration: 0.55, ease: "sine.inOut" })
+          // 2. CRACK! Reality hits!
+          .to("#s2-crack", { opacity: 1, duration: 0.14 })
+          .to("#s2-dream-cloud", { opacity: 0.25, scale: 0.94, duration: 0.18 })
+          .set("#s2-shards", { opacity: 1 })
+          .to(".s2-shard", {
+            x: (i) => (i % 2 === 0 ? -36 : 42) + (Math.random() - 0.5) * 18,
+            y: () => 28 + Math.random() * 44,
+            rotation: () => (Math.random() - 0.5) * 200,
+            opacity: 0,
+            duration: 0.65,
+            ease: "power2.out"
+          }, "<")
+          // 3. SLAM "NHƯNG MÀ... ĐỘC THÂN HUHU!" + Screen Shake + Character Cries!
+          .to("#s2-stamp", { opacity: 1, scale: 1, rotation: -7, duration: 0.32, ease: "back.out(1.6)" }, "-=0.5")
+          .fromTo("#s2-shake-box", { x: -7 }, { x: 0, duration: 0.42, ease: "elastic.out(1.8, 0.24)" }, "<")
+          .set("#s2-face-dream", { opacity: 0 }, "<")
+          .set("#s2-face-cry", { opacity: 1 }, "<")
+          .set("#s2-arms-dream", { opacity: 0 }, "<")
+          .set("#s2-arms-cry", { opacity: 1 }, "<")
+          .to("#s2-head", { y: 6, rotation: -4, svgOrigin: "101 190", duration: 0.3 }, "<")
+          .add(() => {
+            activeLoops.push(
+              gsap.to("#s2-char", { y: 8.5, duration: 0.18, repeat: -1, yoyo: true, ease: "sine.inOut" })
+            );
+          });
+      }
+
+      /* =====================================================================
+       * SCENE 4: MOMON HERO REVEAL (ROTATING SPOTLIGHT + ELASTIC MASCOT)
+       * ===================================================================== */
+      function animateScene4() {
+        burstConfetti(24);
+        activeTl = gsap.timeline();
+        activeTl
+          .fromTo("#s3-mascot", { scale: 0.65, y: 36, opacity: 0, svgOrigin: "180 268" }, { scale: 1, y: 0, opacity: 1, duration: 0.68, ease: "elastic.out(1.08, 0.48)" })
+          .fromTo(".s3-orb", { scale: 0.6, opacity: 0, y: 12 }, { scale: 1, opacity: 1, y: 0, duration: 0.42, stagger: 0.1, ease: "back.out(2)" }, "-=0.35");
+
+        const hop = gsap.timeline({ repeat: -1 });
+        hop
+          .to("#s3-mascot", { y: -10, scaleY: 1.045, scaleX: 0.965, svgOrigin: "180 268", duration: 0.36, ease: "power2.out" })
+          .to("#s3-mascot", { y: 2, scaleY: 0.95, scaleX: 1.05, svgOrigin: "180 268", duration: 0.24, ease: "power2.in" })
+          .to("#s3-mascot", { y: 0, scaleY: 1, scaleX: 1, svgOrigin: "180 268", duration: 0.28, ease: "elastic.out(1.05, 0.5)" })
+          .to({}, { duration: 0.45 });
+
+        activeLoops.push(
+          hop,
+          gsap.to("#s3-rays", { rotation: 360, transformOrigin: "center center", duration: 22, repeat: -1, ease: "none" }),
+          gsap.fromTo("#s3-arm-l", { rotation: -12, svgOrigin: "140 202" }, { rotation: 16, svgOrigin: "140 202", duration: 0.42, repeat: -1, yoyo: true, ease: "sine.inOut" }),
+          gsap.fromTo("#s3-arm-r", { rotation: 12, svgOrigin: "220 202" }, { rotation: -18, svgOrigin: "220 202", duration: 0.42, repeat: -1, yoyo: true, ease: "sine.inOut" }),
+          gsap.fromTo("#s3-head", { rotation: -3.5, svgOrigin: "180 188" }, { rotation: 3.5, svgOrigin: "180 188", duration: 0.84, repeat: -1, yoyo: true, ease: "sine.inOut" }),
+          gsap.fromTo("#s3-bow", { rotation: -7, svgOrigin: "180 54" }, { rotation: 7, svgOrigin: "180 54", duration: 0.84, delay: 0.16, repeat: -1, yoyo: true, ease: "sine.inOut" }),
+          gsap.to(".s3-orb", { y: -6, duration: 1.6, stagger: 0.3, repeat: -1, yoyo: true, ease: "sine.inOut" })
+        );
+      }
+
+      /* =====================================================================
+       * SCENE 5: TWO-WALLET SMART ARCHITECTURE (SAFE DIAL + COIN PIPE)
+       * ===================================================================== */
+      function animateScene5() {
+        activeTl = gsap.timeline();
+        activeTl
+          .fromTo("#s4-vault-card", { y: -22, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, duration: 0.46, ease: "back.out(1.5)" })
+          .fromTo("#s4-daily-card", { y: 24, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, duration: 0.48, ease: "back.out(1.5)" }, "-=0.22");
+
+        activeLoops.push(
+          gsap.to("#s4-dial", { rotation: 360, svgOrigin: "22 22", duration: 5.5, repeat: -1, ease: "none" }),
+          gsap.fromTo(".s4-coin", { y: 0, opacity: 0, scale: 0.7 }, { y: 66, opacity: 1, scale: 1.05, duration: 1.15, stagger: 0.55, repeat: -1, ease: "power1.inOut" })
+        );
+      }
+
+      /* =====================================================================
+       * SCENE 6: 24/7 NEGOTIATION ROOM & AI SHIELD DEMO
+       * ===================================================================== */
+      function animateScene6() {
+        gsap.set(["#s5-msg-1", "#s5-typing", "#s5-msg-2", "#s5-msg-3"], { opacity: 0, y: 12, scale: 0.96 });
+
+        activeTl = gsap.timeline();
+        activeTl
+          .fromTo("#s5-head", { y: -14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.36, ease: "back.out(1.5)" })
+          .to("#s5-msg-1", { opacity: 1, y: 0, scale: 1, duration: 0.34, ease: "back.out(1.5)" }, "+=0.1")
+          .to("#s5-typing", { opacity: 1, y: 0, scale: 1, duration: 0.24 }, "+=0.18")
+          .to("#s5-typing", { opacity: 0, height: 0, paddingTop: 0, paddingBottom: 0, duration: 0.2 }, "+=0.65")
+          .to("#s5-msg-2", { opacity: 1, y: 0, scale: 1, duration: 0.38, ease: "back.out(1.6)" })
+          .to("#s5-msg-3", { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: "back.out(1.6)" }, "+=0.35");
+      }
+
+      /* ---------------- SWITCH SCENE ORCHESTRATOR ---------------- */
+      function goToSlide(idx, direction = 1) {
+        const total = SLIDES.length;
+        if (idx < 0 || idx >= total) return;
+
+        current = idx;
+        killSceneAnimations();
+
+        // 1. Crossfade atmospheric backdrops
+        for (let i = 0; i < total; i++) {
+          const bg = document.getElementById("bg-" + i);
+          if (bg) bg.style.opacity = i === idx ? "1" : "0";
+        }
+
+        // 2. Toggle 7 scenes cleanly
+        for (let i = 0; i < total; i++) {
+          const sc = document.getElementById("scene-" + i);
+          if (!sc) continue;
+          if (i === idx) {
+            sc.style.pointerEvents = "auto";
+            gsap.fromTo(sc,
+              { opacity: 0, x: direction * 32, scale: 1.04 },
+              { opacity: 1, x: 0, scale: 1, duration: 0.46, ease: "power3.out" });
+          } else if (sc.classList.contains("opacity-100") || sc.style.opacity === "1" || (i === current)) {
+            sc.style.pointerEvents = "none";
+            gsap.to(sc, { opacity: 0, scale: 0.94, x: -direction * 20, duration: 0.3, ease: "power2.inOut" });
+          } else {
+            sc.style.pointerEvents = "none";
+          }
+        }
+
+        // 3. Update Progress Track, Header Theme & Narrative Copy
+        const meta = SLIDES[idx];
+        el.progBars.forEach((bar, i) => {
+          bar.style.width = i <= idx ? "100%" : "0%";
+          bar.style.background = meta.darkHeader ? "#F472B6" : "#D82D8B";
+        });
+
+        
+        el.btnPrev.style.opacity = idx > 0 ? "1" : "0";
+        el.btnPrev.style.pointerEvents = idx > 0 ? "auto" : "none";
+
+        el.eyebrow.textContent = meta.eyebrow;
+        el.eyebrow.className = "inline-block px-3 py-1 rounded-full text-[10.5px] font-extrabold uppercase tracking-wider mb-2 " + meta.eyebrowClass;
+        el.title.textContent = meta.title;
+        el.desc.textContent = meta.desc;
+        el.btnNextLabel.textContent = meta.cta;
+
+        gsap.fromTo(el.textWrap, { opacity: 0, y: 12, filter: "blur(4px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.42, ease: "power3.out" });
+
+        // Reset typing container height before scene 6
+        const typ = document.getElementById("s5-typing");
+        if (typ) gsap.set(typ, { clearProps: "height,paddingTop,paddingBottom" });
+
+        // 4. Launch exact scene choreography
+        if (idx === 0) animateScene0();
+        else if (idx === 1) animateScene1();
+        else if (idx === 2) animateSceneSchool();
+        else if (idx === 3) animateScene3();
+        else if (idx === 4) animateScene4();
+        else if (idx === 5) animateScene5();
+        else if (idx === 6) animateScene6();
+      }
+
+      /* ---------------- FINISH & BRIDGE BACK TO MOMON APP ---------------- */
+      function finishIntro(reason = "complete") {
+        burstConfetti(30);
+        try { localStorage.setItem("momon_intro_done", "1"); } catch (_) {}
+        try {
+          if (document.body.classList.contains("is-embedded") && window.gsap) {
+            gsap.to(el.shell, { opacity: 0, scale: 0.96, duration: 0.28, ease: "power2.in",
+              onComplete: () => window.parent.postMessage({ type: "MOMON_INTRO_DONE", reason }, "*") });
+          } else {
+            window.parent.postMessage({ type: "MOMON_INTRO_DONE", reason }, "*");
+          }
+        } catch (_) { try { window.parent.postMessage({ type: "MOMON_INTRO_DONE", reason }, "*"); } catch (e) {} }
+
+        // If viewed standalone in preview, smoothly notify & allow replay
+        if (!document.body.classList.contains("is-embedded")) {
+          el.btnNextLabel.textContent = "Đã sẵn sàng! (Bấm xem lại)";
+          setTimeout(() => {
+            if (current === SLIDES.length - 1) {
+              el.btnNextLabel.textContent = SLIDES[SLIDES.length - 1].cta;
+            }
+          }, 1800);
+        }
+      }
+
+      /* ---------------- INTERACTIONS & SWIPE GESTURES ---------------- */
+      function bindEvents() {
+        el.btnNext.addEventListener("click", () => {
+          if (current < SLIDES.length - 1) goToSlide(current + 1, 1);
+          else finishIntro("cta");
+        });
+
+        el.btnPrev.addEventListener("click", () => {
+          if (current > 0) goToSlide(current - 1, -1);
+        });
+
+        el.btnSkip.addEventListener("click", () => finishIntro("skip"));
+
+        el.btnReplay.addEventListener("click", () => goToSlide(current, 0));
+
+        // Playful tap reaction on Momon Hero Mascot (Scene 4)
+        const heroSvg = document.getElementById("s3-hero-svg");
+        if (heroSvg) {
+          heroSvg.addEventListener("click", () => {
+            burstConfetti(16);
+            gsap.fromTo(
+              "#s3-mascot",
+              { scaleX: 1.14, scaleY: 0.87, svgOrigin: "180 268" },
+              { scaleX: 1, scaleY: 1, svgOrigin: "180 268", duration: 0.5, ease: "elastic.out(1.2, 0.4)" }
+            );
+          });
+        }
+
+        // Touch / Mouse Horizontal Swipe
+        let startX = null;
+        el.stage.addEventListener("pointerdown", (e) => { startX = e.clientX; });
+        el.stage.addEventListener("pointerup", (e) => {
+          if (startX === null) return;
+          const dx = e.clientX - startX;
+          startX = null;
+          if (dx < -48 && current < SLIDES.length - 1) goToSlide(current + 1, 1);
+          else if (dx > 48 && current > 0) goToSlide(current - 1, -1);
+        });
+
+        // Keyboard Arrows
+        window.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowRight" && current < SLIDES.length - 1) goToSlide(current + 1, 1);
+          else if (e.key === "ArrowLeft" && current > 0) goToSlide(current - 1, -1);
+        });
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        detectEmbedMode();
+        window.addEventListener("resize", detectEmbedMode);
+        bindEvents();
+        goToSlide(0, 0);
+      });
+    })();
+  </script>
+</body>
+</html>

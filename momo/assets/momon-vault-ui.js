@@ -608,7 +608,10 @@
             <h2 id="vt-name">Két sắt bảo vệ</h2>
             <small id="mv-role-sub">Quỹ dự phòng được khóa an toàn</small>
           </div>
-          <button type="button" class="mv-dir-pill" id="mv-btn-director">${ICONS.spark}<span>Kịch bản</span></button>
+          <div style="display:flex;align-items:center;gap:6px">
+            <button type="button" class="mv-dir-pill" id="mv-btn-swap" aria-label="Đổi người giữ két">${ICONS.spark}<span>Đổi vai</span></button>
+            <button type="button" class="mv-dir-pill" id="mv-btn-director" aria-label="Kịch bản">${ICONS.spark}<span>Kịch bản</span></button>
+          </div>
         </header>
 
         <div class="mv-scroll">
@@ -722,6 +725,13 @@
         if (typeof window.show === "function") window.show("s-home");
       };
 
+      const swapBtn = screen.querySelector("#mv-btn-swap");
+      if (swapBtn) swapBtn.onclick = () => {
+        try { localStorage.removeItem("vaultmate_selected_character"); } catch (_) {}
+        if (typeof window.show === "function") window.show("s-persona");
+        if (typeof window.toast === "function") window.toast("Chọn người giữ két mới nhé");
+      };
+
       screen.querySelector("#mv-btn-director").onclick = () => {
         if (window.MomonRealism && typeof window.MomonRealism.openDirector === "function") {
           window.MomonRealism.openDirector();
@@ -805,11 +815,8 @@
           s.__vaultBroken = false;
         }
         try {
-          await fetch("/api/mode", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "X-Session-Id": s.session_id || "" },
-            body: JSON.stringify({ on: true })
-          });
+          if (typeof window.api === "function") await window.api("/api/mode", { on: true });
+          if (typeof window.persistLedger === "function") window.persistLedger();
         } catch (_) {}
         if (typeof window.toast === "function") window.toast("Đã khóa két bảo vệ trở lại!");
         if (typeof window.renderHome === "function") window.renderHome();
@@ -902,11 +909,12 @@
       const trust = Math.round((em && em.trustScore != null) ? em.trustScore : 70);
       this.el.trustBadge.textContent = "Tin cậy " + trust + "%";
 
-      if (s.__vaultBroken) {
-        this.el.streakTitle.textContent = "Chuỗi kỷ luật tạm gián đoạn";
-        this.el.streakSub.textContent = "Giữ vững hạn mức ngày mai để phục hồi chuỗi nhé";
+      const streakDays = Math.max(0, Number(em && em.disciplineStreak) || 0);
+      if (s.__vaultBroken || streakDays === 0) {
+        this.el.streakTitle.textContent = s.__vaultBroken ? "Chuỗi kỷ luật tạm gián đoạn" : "Bắt đầu chuỗi kỷ luật hôm nay";
+        this.el.streakSub.textContent = "Giữ vững hạn mức ngày mai để chuỗi dài hơn";
       } else {
-        this.el.streakTitle.textContent = "Chuỗi kỷ luật 3 ngày xanh";
+        this.el.streakTitle.textContent = "Chuỗi kỷ luật " + streakDays + " ngày xanh";
         this.el.streakSub.textContent = "Không tiêu lố • Đang duy trì nhịp tài chính rất tốt";
       }
 
@@ -915,10 +923,10 @@
         .map((lbl, idx) => {
           let cls = "";
           let inner = String(idx + 1);
-          if (idx < 3) {
+          if (idx < streakDays) {
             cls = "done";
             inner = ICONS.check;
-          } else if (idx === 3) {
+          } else if (idx === Math.min(streakDays, 6)) {
             cls = s.__vaultBroken ? "broken" : "today";
             inner = s.__vaultBroken ? ICONS.x : "Nay";
           }

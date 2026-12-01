@@ -25,33 +25,35 @@
 #msgr-pop .who b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.3px}
 #msgr-pop .who small{display:block;font-size:10px;color:var(--mc-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
 #msgr-pop .mc-export{width:32px;height:32px;min-width:32px;padding:7px;border-radius:10px;color:var(--mc-ink);background:#ffffffb3;box-shadow:none}
+#msgr-pop .mc-export.mc-clear{width:28px;height:28px;min-width:28px;padding:5px;color:#b53651;background:#fff1f5}
 #msgr-pop .ch-icons{display:none}
 #msgr-pop .chat-hud{display:grid;grid-template-columns:1fr 1fr .65fr;gap:8px;padding:12px 14px 15px;position:relative;background:#ffffffa8;border-bottom:1px solid rgba(var(--mc-rgb),.08);flex:0 0 auto}
 #msgr-pop .chat-hud:after{content:"";position:absolute;bottom:0;left:14px;right:14px;height:2px;background:linear-gradient(90deg,rgba(var(--mc-rgb),.6) var(--mc-trust,70%),rgba(var(--mc-rgb),.09) 0);border-radius:4px}
-#msgr-pop .chat-hud span{font-size:9px;color:#7a7186;min-width:0}
-#msgr-pop .chat-hud b{display:block;margin-top:4px;color:#2e243b;font-size:10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#msgr-pop .chat-hud span{font-size:11px;color:#7a7186;min-width:0}
+#msgr-pop .chat-hud b{display:block;margin-top:4px;color:#2e243b;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
 #msgr-pop .chat-body{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:18px 14px;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin;scrollbar-color:#dfd5e8 transparent}
-#msgr-pop .bub{max-width:88%;padding:11px 13px;margin:0;font-size:12px;line-height:1.6;overflow-wrap:anywhere;box-shadow:0 2px 7px #311b4806;border:1px solid #eee8f2;animation:mc-enter .4s cubic-bezier(.2,1.4,.4,1) both}
+#msgr-pop .bub{max-width:88%;padding:11px 13px;margin:0;font-size:14px;line-height:1.6;overflow-wrap:anywhere;box-shadow:0 2px 7px #311b4806;border:1px solid #eee8f2;animation:mc-enter .4s cubic-bezier(.2,1.4,.4,1) both}
 #msgr-pop .bub.ai{align-self:flex-start;border-radius:18px 18px 18px 5px;background:#ffffffeb;color:#3f354b}
 #msgr-pop .bub.me{align-self:flex-end;border-radius:18px 18px 5px 18px;color:white;background:linear-gradient(135deg,#8a4abf,#ad478e);border-color:transparent}
 #msgr-pop .mc-card{flex:0 0 auto;align-self:stretch;padding:17px;border-radius:22px;background:linear-gradient(145deg,#fff,#faf7fe);border:1px solid #e9ddf5;box-shadow:0 5px 18px #4a23500a;animation:mc-enter .42s cubic-bezier(.2,1.4,.4,1) both;min-width:0}
-#msgr-pop .mc-eyebrow{display:flex;align-items:center;gap:6px;font-size:9px;font-weight:800;letter-spacing:.9px;color:#8756ac}
+#msgr-pop .mc-eyebrow{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.9px;color:#8756ac}
 #msgr-pop .mc-eyebrow .ic{width:15px;height:15px}
 #msgr-pop .mc-card h3{font-size:16px;line-height:1.35;letter-spacing:-.5px;margin:12px 0 7px;color:#33253f}
-#msgr-pop .mc-card p{margin:0 0 12px;color:#695e75;font-size:11px;line-height:1.65}
+#msgr-pop .mc-card p{margin:0 0 12px;color:#695e75;font-size:12.5px;line-height:1.65}
 #msgr-pop .mc-amount{display:block;font-size:25px;letter-spacing:-1px;color:#7132a4;font-variant-numeric:tabular-nums;white-space:nowrap;margin:13px 0}
 #msgr-pop .mc-range{width:100%;accent-color:#8b45b4;cursor:pointer;min-height:32px}
 #msgr-pop .mc-presets{display:flex;gap:8px;margin:0 0 14px}
 #msgr-pop .mc-presets button{flex:1;min-height:36px;border-radius:12px;background:#f0e8f8;color:#723a9a;font-size:11px;font-weight:750;box-shadow:none}
 #msgr-pop .mc-presets button:disabled{opacity:.35;cursor:not-allowed}
 #msgr-pop .mc-ledger{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;border-top:1px solid #eee6f4;color:#8c8195}
-#msgr-pop .mc-ledger span{font-size:9px;min-width:0}
-#msgr-pop .mc-ledger b{display:block;font-size:10px;letter-spacing:-.15px;color:#4c3f59;margin-top:5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#msgr-pop .mc-ledger span{font-size:11px;min-width:0}
+#msgr-pop .mc-ledger b{display:block;font-size:12px;letter-spacing:-.15px;color:#4c3f59;margin-top:5px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #msgr-pop .mc-ledger .ic{width:15px;flex:0 0 15px}
 #msgr-pop .mc-confirm{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;padding:10px;border-radius:14px;background:linear-gradient(120deg,#7f3eb0,#aa498d);color:white;font-size:11px;font-weight:750;box-shadow:0 4px 10px #8740a326;transition:transform .15s,box-shadow .15s}
 #msgr-pop .mc-confirm:active{transform:scale(.97);box-shadow:0 1px 4px #8740a326}
 #msgr-pop .mc-confirm:disabled{background:#eae3ef;color:#786885;box-shadow:none}
-#msgr-pop .mc-card>small{display:block;font-size:8px;line-height:1.5;color:#786b82;margin-top:10px}
+#msgr-pop .mc-dismiss{display:block;width:100%;margin-top:8px;padding:8px;border-radius:12px;background:transparent;color:#8756ac;font-size:12px;font-weight:700;text-decoration:underline}
+#msgr-pop .mc-card>small{display:block;font-size:10.5px;line-height:1.5;color:#786b82;margin-top:10px}
 #msgr-pop .mc-security{background:linear-gradient(135deg,#fff,#fff3f4);border-color:#f1cdd4}
 #msgr-pop .mc-security .mc-eyebrow{color:#b53651}
 #msgr-pop .mc-risk{display:flex;align-items:center;gap:12px}
@@ -65,17 +67,17 @@
 #msgr-pop .mc-security-actions .ic{width:13px}
 #msgr-pop .mc-meter{height:5px;border-radius:6px;background:#eee5f5;overflow:hidden;margin:16px 0}
 #msgr-pop .mc-meter i{display:block;height:100%;background:linear-gradient(90deg,#ae76d0,#d762a5);border-radius:6px}
-#msgr-pop .quick{display:flex;gap:7px;overflow-x:auto;padding:8px 12px;flex:0 0 auto;background:#fffc;scrollbar-width:none}
-#msgr-pop .quick button{flex:0 0 auto;white-space:nowrap;min-height:34px;font-size:10px;color:#7d508f;background:#f5eff9;border:1px solid #eae1f0;border-radius:11px;padding:6px 9px;box-shadow:none;display:inline-flex;gap:5px;align-items:center}
+#msgr-pop .quick{display:flex;gap:7px;overflow-x:auto;padding:8px 12px;flex:0 0 auto;background:linear-gradient(90deg,#fffc 0%,#fffc 88%,#fff0 100%);scrollbar-width:none;mask-image:linear-gradient(90deg,#000 92%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent 100%)}
+#msgr-pop .quick button{flex:0 0 auto;white-space:nowrap;min-height:34px;font-size:11.5px;color:#7d508f;background:#f5eff9;border:1px solid #eae1f0;border-radius:11px;padding:6px 9px;box-shadow:none;display:inline-flex;gap:5px;align-items:center}
 #msgr-pop .quick .ic{width:13px;height:13px}
 #msgr-pop .composer{position:relative;bottom:auto;display:flex;align-items:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));flex:0 0 auto;background:#fff;border-top:1px solid #f0eaf3;box-shadow:none}
-#msgr-pop .composer input{flex:1;min-width:0;height:42px;border-radius:15px;background:#f7f3fa;border:1px solid #ebe3f1;font-size:12px;padding:0 12px;outline:none}
+#msgr-pop .composer input{flex:1;min-width:0;height:42px;border-radius:15px;background:#f7f3fa;border:1px solid #ebe3f1;font-size:16px;padding:0 12px;outline:none}
 #msgr-pop .composer input:focus{border-color:#bb96d2;box-shadow:0 0 0 3px #c298dc17}
 #msgr-pop #mp-send{width:40px;height:40px;min-width:40px;flex:0 0 40px;display:grid;place-items:center;background:linear-gradient(135deg,#9c53c0,#bd4f91);color:white;border:0;border-radius:14px;transition:transform .12s}
 #msgr-pop #mp-send:active{transform:scale(.9)}
 #msgr-pop #mp-send:disabled{opacity:.45}
 #msgr-pop button:focus-visible,#msgr-pop input:focus-visible{outline:2px solid #a36cc0;outline-offset:3px}
-#msgr-pop.mc-thinking:after{content:attr(data-typing);position:absolute;bottom:116px;left:20px;font-size:10px;color:var(--mc-ink);background:var(--mc-soft);padding:7px 12px;border-radius:12px;pointer-events:none}
+#msgr-pop.mc-thinking:after{content:attr(data-typing);align-self:flex-start;max-width:88%;font-size:13px;color:var(--mc-ink);background:var(--mc-soft);padding:9px 13px;border-radius:18px 18px 18px 5px;border:1px solid #eee8f2;pointer-events:none}
 #msgr-pop .mc-unlocked{animation:mc-unlock .55s ease}
 #chathead:not(.dragging):not(.jiggle){animation:mc-breathe 3.8s ease-in-out infinite}
 @keyframes mc-breathe{50%{box-shadow:0 0 0 5px #b779ce18,0 10px 26px #702a7826}}

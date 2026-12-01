@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>iOS — Momon &amp; Sacombank</title>
+  <link rel="icon" type="image/png" href="/momo/assets/momon-logo-64.png" />
+  <link rel="apple-touch-icon" href="/momo/assets/momon-logo.png" />
+  <title>Momon</title>
 
   <!-- Google Fonts: Be Vietnam Pro (dự phòng sắc nét bên cạnh SF Pro của iOS) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -830,6 +832,8 @@
       flex: 1 1 auto;
       min-height: 0;
       overflow-y: auto;
+      min-height: 0;
+      overflow-y: auto;
       padding: 8px 16px 40px;
       display: flex;
       flex-direction: column;
@@ -840,6 +844,9 @@
     /* Nhóm và tiêu đề phải giữ nguyên chiều cao, nếu để flex co lại thì nội dung
        bị nén và đè lên nhau thay vì cuộn. */
     .set-scroll > * { flex: 0 0 auto; }
+    /* Cài đặt nằm trong khung iOS 852px: không để nhóm cuối tràn đáy. */
+    #app-settings { overflow: hidden; }
+    #app-settings .set-scroll { overscroll-behavior: contain; }
 
     .set-group {
       background: #FFFFFF;
@@ -1184,6 +1191,7 @@
     .ios-action-sheet button.danger { color:#FF3B30; }
     .ios-action-sheet .sheet-title { padding:13px 16px 8px; font-size:12px; color:#6E6E73; text-align:center; font-weight:700; }
     #app-settings.dark { background:#000; color:#FFF; }
+    #app-settings .wp-swatch { height: 68px; min-height: 68px; }
     #app-settings.dark .set-header { background:#000; color:#FFF; }
     #app-settings.dark .set-group { background:#1C1C1E; }
     #app-settings.dark .set-row { border-color:#38383A; }
@@ -1478,6 +1486,7 @@
 
           <div class="set-sec-title">Momon & Sacombank Pay</div>
           <div class="set-group" data-search="đặt lại dữ liệu momon reset xóa bong bóng trợ lý âm thanh haptics nạp tiền sacombank số dư">
+            <div class="set-row"><span>Xem lại giới thiệu mở đầu</span><button type="button" class="set-action" id="set-replay-intro">Phát lại</button></div>
             <div class="set-row"><span>Đặt lại toàn bộ dữ liệu Momon</span><button type="button" class="set-action danger" id="set-reset-momon">Đặt lại</button></div>
             <div class="set-row"><span>Bong bóng trợ lý trên màn hình</span><button type="button" class="ios-switch on" id="sw-chat" aria-label="Bong bóng trợ lý"></button></div>
             <div class="set-row"><span>Âm thanh & phản hồi xúc giác</span><button type="button" class="ios-switch on" id="sw-haptics" aria-label="Âm thanh và rung"></button></div>
@@ -1812,6 +1821,8 @@
         b.addEventListener("click", e => {
           e.preventDefault(); e.stopPropagation();
           if (moved) return;
+          // Đang ở Shopee/TikTok Shop/Tin nhắn: đóng nó trước khi mở chat.
+          if (window.IOSAppsPack && window.IOSAppsPack.isOpen()) window.IOSAppsPack.close();
           el.windows.momon.classList.add("shell-chat-open");
           el.momonIframe.contentDocument.documentElement.classList.add("shell-chat-mode");
           bridge.open(); syncShellChat();
@@ -1851,6 +1862,8 @@
           const bridge = chatBridge();
           const state = bridge && bridge.get();
           // Bong bóng chỉ hiện SAU KHI persona đã sẵn sàng, tránh hiện icon dấu ? rồi biến mất.
+          // Bong bóng vẫn hiện trên Shopee/TikTok Shop/Tin nhắn; bấm vào sẽ
+          // đóng gói app đó rồi mở khung chat của Momon.
           const show = !!(state && state.ready && State.shellChat);
           if (show && !lastBubble) mountShellChat();
           if (show) syncShellChat();
@@ -2010,6 +2023,7 @@
         $("#reset-confirm").addEventListener("click", () => {
           try {
             Object.keys(localStorage).filter(k => /momon|vaultmate/i.test(k)).forEach(k => localStorage.removeItem(k));
+            try { localStorage.removeItem("momon_intro_done"); } catch (_) {}
             Object.keys(sessionStorage).filter(k => /momon|vaultmate/i.test(k)).forEach(k => sessionStorage.removeItem(k));
           } catch (_) {}
           sheet.classList.remove("show");
@@ -2018,6 +2032,17 @@
           el.momonIframe.src = "about:blank";
           openApp("momon");
           showBanner("Momon đã đặt lại", "Dữ liệu demo được xóa; hãy bắt đầu từ màn hình Đăng nhập.");
+        });
+
+        $("#set-replay-intro").addEventListener("click", () => {
+          try { localStorage.removeItem("momon_intro_done"); } catch (_) {}
+          goHome();
+          openApp("momon");
+          try {
+            const w = el.momonIframe.contentWindow;
+            w.postMessage({ type: "MOMON_REPLAY_INTRO" }, location.origin);
+          } catch (_) {}
+          pulseIsland("Momon", "Phát lại giới thiệu");
         });
 
         $("#set-add-sb").addEventListener("click", () => {
@@ -2074,5 +2099,29 @@
     })();
   </script>
   <script src="/momo/assets/ios-apps-pack.js?v=20261201ui"></script>
+  <script>
+    /* Ảnh sản phẩm thật cho gói Shopee/TikTok Shop — không sửa gói gốc. */
+    (function () {
+      var MAP = { ord_sp_1: 1, ord_sp_2: 1, ord_sp_3: 1, ord_tt_1: 1, ord_tt_2: 1, ord_tt_3: 1 };
+      function paint() {
+        document.querySelectorAll("#app-shopee .ord-card, #app-tiktok .ord-card").forEach(function (card) {
+          var id = card.getAttribute("data-ord-id");
+          var thumb = card.querySelector(".ord-thumb");
+          if (!id || !thumb || !MAP[id] || thumb.dataset.photo) return;
+          var img = document.createElement("img");
+          img.src = "/momo/assets/ios-products/" + id + ".png";
+          img.alt = "";
+          img.style.cssText = "width:100%;height:100%;object-fit:cover;border-radius:8px;display:block";
+          thumb.dataset.photo = "1";
+          thumb.style.background = "#F8FAFC";
+          thumb.innerHTML = "";
+          thumb.appendChild(img);
+        });
+      }
+      var t = setInterval(paint, 400);
+      setTimeout(function () { clearInterval(t); }, 20000);
+      document.addEventListener("click", function () { setTimeout(paint, 60); }, true);
+    })();
+  </script>
 </body>
 </html>
