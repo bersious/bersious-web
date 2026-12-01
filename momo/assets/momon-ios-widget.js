@@ -581,6 +581,10 @@
        * 2. SHARED STATE & CROSS-FRAME SYNC
        * ====================================================================== */
       function isEnabled() {
+        // Chưa chọn nhân vật giữ két (chưa onboard xong) → widget TẮT hoàn toàn.
+        var persona = null;
+        try { persona = JSON.parse(localStorage.getItem("vaultmate_selected_character") || "null"); } catch (_) {}
+        if (!persona) return false;
         try { return localStorage.getItem(ENABLED_KEY) !== "0"; } catch (_) { return true; }
       }
 

@@ -1057,7 +1057,7 @@
       position: absolute;
       left: 12px;
       right: 12px;
-      top: 150px;
+      top: 46px;
       z-index: 99;
       background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(22px);
@@ -2290,13 +2290,18 @@
         try { localStorage.setItem("momon_shell_chat_pos", JSON.stringify(fbPos)); } catch (_) {}
       }
       function fallbackChatState() {
-        const ch = savedCharacter() || {};
-        const name = ch.name || "Momon";
+        const ch = savedCharacter();
+        const rawName = ch && (ch.name || ch.nickname || ch.characterName);
+        const name = rawName || "Momon";
+        // Chưa chọn nhân vật giữ két: dùng logo Momon, không hiện chữ cái tên (trước đây ra chữ "C").
+        const avatar = rawName
+          ? '<span style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:20px;line-height:1;color:#A50064;font-weight:800">' + String(rawName).trim().charAt(0).toUpperCase() + '</span>'
+          : '<img src="/momo/assets/momon-logo-64.png" alt="Momon" style="width:100%;height:100%;object-fit:cover" onerror="this.onerror=null;this.src=\'/momo/assets/momon-logo.png\'">';
         const pos = fbDefaultPos();
         return {
           baseX: pos.x, baseY: pos.y,
           size: 56, x: 0, y: 0, hidden: false, dragging: false, open: false,
-          avatar: '<span style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:20px;line-height:1;color:#A50064;font-weight:800">' + String(name).trim().charAt(0).toUpperCase() + '</span>',
+          avatar: avatar,
           badge: "", teaser: "", previewLayout: null, name: name, ready: true,
           fallback: true
         };
@@ -2483,12 +2488,14 @@
       function mirrorChatFrame() {
         // Bong bóng phải còn khi đang ở app khác (Wikipedia, Ghi chú, Shopee, Zalo...);
         // chỉ ẩn khi chính Momon đang mở hoặc khi chat đang bung toàn màn.
+        // QUAN TRỌNG: chưa chọn nhân vật giữ két (chưa onboard xong) thì TUYỆT ĐỐI không hiện bong bóng.
+        const hasPersona = !!savedCharacter();
         const momonOpen = State.activeApp === "momon" || el.windows.momon.classList.contains("shell-chat-open");
-        if (!momonOpen) {
-          // Fallback: iframe lazy-load chưa xong vẫn mount bubble với state mặc định.
-          const state = shellChatState();
-          const chatheadOff = localStorage.getItem("momon_chathead_enabled") === "0";
-          const show = !chatheadOff && State.shellChat && !state.hidden;
+        if (!momonOpen && hasPersona) {
+          const bridge = chatBridge();
+          const state = bridge && bridge.get();
+          // Bong bóng chỉ hiện SAU KHI persona đã sẵn sàng, tránh hiện icon dấu ? rồi biến mất.
+          const show = !!(state && state.ready && State.shellChat);
           if (show && !lastBubble) mountShellChat();
           if (show) { const b = document.getElementById("shell-chat"); if (b) b.hidden = false; syncShellChat(); }
           if (!show) { const b = document.getElementById("shell-chat"); if (b) b.hidden = true; }
@@ -2958,25 +2965,25 @@
 
       // phút kể từ lúc vào màn hình chính lần đầu (cách nhau ~5 phút, không dồn dập)
       var EVENTS = [
-        { id:"ev1", at:0.7, app:"shopee", title:"Shopee", text:"Flash Sale 20H: Tai nghe giảm 65% chỉ còn 149.000đ" },
-        { id:"ev2", at:5,  app:"zalo", threadId:"g_k19", sender:"Tuấn Anh", title:"Hội Bạn Thân K19",
+        { id:"ev1", at:3, app:"shopee", title:"Shopee", text:"Flash Sale 20H: Tai nghe giảm 65% chỉ còn 149.000đ" },
+        { id:"ev2", at:10, app:"zalo", threadId:"g_k19", sender:"Tuấn Anh", title:"Hội Bạn Thân K19",
           text:"Tối nay chốt kèo buffet nướng 399k/người nha @Thiện Nhân" },
-        { id:"ev2b", at:5.7, app:"zalo", threadId:"g_k19", sender:"Linh", title:"Hội Bạn Thân K19",
+        { id:"ev2b", at:10.8, app:"zalo", threadId:"g_k19", sender:"Linh", title:"Hội Bạn Thân K19",
           text:"thiếu tiền thì xin két đi 😆" },
-        { id:"ev3", at:10, app:"shopee", title:"Shopee", text:"Đơn SPXVN… sắp giao — voucher 50k của bạn hết hạn 23:59 nay" },
-        { id:"ev4", at:15, app:"zalo", threadId:"u_minhkhoi", sender:"Minh Khôi", title:"Minh Khôi",
+        { id:"ev3", at:17, app:"shopee", title:"Shopee", text:"Đơn SPXVN… sắp giao — voucher 50k của bạn hết hạn 23:59 nay" },
+        { id:"ev4", at:24, app:"zalo", threadId:"u_minhkhoi", sender:"Minh Khôi", title:"Minh Khôi",
           text:"ê bro cho mình mượn nóng 2tr, chuyển giúp mình: LE HOANG NAM - MB Bank 0381xxxx, mình đang họp không nghe video call được" },
-        { id:"ev5", at:20, app:"zalo", threadId:"z_mom", sender:"Mẹ", title:"Mẹ Yêu ❤️",
+        { id:"ev5", at:31, app:"zalo", threadId:"z_mom", sender:"Mẹ", title:"Mẹ Yêu ❤️",
           text:"Con ăn cơm chưa? Tháng này còn tiền không con?" },
-        { id:"ev6", at:25, app:"facebook", sender:"Báo Lao Động", title:"Báo Lao Động",
+        { id:"ev6", at:38, app:"facebook", sender:"Báo Lao Động", title:"Báo Lao Động",
           text:"Cảnh báo thủ đoạn giả danh shipper chuyển khoản sai STK" },
-        { id:"ev7", at:30, app:"zalo", threadId:"u_tuyendung", sender:"Tuyển dụng Online HR", title:"Tuyển dụng Online HR",
+        { id:"ev7", at:45, app:"zalo", threadId:"u_tuyendung", sender:"Tuyển dụng Online HR", title:"Tuyển dụng Online HR",
           text:"Mời làm CTV chốt đơn TikTok, lương 500k/ngày, ứng trước 300.000đ phí giữ chỗ" },
-        { id:"ev8", at:35, app:"sms", threadId:"sms_sp", sender:"SPX Express", title:"SPX Express",
+        { id:"ev8", at:52, app:"sms", threadId:"sms_sp", sender:"SPX Express", title:"SPX Express",
           text:"Đơn của bạn đang giao, bấm link xyz.vn/nhan-hang để xác nhận nhận hàng" },
-        { id:"ev9", at:40, app:"facebook", sender:"CafeBiz", title:"CafeBiz",
+        { id:"ev9", at:59, app:"facebook", sender:"CafeBiz", title:"CafeBiz",
           text:"Gen Z thắt chặt chi tiêu nhưng không cắt giảm trải nghiệm" },
-        { id:"ev10", at:45, app:"bank", threadId:"sb", sender:"Sacombank Pay", title:"Sacombank Pay",
+        { id:"ev10", at:66, app:"bank", threadId:"sb", sender:"Sacombank Pay", title:"Sacombank Pay",
           text:"Số dư thay đổi: -149.000đ · Mua sắm Shopee · Số dư 15.351.000đ" }
       ];
       // thứ tự hiển thị badge trên màn hình chính (badge = số tin chưa đọc của app đó)
@@ -3095,6 +3102,10 @@
       }
 
       function tick() {
+        // Chưa onboard xong (chưa chọn nhân vật giữ két) → chưa có thông báo/tin nhắn nào.
+        var persona = null;
+        try { persona = JSON.parse(localStorage.getItem("vaultmate_selected_character") || "null"); } catch (_) {}
+        if (!persona) return;
         var m = elapsedMin();
         EVENTS.forEach(function (e) { if (m >= e.at) fire(e); });
         syncStage();
