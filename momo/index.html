@@ -1867,12 +1867,16 @@
         b.hidden = !!State.activeApp || state.open || state.hidden || !state.ready;
         const left = el.windows.momon.offsetLeft + el.momonIframe.offsetLeft;
         const top = el.windows.momon.offsetTop + el.momonIframe.offsetTop;
+        // Shell and app share the same local (unscaled) coordinate space of #iphone:
+        // the parent transform scales both surfaces together, so no division here.
         b.style.width = state.size + "px"; b.style.height = state.size + "px";
+        const shellAvatar = state.size * (40 / 56);
+        const avatarNode = b.querySelector(".shell-chat-av");
+        avatarNode.style.width = shellAvatar + "px"; avatarNode.style.height = shellAvatar + "px";
         b.style.scale = state.dragging ? "1.06" : "1";
         b.style.left = (left + state.baseX + (state.x || 0)) + "px";
         b.style.top = (top + state.baseY + (state.y || 0)) + "px";
-        const av = b.querySelector(".shell-chat-av");
-        if (av.innerHTML !== state.avatar) av.innerHTML = state.avatar;
+        if (avatarNode.innerHTML !== state.avatar) avatarNode.innerHTML = state.avatar;
         const badge = b.querySelector(".shell-chat-dot");
         badge.hidden = !state.badge; badge.textContent = state.badge;
         const preview=b.querySelector(".shell-chat-preview"), layout=state.previewLayout;
