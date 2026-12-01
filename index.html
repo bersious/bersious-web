@@ -2318,32 +2318,61 @@
             box.disabled = true;
             return;
           }
-          if (audioCtx.state === 'suspended') audioCtx.resume();
           isOn = true;
-          nextNoteTime = audioCtx.currentTime + 0.1;
           noteIndex = 0;
-          fadeIn();
-          loop();
+          box.classList.add('is-on');
+          box.setAttribute('aria-pressed', 'true');
+          label.textContent = 'Xmas Box · ON';
+
+          // Trình duyệt có thể chặn autoplay: khởi chạy ngay nếu được,
+          // nếu không thì chờ tương tác đầu tiên (click/scroll/key) để resume.
+          function begin() {
+            if (!isOn) return;
+            var resume = audioCtx.state === 'suspended' ? audioCtx.resume() : Promise.resolve();
+            Promise.resolve(resume).then(function () {
+              if (!isOn) return;
+              nextNoteTime = audioCtx.currentTime + 0.1;
+              noteIndex = 0;
+              fadeIn();
+              if (!schedulerId) loop();
+            }).catch(function () {});
+          }
+          begin();
+
+          if (audioCtx.state !== 'running') {
+            var unlock = function () {
+              begin();
+              document.removeEventListener('pointerdown', unlock);
+              document.removeEventListener('keydown', unlock);
+              document.removeEventListener('touchstart', unlock);
+              window.removeEventListener('scroll', unlock);
+            };
+            document.addEventListener('pointerdown', unlock);
+            document.addEventListener('keydown', unlock);
+            document.addEventListener('touchstart', unlock);
+            window.addEventListener('scroll', unlock);
+          }
         }
+
         function stopMusic() {
           isOn = false;
           if (schedulerId) { clearTimeout(schedulerId); schedulerId = null; }
           if (audioCtx) fadeOut();
+          box.classList.remove('is-on');
+          box.setAttribute('aria-pressed', 'false');
+          label.textContent = 'Xmas Box · OFF';
         }
 
         box.addEventListener('click', function () {
           if (isOn) {
             stopMusic();
-            box.classList.remove('is-on');
-            box.setAttribute('aria-pressed', 'false');
-            label.textContent = 'Xmas Box · OFF';
           } else {
             startMusic();
-            box.classList.add('is-on');
-            box.setAttribute('aria-pressed', 'true');
-            label.textContent = 'Xmas Box · ON';
           }
         });
+
+        // Mặc định BẬT ngay khi vào trang (không cần bấm nút)
+        startMusic();
       }
     })();
 
