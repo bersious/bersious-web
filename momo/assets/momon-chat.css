@@ -88,3 +88,9 @@
 @media(prefers-reduced-motion:reduce){#msgr-pop,#msgr-pop *,#chathead{animation:none!important;transition:none!important}}
 
 .mc-transport-error{padding:12px;margin:10px 0;border:1px solid #efb3c8;border-radius:14px;background:#fff1f5;color:#812447;font-size:12px;line-height:1.5}.mc-transport-error p{margin:0 0 8px}.mc-transport-error button{border:0;border-radius:9px;padding:8px 12px;background:#a50064;color:white;font:inherit;cursor:pointer}
+
+/* Permission gate card — Xác thực liên kết ngay */
+#msgr-pop .mc-permission{border-color:#f0c9e2;background:linear-gradient(145deg,#fff,#fff5fa)}
+#msgr-pop .mc-permission .mc-eyebrow{color:#c2185b}
+#msgr-pop .mc-permission .mc-confirm{background:linear-gradient(120deg,#d82d8b,#7c3aed);font-size:12.5px;font-weight:800;min-height:48px}
+#msgr-pop .mc-permission .mc-confirm .ic{width:16px;height:16px}

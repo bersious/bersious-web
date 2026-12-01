@@ -5,6 +5,104 @@
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const money = v => Math.round(v || 0).toLocaleString('vi-VN') + ' VND';
   const icon = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+
+  /* =======================================================================
+   * AI DATA-ACCESS GATE — Momon không được đọc dữ liệu app bên thứ ba khi
+   * người dùng chưa cấp quyền (localStorage "momon_linked_apps").
+   * Nguồn sự thật duy nhất là màn "Tôi" (momon-profile-hub.html).
+   * ======================================================================= */
+  const APP_LABEL = { shopee: 'Shopee', tiktok: 'TikTok Shop', sms: 'Tin nhắn (SMS)', zalo: 'Zalo', facebook: 'Facebook' };
+  function loadLinkedApps() {
+    try {
+      const o = JSON.parse(localStorage.getItem('momon_linked_apps') || '{}');
+      return o && typeof o === 'object' ? o : {};
+    } catch (_) { return {}; }
+  }
+  function hasAppPermission(appId) {
+    if (!appId) return false;
+    return loadLinkedApps()[appId] === true;
+  }
+  window.hasAppPermission = window.hasAppPermission || hasAppPermission;
+
+  /* Nhận diện người dùng đang hỏi về dữ liệu của app nào. */
+  const SPXVN = /\bSPXVN\d{6,}\b/i;
+  const TTVN = /\bTTVN\d{6,}\b/i;
+  const ZALO = /\bzalo\b|tin nhắn zalo|nhóm zalo/i;
+  const FACEBOOK = /facebook|fb\b|bài viết|fanpage|bài đăng/i;
+  const SMS = /\bsms\b|tin nhắn (?:của )?shipper|shipper (?:gửi|nhắn)|số lạ nhắn|tin nhắn lạ/i;
+  const ORDERISH = /đơn|vận đơn|mã đơn|cod|giao hàng|shipper|kiểm tra đơn|soi đơn/i;
+  function detectDataApp(text) {
+    const t = String(text || '');
+    if (SPXVN.test(t)) return 'shopee';
+    if (TTVN.test(t)) return 'tiktok';
+    if (!ORDERISH.test(t) && !SMS.test(t) && !ZALO.test(t) && !FACEBOOK.test(t)) return null;
+    if (ZALO.test(t)) return 'zalo';
+    if (FACEBOOK.test(t)) return 'facebook';
+    if (SMS.test(t)) return 'sms';
+    if (/shopee/i.test(t)) return 'shopee';
+    if (/tiktok/i.test(t)) return 'tiktok';
+    if (ORDERISH.test(t) || /(^|\s)đơn(\s|$)/i.test(t)) return 'shopee';
+    return null;
+  }
+
+  /* Đơn thật trong momon_real_orders (nguồn: ios-apps-pack.js). */
+  function loadOrders() {
+    try {
+      const raw = JSON.parse(localStorage.getItem('momon_real_orders') || 'null');
+      if (Array.isArray(raw)) return raw;
+      if (window.IOSAppsPack && typeof window.IOSAppsPack.getOrders === 'function') return window.IOSAppsPack.getOrders() || [];
+    } catch (_) {}
+    return [];
+  }
+  function normCode(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  function findOrderByCode(code) {
+    const want = normCode(code);
+    if (!want) return null;
+    const list = loadOrders();
+    return list.find(o => normCode(o.trackingCode) === want || normCode(o.trackingCode).indexOf(want) >= 0) || null;
+  }
+  function appForOrder(order) { return (!order) ? null : (order.platform === 'tiktok' ? 'tiktok' : 'shopee'); }
+
+  /* Trả về { gate, text, kind, appId } khi phải CHẶN vì chưa cấp quyền. */
+  function permissionGate(text) {
+    const appId = detectDataApp(text);
+    if (!appId || hasAppPermission(appId)) return null;
+    return { appId, label: APP_LABEL[appId] || appId };
+  }
+
+  /* Câu từ chối đúng giọng nhân vật, đọc được cả khi LLM lỗi. */
+  function privacyReply(appId, personaName) {
+    const label = APP_LABEL[appId] || appId;
+    const name = personaName || 'Người giữ két';
+    const lines = {
+      shopee: `Mình chưa nối Shopee vào két nên KHÔNG đọc được đơn bên đó — cũng không định đoán bừa. Bạn bấm "Xác thực liên kết Shopee ngay" để mình soi mã SPXVN, đối chiếu COD và bắt shipper giả nhé.`,
+      tiktok: `Đơn TTVN nằm bên TikTok Shop còn chưa cấp quyền cho mình, nên mình không mở xem được. Cho mình xác thực TikTok Shop cái đã, rồi mình soi đơn và cảnh báo COD 0đ cho bạn.`,
+      sms: `Hộp tin nhắn của bạn mình chưa được đụng vào — đọc lén tin nhắn người khác thì sao gọi là người giữ két. Cấp quyền Tin nhắn (SMS) thì mình lọc shipper lạ và link giả ngay.`,
+      zalo: `Tin nhắn Zalo là riêng tư của bạn, mình chưa có quyền đọc thì nhất quyết không xem. Liên kết Zalo xong mình soi kỹ luồng shipper giả hộ bạn.`,
+      facebook: `Bài đăng Facebook mình chưa được phép đọc nên không dám phán bừa. Cấp quyền Facebook cho mình rồi mình phân biệt công an thật với fanpage giả ngay nhé.`
+    };
+    return { text: lines[appId] || `Mình chưa có quyền đọc dữ liệu từ ${label}, nên không kiểm tra thay bạn được.`, appId };
+  }
+  function gateCard(message) {
+    return `<article class="mc-card mc-permission"><div class="mc-eyebrow">${icon('shield')} CẦN QUYỀN TRUY CẬP</div><h3>Chưa liên kết ${esc(APP_LABEL[message.appId] || message.appId)}</h3><p>Momon chỉ đọc đơn/tin nhắn khi bạn cấp quyền. Không đoán bừa, không đọc trộm.</p></article>`;
+  }
+  function gateButton(message) {
+    const label = APP_LABEL[message.appId] || message.appId;
+    return `<article class="mc-card mc-permission"><div class="mc-eyebrow">${icon('lock')} QUYỀN RIÊNG TƯ</div><p>Bấm để mở mục <b>Tôi</b> và xác thực quyền chỉ-đọc cho <b>${esc(label)}</b>.</p><button class="mc-confirm" type="button" data-oauth-app="${esc(message.appId)}">${icon('shield-check')} Xác thực liên kết ${esc(label)} ngay →</button><small>Momon chỉ đọc dữ liệu, không đặt hàng, không chuyển tiền.</small></article>`;
+  }
+  function orderTruthReply(order) {
+    if (!order) {
+      return { text: `Mình đã tra trong dữ liệu Shopee/TikTok đã liên kết nhưng KHÔNG thấy mã vận đơn này. Nhiều khả năng là tin nhắn giả mạo shipper — đừng chuyển tiền, đừng bấm link nhé.` };
+    }
+    const cod = Number(order.codAmount) || 0;
+    const paid = !!order.paid || cod === 0;
+    const head = `Đơn ${order.trackingCode} — ${order.productName} (${order.shopName}), trạng thái: ${order.statusText || order.status}.`;
+    if (paid) {
+      return { text: `${head} Đơn đã THANH TOÁN TRƯỚC, COD 0đ. Nếu ai đòi bạn ${money(order.price || 0)} nữa thì đó là shipper giả — đóng cửa, không trả tiền.` };
+    }
+    return { text: `${head} Đơn CÓ THẬT, thu hộ COD đúng ${money(cod)}. Chỉ trả đúng số này khi nhận hàng và kiểm tra hàng trước.` };
+  }
+  window.MomonPermissionGate = { hasAppPermission, detectDataApp, permissionGate, loadOrders, findOrderByCode, appForOrder };
   function feedback(success = false) {
     const r = window.MomonRealism;
     if (r && r.sfx) { const fn = success ? r.sfx.success : r.sfx.tap; if (typeof fn === 'function') fn.call(r.sfx); }
@@ -51,10 +149,29 @@
       const percent = Math.min(100, Math.round((m.spent || 0) / Math.max(1,m.cap) * 100));
       return `<article class="mc-card mc-summary"><div class="mc-eyebrow">${icon('wallet')} NHỊP CHI TIÊU HÔM NAY</div><h3>${money(m.wallet)}</h3><p>Ví có thể chi tại thời điểm hỏi</p><div class="mc-meter"><i style="width:${percent}%"></i></div><div class="mc-ledger"><span>Đã chi<b>${money(m.spent)}</b></span><span>Được bảo vệ trong két<b>${money(m.vault)}</b></span></div></article>`;
     }
+    if (m.kind === 'merchant_inquiry') {
+      const cats = (window.VaultMateApp && window.VaultMateApp.merchantCats) ? window.VaultMateApp.merchantCats() : [];
+      const pending = !!(s && s.pendingMerchantInquiry);
+      const list = cats.filter(c => c.id !== 'other');
+      return `<article class="mc-card mc-merchant" data-merchant="1"><div class="mc-eyebrow">${icon('sparkles')} HỌC PHÂN LOẠI</div><h3>${esc(m.payee)}</h3><p>${pending ? 'Chỗ này lần đầu mình thấy. Chọn một nhóm để mình nhớ cho lần sau:' : 'Đã phân loại xong — cảm ơn bạn!'}</p><strong class="mc-amount">${money(m.amount)}</strong><div class="mc-cats">${list.map(c => `<button type="button" class="mc-cat" data-merchant-cat="${esc(c.id)}" ${pending ? '' : 'disabled'}>${esc(c.label)}</button>`).join('')}<button type="button" class="mc-cat" data-merchant-cat="other" ${pending ? '' : 'disabled'}>Chi tiêu khác</button></div><small>Mình lưu vào máy bạn — lần sau không hỏi lại.</small></article>`;
+    }
+    if (m.kind === 'permission') {
+      const label = APP_LABEL[m.appId] || m.appId;
+      return `<article class="mc-card mc-permission"><div class="mc-eyebrow">${icon('shield')} QUYỀN RIÊNG TƯ</div><h3>Chưa liên kết ${esc(label)}</h3><p>Momon chỉ đọc dữ liệu đơn/tin nhắn sau khi bạn cấp quyền chỉ-đọc. Không đoán bừa, không đọc trộm.</p><button class="mc-confirm" type="button" data-oauth-app="${esc(m.appId)}">${icon('shield-check')} Xác thực liên kết ${esc(label)} ngay →</button><small>Chỉ đọc dữ liệu. Không đặt hàng, không chuyển tiền, không lấy OTP.</small></article>`;
+    }
     return null;
   }
   function sync() {
-    const s = bridge?.state(); if (!s) return;
+    // mount() chỉ chạy khi popover được dựng lần đầu; trước đó vẫn phải đọc được
+    // trạng thái để nháy đỏ bong bóng chat khi có merchant chờ phân loại.
+    const s = (bridge && bridge.state()) || (window.VaultMateApp?.debugState ? window.VaultMateApp.debugState() : null);
+    if (!s) return;
+    const isOpen = bridge ? bridge.open() : !!(typeof CH !== 'undefined' && CH.open);
+    const head=document.getElementById('chathead');
+    if(head) {
+      head.classList.toggle('merchant-ping', !!s.pendingMerchantInquiry && !isOpen);
+      if (s.pendingMerchantInquiry && !isOpen) { head.classList.remove('jiggle'); void head.offsetWidth; head.classList.add('jiggle'); }
+    }
     const panel = document.getElementById('msgr-pop'); if (!panel) return;
     const trust = Math.max(0,Math.min(100,window.MomonEmotion?.getState().trustScore ?? 70));
     const emotion = window.MomonEmotion?.getState();
@@ -119,6 +236,19 @@
     root.addEventListener('input',e=>{if(e.target.matches('.mc-range'))updateOffer(e.target.closest('[data-offer]'),Number(e.target.value));});
     root.addEventListener('click',e=>{
       const b=e.target.closest('button');if(!b)return;
+      if (b.dataset.oauthApp) {
+        const appId = b.dataset.oauthApp;
+        bridge.navigate('open-oauth:' + appId);
+        feedback();
+        return;
+      }
+      if (b.dataset.merchantCat !== undefined) {
+        const s = bridge.state();
+        if (!s || !s.pendingMerchantInquiry) return;
+        if (typeof bridge.answerMerchant === 'function') bridge.answerMerchant(b.dataset.merchantCat);
+        feedback(true);
+        return;
+      }
       if (Object.hasOwn(actions, b.dataset.personaAction)) { bridge.navigate(b.dataset.personaAction); feedback(); return; }
       const card=b.closest('[data-offer]');
       if(card && b.hasAttribute('data-amount')){updateOffer(card,Number(b.dataset.amount));feedback();}
@@ -139,6 +269,36 @@
   }
   async function submit(text, run) {
     if(busy || !text.trim())return;
+    // Chặn TRƯỚC khi gọi LLM / đọc bất kỳ dữ liệu đơn nào.
+    const gate = permissionGate(text);
+    if (gate) {
+      const s = bridge && bridge.state();
+      const priv = privacyReply(gate.appId, s && s.persona_name);
+      if (s) {
+        s.chat.push({from:'user',kind:'text',text,ts:new Date().toISOString()});
+        s.chat.push({from:'ai',kind:'text',text:priv.text,ts:new Date().toISOString()});
+        s.chat.push({from:'ai',kind:'permission',appId:gate.appId,ts:new Date().toISOString()});
+        bridge.persist(); bridge.refresh();
+      }
+      feedback();
+      return;
+    }
+    // Đã có quyền: đối chiếu đơn thật từ momon_real_orders trước khi nhờ LLM.
+    const code = (String(text).match(SPXVN) || String(text).match(TTVN) || [])[0];
+    if (code) {
+      const appId = appForOrder(findOrderByCode(code));
+      if (appId && hasAppPermission(appId)) {
+        const s = bridge && bridge.state();
+        if (s) {
+          const ans = orderTruthReply(findOrderByCode(code));
+          s.chat.push({from:'user',kind:'text',text,ts:new Date().toISOString()});
+          s.chat.push({from:'ai',kind:'text',text:ans.text,ts:new Date().toISOString()});
+          bridge.persist(); bridge.refresh();
+        }
+        feedback(true);
+        return;
+      }
+    }
     busy=true; const b=document.getElementById('mp-send');if(b)b.disabled=true;
     const p=document.getElementById('msgr-pop');
     if(p){p.classList.add('mc-thinking');const role=bridge?.state()?.persona; p.dataset.typing=/me|ba|mom|dad/.test(role||'')?'Cân nhắc thật kỹ cho bạn…':/vit|duck/.test(role||'')?'Đang tính từng đồng…':'Đang xem lại kế hoạch của bạn…';}

@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Ghi chú — Sổ tay Momon</title>
+
+  <!-- Google Fonts: Be Vietnam Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            notes: {
+              gold: '#D99B00',
+              yellow: '#EAB308',
+              bg: '#F2F2F7',
+              ink: '#1C1C1E',
+              muted: '#8E8E93',
+            },
+            momo: {
+              DEFAULT: '#D82D8B',
+              dark: '#A50064',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =========================================================================
+     * AUTHENTIC APPLE NOTES iOS 18 SHELL & SUBTLE PAPER EDITOR
+     * Desktop: 393x852 iPhone Frame | Mobile / ?embed=1: Full Edge-to-Edge
+     * ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Be Vietnam Pro", system-ui, sans-serif;
+      color: #1C1C1E;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 22% 16%, rgba(234, 179, 8, 0.16) 0%, transparent 46%),
+        radial-gradient(circle at 80% 84%, rgba(216, 45, 139, 0.14) 0%, transparent 48%),
+        #ECEEF2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; width: 0; height: 0; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Desktop 393x852 iPhone Chassis */
+    .notes-app {
+      position: relative;
+      width: 393px;
+      height: min(852px, 95dvh);
+      border-radius: 48px;
+      overflow: hidden;
+      background: #F2F2F7;
+      box-shadow:
+        0 34px 80px -16px rgba(15, 23, 42, 0.34),
+        0 0 0 10px #18181B,
+        0 0 0 12px #3F3F46;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Clean Edge-to-Edge Mode inside iOS Launcher Iframe (?embed=1) or Mobile */
+    body.is-embedded,
+    body.is-mobile {
+      background: transparent;
+      display: block;
+    }
+    body.is-embedded .notes-app,
+    body.is-mobile .notes-app {
+      width: 100vw;
+      height: 100dvh;
+      max-height: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    body.is-embedded .demo-statusbar,
+    body.is-mobile .demo-statusbar {
+      display: none !important;
+    }
+    body.is-embedded .ios-safe-top {
+      padding-top: 50px !important;
+    }
+
+    @media (max-width: 540px) {
+      body { background: transparent; display: block; }
+      .demo-statusbar { display: none !important; }
+      .notes-app {
+        width: 100vw;
+        height: 100dvh;
+        max-height: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+
+    /* Slide-Over Note Detail & Composer Views */
+    .slide-pane {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: #FFFEFA;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slide-pane.open {
+      transform: translateX(0);
+    }
+
+    /* Subtle Authentic Apple Notes Paper Texture */
+    .notes-paper {
+      background-color: #FFFEFB;
+      background-image: radial-gradient(rgba(180, 150, 90, 0.055) 1px, transparent 0);
+      background-size: 16px 16px;
+    }
+
+    /* Interactive iOS Checklist Circle */
+    .chk-btn {
+      width: 21px;
+      height: 21px;
+      border-radius: 999px;
+      border: 1.8px solid #C7C7CC;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .chk-row.done .chk-btn {
+      background: #EAB308;
+      border-color: #EAB308;
+      color: #FFFFFF;
+      transform: scale(1.06);
+    }
+    .chk-row.done .chk-txt {
+      color: #8E8E93;
+      text-decoration: line-through;
+    }
+
+    /* Selectable text inside note body */
+    .note-prose {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* Toast */
+    .n-toast {
+      position: absolute;
+      left: 50%;
+      bottom: 82px;
+      transform: translateX(-50%) translateY(14px);
+      z-index: 90;
+      padding: 8px 15px;
+      border-radius: 999px;
+      background: rgba(28, 28, 30, 0.92);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.24s ease;
+    }
+    .n-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== APPLE NOTES iOS 18 CONTAINER ==================== -->
+  <div id="notes-app" class="notes-app">
+
+    <!-- Standalone Preview Status Bar (Auto-hidden inside iOS Launcher iframe) -->
+    <div class="demo-statusbar shrink-0 flex items-center justify-between px-6 pt-3 pb-1 text-[12.5px] font-bold bg-[#F2F2F7] text-slate-900">
+      <span id="demo-clock" class="tabular">22:00</span>
+      <div class="w-[100px] h-[26px] bg-zinc-950 rounded-full flex items-center justify-end pr-2.5">
+        <div class="w-2.5 h-2.5 rounded-full bg-zinc-800 border border-zinc-700"></div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 17 11" fill="currentColor">
+          <rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/>
+          <rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/>
+        </svg>
+        <span class="text-[10.5px]">5G</span>
+        <div class="w-5 h-2.5 rounded-[3px] border border-current opacity-80 p-[1.5px] flex items-center">
+          <div class="w-3.5 h-full bg-current rounded-[1px]"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 1: NOTES LIST (INBOX) ==================== -->
+    <div id="notes-list-view" class="flex-1 min-h-0 flex flex-col bg-[#F2F2F7]">
+
+      <!-- Authentic iOS Notes Large Title Header -->
+      <header class="ios-safe-top shrink-0 px-4 pt-2 pb-2.5 bg-[#F2F2F7]/95 backdrop-blur-md z-10">
+        <div class="flex items-center justify-between mb-1">
+          <div class="flex items-center gap-0.5 text-[#D99B00] text-[15px] font-medium">
+            <svg class="w-5 h-5 -ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+            <span>Thư mục</span>
+          </div>
+          <div class="flex items-center gap-2 text-[#D99B00]">
+            <span class="w-7 h-7 rounded-full border-[1.6px] border-[#D99B00] flex items-center justify-center">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+            </span>
+          </div>
+        </div>
+
+        <h1 class="text-[31px] font-extrabold tracking-[-0.03em] text-[#1C1C1E] leading-tight mb-2">Ghi chú</h1>
+
+        <!-- iOS Rounded Search Field -->
+        <div class="flex items-center gap-2 h-9 rounded-[11px] bg-[#E3E3E8] px-2.5 text-[#8E8E93]">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4-4"/></svg>
+          <input id="notes-search" type="text" autocomplete="off" placeholder="Tìm kiếm (phá két, uy tín, 30 ngày...)"
+                 class="w-full bg-transparent outline-none text-[14px] text-[#1C1C1E] placeholder:text-[#8E8E93]" />
+          <button id="btn-clear-q" type="button" class="hidden w-4.5 h-4.5 rounded-full bg-[#8E8E93] text-white text-[11px] font-bold items-center justify-center">×</button>
+        </div>
+      </header>
+
+      <!-- Scrollable Grouped Inset Lists (Pinned + Personal) -->
+      <main id="notes-scroll" class="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pt-1 pb-6 space-y-5">
+        <div id="notes-groups" class="space-y-5"></div>
+      </main>
+
+      <!-- Authentic Apple Notes Bottom Toolbar -->
+      <footer class="shrink-0 h-[66px] pb-4 pt-2 px-5 bg-[#F2F2F7]/95 backdrop-blur-xl border-t border-[#D1D1D6]/70 flex items-center justify-between z-10">
+        <div class="w-7"></div>
+        <span id="notes-count-lbl" class="text-[11.5px] font-medium text-[#1C1C1E] tabular">6 Ghi chú</span>
+        <button id="btn-new-note" type="button" aria-label="Tạo ghi chú mới"
+                class="w-8 h-8 rounded-full text-[#D99B00] flex items-center justify-center active:scale-90 transition-transform">
+          <svg class="w-5.5 h-5.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+          </svg>
+        </button>
+      </footer>
+
+    </div>
+
+    <!-- ==================== VIEW 2: FULL NOTE READER ==================== -->
+    <article id="note-detail-view" class="slide-pane notes-paper" aria-label="Chi tiết ghi chú">
+      <header class="ios-safe-top shrink-0 px-3 pt-2 pb-2.5 bg-[#FFFEFA]/95 backdrop-blur-md border-b border-amber-900/5 flex items-center justify-between">
+        <button id="btn-detail-back" type="button" class="flex items-center gap-0.5 text-[#D99B00] text-[15px] font-semibold active:opacity-60">
+          <svg class="w-5.5 h-5.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+          <span>Ghi chú</span>
+        </button>
+
+        <div class="flex items-center gap-3 text-[#D99B00]">
+          <button id="btn-detail-pin" type="button" title="Ghim / Bỏ ghim" class="w-8 h-8 rounded-full flex items-center justify-center active:bg-amber-500/10">
+            <svg id="ico-pin" class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+          </button>
+          <button id="btn-detail-copy" type="button" title="Sao chép ghi chú" class="w-8 h-8 rounded-full flex items-center justify-center active:bg-amber-500/10">
+            <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="detail-scroll" class="flex-1 min-h-0 overflow-y-auto no-scrollbar px-5 pt-3 pb-10">
+        <div id="detail-timestamp" class="text-center text-[11px] font-medium text-[#8E8E93] mb-3 tabular">
+          1 tháng 12, 2026 lúc 21:45
+        </div>
+        <div id="detail-content" class="note-prose"></div>
+      </div>
+
+      <!-- Authentic Notes Editor Footer -->
+      <footer class="shrink-0 h-[62px] pb-4 pt-2 px-6 bg-[#FFFEFA]/95 border-t border-amber-900/5 flex items-center justify-between text-[#D99B00]">
+        <button id="btn-detail-prev" type="button" class="text-[12.5px] font-bold flex items-center gap-1 disabled:opacity-30">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg>
+          <span>Bài trước</span>
+        </button>
+        <button id="btn-detail-next" type="button" class="text-[12.5px] font-bold flex items-center gap-1 disabled:opacity-30">
+          <span>Bài tiếp</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </footer>
+    </article>
+
+    <!-- ==================== VIEW 3: NEW NOTE COMPOSER ==================== -->
+    <section id="note-compose-view" class="slide-pane notes-paper" aria-label="Soạn ghi chú mới">
+      <header class="ios-safe-top shrink-0 px-3.5 pt-2 pb-2.5 bg-[#FFFEFA] border-b border-amber-900/5 flex items-center justify-between">
+        <button id="btn-comp-cancel" type="button" class="text-[#D99B00] text-[15px] font-medium">Hủy</button>
+        <span class="text-[14px] font-bold text-[#1C1C1E]">Ghi chú mới</span>
+        <button id="btn-comp-save" type="button" class="text-[#D99B00] text-[15px] font-extrabold">Xong</button>
+      </header>
+      <div class="flex-1 min-h-0 flex flex-col p-5 gap-2">
+        <input id="comp-title" type="text" placeholder="Tiêu đề ghi chú..."
+               class="w-full bg-transparent outline-none text-[21px] font-black text-[#1C1C1E] placeholder:text-[#C7C7CC]" />
+        <textarea id="comp-body" placeholder="Viết ghi chú của bạn tại đây..."
+                  class="flex-1 w-full bg-transparent outline-none resize-none text-[14.5px] leading-relaxed text-[#1C1C1E] placeholder:text-[#C7C7CC]"></textarea>
+      </div>
+    </section>
+
+    <!-- Floating Toast -->
+    <div id="n-toast" class="n-toast">Đã sao chép ghi chú</div>
+
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * APPLE NOTES iOS 18 — COMPLETE MOMON HANDBOOK, TRUST SCORE & 30-DAY LOCKOUT
+     * =========================================================================
+     */
+    (function () {
+      "use strict";
+
+      const CHECK_KEY = "momon_notes_checks_v1";
+      const CUSTOM_KEY = "momon_notes_custom_v1";
+
+      const BUILTIN_NOTES = [
+        {
+          id: "note_minh_ngoc_faq",
+          pinned: true,
+          folder: "Sổ tay Momon",
+          dateShort: "22:10",
+          dateFull: "1 tháng 12, 2026 lúc 22:10",
+          title: "Giải đáp cho Minh Ngọc: Chuyển qua lại 2 ví có bị rối sao kê hay phải kê khai không?",
+          preview: "Mở két mỗi ngày là chuyển nội bộ cùng ví — không phát sinh sao kê ngân hàng, không thủ tục kê khai rườm rà!",
+          badge: "Giải đáp",
+          badgeColor: "bg-blue-100 text-blue-700",
+          renderBody() {
+            return `
+              <h1 class="text-[22px] font-black text-[#1C1C1E] leading-tight mb-2">Giải đáp cho Minh Ngọc: Chuyển qua lại 2 ví có bị rối sao kê hay phải kê khai không?</h1>
+              <p class="text-[13.5px] text-[#3A3A3C] leading-relaxed mb-3.5">
+                Nhiều bạn cũng thắc mắc giống Minh Ngọc: mỗi lần cần tiêu thêm lại phải nhắn mở két rồi chuyển từ <b>Két sắt</b> sang <b>Ví hôm nay</b>, liệu có phát sinh hàng chục dòng chuyển khoản qua lại gây rối sao kê ngân hàng hoặc phải kê khai dòng tiền rườm rà hay không.
+              </p>
+
+              <div class="rounded-2xl bg-blue-50 border border-blue-200 p-3.5 mb-3 space-y-2.5">
+                <div class="text-[13px] font-black text-blue-800">3 sự thật giúp bạn yên tâm 100%</div>
+                <div class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-[10.5px] font-black flex items-center justify-center shrink-0 mt-0.5">1</span>
+                  <p class="text-[13px] text-blue-950 leading-snug"><b>Không phát sinh sao kê ngân hàng:</b> Chuyển từ <i>Két Sắt</i> sang <i>Ví Hôm Nay</i> chỉ là điều chuyển nội bộ giữa 2 ngăn quản lý trên cùng 1 tài khoản chính chủ (<b>Tổng quỹ = Ví hôm nay + Két sắt</b> không hề thay đổi). Không có giao dịch liên ngân hàng nào được tạo ra nên sao kê ngân hàng hoàn toàn sạch sẽ.</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-[10.5px] font-black flex items-center justify-center shrink-0 mt-0.5">2</span>
+                  <p class="text-[13px] text-blue-950 leading-snug"><b>Không phải kê khai hành chính:</b> Nhắn lý do cho nhân vật giữ két không phải thủ tục kê khai tài chính — đó chỉ là <b>bước chững tâm lý 5 giây</b> giúp bạn tự cân nhắc trước khi mua sắm bốc đồng. Tiền vẫn 100% thuộc quyền sở hữu của bạn.</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-[10.5px] font-black flex items-center justify-center shrink-0 mt-0.5">3</span>
+                  <p class="text-[13px] text-blue-950 leading-snug"><b>Chỉ ghi nhận đúng lúc Nạp / Rút thật:</b> Ngân hàng (như Sacombank) chỉ ghi nhận đúng <b>1 giao dịch duy nhất</b> khi bạn nạp quỹ đầu tháng vào Momon hoặc chủ động rút tiền về ngân hàng.</p>
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-emerald-50 border border-emerald-200/80 p-3 text-[12.5px] text-emerald-950 font-semibold leading-snug">
+                💡 <b>Dành cho ai cùng thắc mắc giống Minh Ngọc:</b> Cứ yên tâm cất lương vào Két Sắt — thương lượng mở két bao nhiêu lần cũng không làm rối sao kê ngân hàng của bạn!
+              </div>
+            `;
+          }
+        },
+        {
+          id: "note_break_vault",
+          pinned: true,
+          folder: "Sổ tay Momon",
+          dateShort: "21:55",
+          dateFull: "1 tháng 12, 2026 lúc 21:55",
+          title: "Phá két khẩn cấp thì sao? (Luật dỗi 30 ngày)",
+          preview: "Uy tín lập tức về 0% • Nhân vật giận dỗi từ chối giữ tiền suốt 30 ngày, nạp vào két sẽ thất bại!",
+          badge: "Quan trọng",
+          badgeColor: "bg-rose-100 text-rose-700",
+          renderBody() {
+            return `
+              <h1 class="text-[22px] font-black text-[#1C1C1E] leading-tight mb-2">Phá két khẩn cấp thì sao? (Luật dỗi 30 ngày)</h1>
+              <p class="text-[13.5px] text-[#3A3A3C] leading-relaxed mb-3.5">
+                Tiền trong Két sắt Momon luôn thuộc <b>100% quyền sở hữu của bạn</b>. Khi thật sự cần gấp (bệnh viện, sự cố khẩn cấp...), bạn vẫn có quyền bấm <b>Mở khẩn cấp (Phá két)</b> sau bước đếm ngược hạ nhiệt — toàn bộ số dư sẽ đổ thẳng về Ví chi tiêu, <b>không bị trừ bất kỳ đồng phí phạt nào</b>.
+              </p>
+
+              <!-- Core Consequence Callout -->
+              <div class="rounded-2xl bg-rose-50 border border-rose-200 p-3.5 mb-4 space-y-2">
+                <div class="flex items-center gap-2 text-rose-700 font-black text-[13.5px]">
+                  <span>⚠️ HỆ QUẢ KHI PHÁ KÉT KHẨN CẤP</span>
+                </div>
+                <ul class="space-y-1.5 text-[13px] text-rose-950 font-medium leading-snug pl-1">
+                  <li class="flex items-start gap-2"><span class="text-rose-500 font-black">1.</span><span><b>Điểm Uy Tín lập tức rớt về 0%:</b> Toàn bộ chuỗi ngày xanh kỷ luật bị xóa sạch về 0.</span></li>
+                  <li class="flex items-start gap-2"><span class="text-rose-500 font-black">2.</span><span><b>Nhân vật giận dỗi suốt 30 ngày (1 tháng):</b> Vì bạn tự tay phá vỡ giao kèo, người giữ két sẽ rơi vào trạng thái <b>tổn thương / giận dỗi</b> và ngừng cung cấp dịch vụ giữ hộ.</span></li>
+                  <li class="flex items-start gap-2"><span class="text-rose-500 font-black">3.</span><span><b>Đưa tiền không thèm giữ — Nạp tiền vào két THẤT BẠI:</b> Trong suốt 30 ngày chờ hồi phục, nếu bạn cố nạp tiền vào két hay bấm khóa két lại, hệ thống sẽ <b>từ chối giao dịch</b> vì nhân vật nhất quyết không nhận giữ hộ nữa!</span></li>
+                </ul>
+              </div>
+
+              <!-- Quoted Character Sulking Reaction -->
+              <div class="rounded-2xl bg-white border border-amber-200/80 p-3.5 mb-4 shadow-2xs">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#D99B00] mb-1">Phản ứng thực tế của nhân vật khi bạn cố nạp lại</div>
+                <p class="text-[13px] italic font-semibold text-slate-800 leading-relaxed">
+                  “Hừm! Anh vừa tự tay phá két xong, uy tín về 0% rồi! Em giận không thèm giữ tiền giùm nữa đâu — giao dịch nạp két bị từ chối. Đợi đủ 30 ngày nữa hết giận rồi hẵng quay lại nhé!”
+                </p>
+              </div>
+
+              <h2 class="text-[15.5px] font-extrabold text-[#1C1C1E] mb-1.5">Tại sao Momon lại thiết kế cơ chế này?</h2>
+              <p class="text-[13.5px] text-[#3A3A3C] leading-relaxed mb-3">
+                Theo Kinh tế học Hành vi (<i>Commitment Device</i>), nếu phá két xong lại bật lại được ngay sau 5 giây thì nút khóa sẽ mất hết tác dụng răn đe. Việc <b>phạt bằng cảm xúc &amp; thời gian hồi phục 30 ngày</b> thay vì phạt tiền tạo ra “sức nặng kỷ luật” cực lớn — khiến bạn suy nghĩ thật kỹ trước khi phá vỡ lời hứa với chính mình.
+              </p>
+
+              <div class="rounded-xl bg-amber-50 border border-amber-200/80 p-3 text-[12.5px] text-amber-950 font-semibold leading-snug">
+                💡 <b>Mẹo nhỏ:</b> Nếu chỉ cần tiêu thêm 50k–200k hợp lý, đừng phá két! Hãy nhắn tin vào <b>Phòng thương lượng 24/7</b> để xin nhân vật duyệt mở đúng phần cần thiết — vừa có tiền tiêu ngay, vừa giữ nguyên Điểm Uy Tín!
+              </div>
+            `;
+          }
+        },
+        {
+          id: "note_trust_score",
+          pinned: true,
+          folder: "Sổ tay Momon",
+          dateShort: "21:40",
+          dateFull: "1 tháng 12, 2026 lúc 21:40",
+          title: "Điểm Uy Tín là gì? Dùng để làm gì?",
+          preview: "Thang 0–100% đo lường kỷ luật chi tiêu & quyết định độ “dễ tính” khi xin mở két.",
+          badge: "Cơ chế lõi",
+          badgeColor: "bg-purple-100 text-purple-800",
+          renderBody() {
+            return `
+              <h1 class="text-[22px] font-black text-[#1C1C1E] leading-tight mb-2">Điểm Uy Tín (Trust Score) là gì?</h1>
+              <p class="text-[13.5px] text-[#3A3A3C] leading-relaxed mb-3.5">
+                <b>Điểm Uy Tín (0% – 100%)</b> là thước đo lòng tin giữa bạn và Người giữ két (Bạn gái, Vợ, Mẹ, Con Vịt, Cố vấn AI...). Điểm này không phải con số trang trí mà <b>trực tiếp điều khiển bộ não AI và cảm xúc nhân vật</b> mỗi khi bạn thương lượng xin mở thêm tiền.
+              </p>
+
+              <h2 class="text-[15.5px] font-extrabold text-[#1C1C1E] mb-2">4 Cấp độ Uy Tín &amp; Quyền lợi tương ứng</h2>
+              <div class="space-y-2.5 mb-4">
+                <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-[13px] font-black text-emerald-800">85% – 100% • Tín nhiệm Tuyệt đối</span>
+                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-600 text-white">Hạng Xanh</span>
+                  </div>
+                  <p class="text-[12.5px] text-emerald-950 leading-snug">Nhân vật cực kỳ tin tưởng bạn. Khi xin mở thêm hạn mức với lý do rõ ràng, AI <b>duyệt nhanh, cho hạn mức linh hoạt cao hơn</b> và thưởng lời khen ngọt ngào.</p>
+                </div>
+
+                <div class="rounded-xl bg-blue-50 border border-blue-200 p-3">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-[13px] font-black text-blue-800">50% – 84% • Ổn định (Mặc định 70%)</span>
+                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-blue-600 text-white">Tiêu chuẩn</span>
+                  </div>
+                  <p class="text-[12.5px] text-blue-950 leading-snug">Nhân vật cân nhắc kỹ từng đề xuất. Các khoản thiết yếu (ăn uống, đổ xăng, thuốc men) được duyệt; khoản mua sắm bốc đồng sẽ bị nhắc khéo hoặc chỉ duyệt một phần.</p>
+                </div>
+
+                <div class="rounded-xl bg-amber-50 border border-amber-200 p-3">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-[13px] font-black text-amber-800">1% – 49% • Cảnh giác Cao độ</span>
+                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-600 text-white">Siết chặt</span>
+                  </div>
+                  <p class="text-[12.5px] text-amber-950 leading-snug">Xảy ra khi bạn liên tục xin thêm tiền hoặc lặp lại lý do cũ. Nhân vật sẽ <b>chất vấn gắt hơn, từ chối thẳng các lý do chung chung</b> và yêu cầu bằng chứng rõ ràng.</p>
+                </div>
+
+                <div class="rounded-xl bg-rose-50 border border-rose-200 p-3">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-[13px] font-black text-rose-800">0% • Mất lòng tin (Khóa 30 ngày)</span>
+                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-600 text-white">Đang dỗi</span>
+                  </div>
+                  <p class="text-[12.5px] text-rose-950 leading-snug">Xảy ra khi <b>Phá két khẩn cấp</b>. Nhân vật dỗi, từ chối giữ két và <b>mọi lệnh nạp tiền vào két đều báo thất bại</b> cho đến khi hết 30 ngày hồi phục.</p>
+                </div>
+              </div>
+
+              <h2 class="text-[15.5px] font-extrabold text-[#1C1C1E] mb-1.5">Cách tăng &amp; giữ Điểm Uy Tín</h2>
+              <ul class="space-y-1.5 text-[13px] text-[#3A3A3C] leading-snug">
+                <li>• <b>+5% mỗi ngày xanh:</b> Kết thúc ngày mà không vượt hạn mức chi tiêu đã đặt.</li>
+                <li>• <b>+3% khi chủ động cất tiền dư:</b> Nạp thêm tiền vào két tiết kiệm.</li>
+                <li>• <b>-5% đến -12%:</b> Năn nỉ xin mở két nhiều lần trong ngày hoặc nói dối/lặp lý do cũ.</li>
+                <li>• <b>Rớt thẳng về 0%:</b> Bấm Phá két khẩn cấp (kèm thời gian chờ 30 ngày).</li>
+              </ul>
+            `;
+          }
+        },
+        {
+          id: "note_all_features",
+          pinned: true,
+          folder: "Sổ tay Momon",
+          dateShort: "21:20",
+          dateFull: "1 tháng 12, 2026 lúc 21:20",
+          title: "Tổng hợp Toàn bộ Tính năng Momon",
+          preview: "Cơ chế 2 Ví, 10 Linh vật 60fps, Xác thực nạp Sacombank, Liên kết OAuth 2 App & AI Shield.",
+          badge: "Tính năng",
+          badgeColor: "bg-pink-100 text-momo-dark",
+          renderBody() {
+            return `
+              <h1 class="text-[22px] font-black text-[#1C1C1E] leading-tight mb-2">Tổng hợp Toàn bộ Tính năng Momon</h1>
+              <p class="text-[13.5px] text-[#3A3A3C] leading-relaxed mb-3.5">
+                <b>Momon</b> biến việc quản lý tài chính khô khan thành trải nghiệm sống động nhờ sự kết hợp giữa <b>Kinh tế học Hành vi</b>, <b>Trợ lý cảm xúc AI 24/7</b> và <b>Lá chắn chống lừa đảo thời gian thực</b>.
+              </p>
+
+              <div class="space-y-3 text-[13px] text-[#3A3A3C]">
+                <div class="rounded-2xl bg-white border border-slate-200/80 p-3.5 shadow-2xs">
+                  <div class="font-extrabold text-[#A50064] mb-1">1. Cơ chế 2 Ví Thông Minh (Két Sắt &amp; Ví Hôm Nay)</div>
+                  <p class="leading-snug">Tách trọn cục lương từ ngân hàng (Sacombank) vào <b>Két Sắt khóa bảo vệ</b>, mỗi ngày chỉ rót đúng hạn mức (VD: 200.000 VND) sang <b>Ví Hôm Nay</b>. Tiền trong két chỉ có thể chuyển vào ví của duy nhất chính chủ.</p>
+                </div>
+
+                <div class="rounded-2xl bg-white border border-slate-200/80 p-3.5 shadow-2xs">
+                  <div class="font-extrabold text-purple-700 mb-1">2. 10 Nhân vật Giữ Két Cảm Xúc 60fps</div>
+                  <p class="leading-snug">Tùy chọn Bạn Gái, Vợ, Mẹ, Ba, Chồng, Bạn Trai, Thư ký, Con Vịt, Cố vấn AI hoặc Mèo Thần Tài. Mỗi vai có tạo hình vector, cử động cá tính riêng, hiệu ứng đầu 2.5D và 4 sắc thái: <i>Vui vẻ → Nhắc nhở → Giận dỗi → Khóc lóc</i>.</p>
+                </div>
+
+                <div class="rounded-2xl bg-white border border-slate-200/80 p-3.5 shadow-2xs">
+                  <div class="font-extrabold text-blue-700 mb-1">3. Phòng Thương lượng 24/7 &amp; Bong bóng nổi</div>
+                  <p class="leading-snug">Trực 24/7 ở góc màn hình. Khi cần chi vượt hạn mức ngày, bạn nhắn lý do để thương lượng mở đúng phần cần thiết — có thanh trượt chọn số tiền và thẻ xác nhận chuyển nội bộ ngay trong chat.</p>
+                </div>
+
+                <div class="rounded-2xl bg-white border border-slate-200/80 p-3.5 shadow-2xs">
+                  <div class="font-extrabold text-emerald-700 mb-1">4. Liên kết Ủy quyền 2 App (OAuth 2.0 Chỉ-đọc)</div>
+                  <p class="leading-snug">Trong mục <b>Tôi</b>, người dùng chủ động cấp quyền cho Momon liên kết với <b>Shopee, TikTok Shop, Tin nhắn (SMS), Zalo, Facebook</b>. Chưa cấp quyền = AI tuyệt đối không đọc dữ liệu để tôn trọng quyền riêng tư.</p>
+                </div>
+
+                <div class="rounded-2xl bg-white border border-slate-200/80 p-3.5 shadow-2xs">
+                  <div class="font-extrabold text-rose-700 mb-1">5. Lá chắn AI Anti-Scam &amp; Thanh toán FaceID</div>
+                  <p class="leading-snug">Mọi giao dịch đều qua <b>Radar AI 3 bước</b> quét rủi ro, xác thực sinh trắc <b>FaceID / PIN 6 số</b>, xuất biên lai PNG sắc nét và chặn đứng các bẫy shipper giả, đơn 0đ COD hoặc giả mạo mượn tiền.</p>
+                </div>
+              </div>
+            `;
+          }
+        },
+        {
+          id: "note_guide",
+          pinned: true,
+          folder: "Sổ tay Momon",
+          dateShort: "21:05",
+          dateFull: "1 tháng 12, 2026 lúc 21:05",
+          title: "Hướng dẫn sử dụng & Trải nghiệm từng bước",
+          preview: "Checklist 6 bước trải nghiệm đầy đủ từ lúc mở app, nạp quỹ Sacombank tới thương lượng mở két.",
+          badge: "Hướng dẫn",
+          badgeColor: "bg-amber-100 text-amber-800",
+          checklist: [
+            { id: "g1", text: "Bước 1: Xem hoạt ảnh giới thiệu 7 cảnh mở đầu → Đăng nhập (thử gõ mật khẩu & bấm icon mắt để xem nhân vật che mắt / hé 1 mắt)." },
+            { id: "g2", text: "Bước 2: Nhập hạn mức ngày (200k) & tổng quỹ tháng (VD: 1.700.000đ) → Xác thực Sacombank mSign để nạp tiền thật từ app Sacombank sang Két Momon." },
+            { id: "g3", text: "Bước 3: Chọn 1 trong 10 Người giữ két, đặt biệt danh thân mật và hoàn thành 3 bước dẫn dắt màu danh mục." },
+            { id: "g4", text: "Bước 4: Vào mục 'Tôi' (góc phải dưới) để cập nhật hồ sơ & xác thực liên kết OAuth 2 App với Shopee, TikTok, SMS, Zalo, Facebook." },
+            { id: "g5", text: "Bước 5: Ở Trang chủ, chạm vào nhân vật để mở menu cong màu tím, thử Quét QR thanh toán hoặc nhắn tin xin mở thêm 50k vào phòng chat." },
+            { id: "g6", text: "Bước 6: Mở Két sắt → thử Phá két khẩn cấp để xem điểm Uy tín tụt 0%, nhân vật giận dỗi 30 ngày & từ chối khi cố nạp lại. (Cần làm lại từ đầu thì vào Cài đặt iOS → Đặt lại dữ liệu Momon)." }
+          ],
+          renderBody(checks) {
+            return `
+              <h1 class="text-[22px] font-black text-[#1C1C1E] leading-tight mb-2">Hướng dẫn sử dụng Momon</h1>
+              <p class="text-[13px] text-[#636366] leading-relaxed mb-4">
+                Chạm vào từng vòng tròn bên dưới để đánh dấu các bước bạn đã trải nghiệm xong:
+              </p>
+              <div class="space-y-3 mb-5">
+                ${this.checklist.map((item) => {
+                  const done = !!checks[item.id];
+                  return `
+                    <button type="button" data-toggle-chk="${item.id}" class="chk-row ${done ? "done" : ""} w-full flex items-start gap-3 text-left">
+                      <span class="chk-btn">${done ? '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4"><path d="M20 6 9 17l-5-5"/></svg>' : ""}</span>
+                      <span class="chk-txt text-[13.5px] leading-snug text-[#1C1C1E] font-medium">${item.text}</span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+              <div class="rounded-xl bg-slate-100 p-3 text-[12px] text-slate-600 leading-relaxed">
+                <b>Mẹo điều hướng trên iOS Launcher:</b> Khi đang ở trong bất kỳ ứng dụng nào (Momon, Sacombank, Shopee, Wikipedia...), chỉ cần chạm vào <b>thanh gạch dài sát mép dưới</b> để bật <b>nút Home</b> thoát về Màn hình chính iPhone.
+              </div>
+            `;
+          }
+        },
+        {
+          id: "note_personal_goal",
+          pinned: false,
+          folder: "Ghi chú",
+          dateShort: "Hôm nay",
+          dateFull: "1 tháng 12, 2026 lúc 09:30",
+          title: "Kế hoạch giữ lương tháng 12 & Quỹ Đà Lạt",
+          preview: "Lương về 15.5tr → đưa Két Momon giữ trước 5tr, mỗi ngày tiêu gọn trong 200k!",
+          checklist: [
+            { id: "p1", text: "Trích ngay 1.700.000đ – 5.000.000đ từ Sacombank sang Két Momon" },
+            { id: "p2", text: "Giữ chuỗi ngày xanh tối thiểu 15 ngày để lên Uy tín 95%" },
+            { id: "p3", text: "Không bấm chốt đơn Flash Sale Shopee sau 22h đêm" },
+            { id: "p4", text: "Tuyệt đối KHÔNG phá két khẩn cấp (kẻo bị dỗi 30 ngày không giữ giùm!)" }
+          ],
+          renderBody(checks) {
+            return `
+              <h1 class="text-[22px] font-black text-[#1C1C1E] leading-tight mb-2">Kế hoạch giữ lương tháng 12 &amp; Quỹ Đà Lạt</h1>
+              <p class="text-[13.5px] text-[#3A3A3C] leading-relaxed mb-3.5">
+                Tháng trước mới mùng 10 đã cháy túi phải ăn mì gói, tháng này quyết tâm dùng Momon để cuối tháng dư tiền đi Đà Lạt!
+              </p>
+              <div class="space-y-2.5">
+                ${this.checklist.map((item) => {
+                  const done = !!checks[item.id];
+                  return `
+                    <button type="button" data-toggle-chk="${item.id}" class="chk-row ${done ? "done" : ""} w-full flex items-start gap-3 text-left">
+                      <span class="chk-btn">${done ? '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4"><path d="M20 6 9 17l-5-5"/></svg>' : ""}</span>
+                      <span class="chk-txt text-[13.5px] leading-snug text-[#1C1C1E] font-medium">${item.text}</span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            `;
+          }
+        },
+        {
+          id: "note_scam_memo",
+          pinned: false,
+          folder: "Ghi chú",
+          dateShort: "Hôm qua",
+          dateFull: "30 tháng 11, 2026 lúc 18:10",
+          title: "Nhớ kỹ 3 dấu hiệu lừa đảo hay gặp",
+          preview: "Shipper gửi bảo vệ đòi CK STK lạ, link hủy gói hội viên 3.5tr, bạn bè bị hack Zalo...",
+          renderBody() {
+            return `
+              <h1 class="text-[22px] font-black text-[#1C1C1E] leading-tight mb-2">Nhớ kỹ 3 dấu hiệu lừa đảo hay gặp</h1>
+              <ul class="space-y-2.5 text-[13.5px] text-[#3A3A3C] leading-relaxed mt-3">
+                <li><b>1. Giả shipper:</b> Gọi báo đã gửi bảo vệ rồi hối chuyển khoản STK cá nhân, dọa dính "gói hội viên 3,5 triệu/tháng". Luôn đối chiếu mã vận đơn trên Shopee/TikTok Shop hoặc hỏi Momon trước!</li>
+                <li><b>2. Mạo danh bạn bè trên Zalo:</b> Nhắn mượn tiền gấp vào STK mang tên người khác, lấy cớ đang họp không nghe cuộc gọi video.</li>
+                <li><b>3. Việc nhẹ lương cao / Thu hồi vốn treo:</b> Bắt nộp phí kích hoạt 245k–300k trước để nhận thưởng hoặc hoàn tiền.</li>
+              </ul>
+            `;
+          }
+        }
+      ];
+
+      /* ==================== STATE & STORAGE ==================== */
+      function loadChecks() {
+        try { return JSON.parse(localStorage.getItem(CHECK_KEY) || "{}") || {}; } catch (_) { return {}; }
+      }
+      function saveChecks(obj) {
+        try { localStorage.setItem(CHECK_KEY, JSON.stringify(obj)); } catch (_) {}
+      }
+      function loadCustomNotes() {
+        try {
+          const arr = JSON.parse(localStorage.getItem(CUSTOM_KEY) || "[]");
+          return Array.isArray(arr) ? arr : [];
+        } catch (_) { return []; }
+      }
+      function saveCustomNotes(arr) {
+        try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(arr)); } catch (_) {}
+      }
+
+      const State = {
+        query: "",
+        activeId: null,
+        checks: loadChecks(),
+        customNotes: loadCustomNotes(),
+        pinOverrides: {}
+      };
+
+      const $ = (s) => document.querySelector(s);
+      const esc = (s) =>
+        String(s == null ? "" : s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const t = $("#n-toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove("show"), 1900);
+      }
+
+      function getAllNotes() {
+        const customMapped = State.customNotes.map((cn) => ({
+          ...cn,
+          pinned: State.pinOverrides[cn.id] !== undefined ? State.pinOverrides[cn.id] : !!cn.pinned,
+          renderBody() {
+            const paras = String(cn.body || "").split(/\n+/).map((p) => `<p class="text-[14px] text-[#1C1C1E] leading-relaxed mb-2.5">${esc(p)}</p>`).join("");
+            return `<h1 class="text-[22px] font-black text-[#1C1C1E] leading-tight mb-3">${esc(cn.title)}</h1>${paras || '<p class="text-slate-400 italic">Không có nội dung</p>'}`;
+          }
+        }));
+        const builtins = BUILTIN_NOTES.map((n) => ({
+          ...n,
+          pinned: State.pinOverrides[n.id] !== undefined ? State.pinOverrides[n.id] : n.pinned
+        }));
+        return [...builtins, ...customMapped];
+      }
+
+      function renderNotesList() {
+        const all = getAllNotes();
+        const q = State.query.trim().toLowerCase();
+        const filtered = q
+          ? all.filter((n) => (n.title + " " + n.preview + " " + (n.folder || "")).toLowerCase().includes(q))
+          : all;
+
+        $("#notes-count-lbl").textContent = `${filtered.length} Ghi chú`;
+
+        const pinned = filtered.filter((n) => n.pinned);
+        const regular = filtered.filter((n) => !n.pinned);
+
+        const buildSection = (heading, items, isPinnedSec) => {
+          if (!items.length) return "";
+          return `
+            <section>
+              <div class="flex items-center gap-1.5 px-3 mb-1.5 text-[18px] font-extrabold tracking-tight text-[#1C1C1E]">
+                ${isPinnedSec ? '<svg class="w-4 h-4 text-[#D99B00]" viewBox="0 0 24 24" fill="currentColor"><path d="M16 3a1 1 0 0 1 .7 1.7L15 6.4v4.2l2.6 2.6a1 1 0 0 1-.7 1.7H13v6a1 1 0 1 1-2 0v-6H7.1a1 1 0 0 1-.7-1.7L9 10.6V6.4L7.3 4.7A1 1 0 0 1 8 3h8z"/></svg>' : ""}
+                <span>${esc(heading)}</span>
+              </div>
+              <div class="bg-white rounded-[14px] overflow-hidden divide-y divide-[#E5E5EA] shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                ${items.map((n) => `
+                  <button type="button" data-open-note="${esc(n.id)}"
+                          class="w-full px-4 py-3 text-left active:bg-[#E5E5EA]/65 transition-colors block">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[14.5px] font-extrabold text-[#1C1C1E] truncate">${esc(n.title)}</span>
+                      ${n.badge ? `<span class="shrink-0 px-2 py-0.5 rounded-full text-[9.5px] font-extrabold ${n.badgeColor || "bg-amber-100 text-amber-800"}">${esc(n.badge)}</span>` : ""}
+                    </div>
+                    <div class="flex items-baseline gap-2 mt-0.5 text-[12.5px] text-[#8E8E93]">
+                      <span class="shrink-0 font-medium text-[#636366] tabular">${esc(n.dateShort)}</span>
+                      <span class="truncate">${esc(n.preview)}</span>
+                    </div>
+                    <div class="mt-1 flex items-center gap-1 text-[11px] text-[#8E8E93] font-medium">
+                      <svg class="w-3 h-3 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                      <span>${esc(n.folder || "Ghi chú")}</span>
+                    </div>
+                  </button>
+                `).join("")}
+              </div>
+            </section>
+          `;
+        };
+
+        const box = $("#notes-groups");
+        if (!filtered.length) {
+          box.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-[13.5px] text-[#8E8E93]">Không tìm thấy ghi chú nào khớp với “${esc(State.query)}”</div>`;
+          return;
+        }
+
+        box.innerHTML =
+          buildSection("Đã ghim", pinned, true) +
+          buildSection("Hôm nay & Gần đây", regular, false);
+      }
+
+      function openNote(id) {
+        const all = getAllNotes();
+        const idx = all.findIndex((n) => n.id === id);
+        if (idx < 0) return;
+        const n = all[idx];
+
+        State.activeId = id;
+        $("#detail-timestamp").textContent = n.dateFull || "Hôm nay";
+        $("#detail-content").innerHTML = n.renderBody(State.checks);
+        $("#detail-scroll").scrollTop = 0;
+
+        $("#ico-pin").setAttribute("fill", n.pinned ? "currentColor" : "none");
+        $("#btn-detail-prev").disabled = idx <= 0;
+        $("#btn-detail-next").disabled = idx >= all.length - 1;
+
+        $("#note-detail-view").classList.add("open");
+      }
+
+      function closeNote() {
+        $("#note-detail-view").classList.remove("open");
+        State.activeId = null;
+      }
+
+      function copyActiveNote() {
+        const content = $("#detail-content");
+        if (!content) return;
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = content.innerText || content.textContent || "";
+          ta.style.cssText = "position:fixed;left:-9999px;opacity:0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          showToast("Đã sao chép nội dung ghi chú");
+        } catch (_) {}
+      }
+
+      /* ==================== BOOTSTRAP ==================== */
+      window.addEventListener("DOMContentLoaded", () => {
+        const params = new URLSearchParams(window.location.search);
+        let inFrame = false;
+        try { inFrame = window.self !== window.top; } catch (_) { inFrame = true; }
+        if (params.get("embed") === "1" || inFrame) document.body.classList.add("is-embedded");
+        document.body.classList.toggle("is-mobile", window.innerWidth <= 540);
+
+        const clk = $("#demo-clock");
+        if (clk) clk.textContent = new Date().toTimeString().slice(0, 5);
+
+        renderNotesList();
+
+        // Search
+        const qInp = $("#notes-search");
+        const clr = $("#btn-clear-q");
+        qInp.addEventListener("input", () => {
+          State.query = qInp.value;
+          clr.classList.toggle("hidden", !State.query);
+          clr.classList.toggle("flex", !!State.query);
+          renderNotesList();
+        });
+        clr.addEventListener("click", () => {
+          qInp.value = "";
+          State.query = "";
+          clr.classList.add("hidden");
+          clr.classList.remove("flex");
+          renderNotesList();
+        });
+
+        // Open note from list
+        $("#notes-groups").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-open-note]");
+          if (btn) openNote(btn.dataset.openNote);
+        });
+
+        // Toggle interactive checkboxes inside note detail
+        $("#detail-content").addEventListener("click", (e) => {
+          const row = e.target.closest("[data-toggle-chk]");
+          if (!row) return;
+          const cid = row.dataset.toggleChk;
+          State.checks[cid] = !State.checks[cid];
+          saveChecks(State.checks);
+          if (State.activeId) openNote(State.activeId);
+        });
+
+        // Detail header & footer actions
+        $("#btn-detail-back").onclick = closeNote;
+        $("#btn-detail-copy").onclick = copyActiveNote;
+        $("#btn-detail-pin").onclick = () => {
+          if (!State.activeId) return;
+          const cur = getAllNotes().find((x) => x.id === State.activeId);
+          if (!cur) return;
+          State.pinOverrides[cur.id] = !cur.pinned;
+          $("#ico-pin").setAttribute("fill", !cur.pinned ? "currentColor" : "none");
+          renderNotesList();
+          showToast(!cur.pinned ? "Đã ghim lên đầu" : "Đã bỏ ghim");
+        };
+
+        $("#btn-detail-prev").onclick = () => {
+          const all = getAllNotes();
+          const i = all.findIndex((x) => x.id === State.activeId);
+          if (i > 0) openNote(all[i - 1].id);
+        };
+        $("#btn-detail-next").onclick = () => {
+          const all = getAllNotes();
+          const i = all.findIndex((x) => x.id === State.activeId);
+          if (i >= 0 && i < all.length - 1) openNote(all[i + 1].id);
+        };
+
+        // Create New Personal Note
+        $("#btn-new-note").onclick = () => {
+          $("#comp-title").value = "";
+          $("#comp-body").value = "";
+          $("#note-compose-view").classList.add("open");
+          setTimeout(() => $("#comp-title").focus(), 260);
+        };
+        $("#btn-comp-cancel").onclick = () => $("#note-compose-view").classList.remove("open");
+        $("#btn-comp-save").onclick = () => {
+          const title = $("#comp-title").value.trim() || "Ghi chú không tiêu đề";
+          const body = $("#comp-body").value.trim();
+          const now = new Date();
+          const hhmm = now.toTimeString().slice(0, 5);
+          const newNote = {
+            id: "custom_" + Date.now(),
+            pinned: false,
+            folder: "Ghi chú",
+            dateShort: hhmm,
+            dateFull: `Hôm nay lúc ${hhmm}`,
+            title,
+            preview: body || "Không có văn bản bổ sung",
+            body
+          };
+          State.customNotes.unshift(newNote);
+          saveCustomNotes(State.customNotes);
+          $("#note-compose-view").classList.remove("open");
+          renderNotesList();
+          openNote(newNote.id);
+          showToast("Đã lưu ghi chú mới");
+        };
+      });
+    })();
+  </script>
+</body>
+</html>

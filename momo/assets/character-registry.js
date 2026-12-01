@@ -1222,6 +1222,10 @@
       this.pointerActive = false;
       this.pointerIdleTimer = null;
 
+      // Phụ kiện chỉ được chuyển động với các vai đã được phép (tránh lệch khỏi mặt)
+      this.canSwayAccessory = ["ban_gai", "con_vit"].includes(this.charId);
+      this.isFaceAccessory = ["me", "thu_ky", "ba", "co_van", "meo_than_tai"].includes(this.charId);
+
       if (!window.gsap || !this.svg) return;
 
       const q = (sel) => this.svg.querySelector(sel);
@@ -1433,7 +1437,11 @@
         gsap.to(this.el.hairFront, { x: cx * 0.55, y: cy * 0.38, duration: duration + 0.08, ease: "power2.out", overwrite: "auto" });
       }
       if (this.el.accessory) {
-        gsap.to(this.el.accessory, { x: cx * 0.52, y: cy * 0.32, duration: duration + 0.08, ease: "power2.out", overwrite: "auto" });
+        if (this.isFaceAccessory) {
+          gsap.to(this.el.accessory, { x: cx * 0.45, y: cy * 0.32, duration: duration + 0.06, ease: "power2.out", overwrite: "auto" });
+        } else if (this.canSwayAccessory) {
+          gsap.to(this.el.accessory, { x: cx * 0.5, y: cy * 0.32, duration: duration + 0.08, ease: "power2.out", overwrite: "auto" });
+        }
       }
       if (this.el.hairBack) {
         gsap.to(this.el.hairBack, { x: -cx * 0.36, y: -cy * 0.22, duration: duration + 0.1, ease: "power2.out", overwrite: "auto" });
@@ -1490,7 +1498,7 @@
           { y: 0, rotation: 0, svgOrigin: "110 144", duration: 0.58, ease: "elastic.out(1.2, 0.4)" }
         );
       }
-      if (this.el.accessory) {
+      if (this.el.accessory && this.canSwayAccessory === true) {
         gsap.fromTo(
           this.el.accessory,
           { rotation: -14, svgOrigin: "110 56" },
@@ -1670,7 +1678,7 @@
         gsap.fromTo(this.el.head, { rotation: -3.6, svgOrigin: "110 144" }, { rotation: 3.6, svgOrigin: "110 144", duration: 0.84 * T, delay: 0.1, repeat: -1, yoyo: true, ease: "sine.inOut" })
       );
 
-      if (this.el.accessory) {
+      if (this.el.accessory && this.canSwayAccessory === true) {
         this.loops.push(
           gsap.fromTo(this.el.accessory, { rotation: -6, svgOrigin: "110 56" }, { rotation: 6, svgOrigin: "110 56", duration: 0.84 * T, delay: 0.22, repeat: -1, yoyo: true, ease: "sine.inOut" })
         );
@@ -1826,7 +1834,7 @@
         gsap.to(this.el.earL, { rotation: -28, y: 4, svgOrigin: "78 72", duration: 0.4, ease: "power2.out" });
         gsap.to(this.el.earR, { rotation: 28, y: 4, svgOrigin: "142 72", duration: 0.4, ease: "power2.out" });
       }
-      if (this.el.accessory && !this.profile.style.includes("cyber")) {
+      if (this.el.accessory && this.canSwayAccessory === true && !this.profile.style.includes("cyber")) {
         gsap.to(this.el.accessory, { y: 2.5, rotation: -6, svgOrigin: "110 56", duration: 0.4 });
       }
 

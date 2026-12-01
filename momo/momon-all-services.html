@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Momon — Vũ trụ Tiện ích</title>
+
+  <!-- Google Fonts: Be Vietnam Pro (400, 500, 600, 700, 800) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            momon: {
+              pink: '#E11D8B',
+              purple: '#9333EA',
+              deep: '#5B21B6',
+              indigo: '#1E1145',
+              blush: '#FDF2F8',
+              lavender: '#F5F3FF',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =========================================================================
+     * MOMON — "VŨ TRỤ TIỆN ÍCH" (ALL SERVICES HUB)
+     * Signature Momon Brand Visual Language:
+     *   - Pink-to-Purple Gradient (#E11D8B -> #9333EA -> #5B21B6)
+     *   - Dark-Glass Midnight Purple Hero (#241046 -> #581C87 -> #86198F)
+     *   - Lavender-Blush Ambient Canvas & Frosted White Cards (22px radius)
+     *   - Midnight Indigo (#1E1145) Active Pills & Close Action
+     * ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      color: #1E1145;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 18% 16%, rgba(225, 29, 139, 0.16) 0%, transparent 46%),
+        radial-gradient(circle at 82% 84%, rgba(147, 51, 234, 0.18) 0%, transparent 48%),
+        linear-gradient(160deg, #FDF2F8 0%, #F5F3FF 52%, #FAF8FF 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Completely Hide Native Scrollbars */
+    .no-scrollbar::-webkit-scrollbar { display: none; width: 0; height: 0; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Desktop Standalone Preview Frame (390x844) */
+    .momon-chassis {
+      position: relative;
+      width: 390px;
+      height: min(844px, 94dvh);
+      border-radius: 50px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #FDF2F8 0%, #F5F3FF 52%, #FAF8FF 100%);
+      box-shadow:
+        0 38px 88px -18px rgba(36, 16, 70, 0.36),
+        0 0 0 10px #18181B,
+        0 0 0 12px #3F3F46;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Full-Bleed Embed Mode (?embed=1) & Mobile Viewport */
+    body.is-embedded,
+    body.is-mobile {
+      background: transparent;
+      display: block;
+    }
+    body.is-embedded .momon-chassis,
+    body.is-mobile .momon-chassis {
+      width: 100vw;
+      height: 100dvh;
+      max-height: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    body.is-embedded .preview-statusbar,
+    body.is-mobile .preview-statusbar {
+      display: none !important;
+    }
+
+    @media (max-width: 430px) {
+      body { background: transparent; display: block; }
+      .preview-statusbar { display: none !important; }
+      .momon-chassis {
+        width: 100vw;
+        height: 100dvh;
+        max-height: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+
+    /* ==================== HUB SHEET TRANSITION ==================== */
+    .hub-sheet {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: linear-gradient(180deg, #FDF2F8 0%, #F5F3FF 48%, #FAF8FF 100%);
+      display: flex;
+      flex-direction: column;
+      transform: translateY(100%);
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        transform 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.28s ease;
+      will-change: transform, opacity;
+    }
+    .hub-sheet.is-open {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .hub-sheet.no-anim {
+      transition: none !important;
+    }
+
+    /* Curved Momon Pink-to-Purple Signature Header */
+    .momon-curved-header {
+      position: relative;
+      background: linear-gradient(135deg, #E11D8B 0%, #9333EA 56%, #5B21B6 100%);
+      border-radius: 0 0 28px 28px;
+      box-shadow: 0 14px 32px -12px rgba(91, 33, 182, 0.46);
+      overflow: hidden;
+    }
+
+    /* Momon Dark-Glass Shield Banner + Diagonal Light Sheen Sweep */
+    .momon-shield-banner {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      background: linear-gradient(132deg, #241046 0%, #581C87 54%, #86198F 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 14px 30px -10px rgba(36, 16, 70, 0.46),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .momon-shield-banner::after {
+      content: "";
+      position: absolute;
+      top: -35%;
+      left: -65%;
+      width: 48%;
+      height: 170%;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.17) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: rotate(24deg);
+      animation: sheenSweep 4.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes sheenSweep {
+      0%, 58% { transform: translateX(0) rotate(24deg); opacity: 0; }
+      66%     { opacity: 1; }
+      94%     { transform: translateX(460%) rotate(24deg); opacity: 0.9; }
+      100%    { transform: translateX(460%) rotate(24deg); opacity: 0; }
+    }
+
+    /* Pulsing Emerald AI Shield Dot */
+    @keyframes shieldPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.65); }
+      50%      { box-shadow: 0 0 0 5px rgba(52, 211, 153, 0); }
+    }
+    .shield-dot {
+      animation: shieldPulse 2s ease-in-out infinite;
+    }
+
+    /* Frosted Glass Category Cards */
+    .momon-cat-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 22px;
+      padding: 16px 12px;
+      border: 1px solid rgba(147, 51, 234, 0.1);
+      box-shadow:
+        0 8px 24px -10px rgba(36, 16, 70, 0.09),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    }
+
+    /* Staggered Card Entrance Animation */
+    @keyframes cardRiseIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .card-enter {
+      animation: cardRiseIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Category Pills (Active: Midnight Indigo #1E1145) */
+    .cat-pill {
+      flex-shrink: 0;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid rgba(147, 51, 234, 0.15);
+      background: rgba(255, 255, 255, 0.92);
+      color: #4C1D95;
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    .cat-pill:hover {
+      border-color: rgba(225, 29, 139, 0.34);
+    }
+    .cat-pill.is-active {
+      background: #1E1145;
+      color: #FFFFFF;
+      border-color: #1E1145;
+      box-shadow: 0 6px 16px -4px rgba(30, 17, 69, 0.44);
+      transform: translateY(-0.5px);
+    }
+
+    /* STRICTLY SYMBOLIC / NON-CLICKABLE SERVICE TILES */
+    .svc-tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      pointer-events: none;
+      cursor: default;
+      user-select: none;
+      -webkit-user-select: none;
+      padding: 2px 1px;
+    }
+
+    .svc-squircle {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.92),
+        0 4px 12px -6px rgba(30, 17, 69, 0.16);
+    }
+
+    .svc-badge {
+      position: absolute;
+      top: -5px;
+      right: -6px;
+      padding: 1.5px 5px;
+      border-radius: 999px;
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      line-height: 1.2;
+      color: #FFFFFF;
+      border: 1.5px solid #FFFFFF;
+      box-shadow: 0 3px 8px -2px rgba(30, 17, 69, 0.3);
+    }
+    .svc-badge.b-ai  { background: linear-gradient(135deg, #7C3AED, #E11D8B); }
+    .svc-badge.b-hot { background: linear-gradient(135deg, #F43F5E, #E11D8B); }
+    .svc-badge.b-new { background: linear-gradient(135deg, #0EA5E9, #6366F1); }
+
+    .svc-name {
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.32;
+      color: #271C44;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    /* Standalone Preview: Signature "Xem thêm dịch vụ" Trigger in Momon Sliding Drawer */
+    .momon-more-trigger {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 2px 1px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .momon-more-trigger:active {
+      transform: scale(0.92);
+    }
+    .momon-more-squircle {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #F5F3FF 0%, #FCE7F3 100%);
+      border: 1.5px solid rgba(147, 51, 234, 0.22);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 6px 14px -6px rgba(147, 51, 234, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+      transition: all 0.22s ease;
+    }
+    .momon-more-trigger:hover .momon-more-squircle {
+      background: linear-gradient(135deg, #E11D8B 0%, #9333EA 100%);
+      border-color: transparent;
+      box-shadow: 0 10px 20px -6px rgba(225, 29, 139, 0.5);
+    }
+    .momon-more-trigger:hover .more-shape {
+      stroke: #FFFFFF;
+    }
+    .more-shape {
+      transition: stroke 0.22s ease;
+    }
+
+    /* Desktop Pointer Drag-to-Scroll Cursor */
+    .drag-scroll { cursor: grab; }
+    .drag-scroll.is-dragging { cursor: grabbing; }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 390x844 MOMON MOBILE VIEWPORT ==================== -->
+  <div id="momon-chassis" class="momon-chassis">
+
+    <!-- ======================================================================
+         UNDERNEATH STAGE (STANDALONE PREVIEW ONLY): MOMON SLIDING MENU DRAWER
+         Revealed when clicking Back / Close so user can test open & close flow!
+         ====================================================================== -->
+    <section id="preview-sliding-stage" class="relative flex-1 min-h-0 flex flex-col justify-between overflow-hidden"
+             style="background: linear-gradient(180deg, #FDF2F8 0%, #F5F3FF 48%, #EDE9FE 100%);">
+
+      <!-- Ambient Pastel Orbs -->
+      <div class="pointer-events-none absolute -top-12 -right-12 w-48 h-48 rounded-full bg-pink-300/30 blur-3xl"></div>
+      <div class="pointer-events-none absolute top-44 -left-12 w-44 h-44 rounded-full bg-purple-300/30 blur-3xl"></div>
+
+      <!-- Standalone Status Bar -->
+      <div class="preview-statusbar relative z-10 shrink-0 flex items-center justify-between px-6 pt-3 pb-1 text-[12.5px] font-bold text-[#1E1145]">
+        <span id="clock-under" class="tabular">00:18</span>
+        <div class="w-[100px] h-[26px] bg-zinc-950 rounded-full flex items-center justify-end pr-2.5">
+          <div class="w-2.5 h-2.5 rounded-full bg-zinc-800 border border-zinc-700"></div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 17 11" fill="currentColor">
+            <rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/>
+            <rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/>
+          </svg>
+          <span class="text-[10.5px]">5G</span>
+          <div class="w-5 h-2.5 rounded-[3px] border border-current opacity-85 p-[1.5px] flex items-center">
+            <div class="w-3.5 h-full bg-current rounded-[1px]"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Momon Top Wallet Mini Preview Card -->
+      <div class="relative z-10 px-4 pt-3 space-y-3">
+        <div class="momon-shield-banner p-4 text-white">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="inline-flex items-center gap-1.5 text-[10px] font-bold text-pink-200 uppercase tracking-wider">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                Momon • Hạn mức hôm nay
+              </div>
+              <div class="text-[22px] font-extrabold tracking-tight tabular mt-0.5">200.000 VND</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-[10.5px] font-bold text-pink-100">
+              ✦ Két an toàn
+            </span>
+          </div>
+          <div class="mt-3 h-2 w-full rounded-full bg-white/15 overflow-hidden">
+            <div class="h-full w-4/5 rounded-full bg-gradient-to-r from-[#F472B6] via-[#E11D8B] to-[#C084FC]"></div>
+          </div>
+        </div>
+
+        <div class="text-center pt-4">
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/88 border border-purple-200/70 text-[11px] font-semibold text-[#5B21B6] shadow-xs">
+            <span>✦</span>
+            <span>Chạm <b>Xem thêm dịch vụ</b> bên dưới để mở Vũ trụ Tiện ích</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Frosted Pink-Purple Momon Sliding Menu Preview Drawer -->
+      <div class="relative z-10 mt-auto rounded-t-[30px] pt-2.5 pb-7 px-4 border-t border-white/90 shadow-[0_-18px_46px_-12px_rgba(91,33,182,0.22)]"
+           style="background: linear-gradient(180deg, rgba(255,255,255,0.94) 0%, rgba(253,242,248,0.96) 100%); backdrop-filter: blur(22px);">
+        <div class="w-10 h-1 rounded-full bg-purple-200/90 mx-auto mb-3"></div>
+
+        <div class="flex items-center justify-between mb-3.5 px-1">
+          <div>
+            <h2 class="text-[14.5px] font-extrabold text-[#1E1145]">Menu trượt Momon</h2>
+            <p class="text-[11px] text-purple-900/55 font-medium">Lối tắt bảo vệ &amp; chi tiêu nhanh</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-[#1E1145] text-white text-[10px] font-bold tracking-wide">
+            ✦ Momon
+          </span>
+        </div>
+
+        <!-- 8-Slot Drawer Grid: 7 Symbolic Momon Shortcuts + Interactive "Xem thêm dịch vụ" Trigger -->
+        <div id="drawer-preview-grid" class="grid grid-cols-4 gap-x-1.5 gap-y-4">
+          <!-- 7 Symbolic slots injected by JS, 8th is the signature interactive trigger -->
+        </div>
+
+        <div class="w-[120px] h-[4.5px] rounded-full bg-purple-900/20 mx-auto mt-5"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         MAIN OVERLAY: MOMON "VŨ TRỤ TIỆN ÍCH" (68 SYMBOLIC SERVICES • 7 GROUPS)
+         ====================================================================== -->
+    <section id="hub-sheet" class="hub-sheet is-open no-anim" role="dialog" aria-modal="true" aria-label="Vũ trụ Tiện ích Momon">
+
+      <!-- 1. CURVED MOMON GRADIENT HEADER -->
+      <header class="momon-curved-header shrink-0 z-20 text-white">
+        <!-- Decorative Soft Glass Orbs & 4-Point Sparkle Stars -->
+        <div class="pointer-events-none absolute -right-10 -top-12 w-36 h-36 rounded-full bg-white/15 blur-2xl"></div>
+        <div class="pointer-events-none absolute -left-8 bottom-0 w-28 h-28 rounded-full bg-pink-300/20 blur-2xl"></div>
+        <svg class="pointer-events-none absolute right-14 top-10 opacity-40" width="14" height="14" viewBox="0 0 20 20" fill="#FFFFFF">
+          <path d="M10 1L12.1 7.9L19 10L12.1 12.1L10 19L7.9 12.1L1 10L7.9 7.9Z"/>
+        </svg>
+        <svg class="pointer-events-none absolute left-14 top-14 opacity-30" width="10" height="10" viewBox="0 0 20 20" fill="#FDE68A">
+          <path d="M10 1L12.1 7.9L19 10L12.1 12.1L10 19L7.9 12.1L1 10L7.9 7.9Z"/>
+        </svg>
+
+        <!-- Standalone Preview Status Bar -->
+        <div class="preview-statusbar relative z-10 flex items-center justify-between px-6 pt-3 pb-1 text-[12.5px] font-bold text-white">
+          <span id="clock-top" class="tabular">00:18</span>
+          <div class="w-[100px] h-[26px] bg-zinc-950 rounded-full flex items-center justify-end pr-2.5">
+            <div class="w-2.5 h-2.5 rounded-full bg-zinc-800 border border-zinc-700"></div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 17 11" fill="currentColor">
+              <rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/>
+              <rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/>
+            </svg>
+            <span class="text-[10.5px]">5G</span>
+            <div class="w-5 h-2.5 rounded-[3px] border border-white/85 p-[1.5px] flex items-center">
+              <div class="w-3.5 h-full bg-white rounded-[1px]"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Header Top Row: Back (←) | Centered Title + ✦ Momon Hub | Close (✕) -->
+        <div class="relative z-10 px-4 pt-2.5 pb-2 flex items-center justify-between gap-2">
+          <button id="btn-hub-back" type="button" aria-label="Quay lại"
+                  class="w-9 h-9 rounded-full bg-white/18 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white flex items-center justify-center shrink-0 active:scale-90 transition-all">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>
+            </svg>
+          </button>
+
+          <div class="text-center min-w-0">
+            <div class="inline-flex items-center gap-1 px-2.5 py-[2px] rounded-full bg-white/16 border border-white/25 text-[9.5px] font-bold tracking-wide text-pink-100 mb-0.5">
+              <span>✦</span>
+              <span>Momon Hub</span>
+            </div>
+            <h1 class="text-[17px] font-extrabold tracking-tight leading-tight text-white">Vũ trụ Tiện ích</h1>
+          </div>
+
+          <button id="btn-hub-close" type="button" aria-label="Đóng Vũ trụ Tiện ích"
+                  class="w-9 h-9 rounded-full bg-white/18 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white flex items-center justify-center shrink-0 active:scale-90 transition-all">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <path d="M18 6 6 18M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Integrated Frosted Glass Search Bar -->
+        <div class="relative z-10 px-4 pt-1 pb-4">
+          <div class="h-10 rounded-full bg-white/95 backdrop-blur-md px-3.5 flex items-center gap-2.5 shadow-[0_8px_22px_-8px_rgba(30,17,69,0.35)] border border-white">
+            <!-- Sparkle Search Icon -->
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" class="shrink-0" aria-hidden="true">
+              <defs>
+                <linearGradient id="momon-srch" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#E11D8B"/>
+                  <stop offset="100%" stop-color="#7C3AED"/>
+                </linearGradient>
+              </defs>
+              <circle cx="10.5" cy="10.5" r="6.2" stroke="url(#momon-srch)" stroke-width="2.3"/>
+              <path d="M15.4 15.4L20 20" stroke="url(#momon-srch)" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M18.4 3L19.1 5L21 5.7L19.1 6.4L18.4 8.4L17.7 6.4L15.8 5.7L17.7 5Z" fill="#E11D8B"/>
+            </svg>
+            <input id="hub-search-input" type="text" autocomplete="off"
+                   placeholder="Tìm trong 68 tiện ích Momon..."
+                   class="w-full bg-transparent outline-none text-[13px] font-medium text-[#1E1145] placeholder:text-purple-900/40" />
+            <button id="btn-search-clear" type="button" aria-label="Xóa từ khóa"
+                    class="hidden w-5.5 h-5.5 min-w-[22px] rounded-full bg-purple-100 text-[#5B21B6] text-[12px] font-extrabold items-center justify-center shrink-0 active:scale-90">
+              ✕
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- 2. STICKY HORIZONTAL CATEGORY PILL BAR -->
+      <div class="shrink-0 z-10 pt-2.5 pb-2 bg-gradient-to-b from-[#FAF4FA]/95 via-[#F8F3FC]/92 to-transparent backdrop-blur-md">
+        <div id="cat-pills-bar" class="drag-scroll flex items-center gap-2 overflow-x-auto no-scrollbar px-3.5">
+          <!-- Category pills injected by JS -->
+        </div>
+      </div>
+
+      <!-- 3. MAIN SCROLLABLE BODY (DARK-GLASS SHIELD BANNER + 7 FROSTED CATEGORY CARDS) -->
+      <main id="hub-scroll" class="drag-scroll flex-1 min-h-0 overflow-y-auto no-scrollbar px-3.5 pt-1 pb-24">
+
+        <!-- Momon Dark-Glass Shield Banner (Signature Momon Identity) -->
+        <section id="shield-banner-wrap" class="mb-3">
+          <div class="momon-shield-banner p-3.5 text-white">
+            <div class="relative z-10 flex items-center justify-between gap-2 mb-1.5">
+              <div class="inline-flex items-center gap-2">
+                <span class="shield-dot w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                <span class="text-[11.5px] font-extrabold tracking-tight text-emerald-300">
+                  Lá chắn AI Momon đang bảo vệ
+                </span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-white/12 border border-white/18 text-[9.5px] font-bold text-pink-200 tabular">
+                68 tiện ích
+              </span>
+            </div>
+
+            <p class="relative z-10 text-[11.5px] leading-relaxed text-purple-100/90 font-medium mb-2.5">
+              Mọi tiện ích đều qua kiểm soát hạn mức ngày &amp; chống lừa đảo
+            </p>
+
+            <!-- 3 Sleek Mini Glass Pills -->
+            <div class="relative z-10 flex items-center gap-1.5 flex-wrap">
+              <span class="px-2.5 py-1 rounded-full bg-white/12 border border-white/18 text-[10px] font-bold text-white backdrop-blur-sm">
+                ✦ 2 Ví thông minh
+              </span>
+              <span class="px-2.5 py-1 rounded-full bg-white/12 border border-white/18 text-[10px] font-bold text-pink-100 backdrop-blur-sm">
+                ✦ Soi QR bẩn
+              </span>
+              <span class="px-2.5 py-1 rounded-full bg-white/12 border border-white/18 text-[10px] font-bold text-purple-100 backdrop-blur-sm">
+                ✦ Tự phân loại
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7 Curated Momon-Native Category Cards (68 Symbolic Services) -->
+        <div id="hub-sections" class="space-y-3"></div>
+
+        <!-- Empty Search State -->
+        <div id="hub-empty" class="hidden momon-cat-card py-12 px-5 text-center mt-2">
+          <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-pink-100 to-purple-100 text-[#9333EA] flex items-center justify-center border border-purple-200/70">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+              <circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4-4"/>
+            </svg>
+          </div>
+          <div class="text-[14px] font-extrabold text-[#1E1145]">Chưa tìm thấy tiện ích phù hợp</div>
+          <p class="text-[12px] text-purple-900/55 mt-1">Thử gõ từ khóa ngắn như “điện”, “vé máy bay”, “két”, “5G”...</p>
+        </div>
+
+      </main>
+
+      <!-- 4. BOTTOM FLOATING FROSTED GLASS CLOSE BAR -->
+      <footer class="absolute left-0 right-0 bottom-0 z-20 px-4 pt-2.5 pb-5 flex items-center justify-between gap-3 border-t border-purple-200/50"
+              style="background: rgba(255, 255, 255, 0.84); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2 h-2 rounded-full bg-gradient-to-r from-[#E11D8B] to-[#9333EA] shrink-0"></span>
+          <span class="text-[11px] font-semibold text-[#4C1D95]/80 truncate">
+            Minh họa hệ sinh thái tiện ích Momon
+          </span>
+        </div>
+
+        <button id="btn-hub-footer-close" type="button"
+                class="shrink-0 px-4 py-2 rounded-full bg-[#1E1145] hover:bg-[#2E1A66] text-white text-[12px] font-extrabold tracking-wide shadow-[0_8px_18px_-5px_rgba(30,17,69,0.5)] active:scale-95 transition-all flex items-center gap-1.5">
+          <span>Đóng</span>
+          <span class="text-[11px] opacity-90">✕</span>
+        </button>
+      </footer>
+
+    </section>
+
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * MOMON "VŨ TRỤ TIỆN ÍCH" — 68 CUSTOM DUOTONE SQUIRCLE ICONS + LIVE SEARCH
+     * Strictly Symbolic Service Tiles (pointer-events: none) + Embed Bridge
+     * =========================================================================
+     */
+    (function () {
+      "use strict";
+
+      /* -------------------- 1. PASTEL SQUIRCLE COLOR PALETTES -------------------- */
+      const TONES = {
+        pink:    { bg: "linear-gradient(145deg, #FFF1F7 0%, #FCE7F3 100%)", bd: "rgba(225, 29, 139, 0.16)", stroke: "#DB2777", fill: "#FBCFE8" },
+        purple:  { bg: "linear-gradient(145deg, #F5F3FF 0%, #EDE9FE 100%)", bd: "rgba(147, 51, 234, 0.16)", stroke: "#7C3AED", fill: "#DDD6FE" },
+        indigo:  { bg: "linear-gradient(145deg, #EEF2FF 0%, #E0E7FF 100%)", bd: "rgba(79, 70, 229, 0.16)",  stroke: "#4F46E5", fill: "#C7D2FE" },
+        blue:    { bg: "linear-gradient(145deg, #EFF6FF 0%, #DBEAFE 100%)", bd: "rgba(37, 99, 235, 0.16)",  stroke: "#2563EB", fill: "#BFDBFE" },
+        sky:     { bg: "linear-gradient(145deg, #F0F9FF 0%, #E0F2FE 100%)", bd: "rgba(2, 132, 199, 0.16)",  stroke: "#0284C7", fill: "#BAE6FD" },
+        teal:    { bg: "linear-gradient(145deg, #F0FDFA 0%, #CCFBF1 100%)", bd: "rgba(13, 148, 136, 0.16)", stroke: "#0D9488", fill: "#99F6E4" },
+        emerald: { bg: "linear-gradient(145deg, #ECFDF5 0%, #D1FAE5 100%)", bd: "rgba(5, 150, 105, 0.16)",  stroke: "#059669", fill: "#A7F3D0" },
+        amber:   { bg: "linear-gradient(145deg, #FFFBEB 0%, #FEF3C7 100%)", bd: "rgba(217, 119, 6, 0.18)",  stroke: "#D97706", fill: "#FDE68A" },
+        orange:  { bg: "linear-gradient(145deg, #FFF7ED 0%, #FFEDD5 100%)", bd: "rgba(234, 88, 12, 0.17)",  stroke: "#EA580C", fill: "#FED7AA" },
+        rose:    { bg: "linear-gradient(145deg, #FFF1F2 0%, #FFE4E6 100%)", bd: "rgba(225, 29, 72, 0.16)",  stroke: "#E11D48", fill: "#FECDD3" }
+      };
+
+      /* Helper to build crisp 26x26 duotone SVG icons inside 48x48 pastel squircles */
+      function buildDuotoneSVG(iconKey, toneKey) {
+        const t = TONES[toneKey] || TONES.purple;
+        const s = t.stroke;
+        const f = t.fill;
+
+        const paths = {
+          /* --- 1. Đặc quyền Momon --- */
+          couple_vault: `
+            <rect x="4" y="7" width="16" height="13" rx="3.5" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <path d="M12 16.4s-3.6-2.1-3.6-4.2a2.1 2.1 0 0 1 3.6-1.4 2.1 2.1 0 0 1 3.6 1.4c0 2.1-3.6 4.2-3.6 4.2z" fill="${s}"/>
+            <path d="M8.5 7V5.5a3.5 3.5 0 0 1 7 0V7" stroke="${s}" stroke-width="1.8" stroke-linecap="round"/>
+          `,
+          challenge_30: `
+            <circle cx="12" cy="13" r="7.5" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <path d="M9.5 3.5h5M12 3.5v2" stroke="${s}" stroke-width="1.8" stroke-linecap="round"/>
+            <text x="12" y="15.8" text-anchor="middle" fill="${s}" font-family="Be Vietnam Pro,sans-serif" font-size="7.5" font-weight="800">30</text>
+          `,
+          ai_shield: `
+            <path d="M12 3L19.5 5.8v5.7c0 4.6-3.1 8-7.5 9.5-4.4-1.5-7.5-4.9-7.5-9.5V5.8L12 3z" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M12 7.8l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z" fill="${s}"/>
+          `,
+          friend_fund: `
+            <circle cx="9.2" cy="9" r="2.7" fill="${f}" stroke="${s}" stroke-width="1.7"/>
+            <circle cx="15.5" cy="9.8" r="2.2" fill="${f}" stroke="${s}" stroke-width="1.7"/>
+            <path d="M4.2 18.5c0-2.7 2.2-4.5 5-4.5s5 1.8 5 4.5" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M15.2 14.4c2.1.2 3.8 1.6 3.8 4.1" stroke="${s}" stroke-width="1.8" stroke-linecap="round"/>
+          `,
+          goal_target: `
+            <circle cx="12" cy="12" r="8" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <circle cx="12" cy="12" r="4.3" fill="#FFFFFF" stroke="${s}" stroke-width="1.7"/>
+            <circle cx="12" cy="12" r="1.6" fill="${s}"/>
+          `,
+          smart_split: `
+            <path d="M6 4h12v16l-2.4-1.6L13.2 20l-2.4-1.6L8.4 20 6 18.4V4z" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M9 9.5h6M9 13.5h3.5" stroke="${s}" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M15.5 12l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="${s}"/>
+          `,
+          fortune_jar: `
+            <path d="M8.5 7.5h7l1 2.2H7.5l1-2.2z" fill="${f}" stroke="${s}" stroke-width="1.7" stroke-linejoin="round"/>
+            <path d="M6 15.2c0-3.2 2.4-5.5 6-5.5s6 2.3 6 5.5c0 3.1-2.2 5-6 5s-6-1.9-6-5z" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <circle cx="12" cy="15" r="2.5" fill="#FFFFFF" stroke="${s}" stroke-width="1.6"/>
+          `,
+          gentle_remind: `
+            <path d="M12 4.5a5.5 5.5 0 0 0-5.5 5.5v3.6L5 16h14l-1.5-2.4V10A5.5 5.5 0 0 0 12 4.5z" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M10 18.5a2 2 0 0 0 4 0" stroke="${s}" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="17.5" cy="6.5" r="2" fill="${s}"/>
+          `,
+
+          /* --- 2. Chuyển & VietQR --- */
+          transfer_free: `
+            <circle cx="13" cy="12" r="7.5" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <path d="M3.5 9.5h3.5M2.8 12.5h3.2" stroke="${s}" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M13 8.2v7.6M14.8 10c0-.8-.8-1.3-1.8-1.3s-1.8.5-1.8 1.3.8 1.1 1.8 1.4 1.8.6 1.8 1.4-.8 1.3-1.8 1.3-1.8-.5-1.8-1.3" stroke="${s}" stroke-width="1.7" stroke-linecap="round"/>
+          `,
+          vietqr_scan: `
+            <rect x="4.5" y="4.5" width="5.5" height="5.5" rx="1.4" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <rect x="14" y="4.5" width="5.5" height="5.5" rx="1.4" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <rect x="4.5" y="14" width="5.5" height="5.5" rx="1.4" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <path d="M14 14h2.2v2.2H14zM17.5 17.5h2v2h-2zM17.5 14h2M14 17.5v2" stroke="${s}" stroke-width="1.8" stroke-linecap="round"/>
+          `,
+          receive_link: `
+            <path d="M10.5 13.5l3-3" stroke="${s}" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M8.5 15.5l-1.6 1.6a3.2 3.2 0 1 1-4.5-4.5l2.5-2.5a3.2 3.2 0 0 1 4.5 0" stroke="${s}" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M15.5 8.5l1.6-1.6a3.2 3.2 0 1 1 4.5 4.5l-2.5 2.5a3.2 3.2 0 0 1-4.5 0" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linecap="round"/>
+          `,
+          lixi_momon: `
+            <rect x="6" y="3.8" width="12" height="16.4" rx="2.5" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <path d="M6 8.5q6 3.8 12 0" stroke="${s}" stroke-width="1.7"/>
+            <circle cx="12" cy="11.4" r="2.2" fill="#FFFFFF" stroke="${s}" stroke-width="1.6"/>
+          `,
+          withdraw_vault: `
+            <rect x="4" y="6" width="16" height="12" rx="3" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <path d="M12 9.2v5.6m0 0-2.2-2.2M12 14.8l2.2-2.2" stroke="${s}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          `,
+          intl_transfer: `
+            <circle cx="12" cy="12" r="8" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <ellipse cx="12" cy="12" rx="3.5" ry="8" stroke="${s}" stroke-width="1.6"/>
+            <path d="M4.5 12h15" stroke="${s}" stroke-width="1.6"/>
+          `,
+          group_share: `
+            <circle cx="12" cy="8.2" r="2.5" fill="${f}" stroke="${s}" stroke-width="1.7"/>
+            <circle cx="6.5" cy="10.2" r="2" fill="${f}" stroke="${s}" stroke-width="1.6"/>
+            <circle cx="17.5" cy="10.2" r="2" fill="${f}" stroke="${s}" stroke-width="1.6"/>
+            <path d="M7.5 18.5c0-2.4 2-4 4.5-4s4.5 1.6 4.5 4M3.5 18.5c0-1.8 1.4-3 3.2-3M20.5 18.5c0-1.8-1.4-3-3.2-3" stroke="${s}" stroke-width="1.8" stroke-linecap="round"/>
+          `,
+          auto_pay: `
+            <path d="M18.2 9.5A6.8 6.8 0 0 0 6.2 7.8M5.8 14.5a6.8 6.8 0 0 0 12 1.7" stroke="${s}" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M18.8 6.2v3.6h-3.6M5.2 17.8v-3.6h3.6" stroke="${s}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="12" cy="12" r="2.5" fill="${f}" stroke="${s}" stroke-width="1.6"/>
+          `,
+
+          /* --- 3. Hóa đơn & Kết nối --- */
+          electric: `
+            <path d="M12 4a6 6 0 0 0-3.7 10.7c.5.4.9 1.1.9 1.8v.8h5.6v-.8c0-.7.4-1.4.9-1.8A6 6 0 0 0 12 4z" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M9.8 20h4.4M12.5 7.5l-2.3 3.4h2.3l-1 3.1" stroke="${s}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          `,
+          water: `
+            <path d="M12 4.2S5.8 11.2 5.8 14.8a6.2 6.2 0 1 0 12.4 0c0-3.6-6.2-10.6-6.2-10.6z" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M9 15a3.1 3.1 0 0 0 2.2 2.7" stroke="${s}" stroke-width="1.7" stroke-linecap="round"/>
+          `,
+          wifi: `
+            <path d="M4.2 10.2a11 11 0 0 1 15.6 0" stroke="${s}" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M7.2 13.4a6.8 6.8 0 0 1 9.6 0" stroke="${s}" stroke-width="1.9" stroke-linecap="round"/>
+            <circle cx="12" cy="17.2" r="2.2" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+          `,
+          tv: `
+            <rect x="4" y="7" width="16" height="11" rx="2.5" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <path d="M9 20.5h6M9 4.5l3 2.5 3-2.5" stroke="${s}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          `,
+          tuition: `
+            <path d="M3.5 10.5L12 6.2l8.5 4.3L12 14.8 3.5 10.5z" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M7 12.4v4c0 1.6 2.2 2.8 5 2.8s5-1.2 5-2.8v-4M19.5 11v4.8" stroke="${s}" stroke-width="1.8" stroke-linecap="round"/>
+          `,
+          apartment: `
+            <rect x="5" y="4.5" width="8.5" height="15.5" rx="1.6" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <rect x="13.5" y="9.5" width="5.5" height="10.5" rx="1.4" fill="#FFFFFF" stroke="${s}" stroke-width="1.8"/>
+            <path d="M8 8.5h1.2M10.8 8.5h.8M8 12h1.2M10.8 12h.8M8 15.5h1.2M16 13.5h.8M16 16.5h.8" stroke="${s}" stroke-width="1.8" stroke-linecap="round"/>
+          `,
+          gov_service: `
+            <path d="M4.5 11L12 4.8 19.5 11v8.2a1.3 1.3 0 0 1-1.3 1.3H5.8a1.3 1.3 0 0 1-1.3-1.3V11z" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M12 9.5l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z" fill="${s}"/>
+          `,
+          postpaid: `
+            <rect x="7" y="4" width="10" height="16" rx="2.4" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <path d="M10.5 17.2h3M14.5 4.5L12 7l2.5 2.5" stroke="${s}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          `,
+          eco_env: `
+            <path d="M19.2 5.5C11.4 5.5 5.8 9.2 5.8 16.8c0 .8.1 1.4.3 1.9 7.5 0 13.1-4.1 13.1-13.2z" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M5.5 19.5l8.2-8.2" stroke="${s}" stroke-width="1.8" stroke-linecap="round"/>
+          `,
+          apple_store: `
+            <circle cx="12" cy="12" r="8.2" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <path d="M12 7.5L8.2 15.6M12 7.5l3.8 8.1M7.3 13.4h9.4" stroke="${s}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          `,
+          google_play: `
+            <path d="M7 5.6v12.8l11.5-6.4L7 5.6z" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M7.5 6.4l7 5.6-7 5.6" stroke="${s}" stroke-width="1.5" stroke-linejoin="round"/>
+          `,
+          tiktok_shop: `
+            <rect x="4.5" y="4.5" width="15" height="15" rx="4" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <path d="M13.5 8v6.2a2.5 2.5 0 1 1-1.8-2.4v1.8a.9.9 0 1 0 .6.8V8h1.5c.3 1.3 1.2 2.2 2.5 2.4v1.5c-1-.1-1.9-.5-2.8-1.2z" fill="${s}"/>
+          `,
+
+          /* --- 4. Tài chính & An tâm --- */
+          wealth_bag: `
+            <path d="M9 6.5h6l.8 2H8.2l.8-2z" fill="${f}" stroke="${s}" stroke-width="1.7" stroke-linejoin="round"/>
+            <path d="M6 14.8c0-3.3 2.4-6 6-6s6 2.7 6 6c0 3.2-2.2 5.2-6 5.2s-6-2-6-5.2z" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <path d="M12 11.8v5.4M13.5 13c0-.6-.7-1-1.5-1s-1.5.4-1.5 1 .7.8 1.5 1.1 1.5.5 1.5 1.1-.7 1-1.5 1-1.5-.4-1.5-1" stroke="${s}" stroke-width="1.6" stroke-linecap="round"/>
+          `,
+          saving_pig: `
+            <path d="M6.2 13.8c0-3.5 3-6 6.6-6 2.8 0 5 1.5 5.8 3.6h1.7v2.8h-1.6c-.6 1.5-1.8 2.8-3.5 3.4V19.5h-2.2v-1.3h-3.1v1.3H7.7v-1.7c-1-.9-1.5-2.3-1.5-4z" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/>
+            <circle cx="15.4" cy="12" r="1" fill="${s}"/>
+            <path d="M11 6.2h2.8" stroke="${s}" stroke-width="1.8" stroke-linecap="round"/>
+          `,
+          fund_chart: `
+            <path d="M5 18.5v-3.5M9.6 18.5v-6M14.3 18.5v-8M19 18.5v-10" stroke="${s}" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M5 12.2l4.8-3.6 4.2 1.4 5-4.5" stroke="${s}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          `,
+          stocks_diamond: `
+            <path d="M12 4l8 8-8 8-8-8 8-8z" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M9.5 12l2.5-2.5 2.5 2.5-2.5 2.5L9.5 12z" fill="${s}"/>
+          `,
+          paylater: `
+            <rect x="4" y="6.5" width="16" height="11" rx="2.6" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <path d="M12 10v2.5l1.8 1.2" stroke="${s}" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="12" cy="12" r="3.6" fill="#FFFFFF" stroke="${s}" stroke-width="1.5"/>
+            <path d="M12 10.3v1.9l1.3.9" stroke="${s}" stroke-width="1.5" stroke-linecap="round"/>
+          `,
+          moto_ins: `
+            <circle cx="7.5" cy="17" r="2.8" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <circle cx="17" cy="17" r="2.8" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <path d="M7.5 17l3-6h3.2l2 3.4H9.4M10.5 11l-1.2-2.6h2.3" stroke="${s}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          `,
+          health_ins: `
+            <path d="M12 19.5S4.5 15 4.5 9.8a4.2 4.2 0 0 1 7.5-2.6 4.2 4.2 0 0 1 7.5 2.6c0 5.2-7.5 9.7-7.5 9.7z" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M12 9.8v4.4M9.8 12h4.4" stroke="${s}" stroke-width="1.8" stroke-linecap="round"/>
+          `,
+          cic_gauge: `
+            <path d="M4.5 16a7.5 7.5 0 0 1 15 0" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M12 16l3.4-4.2" stroke="${s}" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="12" cy="16" r="1.6" fill="${s}"/>
+          `,
+          credit_plus: `
+            <rect x="3.8" y="6.2" width="15.2" height="11.2" rx="2.4" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <path d="M3.8 10h15.2" stroke="${s}" stroke-width="1.8"/>
+            <circle cx="18" cy="16.8" r="3.6" fill="#FFFFFF" stroke="${s}" stroke-width="1.7"/>
+            <path d="M18 15v3.6M16.2 16.8h3.6" stroke="${s}" stroke-width="1.7" stroke-linecap="round"/>
+          `,
+          open_bank: `
+            <path d="M4 9.8L12 4.8l8 5H4z" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M6.5 10v7.8M10.2 10v7.8M13.8 10v7.8M17.5 10v7.8M4 18.8h16" stroke="${s}" stroke-width="1.8" stroke-linecap="round"/>
+          `,
+          apple_installment: `
+            <circle cx="12" cy="12" r="8" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <path d="M8.8 15.2l6.4-6.4" stroke="${s}" stroke-width="1.9" stroke-linecap="round"/>
+            <circle cx="9.2" cy="9.2" r="1.3" fill="${s}"/>
+            <circle cx="14.8" cy="14.8" r="1.3" fill="${s}"/>
+          `,
+          fast_loan: `
+            <path d="M13.2 4.5L6.5 13h5l-1 6.5 6.8-8.5h-5l.9-6.5z" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/>
+          `,
+
+          /* --- 5. Điện thoại & 5G --- */
+          topup_phone: `
+            <rect x="7.5" y="3.8" width="10.5" height="16.4" rx="2.5" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <path d="M11 17.5h3.5M3.5 12h4m0 0-1.6-1.6M7.5 12l-1.6 1.6" stroke="${s}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          `,
+          data_5g: `
+            <path d="M7 4.5h7l4 4v10a1.8 1.8 0 0 1-1.8 1.8H7A1.8 1.8 0 0 1 5.2 18.5V6.3A1.8 1.8 0 0 1 7 4.5z" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/>
+            <text x="11.6" y="15.8" text-anchor="middle" fill="${s}" font-family="Be Vietnam Pro,sans-serif" font-size="7" font-weight="800">5G</text>
+          `,
+          scratch_card: `
+            <rect x="4" y="6.2" width="16" height="11.6" rx="2.4" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <rect x="7" y="10" width="10" height="4.2" rx="1.2" fill="#FFFFFF" stroke="${s}" stroke-width="1.5"/>
+          `,
+          combo_call: `
+            <path d="M6.5 6.5c0-.8.6-1.4 1.4-1.4h2.4l1.3 3.2-1.6 1.2a7.5 7.5 0 0 0 4.5 4.5l1.2-1.6 3.2 1.3v2.4a1.4 1.4 0 0 1-1.4 1.4C10.8 17.5 6.5 13.2 6.5 6.5z" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M14.5 6.2a4.5 4.5 0 0 1 4.5 4.5M14.5 8.8a2 2 0 0 1 2 2" stroke="${s}" stroke-width="1.7" stroke-linecap="round"/>
+          `,
+          esim: `
+            <rect x="5.5" y="5.5" width="13" height="13" rx="3" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <path d="M9 3.5v2M12 3.5v2M15 3.5v2M9 18.5v2M12 18.5v2M15 18.5v2" stroke="${s}" stroke-width="1.7" stroke-linecap="round"/>
+            <circle cx="12" cy="12" r="2.2" fill="#FFFFFF" stroke="${s}" stroke-width="1.6"/>
+          `,
+          sim_vip: `
+            <path d="M7 4.5h7l4 4v10a1.8 1.8 0 0 1-1.8 1.8H7A1.8 1.8 0 0 1 5.2 18.5V6.3A1.8 1.8 0 0 1 7 4.5z" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M11.6 10.2l.8 1.8 2 .2-1.5 1.3.4 2-1.7-1-1.7 1 .4-2-1.5-1.3 2-.2z" fill="${s}"/>
+          `,
+          renew_5g: `
+            <path d="M18.2 10.5A6.5 6.5 0 0 0 6.5 8.2M5.8 13.5a6.5 6.5 0 0 0 11.7 2.3" stroke="${s}" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M18.6 7.5v3.2h-3.2M5.4 16.5v-3.2h3.2" stroke="${s}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12.4 9.5l-1.9 2.7h1.9l-.8 2.6" stroke="${s}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          `,
+          game_card: `
+            <path d="M7.5 8.5h9a4 4 0 0 1 3.9 4.8l-.6 2.8a2.3 2.3 0 0 1-4 1.1L14.5 15.5h-5l-1.3 1.7a2.3 2.3 0 0 1-4-1.1l-.6-2.8a4 4 0 0 1 3.9-4.8z" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M8 10.8v2.4M6.8 12h2.4" stroke="${s}" stroke-width="1.7" stroke-linecap="round"/>
+            <circle cx="15.8" cy="11.2" r="0.9" fill="${s}"/>
+            <circle cx="17.2" cy="12.8" r="0.9" fill="${s}"/>
+          `,
+
+          /* --- 6. Du lịch & Giải trí --- */
+          flight: `
+            <path d="M19.8 6.8c.7-.3 1.1.5.5 1.1l-4 3.4 1.6 6.5-1.8 1-3.3-5.2-3.8 2.4.3 2.5-1.4.8-1.6-2.8-2.8-1.6.8-1.4 2.5.3 2.4-3.8-5.2-3.3 1-1.8 6.5 1.6 3.4-4c.4-.4.8-.6 1.7-.3z" fill="${f}" stroke="${s}" stroke-width="1.6" stroke-linejoin="round"/>
+          `,
+          train: `
+            <rect x="6.5" y="4.5" width="11" height="12.5" rx="2.8" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <path d="M6.5 11.5h11M8.5 17l-1.8 2.8M15.5 17l1.8 2.8" stroke="${s}" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="9.2" cy="14.2" r="1" fill="${s}"/>
+            <circle cx="14.8" cy="14.2" r="1" fill="${s}"/>
+          `,
+          bus: `
+            <rect x="5" y="5.5" width="14" height="12" rx="2.6" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <path d="M5 12.2h14M7.5 17.5v2M16.5 17.5v2" stroke="${s}" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="8.2" cy="14.8" r="1" fill="${s}"/>
+            <circle cx="15.8" cy="14.8" r="1" fill="${s}"/>
+          `,
+          metro: `
+            <path d="M4.5 15.5h14.2c1.2 0 1.9-.9 1.4-2.1l-1.6-3.9A2.6 2.6 0 0 0 16.1 8H4.5v7.5z" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M4.5 12h15M3.5 18.5h17" stroke="${s}" stroke-width="1.8" stroke-linecap="round"/>
+          `,
+          hotel: `
+            <rect x="7" y="4.8" width="10" height="14.7" rx="1.8" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <path d="M4 11h3v8.5H4zM17 11h3v8.5h-3z" fill="#FFFFFF" stroke="${s}" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M10 8.5h1M13 8.5h1M10 12h1M13 12h1M10.8 19.5V16h2.4v3.5" stroke="${s}" stroke-width="1.7" stroke-linecap="round"/>
+          `,
+          cinema: `
+            <rect x="4" y="6.5" width="16" height="12.5" rx="2.5" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <path d="M4 10.5h16M8 6.5l1.5 4M13.5 6.5l1.5 4" stroke="${s}" stroke-width="1.7"/>
+            <polygon points="10.5,12.8 14.8,14.8 10.5,16.8" fill="${s}"/>
+          `,
+          vietlott: `
+            <circle cx="12" cy="12" r="8" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <circle cx="9.2" cy="10.2" r="1.8" fill="#FFFFFF" stroke="${s}" stroke-width="1.5"/>
+            <circle cx="14.8" cy="10.5" r="1.8" fill="#FFFFFF" stroke="${s}" stroke-width="1.5"/>
+            <circle cx="12" cy="14.6" r="1.8" fill="#FFFFFF" stroke="${s}" stroke-width="1.5"/>
+          `,
+          dining: `
+            <path d="M4.5 15.5a7.5 7.5 0 0 1 15 0H4.5z" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M3.5 18.2h17M12 6v2" stroke="${s}" stroke-width="1.8" stroke-linecap="round"/>
+          `,
+          coffee_highlands: `
+            <path d="M6.5 9h9.5v6.2a4.2 4.2 0 0 1-4.2 4.2h-1.1a4.2 4.2 0 0 1-4.2-4.2V9z" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <path d="M16 10.5h1.8a2 2 0 0 1 0 4H16M9 5.5v1.5M12.5 5v2" stroke="${s}" stroke-width="1.7" stroke-linecap="round"/>
+          `,
+          coffee_starbucks: `
+            <path d="M7.5 8.5h9l-1.1 10.5a1.5 1.5 0 0 1-1.5 1.3h-3.8a1.5 1.5 0 0 1-1.5-1.3L7.5 8.5z" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M6.5 8.5h11M12 4.5l1.2 4" stroke="${s}" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="12" cy="14" r="2.1" fill="#FFFFFF" stroke="${s}" stroke-width="1.5"/>
+          `,
+          fastfood_jollibee: `
+            <path d="M5.5 11.5a6.5 6.5 0 0 1 13 0H5.5z" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M4.5 14.5h15M6 17.5h12a1.5 1.5 0 0 0 1.5-1.5v-1.5h-15V16A1.5 1.5 0 0 0 6 17.5z" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/>
+          `,
+          fpt_play: `
+            <circle cx="12" cy="12" r="8" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <polygon points="10,8.8 16,12 10,15.2" fill="${s}"/>
+          `,
+
+          /* --- 7. Di chuyển & Sống --- */
+          epass: `
+            <rect x="4" y="6.5" width="16" height="11" rx="3" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <path d="M7 10.5q5-2.6 10 0M7.5 14h6.5" stroke="${s}" stroke-width="1.8" stroke-linecap="round"/>
+          `,
+          vetc: `
+            <path d="M4 16.5h16M7 16.5V9.5l5-3 5 3v7" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M9.5 12h5" stroke="${s}" stroke-width="1.8" stroke-linecap="round"/>
+          `,
+          traffic_fine: `
+            <rect x="5" y="4.5" width="11.5" height="15" rx="2.2" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <path d="M8 8.5h5.5M8 11.8h3.2" stroke="${s}" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="16.5" cy="15.8" r="3.5" fill="#FFFFFF" stroke="${s}" stroke-width="1.7"/>
+            <path d="M14.8 15.8h3.4" stroke="${s}" stroke-width="1.7" stroke-linecap="round"/>
+          `,
+          green_ride: `
+            <path d="M4.8 14.5l1.4-4.2A2.2 2.2 0 0 1 8.3 8.8h7.4a2.2 2.2 0 0 1 2.1 1.5l1.4 4.2v3.2a1 1 0 0 1-1 1h-1.2v-1.2H7v1.2H5.8a1 1 0 0 1-1-1v-3.2z" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/>
+            <circle cx="8" cy="14" r="1.1" fill="${s}"/>
+            <circle cx="16" cy="14" r="1.1" fill="${s}"/>
+          `,
+          doctor_book: `
+            <rect x="4.5" y="6" width="15" height="14" rx="2.5" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <path d="M8.5 4v3M15.5 4v3M4.5 10h15M12 12.5v4.6M9.7 14.8h4.6" stroke="${s}" stroke-width="1.8" stroke-linecap="round"/>
+          `,
+          pharmacy: `
+            <rect x="6.5" y="8" width="11" height="8" rx="4" transform="rotate(-42 12 12)" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+            <path d="M9.4 9.4l5.2 5.2" stroke="${s}" stroke-width="1.8"/>
+          `,
+          charity: `
+            <path d="M12 19.2S4.5 14.6 4.5 9.6a4.2 4.2 0 0 1 7.5-2.6 4.2 4.2 0 0 1 7.5 2.6c0 5-7.5 9.6-7.5 9.6z" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/>
+            <circle cx="12" cy="11.5" r="2" fill="${s}"/>
+          `,
+          online_market: `
+            <path d="M6.2 9.5h11.6l-1 9.2a1.8 1.8 0 0 1-1.8 1.6H9a1.8 1.8 0 0 1-1.8-1.6l-1-9.2z" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M9.2 9.5V7.3a2.8 2.8 0 0 1 5.6 0v2.2" stroke="${s}" stroke-width="1.8" stroke-linecap="round"/>
+          `
+        };
+
+        const body = paths[iconKey] || paths.ai_shield;
+        return `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+      }
+
+      /* -------------------- 2. 7 CURATED MOMON-NATIVE CATEGORIES (EXACTLY 68 ITEMS) -------------------- */
+      const CATEGORIES = [
+        {
+          id: "momon_perks",
+          title: "✦ Đặc quyền Momon",
+          accent: "#E11D8B",
+          items: [
+            { name: "Két Đôi Lứa",        icon: "couple_vault",  tone: "pink",    badge: "HOT", badgeCls: "b-hot" },
+            { name: "Thử Thách 30 Ngày",  icon: "challenge_30",  tone: "purple",  badge: "MỚI", badgeCls: "b-new" },
+            { name: "Lá Chắn AI",         icon: "ai_shield",     tone: "indigo",  badge: "AI",  badgeCls: "b-ai" },
+            { name: "Quỹ Nhóm Bạn",       icon: "friend_fund",   tone: "pink" },
+            { name: "Tiết Kiệm Mục Tiêu", icon: "goal_target",   tone: "emerald" },
+            { name: "Chia Bill Thông Minh", icon: "smart_split", tone: "purple",  badge: "AI",  badgeCls: "b-ai" },
+            { name: "Hũ Thần Tài",        icon: "fortune_jar",   tone: "amber",   badge: "HOT", badgeCls: "b-hot" },
+            { name: "Đòi Nợ Tinh Tế",     icon: "gentle_remind", tone: "rose",    badge: "MỚI", badgeCls: "b-new" }
+          ]
+        },
+        {
+          id: "transfer_qr",
+          title: "Chuyển & VietQR",
+          accent: "#9333EA",
+          items: [
+            { name: "Chuyển tiền 0đ",     icon: "transfer_free",  tone: "rose" },
+            { name: "Quét VietQR",        icon: "vietqr_scan",    tone: "pink" },
+            { name: "Nhận tiền Link",     icon: "receive_link",   tone: "purple" },
+            { name: "Lì Xì Momon",        icon: "lixi_momon",     tone: "rose" },
+            { name: "Rút tiền Két",       icon: "withdraw_vault", tone: "indigo" },
+            { name: "Chuyển Quốc Tế",     icon: "intl_transfer",  tone: "sky" },
+            { name: "Chia tiền nhóm",     icon: "group_share",    tone: "pink" },
+            { name: "Thanh toán định kỳ", icon: "auto_pay",       tone: "blue" }
+          ]
+        },
+        {
+          id: "bills_connect",
+          title: "Hóa đơn & Kết nối",
+          accent: "#0D9488",
+          items: [
+            { name: "Tiền Điện",          icon: "electric",     tone: "amber" },
+            { name: "Tiền Nước",          icon: "water",        tone: "sky" },
+            { name: "Internet / Wifi",    icon: "wifi",         tone: "teal" },
+            { name: "Truyền hình",        icon: "tv",           tone: "pink" },
+            { name: "Học phí ĐH",         icon: "tuition",      tone: "orange" },
+            { name: "Phí Chung cư",       icon: "apartment",    tone: "blue" },
+            { name: "Dịch vụ công",       icon: "gov_service",  tone: "amber" },
+            { name: "Di động trả sau",    icon: "postpaid",     tone: "purple" },
+            { name: "Vệ sinh môi trường", icon: "eco_env",      tone: "emerald" },
+            { name: "Apple Store",        icon: "apple_store",  tone: "sky" },
+            { name: "Google Play",        icon: "google_play",  tone: "emerald" },
+            { name: "TikTok Shop",        icon: "tiktok_shop",  tone: "indigo" }
+          ]
+        },
+        {
+          id: "finance_trust",
+          title: "Tài chính & An tâm",
+          accent: "#4F46E5",
+          items: [
+            { name: "Túi Thần Tài",       icon: "wealth_bag",        tone: "amber" },
+            { name: "Tiết Kiệm Online",   icon: "saving_pig",        tone: "pink" },
+            { name: "Chứng Chỉ Quỹ",      icon: "fund_chart",        tone: "blue" },
+            { name: "Chứng Khoán",        icon: "stocks_diamond",    tone: "sky" },
+            { name: "Ví Trả Sau",         icon: "paylater",          tone: "purple" },
+            { name: "BH Xe Máy",          icon: "moto_ins",          tone: "blue" },
+            { name: "BH Sức Khỏe",        icon: "health_ins",        tone: "rose" },
+            { name: "Điểm CIC",           icon: "cic_gauge",         tone: "indigo" },
+            { name: "Mở Thẻ Tín Dụng",    icon: "credit_plus",       tone: "orange" },
+            { name: "Mở TK Ngân Hàng",    icon: "open_bank",         tone: "blue" },
+            { name: "Trả Góp Apple",      icon: "apple_installment", tone: "amber" },
+            { name: "Vay Nhanh",          icon: "fast_loan",         tone: "orange" }
+          ]
+        },
+        {
+          id: "mobile_5g",
+          title: "Điện thoại & 5G",
+          accent: "#0284C7",
+          items: [
+            { name: "Nạp Điện Thoại",     icon: "topup_phone",  tone: "blue" },
+            { name: "Data 4G/5G",         icon: "data_5g",      tone: "sky" },
+            { name: "Thẻ Cào Mạng",       icon: "scratch_card", tone: "orange" },
+            { name: "Combo Nghe Gọi",     icon: "combo_call",   tone: "indigo" },
+            { name: "eSIM Du Lịch",       icon: "esim",         tone: "teal" },
+            { name: "SIM Số Đẹp",         icon: "sim_vip",      tone: "amber" },
+            { name: "Gia hạn 5G",         icon: "renew_5g",     tone: "emerald" },
+            { name: "Thẻ Game Online",    icon: "game_card",    tone: "purple" }
+          ]
+        },
+        {
+          id: "travel_fun",
+          title: "Du lịch & Giải trí",
+          accent: "#DB2777",
+          items: [
+            { name: "Vé Máy Bay",         icon: "flight",            tone: "sky" },
+            { name: "Vé Tàu Hỏa",         icon: "train",             tone: "orange" },
+            { name: "Vé Xe Khách",        icon: "bus",               tone: "blue" },
+            { name: "Vé Metro",           icon: "metro",             tone: "indigo" },
+            { name: "Đặt Khách Sạn",      icon: "hotel",             tone: "amber" },
+            { name: "Vé Xem Phim",        icon: "cinema",            tone: "pink" },
+            { name: "Vietlott SMS",       icon: "vietlott",          tone: "rose" },
+            { name: "Đặt Bàn Ăn",         icon: "dining",            tone: "orange" },
+            { name: "Highlands Coffee",   icon: "coffee_highlands",  tone: "rose" },
+            { name: "Starbucks",          icon: "coffee_starbucks",  tone: "emerald" },
+            { name: "Jollibee",           icon: "fastfood_jollibee", tone: "rose" },
+            { name: "FPT Play",           icon: "fpt_play",          tone: "orange" }
+          ]
+        },
+        {
+          id: "move_life",
+          title: "Di chuyển & Sống",
+          accent: "#059669",
+          items: [
+            { name: "Thu phí ePass",      icon: "epass",         tone: "orange" },
+            { name: "VETC Không Dừng",    icon: "vetc",          tone: "amber" },
+            { name: "Tra Phạt Nguội",     icon: "traffic_fine",  tone: "blue" },
+            { name: "Gọi Xe Xanh",        icon: "green_ride",    tone: "emerald" },
+            { name: "Đặt Khám Bệnh",      icon: "doctor_book",   tone: "teal" },
+            { name: "Nhà Thuốc",          icon: "pharmacy",      tone: "emerald" },
+            { name: "Quyên Góp",          icon: "charity",       tone: "pink" },
+            { name: "Đi Chợ Online",      icon: "online_market", tone: "purple" }
+          ]
+        }
+      ];
+
+      /* -------------------- 3. DOM REFERENCES & STATE -------------------- */
+      const $ = (s) => document.querySelector(s);
+      const hubSheet = $("#hub-sheet");
+      const pillsBar = $("#cat-pills-bar");
+      const hubScroll = $("#hub-scroll");
+      const sectionsHost = $("#hub-sections");
+      const shieldWrap = $("#shield-banner-wrap");
+      const emptyBox = $("#hub-empty");
+      const searchInput = $("#hub-search-input");
+      const clearBtn = $("#btn-search-clear");
+
+      let isEmbedded = false;
+      let activeCatId = CATEGORIES[0].id;
+      let scrollLockUntil = 0;
+
+      function normalizeVi(str) {
+        return String(str || "")
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/đ/g, "d")
+          .trim();
+      }
+
+      function renderTileHTML(item) {
+        const t = TONES[item.tone] || TONES.purple;
+        const badgeHTML = item.badge
+          ? `<span class="svc-badge ${item.badgeCls || "b-ai"}">${item.badge}</span>`
+          : "";
+        return `
+          <div class="svc-tile" aria-disabled="true">
+            <div class="svc-squircle" style="background:${t.bg};border:1px solid ${t.bd};">
+              ${buildDuotoneSVG(item.icon, item.tone)}
+              ${badgeHTML}
+            </div>
+            <span class="svc-name">${item.name}</span>
+          </div>
+        `;
+      }
+
+      /* -------------------- 4. RENDER SLIDING MENU PREVIEW (STANDALONE ONLY) -------------------- */
+      function renderDrawerPreview() {
+        const grid = $("#drawer-preview-grid");
+        if (!grid) return;
+
+        const quick7 = [
+          { name: "Két Đôi Lứa",    icon: "couple_vault",  tone: "pink" },
+          { name: "Lá Chắn AI",     icon: "ai_shield",     tone: "indigo" },
+          { name: "Quét VietQR",    icon: "vietqr_scan",   tone: "pink" },
+          { name: "Chuyển tiền 0đ", icon: "transfer_free", tone: "rose" },
+          { name: "Tiền Điện",      icon: "electric",      tone: "amber" },
+          { name: "Hũ Thần Tài",    icon: "fortune_jar",   tone: "amber" },
+          { name: "Vé Máy Bay",     icon: "flight",        tone: "sky" }
+        ];
+
+        const triggerBtnHTML = `
+          <button id="btn-open-hub" type="button" class="momon-more-trigger focus:outline-none">
+            <div class="momon-more-squircle">
+              <!-- Exact 4-Shape Geometric Icon: Top-Left Square, Top-Right Circle, Bottom-Left Triangle, Bottom-Right Square -->
+              <svg width="26" height="26" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                <rect class="more-shape" x="4.5" y="4.5" width="11.5" height="11.5" rx="3" stroke="#7C3AED" stroke-width="2.6" stroke-linejoin="round"/>
+                <circle class="more-shape" cx="25.75" cy="10.25" r="5.75" stroke="#E11D8B" stroke-width="2.6"/>
+                <path class="more-shape" d="M 9.1 21.1 C 9.7 20.1 10.8 20.1 11.4 21.1 L 15.6 28.8 C 16.2 29.8 15.6 31.2 14.4 31.2 H 6.1 C 4.9 31.2 4.3 29.8 4.9 28.8 Z" stroke="#E11D8B" stroke-width="2.6" stroke-linejoin="round"/>
+                <rect class="more-shape" x="20" y="20" width="11.5" height="11.5" rx="3" stroke="#7C3AED" stroke-width="2.6" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <span class="svc-name" style="color:#5B21B6;font-weight:700;">Xem thêm<br/>dịch vụ</span>
+          </button>
+        `;
+
+        grid.innerHTML = quick7.map(renderTileHTML).join("") + triggerBtnHTML;
+        const openBtn = $("#btn-open-hub");
+        if (openBtn) openBtn.addEventListener("click", openHub);
+      }
+
+      /* -------------------- 5. RENDER CATEGORY PILLS & 68 SERVICE CARDS -------------------- */
+      function renderCategoryPills() {
+        pillsBar.innerHTML = CATEGORIES.map((cat) => `
+          <button type="button" data-cat-pill="${cat.id}" class="cat-pill ${cat.id === activeCatId ? "is-active" : ""}">
+            ${cat.title}
+          </button>
+        `).join("");
+      }
+
+      function setActivePill(catId, centerPill = true) {
+        activeCatId = catId;
+        let activeEl = null;
+        pillsBar.querySelectorAll("[data-cat-pill]").forEach((btn) => {
+          const on = btn.dataset.catPill === catId;
+          btn.classList.toggle("is-active", on);
+          if (on) activeEl = btn;
+        });
+
+        if (activeEl && centerPill) {
+          const left = activeEl.offsetLeft - pillsBar.clientWidth / 2 + activeEl.offsetWidth / 2;
+          pillsBar.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+        }
+      }
+
+      function renderSections(query = "", animateEntrance = false) {
+        const normQ = normalizeVi(query);
+        let totalShown = 0;
+        const cards = [];
+
+        CATEGORIES.forEach((cat, idx) => {
+          const matched = normQ
+            ? cat.items.filter((it) => normalizeVi(it.name).includes(normQ) || normalizeVi(cat.title).includes(normQ))
+            : cat.items;
+
+          if (!matched.length) return;
+          totalShown += matched.length;
+
+          const delayStyle = animateEntrance ? `style="animation-delay:${Math.min(idx * 55, 280)}ms"` : "";
+          const animClass = animateEntrance ? "card-enter" : "";
+
+          cards.push(`
+            <section class="momon-cat-card ${animClass}" ${delayStyle} data-cat-sec="${cat.id}">
+              <div class="flex items-center justify-between gap-2 mb-3.5 px-1">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${cat.accent};box-shadow:0 0 0 3px ${cat.accent}22;"></span>
+                  <h2 class="text-[14px] font-extrabold text-[#1E1145] tracking-[-0.01em] truncate">${cat.title}</h2>
+                </div>
+                <span class="shrink-0 px-2 py-0.5 rounded-full bg-purple-50 border border-purple-100 text-[10px] font-bold text-[#6D28D9] tabular">
+                  ${matched.length} tiện ích
+                </span>
+              </div>
+              <div class="grid grid-cols-4 gap-x-1.5 gap-y-4">
+                ${matched.map(renderTileHTML).join("")}
+              </div>
+            </section>
+          `);
+        });
+
+        sectionsHost.innerHTML = cards.join("");
+        emptyBox.classList.toggle("hidden", totalShown > 0);
+        shieldWrap.classList.toggle("hidden", normQ.length > 0);
+      }
+
+      /* -------------------- 6. SCROLL SYNC & DESKTOP POINTER DRAG-TO-SCROLL -------------------- */
+      function handleScrollSync() {
+        if (Date.now() < scrollLockUntil) return;
+        const secs = Array.from(sectionsHost.querySelectorAll("[data-cat-sec]"));
+        if (!secs.length) return;
+
+        const curTop = hubScroll.scrollTop + 42;
+        let currentId = secs[0].dataset.catSec;
+        for (let i = 0; i < secs.length; i++) {
+          if (secs[i].offsetTop <= curTop) currentId = secs[i].dataset.catSec;
+          else break;
+        }
+        if (hubScroll.scrollTop + hubScroll.clientHeight >= hubScroll.scrollHeight - 16) {
+          currentId = secs[secs.length - 1].dataset.catSec;
+        }
+        if (currentId && currentId !== activeCatId) {
+          setActivePill(currentId, true);
+        }
+      }
+
+      function enablePointerDrag(el, axis = "y") {
+        let down = false;
+        let moved = false;
+        let start = 0;
+        let scrollStart = 0;
+
+        el.addEventListener("pointerdown", (e) => {
+          if (e.pointerType !== "mouse" || e.button !== 0) return;
+          down = true;
+          moved = false;
+          start = axis === "x" ? e.clientX : e.clientY;
+          scrollStart = axis === "x" ? el.scrollLeft : el.scrollTop;
+          el.classList.add("is-dragging");
+        });
+
+        window.addEventListener("pointermove", (e) => {
+          if (!down) return;
+          const pos = axis === "x" ? e.clientX : e.clientY;
+          const delta = pos - start;
+          if (Math.abs(delta) > 6) moved = true;
+          if (!moved) return;
+          if (axis === "x") el.scrollLeft = scrollStart - delta;
+          else el.scrollTop = scrollStart - delta;
+        });
+
+        const stop = () => {
+          if (!down) return;
+          down = false;
+          el.classList.remove("is-dragging");
+          if (moved) el.dataset.dragStamp = String(Date.now());
+        };
+        window.addEventListener("pointerup", stop);
+        window.addEventListener("pointercancel", stop);
+      }
+
+      /* -------------------- 7. OPEN / CLOSE SHEET & EMBED BRIDGE -------------------- */
+      function resetAndPlayEntrance() {
+        searchInput.value = "";
+        clearBtn.classList.add("hidden");
+        clearBtn.classList.remove("flex");
+        renderSections("", true);
+        hubScroll.scrollTop = 0;
+        setActivePill(CATEGORIES[0].id, true);
+      }
+
+      function openHub() {
+        hubSheet.classList.remove("no-anim");
+        resetAndPlayEntrance();
+        requestAnimationFrame(() => hubSheet.classList.add("is-open"));
+      }
+
+      function closeHub() {
+        if (isEmbedded) {
+          try { window.parent.postMessage({ type: "MOMON_SERVICES_CLOSE" }, "*"); } catch (_) {}
+          return;
+        }
+        hubSheet.classList.remove("no-anim");
+        hubSheet.classList.remove("is-open");
+      }
+
+      /* -------------------- 8. BOOTSTRAP -------------------- */
+      window.addEventListener("DOMContentLoaded", () => {
+        const params = new URLSearchParams(window.location.search);
+        let inFrame = false;
+        try { inFrame = window.self !== window.top; } catch (_) { inFrame = true; }
+        isEmbedded = params.get("embed") === "1" || inFrame;
+
+        if (isEmbedded) document.body.classList.add("is-embedded");
+        const syncMobileClass = () => document.body.classList.toggle("is-mobile", window.innerWidth <= 430);
+        syncMobileClass();
+        window.addEventListener("resize", syncMobileClass);
+
+        const nowStr = new Date().toTimeString().slice(0, 5);
+        if ($("#clock-top")) $("#clock-top").textContent = nowStr;
+        if ($("#clock-under")) $("#clock-under").textContent = nowStr;
+
+        renderDrawerPreview();
+        renderCategoryPills();
+        renderSections("", true);
+
+        setTimeout(() => hubSheet.classList.remove("no-anim"), 80);
+
+        // Category pill clicks -> smooth scroll to section
+        pillsBar.addEventListener("click", (e) => {
+          if (Date.now() - Number(pillsBar.dataset.dragStamp || 0) < 140) return;
+          const btn = e.target.closest("[data-cat-pill]");
+          if (!btn) return;
+          const targetId = btn.dataset.catPill;
+          const sec = sectionsHost.querySelector(`[data-cat-sec="${targetId}"]`);
+          if (!sec) return;
+          scrollLockUntil = Date.now() + 520;
+          setActivePill(targetId, true);
+          hubScroll.scrollTo({ top: Math.max(0, sec.offsetTop - 8), behavior: "smooth" });
+        });
+
+        // Live diacritic-insensitive Vietnamese search
+        searchInput.addEventListener("input", () => {
+          const val = searchInput.value;
+          clearBtn.classList.toggle("hidden", !val);
+          clearBtn.classList.toggle("flex", !!val);
+          renderSections(val, false);
+          hubScroll.scrollTop = 0;
+          const firstSec = sectionsHost.querySelector("[data-cat-sec]");
+          if (firstSec) setActivePill(firstSec.dataset.catSec, true);
+        });
+
+        clearBtn.addEventListener("click", () => {
+          searchInput.value = "";
+          clearBtn.classList.add("hidden");
+          clearBtn.classList.remove("flex");
+          renderSections("", false);
+          hubScroll.scrollTop = 0;
+          setActivePill(CATEGORIES[0].id, true);
+          searchInput.focus();
+        });
+
+        // Close / Back buttons
+        $("#btn-hub-back").addEventListener("click", closeHub);
+        $("#btn-hub-close").addEventListener("click", closeHub);
+        $("#btn-hub-footer-close").addEventListener("click", closeHub);
+
+        // Parent iframe bridge for seamless Lego integration
+        window.addEventListener("message", (e) => {
+          const d = e && e.data;
+          if (!d || typeof d !== "object") return;
+          if (d.type === "MOMON_SERVICES_OPEN") {
+            hubSheet.classList.add("is-open");
+            resetAndPlayEntrance();
+          } else if (d.type === "MOMON_SERVICES_CLOSE") {
+            closeHub();
+          }
+        });
+
+        // Scroll sync & desktop pointer drag-to-scroll
+        hubScroll.addEventListener("scroll", handleScrollSync, { passive: true });
+        enablePointerDrag(hubScroll, "y");
+        enablePointerDrag(pillsBar, "x");
+      });
+    })();
+  </script>
+</body>
+</html>

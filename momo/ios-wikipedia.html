@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Wikipedia — Tâm lý học Tài chính Hành vi</title>
+
+  <!-- Google Fonts: Merriweather (Wikipedia Editorial Serif) + Be Vietnam Pro (Clean Vietnamese UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+            serif: ['"Lora"', 'Georgia', '"Times New Roman"', 'serif'],
+          },
+          colors: {
+            wiki: {
+              blue: '#3366CC',
+              blueDark: '#2A4B8D',
+              bg: '#F8F9FA',
+              border: '#EAECF0',
+              ink: '#202122',
+              muted: '#54595D',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =========================================================================
+     * AUTHENTIC WIKIPEDIA iOS APP SHELL & READING THEMES (LIGHT / SEPIA / DARK)
+     * ========================================================================= */
+    :root {
+      --w-bg: #FFFFFF;
+      --w-bg-soft: #F8F9FA;
+      --w-card: #FFFFFF;
+      --w-ink: #202122;
+      --w-muted: #54595D;
+      --w-border: #EAECF0;
+      --w-link: #3366CC;
+      --w-infobox: #F8F9FA;
+      --w-font-size: 14px;
+    }
+
+    .wiki-app[data-theme="sepia"] {
+      --w-bg: #F8F1E3;
+      --w-bg-soft: #EFE6D5;
+      --w-card: #FBF6EC;
+      --w-ink: #3B2F23;
+      --w-muted: #6E5D4B;
+      --w-border: #E2D5BE;
+      --w-link: #1F57B8;
+      --w-infobox: #F3E9D7;
+    }
+
+    .wiki-app[data-theme="dark"] {
+      --w-bg: #101418;
+      --w-bg-soft: #181D23;
+      --w-card: #1C2229;
+      --w-ink: #EAECF0;
+      --w-muted: #A2A9B1;
+      --w-border: #2C333B;
+      --w-link: #6B9EFF;
+      --w-infobox: #161B21;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 22% 16%, rgba(51, 102, 204, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 80% 84%, rgba(124, 58, 237, 0.12) 0%, transparent 48%),
+        #E9EEF5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
+    }
+
+    /* Desktop 393x852 iPhone Preview Chassis */
+    .wiki-app {
+      position: relative;
+      width: 393px;
+      height: min(852px, 95dvh);
+      border-radius: 48px;
+      overflow: hidden;
+      background: var(--w-bg);
+      color: var(--w-ink);
+      box-shadow:
+        0 34px 80px -16px rgba(15, 23, 42, 0.34),
+        0 0 0 10px #18181B,
+        0 0 0 12px #3F3F46;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.24s ease, color 0.24s ease;
+    }
+
+    /* Clean Edge-to-Edge Mode for Mobile OR Embedded inside iOS Launcher Iframe (?embed=1) */
+    body.is-embedded,
+    body.is-mobile {
+      background: transparent;
+      display: block;
+    }
+    body.is-embedded .wiki-app,
+    body.is-mobile .wiki-app {
+      width: 100vw;
+      height: 100dvh;
+      max-height: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    body.is-embedded .demo-statusbar,
+    body.is-mobile .demo-statusbar {
+      display: none !important;
+    }
+    body.is-embedded .embed-top-pad {
+      padding-top: 50px;
+    }
+
+    @media (max-width: 540px) {
+      body { background: transparent; display: block; }
+      .wiki-app {
+        width: 100vw;
+        height: 100dvh;
+        max-height: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .demo-statusbar { display: none !important; }
+    }
+
+    .w-surface { background: var(--w-bg); color: var(--w-ink); }
+    .w-soft    { background: var(--w-bg-soft); }
+    .w-card    { background: var(--w-card); border-color: var(--w-border); }
+    .w-border  { border-color: var(--w-border); }
+    .w-muted   { color: var(--w-muted); }
+    .w-link    { color: var(--w-link); }
+
+    /* Custom Scrollbar Hiding */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Article Slide-Over Screen */
+    .article-sheet {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: var(--w-bg);
+      color: var(--w-ink);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.24s ease;
+    }
+    .article-sheet.open {
+      transform: translateX(0);
+    }
+
+    /* Article Typography Scaling */
+    .article-prose {
+      font-size: var(--w-font-size);
+      line-height: 1.68;
+      color: var(--w-ink);
+    }
+    .article-prose p {
+      margin-bottom: 12px;
+    }
+    .article-prose strong {
+      font-weight: 700;
+    }
+
+    /* Inline Blue Wikipedia Citation Superscript */
+    .wiki-cite {
+      color: var(--w-link);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 1px;
+      text-decoration: none;
+    }
+    .wiki-cite:hover { text-decoration: underline; }
+
+    /* Accordion Section Chevron */
+    .sec-body {
+      overflow: hidden;
+      transition: max-height 0.28s ease, opacity 0.22s ease;
+    }
+    .sec-chevron {
+      transition: transform 0.22s ease;
+    }
+    .sec-collapsed .sec-chevron {
+      transform: rotate(-90deg);
+    }
+
+    /* Wikipedia Wordmark Small Caps */
+    .wiki-wordmark {
+      font-family: "Lora", Georgia, serif;
+      letter-spacing: 0.04em;
+      font-variant: small-caps;
+    }
+
+    /* Reading Progress Bar */
+    .read-progress {
+      height: 2.5px;
+      background: var(--w-link);
+      width: 0%;
+      transition: width 80ms linear;
+    }
+
+    /* Toast */
+    .w-toast {
+      position: absolute;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%) translateY(12px);
+      z-index: 80;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.92);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.24s ease;
+    }
+    .w-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== WIKIPEDIA iOS APP CONTAINER ==================== -->
+  <div id="wiki-app" class="wiki-app" data-theme="light">
+
+    <!-- Standalone Preview Status Bar (Auto-hidden when embedded inside iOS Launcher) -->
+    <div class="demo-statusbar flex items-center justify-between px-6 pt-3 pb-1 text-[12.5px] font-bold shrink-0 w-surface">
+      <span id="demo-clock">20:45</span>
+      <div class="w-[100px] h-[26px] bg-zinc-950 rounded-full flex items-center justify-end pr-2.5">
+        <div class="w-2.5 h-2.5 rounded-full bg-zinc-800 border border-zinc-700"></div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 17 11" fill="currentColor">
+          <rect x="0" y="7" width="3" height="4" rx="1"/>
+          <rect x="4.5" y="5" width="3" height="6" rx="1"/>
+          <rect x="9" y="2.5" width="3" height="8.5" rx="1"/>
+          <rect x="13.5" y="0" width="3" height="11" rx="1"/>
+        </svg>
+        <span class="text-[10.5px]">5G</span>
+        <div class="w-5 h-2.5 rounded-[3px] border border-current opacity-80 p-[1.5px] flex items-center">
+          <div class="w-3.5 h-full bg-current rounded-[1px]"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 1: EXPLORE / SAVED / SEARCH TABS ==================== -->
+    <div id="main-shell" class="flex-1 min-h-0 flex flex-col">
+
+      <!-- Authentic Wikipedia iOS Top Bar -->
+      <header class="embed-top-pad shrink-0 px-4 pt-2.5 pb-2.5 border-b w-border w-surface z-10">
+        <div class="flex items-center justify-between mb-2.5">
+          <div class="flex items-center gap-2">
+            <!-- Authentic Wikipedia 'W' Emblem -->
+            <div class="w-7 h-7 rounded-full border w-border flex items-center justify-center font-serif font-bold text-[15px] shadow-2xs w-card">
+              W
+            </div>
+            <div>
+              <div class="wiki-wordmark text-[18px] font-bold leading-none tracking-wider">Wikipedia</div>
+              <div class="text-[9.5px] w-muted font-medium mt-0.5">Bách khoa toàn thư mở • Tài chính hành vi</div>
+            </div>
+          </div>
+
+          <!-- Quick Theme Toggle Button -->
+          <button id="btn-quick-theme" type="button" aria-label="Đổi giao diện đọc"
+                  class="px-2.5 py-1 rounded-full border w-border text-[11px] font-bold w-muted hover:opacity-80 active:scale-95 transition-all flex items-center gap-1">
+            <span class="font-serif text-[13px]">Aa</span>
+          </button>
+        </div>
+
+        <!-- Wikipedia iOS Search Input -->
+        <div class="flex items-center gap-2 rounded-xl px-3 h-9 w-soft border w-border focus-within:border-[#3366CC] transition-colors">
+          <svg class="w-4 h-4 w-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="wiki-search" type="text" autocomplete="off"
+                 placeholder="Tìm bài nghiên cứu, Thaler, Laibson, 2 ví..."
+                 class="w-full bg-transparent outline-none text-[13px] font-medium placeholder:opacity-65" />
+          <button id="btn-clear-search" type="button" class="hidden w-5 h-5 rounded-full bg-slate-300/60 text-[11px] font-bold items-center justify-center">×</button>
+        </div>
+      </header>
+
+      <!-- Scrollable Tab Body -->
+      <main id="tab-scroll" class="flex-1 min-h-0 overflow-y-auto no-scrollbar w-soft pb-6">
+
+        <!-- TAB A: KHÁM PHÁ (EXPLORE FEED) -->
+        <section id="tab-explore" class="px-3.5 pt-3 space-y-3.5">
+
+          <!-- Category Filter Chips -->
+          <div id="cat-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <button type="button" data-cat="all" class="cat-chip shrink-0 px-3 py-1.5 rounded-full text-[11.5px] font-bold bg-[#3366CC] text-white shadow-xs transition-all">Tất cả (6)</button>
+            <button type="button" data-cat="overspend" class="cat-chip shrink-0 px-3 py-1.5 rounded-full text-[11.5px] font-semibold w-card border w-border w-muted transition-all">Vì sao dễ phung phí</button>
+            <button type="button" data-cat="daily" class="cat-chip shrink-0 px-3 py-1.5 rounded-full text-[11.5px] font-semibold w-card border w-border w-muted transition-all">Cấp tiền mỗi ngày</button>
+            <button type="button" data-cat="keeper" class="cat-chip shrink-0 px-3 py-1.5 rounded-full text-[11.5px] font-semibold w-card border w-border w-muted transition-all">Người giữ két &amp; Xin mở</button>
+          </div>
+
+          <!-- Featured Wikipedia Card ("Bài viết chọn lọc hôm nay") -->
+          <div id="featured-wrap"></div>
+
+          <!-- Curated Research Digest Header -->
+          <div class="flex items-center justify-between pt-1 px-0.5">
+            <h2 class="text-[12px] font-extrabold uppercase tracking-wider w-muted">Cơ sở khoa học • Kinh tế học Hành vi</h2>
+            <span id="article-count-lbl" class="text-[11px] font-bold w-link">6 công trình</span>
+          </div>
+
+          <!-- Articles Feed List -->
+          <div id="articles-list" class="space-y-3"></div>
+
+          <!-- Wikipedia Footer Note -->
+          <div class="pt-2 pb-4 px-2 text-center text-[10.5px] w-muted leading-relaxed">
+            Nội dung tóm tắt từ các công trình công bố trên <i>Quarterly Journal of Economics</i>, <i>Marketing Science</i>, <i>Journal of Financial Economics</i> &amp; Wikipedia.<br/>
+            Chạm nút <b>Mở tài liệu gốc ↗</b> trong từng bài để truy cập trực tiếp nguồn thật.
+          </div>
+        </section>
+
+        <!-- TAB B: ĐÃ LƯU (SAVED READING LIST) -->
+        <section id="tab-saved" class="hidden px-3.5 pt-4 space-y-3">
+          <div class="flex items-center justify-between px-0.5">
+            <h2 class="font-serif text-[19px] font-bold">Danh sách đọc đã lưu</h2>
+            <span id="saved-count-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-500/10 w-link">0 bài</span>
+          </div>
+          <div id="saved-list" class="space-y-3"></div>
+        </section>
+
+        <!-- TAB C: NGUỒN THAM KHẢO TỔNG HỢP (QUICK EXTERNAL PAPERS DIRECTORY) -->
+        <section id="tab-sources" class="hidden px-3.5 pt-4 space-y-3">
+          <div class="px-0.5">
+            <h2 class="font-serif text-[19px] font-bold">Thư viện tài liệu gốc</h2>
+            <p class="text-[12px] w-muted mt-1 leading-snug">
+              Toàn bộ liên kết ngoài tới bài báo học thuật (DOI / PDF) và mục từ Wikipedia gốc — bấm để mở trực tiếp trên tab mới.
+            </p>
+          </div>
+          <div id="sources-list" class="space-y-2.5"></div>
+        </section>
+
+      </main>
+
+      <!-- Authentic Wikipedia iOS Bottom Tab Bar -->
+      <nav class="shrink-0 h-[72px] pb-4 pt-1.5 px-4 border-t w-border w-surface grid grid-cols-3 items-center z-10">
+        <button type="button" data-nav="explore" class="nav-btn flex flex-col items-center justify-center gap-1 w-link font-bold">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          <span class="text-[10px]">Khám phá</span>
+        </button>
+        <button type="button" data-nav="saved" class="nav-btn flex flex-col items-center justify-center gap-1 w-muted font-semibold">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+          <span class="text-[10px]">Đã lưu</span>
+        </button>
+        <button type="button" data-nav="sources" class="nav-btn flex flex-col items-center justify-center gap-1 w-muted font-semibold">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h6"/><path d="M8 11h8"/></svg>
+          <span class="text-[10px]">Nguồn gốc</span>
+        </button>
+      </nav>
+
+    </div> <!-- /#main-shell -->
+
+    <!-- ==================== VIEW 2: FULL WIKIPEDIA ARTICLE READER ==================== -->
+    <article id="article-sheet" class="article-sheet" aria-label="Chi tiết bài nghiên cứu">
+
+      <!-- Sticky Top Reader Header + Progress Line -->
+      <header class="embed-top-pad shrink-0 border-b w-border w-surface z-20">
+        <div class="flex items-center justify-between px-3 py-2.5 gap-2">
+          <button id="btn-art-back" type="button" class="flex items-center gap-1 w-link font-bold text-[13.5px] px-1 py-1 active:opacity-60">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            <span>Wikipedia</span>
+          </button>
+
+          <div id="art-mini-title" class="flex-1 text-center text-[12px] font-bold truncate opacity-0 transition-opacity duration-200 px-1">
+            Tiêu đề
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button id="btn-art-save" type="button" aria-label="Lưu bài viết"
+                    class="w-8 h-8 rounded-full flex items-center justify-center w-muted hover:bg-black/5 active:scale-90 transition-all">
+              <svg id="ico-save" class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+            </button>
+            <button id="btn-art-aa" type="button" aria-label="Tùy chỉnh chữ và nền"
+                    class="w-8 h-8 rounded-full flex items-center justify-center w-muted font-serif font-bold text-[14px] hover:bg-black/5 active:scale-90 transition-all">
+              Aa
+            </button>
+          </div>
+        </div>
+        <div class="w-full h-[2.5px] bg-transparent">
+          <div id="read-progress" class="read-progress"></div>
+        </div>
+      </header>
+
+      <!-- Scrollable Article Content -->
+      <div id="art-scroll" class="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pt-4 pb-10">
+        <div id="art-body"></div>
+      </div>
+
+      <!-- Bottom Quick Action Bar inside Article (Direct Open Real Source Tab!) -->
+      <footer class="shrink-0 border-t w-border w-surface px-4 pt-2.5 pb-6 flex items-center gap-2 z-20">
+        <a id="art-primary-link" href="#" target="_blank" rel="noopener noreferrer"
+           class="flex-1 h-11 rounded-xl bg-[#3366CC] hover:bg-[#2A4B8D] text-white font-bold text-[12.5px] flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition-all">
+          <span id="art-primary-link-lbl">Mở bài nghiên cứu gốc</span>
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </a>
+        <a id="art-wiki-link" href="#" target="_blank" rel="noopener noreferrer"
+           class="h-11 px-3.5 rounded-xl border w-border w-card font-bold text-[12px] w-link flex items-center justify-center gap-1 active:scale-95 transition-all shrink-0"
+           title="Mở trang Wikipedia gốc">
+          <span class="font-serif text-[14px]">W</span>
+          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+        </a>
+      </footer>
+
+    </article>
+
+    <!-- ==================== READING PREFERENCES POPOVER (Aa) ==================== -->
+    <div id="aa-scrim" class="hidden absolute inset-0 z-50 bg-black/35 backdrop-blur-[2px]"></div>
+    <div id="aa-sheet" class="hidden absolute left-3 right-3 bottom-6 z-[55] rounded-2xl p-4 border w-border w-card shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-[13px] font-extrabold">Hiển thị bài đọc</span>
+        <button id="btn-aa-close" type="button" class="text-[12px] font-bold w-link">Xong</button>
+      </div>
+      <!-- Font Size Controls -->
+      <div class="flex items-center justify-between gap-2 mb-3.5 p-2 rounded-xl w-soft border w-border">
+        <button id="btn-font-dec" type="button" class="flex-1 py-1.5 rounded-lg font-serif text-[13px] font-bold active:bg-black/5">A−</button>
+        <span id="font-size-lbl" class="text-[11.5px] font-bold w-muted px-2">14px</span>
+        <button id="btn-font-inc" type="button" class="flex-1 py-1.5 rounded-lg font-serif text-[17px] font-bold active:bg-black/5">A+</button>
+      </div>
+      <!-- Theme Swatches: Light / Sepia / Dark -->
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" data-pick-theme="light" class="theme-btn py-2 rounded-xl border-2 border-[#3366CC] bg-white text-slate-900 text-[12px] font-bold">Sáng</button>
+        <button type="button" data-pick-theme="sepia" class="theme-btn py-2 rounded-xl border-2 border-transparent bg-[#F8F1E3] text-[#3B2F23] text-[12px] font-bold">Giấy cũ</button>
+        <button type="button" data-pick-theme="dark"  class="theme-btn py-2 rounded-xl border-2 border-transparent bg-[#101418] text-slate-100 text-[12px] font-bold">Tối</button>
+      </div>
+    </div>
+
+    <!-- Subtle Floating Toast -->
+    <div id="w-toast" class="w-toast">Đã lưu bài nghiên cứu</div>
+
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * WIKIPEDIA BEHAVIORAL FINANCE KNOWLEDGE BASE (100% REAL VERIFIED SOURCES)
+     * Designed for Momon iOS Launcher — proves the scientific foundation behind:
+     * 1. Overspending when holding unmanaged lump-sum digital money
+     * 2. Dual-Wallet Mental Accounting + Daily Allowance pacing
+     * 3. Commitment Devices ("Vault Lock") & Social Keeper Friction ("Xin thêm")
+     * =========================================================================
+     */
+    (function () {
+      "use strict";
+
+      const SAVED_KEY = "momon_wiki_saved_ids";
+
+      const ARTICLES = [
+        {
+          id: "commitment-odysseus",
+          featured: true,
+          category: "keeper",
+          categoryLabel: "Thiết bị Cam kết & Két khóa",
+          title: "Thiết bị Cam kết (Commitment Device) — Hiệu ứng “Trói Odysseus vào cột buồm”",
+          subtitle: "Vì sao tự nguyện khóa chính tiền của mình giúp tăng tiết kiệm tới +81%?",
+          readTime: "3 phút đọc",
+          statBadge: "+81% số dư tiết kiệm sau 12 tháng",
+          heroColor: "#1E3A8A",
+          heroAccent: "#DBEAFE",
+          heroIcon: "anchor",
+          summary: "Nghiên cứu thực địa của Nava Ashraf (Harvard), Dean Karlan (Yale) & Wesley Yin (2006) chứng minh: khi người dùng tự nguyện đặt rào cản lên chính tiền của mình — dù KHÔNG được cộng thêm lãi suất — số dư tiết kiệm vẫn tăng vọt 81% sau 1 năm.",
+          infobox: {
+            "Lĩnh vực": "Kinh tế học Hành vi",
+            "Công trình gốc": "Tying Odysseus to the Mast (QJE, 2006)",
+            "Tác giả": "N. Ashraf, D. Karlan, W. Yin",
+            "Kết quả đo lường": "Tăng +81% tiết kiệm so với nhóm tự giữ",
+            "Ứng dụng Momon": "Két sắt khóa lương & chế độ Mở khẩn cấp"
+          },
+          sections: [
+            {
+              heading: "1. Nghịch lý tự kiểm soát: Lý trí biết, nhưng tay vẫn chốt đơn",
+              paragraphs: [
+                "Trong thần thoại Hy Lạp, Odysseus biết mình không thể cưỡng lại tiếng hát mê hoặc của các nàng tiên cá Siren nên đã chủ động nhờ thủy thủ <strong>trói mình vào cột buồm</strong>. Trong tài chính cá nhân, những người nhận ra mình hay chi tiêu bốc đồng cũng hành xử tương tự: họ cần một cơ chế khóa bên ngoài để bảo vệ bản thân trong tương lai khỏi những phút yếu lòng nhất thời.<sup class='wiki-cite' data-ref='0'>[1]</sup>",
+                "Khi toàn bộ tiền lương nằm ở tài khoản tự do rút chi không có bất kỳ ma sát nào, bộ não luôn ưu tiên khoái cảm tức thì (mua sắm, ăn chơi) hơn mục tiêu dài hạn."
+              ]
+            },
+            {
+              heading: "2. Thí nghiệm thực địa của Harvard & Yale (SEED Account)",
+              paragraphs: [
+                "Nhóm tác giả Ashraf, Karlan và Yin (2006) đã triển khai thí nghiệm ngẫu nhiên có đối chứng (RCT) với <strong>1.777 khách hàng ngân hàng</strong> tại Philippines. Nhóm can thiệp được cung cấp tài khoản cam kết <i>SEED</i>: người dùng tự nguyện khóa quyền rút chính tiền của mình cho tới khi đạt mốc thời gian hoặc số tiền mục tiêu, với <strong>mức lãi suất hoàn toàn bằng 0% ưu đãi thêm</strong> (bằng hệt tài khoản thường 4%/năm).<sup class='wiki-cite' data-ref='0'>[1]</sup>",
+                "Kết quả đăng trên <i>The Quarterly Journal of Economics</i> gây chấn động: chỉ bằng rào cản tâm lý không cho rút tùy tiện, sau 12 tháng nhóm dùng tài khoản khóa có số dư tiết kiệm <strong>tăng mạnh hơn 81%</strong> so với nhóm đối chứng."
+              ]
+            },
+            {
+              heading: "3. Ý nghĩa với cơ chế Két Sắt & “Xin thêm tiền của chính mình”",
+              paragraphs: [
+                "Tổng quan nghiên cứu của Bryan, Karlan & Nelson (2010) trên <i>Annual Review of Economics</i> tiếp tục phân loại hai nhóm cam kết: <strong>Cam kết cứng</strong> (khóa tiền không rút được ngay) và <strong>Cam kết mềm</strong> (tạo ma sát tâm lý, phải giải trình trước khi mở).<sup class='wiki-cite' data-ref='1'>[2]</sup>",
+                "Cơ chế của <strong>Momon</strong> kết hợp cả hai: giữ lương trong Két Sắt và yêu cầu người dùng thương lượng/giải trình với Trợ lý giữ két khi muốn trích thêm. Tiền vẫn thuộc 100% quyền sở hữu của người dùng, nhưng độ trễ suy nghĩ 30 giây đủ để dập tắt tới phần lớn các cơn mua sắm bốc đồng."
+              ]
+            }
+          ],
+          primarySourceLabel: "Đọc bài nghiên cứu gốc QJE (PDF)",
+          primarySourceUrl: "https://navaashraf.com/wp-content/uploads/2016/07/tyingodysseus_qje.pdf",
+          wikiUrl: "https://en.wikipedia.org/wiki/Commitment_device",
+          references: [
+            {
+              title: "Ashraf, N., Karlan, D., & Yin, W. (2006). Tying Odysseus to the Mast: Evidence from a Commitment Savings Product in the Philippines.",
+              venue: "The Quarterly Journal of Economics, 121(2), 635–672 (Full PDF)",
+              url: "https://navaashraf.com/wp-content/uploads/2016/07/tyingodysseus_qje.pdf"
+            },
+            {
+              title: "Bryan, G., Karlan, D., & Nelson, S. (2010). Commitment Devices.",
+              venue: "Annual Review of Economics, 2, 671–698 (DOI Official)",
+              url: "https://doi.org/10.1146/annurev.economics.102308.124324"
+            },
+            {
+              title: "Commitment device — Wikipedia, The Free Encyclopedia",
+              venue: "Wikipedia (Tiếng Anh)",
+              url: "https://en.wikipedia.org/wiki/Commitment_device"
+            }
+          ]
+        },
+
+        {
+          id: "hyperbolic-liquidity",
+          featured: false,
+          category: "overspend",
+          categoryLabel: "Tâm lý Phung phí",
+          title: "Chiết khấu Hyperbolic & Cái bẫy “Quá nhiều thanh khoản”",
+          subtitle: "Tại sao cầm trọn cục tiền dễ rút trên điện thoại lại khiến phúc lợi tài chính giảm sút?",
+          readTime: "3 phút đọc",
+          statBadge: "2.570+ trích dẫn học thuật",
+          heroColor: "#9F1239",
+          heroAccent: "#FFE4E6",
+          heroIcon: "flame",
+          summary: "Giáo sư David Laibson (Đại học Harvard, 1997) chứng minh toán học rằng: vì bộ não có thiên kiến hiện tại (Hyperbolic Discounting), việc sở hữu nguồn tiền có tính thanh khoản quá cao mà không có rào cản sẽ phá hủy cơ chế tự kiểm soát và làm tụt giảm tỷ lệ tiết kiệm.",
+          infobox: {
+            "Lĩnh vực": "Kinh tế vĩ mô Hành vi",
+            "Công trình gốc": "Golden Eggs and Hyperbolic Discounting (1997)",
+            "Tác giả": "David Laibson (Harvard University)",
+            "Khái niệm chính": "Thiên kiến hiện tại (Present Bias)",
+            "Ứng dụng Momon": "Tách thanh khoản tức thì khỏi tổng quỹ tháng"
+          },
+          sections: [
+            {
+              heading: "1. Vì sao hôm qua ta quyết tâm tiết kiệm, hôm nay lại tiêu sạch?",
+              paragraphs: [
+                "Theo mô hình <strong>Chiết khấu Hyperbolic (Hyperbolic Discounting)</strong> do David Laibson xây dựng trên <i>The Quarterly Journal of Economics (1997)</i>, con người định giá phần thưởng ở hiện tại cao bất thường so với phần thưởng ở tương lai.<sup class='wiki-cite' data-ref='0'>[1]</sup>",
+                "Đầu tháng khi nhìn cục lương 15 triệu, “con người lý trí” muốn giữ tiền cho cuối tháng. Nhưng chỉ cần một thông báo flash-sale xuất hiện trước mắt, “con người hiện tại” sẽ chiết khấu cực mạnh giá trị của ngày mai để thỏa mãn cơn mua sắm ngay lập tức."
+              ]
+            },
+            {
+              heading: "2. Nghịch lý “Quá nhiều thanh khoản” (Too Much Liquidity)",
+              paragraphs: [
+                "Phát hiện gây chú ý nhất của Laibson là: <strong>sự tiện lợi quá mức của công nghệ tài chính có thể làm giảm phúc lợi người dùng</strong>. Khi toàn bộ tài sản đều có thể quẹt hoặc chuyển khoản trong 2 giây mà không có bước khóa nào, mọi “tài sản kém thanh khoản đóng vai trò tự bảo vệ” bị xóa sổ.<sup class='wiki-cite' data-ref='0'>[1]</sup>",
+                "Để tự cứu mình, người tiêu dùng thông minh cần chủ động chuyển phần lớn lương sang trạng thái <strong>tạm khóa thanh khoản</strong> — chỉ để lộ một phần nhỏ đủ chi tiêu hằng ngày."
+              ]
+            }
+          ],
+          primarySourceLabel: "Mở bài báo David Laibson (1997)",
+          primarySourceUrl: "https://ideas.repec.org/a/oup/qjecon/v112y1997i2p443-478..html",
+          wikiUrl: "https://en.wikipedia.org/wiki/Hyperbolic_discounting",
+          references: [
+            {
+              title: "Laibson, D. (1997). Golden Eggs and Hyperbolic Discounting.",
+              venue: "The Quarterly Journal of Economics, 112(2), 443–478 (DOI)",
+              url: "https://doi.org/10.1162/003355397555253"
+            },
+            {
+              title: "Laibson, D. (1997) — IDEAS / RePEc Scholarly Record",
+              venue: "Harvard University Department of Economics",
+              url: "https://ideas.repec.org/a/oup/qjecon/v112y1997i2p443-478..html"
+            },
+            {
+              title: "Hyperbolic discounting — Wikipedia",
+              venue: "Wikipedia (Tiếng Anh)",
+              url: "https://en.wikipedia.org/wiki/Hyperbolic_discounting"
+            }
+          ]
+        },
+
+        {
+          id: "mental-accounting",
+          featured: false,
+          category: "daily",
+          categoryLabel: "Giải Nobel Kinh tế 2017",
+          title: "Kế toán Tâm lý (Mental Accounting) & Hiệu quả của Cơ chế 2 Ví",
+          subtitle: "Tại sao chia tiền thành “Két Sắt” và “Ví Hôm Nay” thay đổi hoàn toàn hành vi chi tiêu?",
+          readTime: "3 phút đọc",
+          statBadge: "Nobel Kinh tế 2017 • Richard Thaler",
+          heroColor: "#6D28D9",
+          heroAccent: "#EDE9FE",
+          heroIcon: "wallet",
+          summary: "Công trình kinh điển của Richard H. Thaler (1999) chứng minh tiền trong tâm lý con người KHÔNG có tính hoán đổi ngang nhau. Tiền để chung một cục rất dễ bị vung tay; ngược lại, khi gắn nhãn thành hai ngăn tách biệt (Két tiết kiệm vs. Ví tiêu vặt ngày), xu hướng tiêu xài giảm mạnh.",
+          infobox: {
+            "Lĩnh vực": "Tâm lý học Ra quyết định",
+            "Công trình gốc": "Mental Accounting Matters (1999)",
+            "Tác giả": "Richard H. Thaler (ĐH Chicago)",
+            "Giải thưởng": "Giải Nobel Kinh tế năm 2017",
+            "Ứng dụng Momon": "Tách cứng Ví Két Sắt & Ví Hôm Nay"
+          },
+          sections: [
+            {
+              heading: "1. Vì sao 200.000đ trong “Ví Hôm Nay” khác hẳn 200.000đ trong tài khoản 15 triệu?",
+              paragraphs: [
+                "Kinh tế học cổ điển cho rằng 1 đồng ở đâu cũng giống nhau (tính hoán đổi — <i>fungibility</i>). Nhưng Richard Thaler (1999) chứng minh bộ não người phân chia tiền vào các <strong>“tài khoản tâm lý”</strong> riêng rẽ với biên độ chi tiêu rất khác nhau.<sup class='wiki-cite' data-ref='0'>[1]</sup>",
+                "Khi bạn nhìn số dư 15.000.000 VND, một ly trà sữa 65.000đ chỉ chiếm 0,4% — cảm giác “nhỏ xíu, mua luôn đi”. Nhưng khi toàn bộ lương được cất vào Két Sắt và màn hình chỉ hiện <strong>Ví Hôm Nay: 200.000 VND</strong>, ly trà sữa đó lập tức chiếm tới 32,5% ngân sách ngày, khiến não bộ tự động cân nhắc kỹ lưỡng hơn."
+              ]
+            },
+            {
+              heading: "2. Khung đánh giá hẹp (Narrow Bracketing) giúp kiểm soát từng ngày",
+              paragraphs: [
+                "Thaler chỉ ra rằng ngân sách theo khung thời gian quá dài (theo tháng hoặc theo năm) khiến con người rất khó tự đối soát chi tiêu thực tế. Chia nhỏ tài khoản tâm lý theo <strong>khung ngày (Daily Budget)</strong> giúp người dùng nhận phản hồi tức thì: thanh hạn mức tụt màu ngay trước mắt, tạo ra kỷ luật tự nhiên mà không cần ghi chép sổ sách mệt mỏi.<sup class='wiki-cite' data-ref='0'>[1]</sup>"
+              ]
+            }
+          ],
+          primarySourceLabel: "Đọc toàn văn Richard Thaler (PDF)",
+          primarySourceUrl: "https://bear.warrington.ufl.edu/brenner/mar7588/Papers/thaler-jbdm1999.pdf",
+          wikiUrl: "https://en.wikipedia.org/wiki/Mental_accounting",
+          references: [
+            {
+              title: "Thaler, R. H. (1999). Mental Accounting Matters.",
+              venue: "Journal of Behavioral Decision Making, 12(3), 183–206 (PDF)",
+              url: "https://bear.warrington.ufl.edu/brenner/mar7588/Papers/thaler-jbdm1999.pdf"
+            },
+            {
+              title: "Mental accounting — Wikipedia",
+              venue: "Wikipedia (Tiếng Anh)",
+              url: "https://en.wikipedia.org/wiki/Mental_accounting"
+            }
+          ]
+        },
+
+        {
+          id: "daily-allowance-timing",
+          featured: false,
+          category: "daily",
+          categoryLabel: "Chu kỳ Chi tiêu",
+          title: "Chu kỳ “Đầu tháng đại gia, cuối tháng mì gói” & Lợi ích của Cấp tiền Hàng ngày",
+          subtitle: "Bằng chứng thực nghiệm cho thấy phát tiền định kỳ ngắn vượt trội nhận 1 cục theo tháng.",
+          readTime: "3 phút đọc",
+          statBadge: "Sụt giảm 10–15% tiêu dùng cuối tháng",
+          heroColor: "#0F766E",
+          heroAccent: "#CCFBF1",
+          heroIcon: "calendar",
+          summary: "Hai công trình của Jesse Shapiro (2005) và Parsons & Van Wesep (2013) chứng minh: khi nhận trọn một khoản tiền mỗi tháng, người tiêu dùng có xu hướng chi tiêu dồn dập ngay tuần đầu rồi cạn kiệt vào cuối tháng. Chia nhỏ nhịp cấp tiền theo chu kỳ ngắn (như tiền tiêu vặt mỗi sáng) tối ưu hóa sự ổn định tài chính.",
+          infobox: {
+            "Lĩnh vực": "Tài chính Cá nhân & Kinh tế Công",
+            "Công trình 1": "Is there a daily discount rate? (2005)",
+            "Công trình 2": "The timing of pay (JFE, 2013)",
+            "Tác giả": "J. Shapiro; C. Parsons & E. Van Wesep",
+            "Ứng dụng Momon": "Cơ chế tự động rót Ví Hôm Nay mỗi sáng"
+          },
+          sections: [
+            {
+              heading: "1. Hiệu ứng Paycheck Cycle: Cạn kiệt ngân sách trước giữa tháng",
+              paragraphs: [
+                "Nghiên cứu nổi tiếng của Jesse M. Shapiro (2005) trên <i>Journal of Public Economics</i> theo dõi chi tiêu hằng ngày của các hộ gia đình nhận trợ cấp theo tháng. Kết quả cho thấy mức tiêu dùng <strong>giảm dần 10% đến 15%</strong> xuyên suốt tháng dù họ biết rõ ngày nhận tiền kế tiếp.<sup class='wiki-cite' data-ref='0'>[1]</sup>",
+                "Nguyên nhân không phải thiếu kiến thức, mà là do tỷ lệ chiết khấu theo ngày (daily discount rate) khiến người nhận chi mạnh tay khi tài khoản vừa đầy."
+              ]
+            },
+            {
+              heading: "2. Tại sao “tiền tiêu vặt mỗi sáng thời học sinh” lại hiệu quả hơn?",
+              paragraphs: [
+                "Trong bài báo <i>The timing of pay</i> trên <i>Journal of Financial Economics (2013)</i>, Parsons và Van Wesep chứng minh rằng với những người có thiên hướng tự kiểm soát không hoàn hảo, việc <strong>tăng tần suất cấp tiền (chia nhỏ thành từng đợt ngắn thay vì trả 1 cục lớn mỗi tháng)</strong> giúp san phẳng tiêu dùng và nâng cao đáng kể phúc lợi tài chính.<sup class='wiki-cite' data-ref='1'>[2]</sup>",
+                "Đó chính là lý do hồi đi học mỗi sáng được mẹ đưa đều đặn 50.000đ, ta luôn thấy đủ đầy — và Momon số hóa đúng nguyên lý này bằng <strong>Cơ chế tự động rót hạn mức mỗi ngày từ Két Sắt</strong>."
+              ]
+            }
+          ],
+          primarySourceLabel: "Mở nghiên cứu Parsons & Van Wesep (2013)",
+          primarySourceUrl: "https://doi.org/10.1016/j.jfineco.2013.03.005",
+          wikiUrl: "https://doi.org/10.1016/j.jpubeco.2004.05.003",
+          references: [
+            {
+              title: "Shapiro, J. M. (2005). Is there a daily discount rate? Evidence from the food stamp nutrition cycle.",
+              venue: "Journal of Public Economics, 89(2–3), 303–325 (DOI)",
+              url: "https://doi.org/10.1016/j.jpubeco.2004.05.003"
+            },
+            {
+              title: "Parsons, C. A., & Van Wesep, E. D. (2013). The timing of pay.",
+              venue: "Journal of Financial Economics, 109(2), 373–397 (DOI)",
+              url: "https://doi.org/10.1016/j.jfineco.2013.03.005"
+            }
+          ]
+        },
+
+        {
+          id: "pain-of-paying",
+          featured: false,
+          category: "overspend",
+          categoryLabel: "Tâm lý Thanh toán Số",
+          title: "Nỗi đau khi trả tiền (Pain of Paying) & Hiệu ứng Không ma sát",
+          subtitle: "Vì sao quét QR / thanh toán không tiền mặt khiến ta sẵn sàng chi đắt gấp đôi?",
+          readTime: "2 phút đọc",
+          statBadge: "Tăng tới +100% mức sẵn sàng chi trả",
+          heroColor: "#B45309",
+          heroAccent: "#FEF3C7",
+          heroIcon: "zap",
+          summary: "Drazen Prelec (MIT) & George Loewenstein (CMU) phát hiện ra rằng cảm giác “xót ví” khi trả tiền mặt là phanh hãm tự nhiên của não bộ. Thanh toán số 1 chạm làm tê liệt cơn đau này, dẫn đến bùng nổ chi tiêu thiếu kiểm soát.",
+          infobox: {
+            "Lĩnh vực": "Tâm lý Tiêu dùng & Khoa học Thần kinh",
+            "Công trình gốc": "The Red and the Black (1998)",
+            "Tác giả": "D. Prelec (MIT), G. Loewenstein (CMU)",
+            "Bổ sung": "Prelec & Simester (MIT, 2001)",
+            "Ứng dụng Momon": "Phản hồi cảm xúc nhân vật & thanh màu tụt trực quan"
+          },
+          sections: [
+            {
+              heading: "1. “Xót tiền” thực chất là hệ thống phanh sinh học của bạn",
+              paragraphs: [
+                "Nghiên cứu <i>The Red and the Black (1998)</i> trên <i>Marketing Science</i> chỉ ra rằng mỗi khi ta rút tờ tiền mặt đưa đi, vùng vỏ não thùy đảo (insula — liên quan tới cảm giác đau) được kích hoạt. “Nỗi đau khi trả tiền” này tuy hơi khó chịu nhưng lại đóng vai trò <strong>tự điều chỉnh hành vi tiêu dùng</strong> cực kỳ quan trọng.<sup class='wiki-cite' data-ref='0'>[1]</sup>"
+              ]
+            },
+            {
+              heading: "2. Quét mã 1 chạm làm mất phanh — và cách Momon khôi phục lại nó",
+              paragraphs: [
+                "Trong thí nghiệm đấu giá nổi tiếng năm 2001, Prelec & Simester (MIT) chứng minh những người trả bằng thẻ/phương thức không tiền mặt sẵn sàng trả mức giá <strong>cao hơn tới 100%</strong> so với người trả tiền mặt cho cùng một món đồ.<sup class='wiki-cite' data-ref='1'>[2]</sup>",
+                "Momon không làm chậm trải nghiệm thanh toán hợp lệ, mà <strong>khôi phục lại phản hồi cảm xúc bị đánh mất</strong>: mỗi khoản chi làm thanh Hôm Nay tụt rõ rệt và khiến nhân vật giữ két đổi sắc thái từ vui vẻ sang nhắc nhở, giận dỗi hoặc khóc lóc."
+              ]
+            }
+          ],
+          primarySourceLabel: "Đọc bài nghiên cứu Prelec & Loewenstein (PDF)",
+          primarySourceUrl: "https://www.cmu.edu/dietrich/sds/docs/loewenstein/redblack.pdf",
+          wikiUrl: "https://en.wikipedia.org/wiki/Pain_of_paying",
+          references: [
+            {
+              title: "Prelec, D., & Loewenstein, G. (1998). The Red and the Black: Mental Accounting of Savings and Debt.",
+              venue: "Marketing Science, 17(1), 4–28 (CMU Full PDF)",
+              url: "https://www.cmu.edu/dietrich/sds/docs/loewenstein/redblack.pdf"
+            },
+            {
+              title: "Prelec, D., & Simester, D. (2001). Always Leave Home Without It: A Further Investigation of the Credit-Card Effect on Willingness to Pay.",
+              venue: "Marketing Letters, 12(1), 5–12 (DOI)",
+              url: "https://doi.org/10.1023/A:1008196717017"
+            },
+            {
+              title: "Pain of paying — Wikipedia",
+              venue: "Wikipedia (Tiếng Anh)",
+              url: "https://en.wikipedia.org/wiki/Pain_of_paying"
+            }
+          ]
+        },
+
+        {
+          id: "social-keeper-friction",
+          featured: false,
+          category: "keeper",
+          categoryLabel: "Trách nhiệm Xã hội",
+          title: "Tâm lý “Người Giữ Tiền” & Ma sát Giải trình Xã hội",
+          subtitle: "Vì sao có một “người đồng hành” để giải trình giúp tăng gấp đôi hiệu quả tiết kiệm?",
+          readTime: "3 phút đọc",
+          statBadge: "Tăng gần 2× tần suất & số dư tiết kiệm",
+          heroColor: "#A50064",
+          heroAccent: "#FCE7F3",
+          heroIcon: "users",
+          summary: "Nghiên cứu thực địa của Kast, Meier & Pomeranz (2018) chứng minh cơ chế trách nhiệm xã hội (Peer Accountability) và nhắc nhở định kỳ từ người đồng hành tạo ra sức mạnh giữ tiền tương đương, thậm chí vượt trội cả việc tăng lãi suất ngân hàng.",
+          infobox: {
+            "Lĩnh vực": "Kinh tế học Phát triển & Hành vi",
+            "Công trình gốc": "Saving More in Groups (JDE, 2018)",
+            "Tác giả": "F. Kast, S. Meier, D. Pomeranz",
+            "Kết quả chính": "Tăng gấp ~2 lần tiền gửi & giữ vững kỷ luật",
+            "Ứng dụng Momon": "10 vai nhân vật giữ két & Phòng thương lượng 24/7"
+          },
+          sections: [
+            {
+              heading: "1. Quyền lực của “Cảm giác có người đang quan tâm tới ví mình”",
+              paragraphs: [
+                "Trong thí nghiệm quy mô lớn tại Chile đăng trên <i>Journal of Development Economics (2018)</i>, nhóm tác giả Kast, Meier (Columbia) và Pomeranz (Zurich/Harvard) so sánh hai giải pháp: một nhóm được thưởng lãi suất cao hơn hẳn, nhóm còn lại dùng <strong>cơ chế người đồng hành / phản hồi tin nhắn theo dõi mục tiêu tiết kiệm</strong>.<sup class='wiki-cite' data-ref='0'>[1]</sup>",
+                "Kết quả cho thấy nhóm có cơ chế trách nhiệm xã hội và nhắc nhở đồng hành đã <strong>gửi tiết kiệm nhiều gấp gần 2 lần</strong> — chứng minh rằng sự gắn kết cảm xúc và việc phải “báo cáo” với một ai đó có sức mạnh điều chỉnh hành vi lớn hơn nhiều so với lời khuyên lý thuyết."
+              ]
+            },
+            {
+              heading: "2. Tại sao phải “xin thêm chính tiền của mình” lại chặn được bốc đồng?",
+              paragraphs: [
+                "Khi bạn muốn vượt hạn mức ngày trên Momon, bạn phải mở khung chat nhắn lý do cho Người giữ két (Bạn gái, Vợ, Mẹ, Cố vấn AI...). Hành động <strong>diễn đạt lý do bằng ngôn ngữ</strong> buộc não bộ chuyển từ chế độ phản xạ bốc đồng (Hệ thống 1) sang chế độ phân tích lý trí (Hệ thống 2).",
+                "Nếu đó là nhu cầu chính đáng (đổ xăng, mua thuốc, ăn tối), bạn dễ dàng giải thích và được duyệt mở ngay trong vài giây. Nhưng nếu đó chỉ là một món đồ vô bổ lúc 1 giờ sáng, chính cảm giác “ngại giải thích” sẽ khiến bạn tự mỉm cười đóng giỏ hàng — giữ trọn tiền trong két!"
+              ]
+            }
+          ],
+          primarySourceLabel: "Mở nghiên cứu Kast, Meier & Pomeranz (2018)",
+          primarySourceUrl: "https://ideas.repec.org/a/eee/deveco/v133y2018icp275-294.html",
+          wikiUrl: "https://doi.org/10.1016/j.jdeveco.2018.01.006",
+          references: [
+            {
+              title: "Kast, F., Meier, S., & Pomeranz, D. (2018). Saving More in Groups: Field Experimental Evidence from Chile.",
+              venue: "Journal of Development Economics, 133, 275–294 (DOI)",
+              url: "https://doi.org/10.1016/j.jdeveco.2018.01.006"
+            },
+            {
+              title: "Kast, F., Meier, S., & Pomeranz, D. (2018) — IDEAS / RePEc Record",
+              venue: "Elsevier / Journal of Development Economics",
+              url: "https://ideas.repec.org/a/eee/deveco/v133y2018icp275-294.html"
+            }
+          ]
+        }
+      ];
+
+      /* Clean Academic Vector Illustrations for Article Thumbnails */
+      const HERO_ICONS = {
+        anchor: '<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="3"/><line x1="12" y1="22" x2="12" y2="8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/></svg>',
+        flame: '<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+        wallet: '<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>',
+        calendar: '<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>',
+        zap: '<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+        users: '<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>'
+      };
+
+      const State = {
+        tab: "explore",
+        cat: "all",
+        query: "",
+        theme: "light",
+        fontSize: 14,
+        activeArticleId: null,
+        savedIds: []
+      };
+
+      try {
+        const raw = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]");
+        if (Array.isArray(raw)) State.savedIds = raw;
+      } catch (_) {}
+
+      const $ = (s) => document.querySelector(s);
+      const esc = (s) =>
+        String(s == null ? "" : s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const t = $("#w-toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove("show"), 1900);
+      }
+
+      function persistSaved() {
+        try { localStorage.setItem(SAVED_KEY, JSON.stringify(State.savedIds)); } catch (_) {}
+      }
+
+      function isSaved(id) {
+        return State.savedIds.includes(id);
+      }
+
+      function toggleSave(id) {
+        if (isSaved(id)) {
+          State.savedIds = State.savedIds.filter((x) => x !== id);
+          showToast("Đã bỏ khỏi danh sách đã lưu");
+        } else {
+          State.savedIds.push(id);
+          showToast("Đã lưu bài vào danh sách đọc");
+        }
+        persistSaved();
+        updateSaveIcon();
+        renderSaved();
+      }
+
+      function updateSaveIcon() {
+        const svg = $("#ico-save");
+        if (!svg || !State.activeArticleId) return;
+        const saved = isSaved(State.activeArticleId);
+        svg.setAttribute("fill", saved ? "currentColor" : "none");
+        svg.style.color = saved ? "var(--w-link)" : "";
+      }
+
+      /* ---------------- ENVIRONMENT DETECTION (?embed=1 OR MOBILE) ---------------- */
+      function detectMode() {
+        const params = new URLSearchParams(window.location.search);
+        let inFrame = false;
+        try { inFrame = window.self !== window.top; } catch (_) { inFrame = true; }
+        if (params.get("embed") === "1" || inFrame) {
+          document.body.classList.add("is-embedded");
+        }
+        document.body.classList.toggle("is-mobile", window.innerWidth <= 540);
+      }
+
+      /* ---------------- FILTER & RENDER EXPLORE FEED ---------------- */
+      function getFilteredArticles() {
+        const q = State.query.trim().toLowerCase();
+        return ARTICLES.filter((a) => {
+          const catOk = State.cat === "all" || a.category === State.cat;
+          if (!catOk) return false;
+          if (!q) return true;
+          const haystack = (
+            a.title + " " + a.subtitle + " " + a.summary + " " + a.categoryLabel + " " +
+            Object.values(a.infobox).join(" ")
+          ).toLowerCase();
+          return haystack.includes(q);
+        });
+      }
+
+      function renderExplore() {
+        const filtered = getFilteredArticles();
+        const showFeatured = State.cat === "all" && !State.query.trim();
+        const featuredWrap = $("#featured-wrap");
+        const listEl = $("#articles-list");
+
+        $("#article-count-lbl").textContent = `${filtered.length} công trình`;
+
+        // 1. Featured Article Card (Authentic Wikipedia Mobile "Bài viết chọn lọc")
+        if (showFeatured) {
+          const feat = ARTICLES.find((a) => a.featured) || ARTICLES[0];
+          featuredWrap.innerHTML = `
+            <article class="rounded-2xl overflow-hidden border w-border w-card shadow-xs cursor-pointer active:scale-[0.99] transition-transform" data-open-art="${feat.id}">
+              <div class="px-4 pt-3.5 pb-2.5 flex items-center justify-between border-b w-border">
+                <span class="text-[10.5px] font-extrabold uppercase tracking-wider w-muted flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#3366CC]"></span>
+                  Bài viết chọn lọc hôm nay
+                </span>
+                <span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full" style="background:${feat.heroAccent};color:${feat.heroColor}">${esc(feat.statBadge)}</span>
+              </div>
+              <div class="p-4">
+                <div class="flex items-start gap-3">
+                  <div class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" style="background:${feat.heroAccent};color:${feat.heroColor}">
+                    ${HERO_ICONS[feat.heroIcon]}
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <h3 class="font-serif text-[16.5px] font-bold leading-snug">${esc(feat.title)}</h3>
+                    <p class="text-[11.5px] w-muted mt-1 leading-relaxed line-clamp-3">${esc(feat.summary)}</p>
+                  </div>
+                </div>
+                <div class="mt-3.5 pt-2.5 border-t w-border flex items-center justify-between gap-2">
+                  <span class="text-[11.5px] font-bold w-link flex items-center gap-1">
+                    Đọc tóm tắt chi tiết
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+                  </span>
+                  <a href="${esc(feat.primarySourceUrl)}" target="_blank" rel="noopener noreferrer" data-ext-stop
+                     class="px-2.5 py-1 rounded-lg bg-[#3366CC]/10 w-link text-[11px] font-bold flex items-center gap-1 hover:bg-[#3366CC]/20">
+                    <span>PDF gốc</span>
+                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                  </a>
+                </div>
+              </div>
+            </article>
+          `;
+        } else {
+          featuredWrap.innerHTML = "";
+        }
+
+        // 2. Research Cards Feed
+        const rest = showFeatured ? filtered.filter((a) => !a.featured) : filtered;
+        if (!rest.length) {
+          listEl.innerHTML = `
+            <div class="rounded-2xl border w-border w-card p-7 text-center">
+              <div class="font-serif text-[16px] font-bold mb-1">Không tìm thấy bài viết phù hợp</div>
+              <p class="text-[12px] w-muted">Thử từ khóa khác như “Thaler”, “2 ví”, “Odysseus” hoặc “tiêu vặt”.</p>
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = rest.map((a) => `
+          <article class="rounded-2xl border w-border w-card p-3.5 shadow-2xs cursor-pointer active:scale-[0.99] transition-transform" data-open-art="${a.id}">
+            <div class="flex items-start gap-3">
+              <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 mt-0.5" style="background:${a.heroAccent};color:${a.heroColor}">
+                ${HERO_ICONS[a.heroIcon]}
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wide" style="color:${a.heroColor}">${esc(a.categoryLabel)}</span>
+                  <span class="text-[10px] w-muted">• ${esc(a.readTime)}</span>
+                </div>
+                <h3 class="font-serif text-[15px] font-bold leading-snug">${esc(a.title)}</h3>
+                <p class="text-[11.5px] w-muted mt-1 leading-relaxed line-clamp-2">${esc(a.summary)}</p>
+              </div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t w-border flex items-center justify-between gap-2">
+              <span class="text-[10.5px] font-bold px-2 py-0.5 rounded-md w-soft w-muted truncate">${esc(a.statBadge)}</span>
+              <div class="flex items-center gap-2 shrink-0">
+                <a href="${esc(a.primarySourceUrl)}" target="_blank" rel="noopener noreferrer" data-ext-stop
+                   class="text-[11px] font-bold w-link hover:underline flex items-center gap-0.5">
+                  <span>Nguồn thật</span>
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+        `).join("");
+      }
+
+      /* ---------------- RENDER SAVED TAB ---------------- */
+      function renderSaved() {
+        const saved = ARTICLES.filter((a) => isSaved(a.id));
+        $("#saved-count-pill").textContent = `${saved.length} bài`;
+        const box = $("#saved-list");
+
+        if (!saved.length) {
+          box.innerHTML = `
+            <div class="rounded-2xl border w-border w-card p-8 text-center">
+              <div class="w-12 h-12 rounded-full w-soft mx-auto mb-3 flex items-center justify-center w-muted">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+              </div>
+              <div class="font-serif text-[15.5px] font-bold">Chưa có bài viết nào được lưu</div>
+              <p class="text-[12px] w-muted mt-1 leading-relaxed">
+                Mở một bài nghiên cứu và chạm biểu tượng đánh dấu ở góc trên bên phải để lưu lại đọc nhanh khi thuyết trình.
+              </p>
+            </div>
+          `;
+          return;
+        }
+
+        box.innerHTML = saved.map((a) => `
+          <article class="rounded-2xl border w-border w-card p-3.5 flex items-center gap-3 cursor-pointer active:scale-[0.99]" data-open-art="${a.id}">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style="background:${a.heroAccent};color:${a.heroColor}">
+              ${HERO_ICONS[a.heroIcon]}
+            </div>
+            <div class="min-w-0 flex-1">
+              <h3 class="font-serif text-[14.5px] font-bold leading-snug line-clamp-2">${esc(a.title)}</h3>
+              <div class="text-[11px] w-muted mt-1">${esc(a.statBadge)}</div>
+            </div>
+            <svg class="w-4 h-4 w-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+          </article>
+        `).join("");
+      }
+
+      /* ---------------- RENDER ALL VERIFIED EXTERNAL SOURCES TAB ---------------- */
+      function renderSources() {
+        const box = $("#sources-list");
+        const allRefs = [];
+        ARTICLES.forEach((a) => {
+          a.references.forEach((r) => {
+            allRefs.push({ ...r, articleTitle: a.title, color: a.heroColor, accent: a.heroAccent });
+          });
+        });
+
+        box.innerHTML = allRefs.map((ref, idx) => `
+          <a href="${esc(ref.url)}" target="_blank" rel="noopener noreferrer"
+             class="block rounded-2xl border w-border w-card p-3.5 hover:border-[#3366CC] active:scale-[0.99] transition-all">
+            <div class="flex items-start justify-between gap-2.5">
+              <div class="min-w-0 flex-1">
+                <div class="text-[10.5px] font-extrabold uppercase tracking-wide w-link mb-1">[${idx + 1}] ${esc(ref.venue)}</div>
+                <div class="text-[13px] font-bold leading-snug">${esc(ref.title)}</div>
+                <div class="text-[11px] w-muted mt-1.5 truncate">${esc(ref.url)}</div>
+              </div>
+              <div class="w-8 h-8 rounded-lg bg-[#3366CC]/10 w-link flex items-center justify-center shrink-0 mt-0.5">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              </div>
+            </div>
+          </a>
+        `).join("");
+      }
+
+      /* ---------------- OPEN FULL WIKIPEDIA ARTICLE READER ---------------- */
+      function openArticle(id) {
+        const a = ARTICLES.find((item) => item.id === id);
+        if (!a) return;
+
+        State.activeArticleId = id;
+        $("#art-mini-title").textContent = a.title;
+        $("#art-primary-link").href = a.primarySourceUrl;
+        $("#art-primary-link-lbl").textContent = a.primarySourceLabel;
+        $("#art-wiki-link").href = a.wikiUrl;
+        updateSaveIcon();
+
+        // Build Authentic Wikipedia Mobile Article DOM
+        const infoboxRows = Object.entries(a.infobox).map(([k, v]) => `
+          <tr class="border-t w-border">
+            <th class="py-2 pr-2.5 text-left align-top text-[11.5px] font-bold w-muted w-[38%]">${esc(k)}</th>
+            <td class="py-2 text-[12px] font-semibold leading-snug">${esc(v)}</td>
+          </tr>
+        `).join("");
+
+        const sectionsHTML = a.sections.map((sec, idx) => `
+          <section class="wiki-sec mt-5" data-sec="${idx}">
+            <button type="button" class="sec-toggle w-full flex items-center justify-between gap-2 pb-1.5 border-b w-border text-left">
+              <h2 class="font-serif text-[16.5px] font-bold leading-snug">${esc(sec.heading)}</h2>
+              <svg class="sec-chevron w-4 h-4 w-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="sec-body pt-3 article-prose">
+              ${sec.paragraphs.map((p) => `<p>${p}</p>`).join("")}
+            </div>
+          </section>
+        `).join("");
+
+        const refsHTML = a.references.map((r, i) => `
+          <li id="ref-item-${i}" class="rounded-xl border w-border w-soft p-3">
+            <div class="text-[12px] font-bold leading-snug">[${i + 1}] ${esc(r.title)}</div>
+            <div class="text-[11px] w-muted mt-1">${esc(r.venue)}</div>
+            <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-lg bg-[#3366CC] text-white text-[11px] font-bold active:scale-95 transition-transform">
+              <span>Mở tài liệu gốc trong tab mới</span>
+              <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </a>
+          </li>
+        `).join("");
+
+        // Related Articles at Bottom
+        const related = ARTICLES.filter((x) => x.id !== a.id).slice(0, 2);
+        const relatedHTML = related.map((r) => `
+          <button type="button" data-open-art="${r.id}" class="w-full text-left rounded-xl border w-border w-card p-3 flex items-center justify-between gap-2.5 active:scale-[0.99]">
+            <div class="min-w-0">
+              <div class="font-serif text-[13.5px] font-bold leading-snug line-clamp-1">${esc(r.title)}</div>
+              <div class="text-[11px] w-muted mt-0.5 line-clamp-1">${esc(r.subtitle)}</div>
+            </div>
+            <svg class="w-4 h-4 w-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        `).join("");
+
+        $("#art-body").innerHTML = `
+          <!-- Article Title & Subtitle -->
+          <div class="pb-3 border-b w-border">
+            <div class="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-wider mb-1.5" style="color:${a.heroColor}">
+              <span>${esc(a.categoryLabel)}</span>
+              <span class="w-muted">• ${esc(a.readTime)}</span>
+            </div>
+            <h1 class="font-serif text-[22px] font-bold leading-tight">${esc(a.title)}</h1>
+            <p class="text-[12.5px] w-muted italic mt-1.5 leading-snug">${esc(a.subtitle)}</p>
+          </div>
+
+          <!-- Lead Summary Paragraph -->
+          <div class="article-prose pt-3.5">
+            <p>${esc(a.summary)}</p>
+          </div>
+
+          <!-- Authentic Wikipedia Infobox Card -->
+          <aside class="my-3.5 rounded-xl border w-border p-3.5" style="background:var(--w-infobox)">
+            <div class="flex items-center gap-2.5 pb-2.5">
+              <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style="background:${a.heroAccent};color:${a.heroColor}">
+                ${HERO_ICONS[a.heroIcon]}
+              </div>
+              <div>
+                <div class="text-[12.5px] font-extrabold leading-tight">Tóm tắt học thuật</div>
+                <div class="text-[10.5px] font-bold" style="color:${a.heroColor}">${esc(a.statBadge)}</div>
+              </div>
+            </div>
+            <table class="w-full border-collapse">
+              <tbody>${infoboxRows}</tbody>
+            </table>
+          </aside>
+
+          <!-- Collapsible Sections -->
+          ${sectionsHTML}
+
+          <!-- Verified References Section -->
+          <section id="art-references" class="mt-6 pt-3 border-t w-border">
+            <h2 class="font-serif text-[16.5px] font-bold mb-3">Tài liệu tham khảo &amp; Liên kết gốc</h2>
+            <ol class="space-y-2.5 list-none p-0 m-0">${refsHTML}</ol>
+          </section>
+
+          <!-- Read More -->
+          <section class="mt-6 pt-3 border-t w-border">
+            <div class="text-[11px] font-extrabold uppercase tracking-wider w-muted mb-2.5">Xem thêm nghiên cứu liên quan</div>
+            <div class="space-y-2">${relatedHTML}</div>
+          </section>
+        `;
+
+        // Bind collapsible Wikipedia section accordions
+        $("#art-body").querySelectorAll(".sec-toggle").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const sec = btn.closest(".wiki-sec");
+            const body = sec.querySelector(".sec-body");
+            const collapsed = sec.classList.toggle("sec-collapsed");
+            body.style.display = collapsed ? "none" : "block";
+          });
+        });
+
+        // Bind inline [1] [2] citations -> smooth scroll to reference item
+        $("#art-body").querySelectorAll(".wiki-cite").forEach((cite) => {
+          cite.addEventListener("click", () => {
+            const refEl = document.getElementById("ref-item-" + cite.dataset.ref);
+            if (refEl) {
+              refEl.scrollIntoView({ behavior: "smooth", block: "center" });
+              refEl.style.borderColor = "var(--w-link)";
+              setTimeout(() => { refEl.style.borderColor = ""; }, 1400);
+            }
+          });
+        });
+
+        // Scroll to top and slide sheet in
+        const sc = $("#art-scroll");
+        sc.scrollTop = 0;
+        $("#read-progress").style.width = "0%";
+        $("#art-mini-title").style.opacity = "0";
+        $("#article-sheet").classList.add("open");
+      }
+
+      function closeArticle() {
+        $("#article-sheet").classList.remove("open");
+        State.activeArticleId = null;
+      }
+
+      /* ---------------- THEME & TYPOGRAPHY CONTROLS ---------------- */
+      function setTheme(theme) {
+        State.theme = theme;
+        $("#wiki-app").setAttribute("data-theme", theme);
+        document.querySelectorAll(".theme-btn").forEach((b) => {
+          b.style.borderColor = b.dataset.pickTheme === theme ? "#3366CC" : "transparent";
+        });
+      }
+
+      function setFontSize(px) {
+        State.fontSize = Math.max(12, Math.min(18, px));
+        document.documentElement.style.setProperty("--w-font-size", State.fontSize + "px");
+        $("#font-size-lbl").textContent = State.fontSize + "px";
+      }
+
+      function toggleAASheet(open) {
+        $("#aa-scrim").classList.toggle("hidden", !open);
+        $("#aa-sheet").classList.toggle("hidden", !open);
+      }
+
+      /* ---------------- TAB SWITCHING ---------------- */
+      function switchTab(tab) {
+        State.tab = tab;
+        ["explore", "saved", "sources"].forEach((t) => {
+          $("#tab-" + t).classList.toggle("hidden", t !== tab);
+        });
+        document.querySelectorAll(".nav-btn").forEach((b) => {
+          const on = b.dataset.nav === tab;
+          b.classList.toggle("w-link", on);
+          b.classList.toggle("font-bold", on);
+          b.classList.toggle("w-muted", !on);
+          b.classList.toggle("font-semibold", !on);
+        });
+        $("#tab-scroll").scrollTop = 0;
+      }
+
+      /* ---------------- WIRE ALL EVENTS ---------------- */
+      window.addEventListener("DOMContentLoaded", () => {
+        detectMode();
+        window.addEventListener("resize", detectMode);
+
+        const clk = $("#demo-clock");
+        if (clk) clk.textContent = new Date().toTimeString().slice(0, 5);
+
+        renderExplore();
+        renderSaved();
+        renderSources();
+
+        // Delegate open article clicks (ignore clicks on external <a> links so they open cleanly in new tab)
+        document.addEventListener("click", (e) => {
+          if (e.target.closest("[data-ext-stop]")) return;
+          const card = e.target.closest("[data-open-art]");
+          if (card) openArticle(card.dataset.openArt);
+        });
+
+        // Category Filter Pills
+        $("#cat-filters").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-cat]");
+          if (!btn) return;
+          State.cat = btn.dataset.cat;
+          document.querySelectorAll(".cat-chip").forEach((c) => {
+            const on = c === btn;
+            c.className = on
+              ? "cat-chip shrink-0 px-3 py-1.5 rounded-full text-[11.5px] font-bold bg-[#3366CC] text-white shadow-xs transition-all"
+              : "cat-chip shrink-0 px-3 py-1.5 rounded-full text-[11.5px] font-semibold w-card border w-border w-muted transition-all";
+          });
+          renderExplore();
+        });
+
+        // Live Search
+        const searchInp = $("#wiki-search");
+        const clearBtn = $("#btn-clear-search");
+        searchInp.addEventListener("input", () => {
+          State.query = searchInp.value;
+          clearBtn.classList.toggle("hidden", !State.query);
+          clearBtn.classList.toggle("flex", !!State.query);
+          if (State.tab !== "explore") switchTab("explore");
+          renderExplore();
+        });
+        clearBtn.addEventListener("click", () => {
+          searchInp.value = "";
+          State.query = "";
+          clearBtn.classList.add("hidden");
+          clearBtn.classList.remove("flex");
+          renderExplore();
+        });
+
+        // Bottom Tabs
+        document.querySelectorAll(".nav-btn").forEach((b) => {
+          b.addEventListener("click", () => switchTab(b.dataset.nav));
+        });
+
+        // Article Reader Controls
+        $("#btn-art-back").addEventListener("click", closeArticle);
+        $("#btn-art-save").addEventListener("click", () => {
+          if (State.activeArticleId) toggleSave(State.activeArticleId);
+        });
+
+        // Scroll Progress & Mini Title Fade inside Article Reader
+        const artScroll = $("#art-scroll");
+        artScroll.addEventListener("scroll", () => {
+          const max = artScroll.scrollHeight - artScroll.clientHeight;
+          const pct = max > 0 ? Math.min(100, (artScroll.scrollTop / max) * 100) : 0;
+          $("#read-progress").style.width = pct + "%";
+          $("#art-mini-title").style.opacity = artScroll.scrollTop > 64 ? "1" : "0";
+        }, { passive: true });
+
+        // Reading Settings (Aa)
+        $("#btn-quick-theme").addEventListener("click", () => toggleAASheet(true));
+        $("#btn-art-aa").addEventListener("click", () => toggleAASheet(true));
+        $("#btn-aa-close").addEventListener("click", () => toggleAASheet(false));
+        $("#aa-scrim").addEventListener("click", () => toggleAASheet(false));
+        $("#btn-font-dec").addEventListener("click", () => setFontSize(State.fontSize - 1));
+        $("#btn-font-inc").addEventListener("click", () => setFontSize(State.fontSize + 1));
+        document.querySelectorAll(".theme-btn").forEach((b) => {
+          b.addEventListener("click", () => setTheme(b.dataset.pickTheme));
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

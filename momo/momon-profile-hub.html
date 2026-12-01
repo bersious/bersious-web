@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Momon — Hồ sơ Cá nhân &amp; Liên kết Ứng dụng</title>
+
+  <!-- Google Fonts: Be Vietnam Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            momo: {
+              DEFAULT: '#D82D8B',
+              dark: '#A50064',
+              soft: '#FDF2F8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =========================================================================
+     * MOMON PROFILE ("TÔI") + AUTHENTIC 2-APP OAUTH PERMISSION CENTER
+     * Works both in Standalone Preview (with 10s Nudge + AI Gate Test)
+     * and seamlessly embedded inside /momo/app.html (#s-profile?embed=1)
+     * ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      color: #0F172A;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 20% 15%, rgba(216, 45, 139, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 82% 85%, rgba(124, 58, 237, 0.16) 0%, transparent 48%),
+        #F3F0F7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; width: 0; height: 0; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Desktop 393x852 iPhone Preview Chassis */
+    .app-frame {
+      position: relative;
+      width: 393px;
+      height: min(852px, 95dvh);
+      border-radius: 48px;
+      overflow: hidden;
+      background: #F4F5F9;
+      box-shadow:
+        0 34px 80px -16px rgba(45, 10, 68, 0.3),
+        0 0 0 10px #18181B,
+        0 0 0 12px #3F3F46;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Clean Edge-to-Edge Mode for Mobile OR Embedded inside /momo/app.html (?embed=1) */
+    body.is-embedded,
+    body.is-mobile {
+      background: transparent;
+      display: block;
+    }
+    body.is-embedded .app-frame,
+    body.is-mobile .app-frame {
+      width: 100vw;
+      height: 100dvh;
+      max-height: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    body.is-embedded .demo-only,
+    body.is-mobile .demo-statusbar {
+      display: none !important;
+    }
+
+    @media (max-width: 540px) {
+      body { background: transparent; display: block; }
+      .demo-statusbar { display: none !important; }
+      .app-frame {
+        width: 100vw;
+        height: 100dvh;
+        max-height: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+
+    /* Views */
+    .view-pane {
+      display: none;
+      flex: 1 1 auto;
+      min-height: 0;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .view-pane.active { display: flex; }
+
+    /* Highlight Pulse when jumped from 10s Nudge */
+    @keyframes sectionSpotlight {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(216, 45, 139, 0); border-color: rgba(216, 45, 139, 0.18); }
+      40%      { box-shadow: 0 0 0 6px rgba(216, 45, 139, 0.25); border-color: #D82D8B; }
+    }
+    .spotlight-ring {
+      animation: sectionSpotlight 1.1s ease-in-out 2;
+    }
+
+    /* Bouncing Arrow Nudge Pointing Down-Right to "Tôi" Tab */
+    @keyframes arrowBounce {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(7px); }
+    }
+    .nudge-arrow {
+      animation: arrowBounce 0.9s ease-in-out infinite;
+    }
+
+    @keyframes nudgeEntrance {
+      from { opacity: 0; transform: translateY(16px) scale(0.94); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .nudge-pop {
+      animation: nudgeEntrance 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Bottom Sheet & OAuth Consent Modals */
+    .modal-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+    .modal-scrim.open { opacity: 1; pointer-events: auto; }
+
+    .oauth-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 70;
+      background: #FFFFFF;
+      border-radius: 28px 28px 0 0;
+      max-height: 90%;
+      display: flex;
+      flex-direction: column;
+      transform: translateY(105%);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 -20px 50px rgba(15, 23, 42, 0.3);
+      overflow: hidden;
+    }
+    .oauth-sheet.open { transform: translateY(0); }
+
+    /* Native iOS 18 Centered System Permission Dialog (for SMS) */
+    .ios-sys-alert {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      z-index: 75;
+      width: 294px;
+      border-radius: 20px;
+      background: rgba(248, 248, 250, 0.96);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.34);
+      transform: translate(-50%, -50%) scale(1.1);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+    .ios-sys-alert.open {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Animated OAuth Signal Beam Between Two App Icons */
+    @keyframes beamMove {
+      0%   { transform: translateX(-16px); opacity: 0; }
+      50%  { opacity: 1; }
+      100% { transform: translateX(36px); opacity: 0; }
+    }
+    .oauth-beam-dot {
+      animation: beamMove 1.1s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      to { transform: rotate(360deg); }
+    }
+    .spin-fast { animation: spinSlow 0.75s linear infinite; }
+
+    /* Toast */
+    .m-toast {
+      position: absolute;
+      left: 50%;
+      top: 56px;
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 95;
+      padding: 9px 15px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.94);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.26);
+    }
+    .m-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 393x852 MOMON MOBILE CONTAINER ==================== -->
+  <div id="app-frame" class="app-frame">
+
+    <!-- Standalone Demo Status Bar (Hidden when embedded in /momo/app.html) -->
+    <div id="demo-statusbar" class="demo-statusbar demo-only shrink-0 flex items-center justify-between px-6 pt-3 pb-1 text-[12.5px] font-bold bg-[#A50064] text-white transition-colors">
+      <span id="demo-clock" class="tabular">21:28</span>
+      <div class="w-[100px] h-[26px] bg-zinc-950 rounded-full flex items-center justify-end pr-2.5">
+        <div class="w-2.5 h-2.5 rounded-full bg-zinc-800 border border-zinc-700"></div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 17 11" fill="currentColor">
+          <rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/>
+          <rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/>
+        </svg>
+        <span class="text-[10.5px]">5G</span>
+        <div class="w-5 h-2.5 rounded-[3px] border border-current opacity-85 p-[1.5px] flex items-center">
+          <div class="w-3.5 h-full bg-current rounded-[1px]"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         VIEW 1 (STANDALONE DEMO ONLY): TRANG CHỦ + THÔNG BÁO MŨI TÊN SAU 10.5s
+         ══════════════════════════════════════════════════════════════════════ -->
+    <section id="view-home" class="view-pane demo-only relative bg-gradient-to-b from-[#FCE7F3] via-[#FFF4F9] to-[#FDF2F8]">
+      <div class="h-[88px] rounded-b-[32px] bg-gradient-to-r from-[#A50064] to-[#D82D8B] px-4 pt-3 text-white shrink-0">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-[11px] font-semibold text-pink-200">Momon • Chế độ Bảo vệ</div>
+            <div id="home-greet-name" class="text-[16px] font-black">Xin chào, Nguyễn Thiện Nhân</div>
+          </div>
+          <button id="btn-trigger-nudge-now" type="button" class="px-2.5 py-1 rounded-full bg-white/18 border border-white/25 text-[10.5px] font-bold active:scale-95">
+            Test gợi ý 10s
+          </button>
+        </div>
+      </div>
+
+      <div class="px-4 -mt-5 space-y-3 flex-1 overflow-y-auto no-scrollbar pb-6">
+        <!-- Mini Today Card -->
+        <div class="bg-white rounded-[22px] p-4 shadow-md border border-white">
+          <div class="flex items-baseline justify-between mb-2">
+            <span class="text-[16px] font-black text-slate-900">Hôm nay</span>
+            <span class="text-[13px] font-extrabold text-momo-dark tabular">Còn lại: 200.000 VND</span>
+          </div>
+          <div class="w-full h-5 rounded-lg bg-amber-300 border border-amber-400/50 flex items-center justify-center text-[11px] font-black text-amber-950">$</div>
+          <div class="mt-2.5 flex items-center justify-between text-[12px] bg-[#F8F5FC] rounded-xl px-3 py-2">
+            <span class="font-semibold text-slate-600">Trạng thái bảo vệ liên kết</span>
+            <span id="home-shield-pill" class="font-extrabold text-amber-600">0 / 5 ứng dụng</span>
+          </div>
+        </div>
+
+        <!-- Countdown Indicator for Preview Clarity -->
+        <div id="home-countdown-card" class="bg-white/90 rounded-2xl p-3.5 border border-pink-200/70 shadow-xs text-center space-y-2">
+          <div class="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-pink-100 to-purple-100 border-2 border-momo flex items-center justify-center">
+            <svg viewBox="0 0 64 64" class="w-14 h-14">
+              <circle cx="32" cy="32" r="24" fill="#F472B6"/>
+              <rect x="14" y="19" width="36" height="30" rx="12" fill="#F9B4B4"/>
+              <path d="M 13 28 C 13 15 21 10 32 10 C 43 10 51 15 51 28 Z" fill="#D82D8B"/>
+              <path d="M 20 33 Q 24 27 28 33" fill="none" stroke="#3B0764" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M 36 33 Q 40 27 44 33" fill="none" stroke="#3B0764" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M 27 41 Q 32 46 37 41" fill="none" stroke="#3B0764" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div id="home-countdown-msg" class="text-[12.5px] font-bold text-slate-700 leading-snug">
+            Đang mô phỏng mới vào app... Thông báo gợi ý liên kết sẽ tự hiện sau <b id="home-cd-sec" class="text-momo tabular">10s</b>!
+          </div>
+          <p class="text-[11px] text-slate-500">
+            Bạn cũng có thể bấm tab <b>Trợ lý AI</b> để thử hỏi kiểm tra đơn Shopee/TikTok khi <b>chưa cấp quyền</b>.
+          </p>
+        </div>
+      </div>
+
+      <!-- 10.5-SECOND FLOATING NUDGE CARD + BOUNCING ARROW POINTING TO "TÔI" TAB -->
+      <div id="link-nudge-box" class="hidden absolute right-3 bottom-3 z-40 w-[294px] nudge-pop">
+        <div class="bg-slate-900/95 backdrop-blur-xl text-white rounded-[22px] p-3.5 shadow-[0_20px_44px_rgba(15,23,42,0.42)] border border-pink-400/40 relative">
+          <div class="flex items-start gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#A50064] to-[#D82D8B] flex items-center justify-center shrink-0 shadow-sm">
+              <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-[11px] font-extrabold text-pink-300 uppercase tracking-wide">Bật Lá chắn Bảo vệ Toàn diện</div>
+              <p class="text-[12px] font-semibold text-white/95 leading-snug mt-0.5">
+                Liên kết <b>Shopee, TikTok, SMS</b> trong mục <b>Tôi</b> để Momon tự soi shipper giả &amp; đối chiếu đơn giúp bạn nhé!
+              </p>
+            </div>
+            <button id="btn-nudge-close" type="button" class="text-slate-400 hover:text-white text-lg leading-none px-1">×</button>
+          </div>
+          <div class="mt-2.5 flex items-center gap-2">
+            <button id="btn-nudge-go" type="button" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-[#D82D8B] to-[#7C3AED] text-white text-[11.5px] font-extrabold active:scale-95 transition-transform">
+              Liên kết ứng dụng ngay →
+            </button>
+          </div>
+        </div>
+        <!-- Animated Bouncing Magenta Arrow Pointing Straight Down to Bottom-Right "Tôi" Tab -->
+        <div class="flex justify-end pr-6 pt-1">
+          <div class="nudge-arrow w-8 h-8 rounded-full bg-[#D82D8B] text-white flex items-center justify-center shadow-lg ring-4 ring-pink-300/50">
+            <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         VIEW 2 (STANDALONE DEMO ONLY): TEST AI PERMISSION GATE IN CHAT
+         ══════════════════════════════════════════════════════════════════════ -->
+    <section id="view-ai-test" class="view-pane demo-only bg-[#F5F3FA]">
+      <header class="shrink-0 bg-white px-4 py-3 border-b border-slate-200/80 flex items-center justify-between">
+        <div>
+          <div class="text-[14.5px] font-black text-slate-900">Test Quyền Đọc Dữ Liệu AI</div>
+          <div class="text-[11px] font-medium text-slate-500">Chưa xác thực = AI không thể đọc đơn hàng / SMS</div>
+        </div>
+        <span id="ai-perm-badge" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[10.5px] font-extrabold">0/5 Đã cấp</span>
+      </header>
+
+      <div id="ai-chat-log" class="flex-1 min-h-0 overflow-y-auto no-scrollbar p-3.5 space-y-2.5"></div>
+
+      <!-- Quick Scenarios to Test Permission Gate Before & After OAuth -->
+      <div class="shrink-0 bg-white border-t border-slate-200/80 p-3 space-y-2">
+        <div class="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400">Bấm thử yêu cầu AI kiểm tra:</div>
+        <div class="grid grid-cols-1 gap-1.5">
+          <button type="button" data-ai-test="shopee" class="w-full px-3 py-2 rounded-xl bg-orange-50 border border-orange-200/80 text-left text-[12px] font-bold text-orange-900 active:scale-[0.98] flex items-center justify-between">
+            <span>"Kiểm tra giúp mình đơn Shopee SPXVN048291042"</span>
+            <span class="text-[10px] font-extrabold text-orange-600 shrink-0 ml-2">Shopee</span>
+          </button>
+          <button type="button" data-ai-test="tiktok" class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-left text-[12px] font-bold text-slate-800 active:scale-[0.98] flex items-center justify-between">
+            <span>"Shipper đòi 320k đơn TikTok TTVN99210482 có đúng không?"</span>
+            <span class="text-[10px] font-extrabold text-rose-600 shrink-0 ml-2">TikTok</span>
+          </button>
+          <button type="button" data-ai-test="sms" class="w-full px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-left text-[12px] font-bold text-emerald-900 active:scale-[0.98] flex items-center justify-between">
+            <span>"Quét tin nhắn SMS shipper mới gửi xem có lừa đảo không?"</span>
+            <span class="text-[10px] font-extrabold text-emerald-700 shrink-0 ml-2">SMS</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         VIEW 3 (MAIN MODULE): TRANG "TÔI" — HỒ SƠ CÁ NHÂN & LIÊN KẾT ỨNG DỤNG
+         ══════════════════════════════════════════════════════════════════════ -->
+    <section id="view-profile" class="view-pane active bg-[#F4F5F9]">
+
+      <!-- MoMo-Inspired Executive Profile Header -->
+      <header class="shrink-0 relative overflow-hidden px-4 pt-3.5 pb-5 text-white"
+              style="background: linear-gradient(142deg, #8F0055 0%, #C41A7E 54%, #6D28D9 100%);">
+        <!-- Soft Ambient Glow -->
+        <div class="pointer-events-none absolute -right-10 -top-10 w-36 h-36 rounded-full bg-pink-300/25 blur-2xl"></div>
+
+        <div class="relative z-10 flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <button id="btn-embed-back" type="button" class="hidden w-8 h-8 rounded-full bg-white/15 flex items-center justify-center active:scale-90">
+              <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <h1 class="text-[17px] font-black tracking-tight">Trang cá nhân</h1>
+          </div>
+          <button id="btn-edit-profile" type="button"
+                  class="px-3 py-1.5 rounded-full bg-white/18 hover:bg-white/25 border border-white/25 text-[11.5px] font-bold flex items-center gap-1.5 active:scale-95 transition-all">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <span>Chỉnh sửa</span>
+          </button>
+        </div>
+
+        <!-- User Identity Row -->
+        <div class="relative z-10 flex items-center gap-3.5">
+          <div class="relative shrink-0">
+            <div id="prof-initials" class="w-15 h-15 rounded-[20px] bg-white/20 backdrop-blur-md border-2 border-white/45 flex items-center justify-center text-[21px] font-black shadow-lg">
+              TN
+            </div>
+            <span class="absolute -bottom-1 -right-1 w-5.5 h-5.5 rounded-full bg-emerald-400 text-emerald-950 border-2 border-[#A50064] flex items-center justify-center" title="Đã định danh">
+              <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>
+            </span>
+          </div>
+
+          <div class="min-w-0 flex-1">
+            <div id="prof-name" class="text-[17px] font-black leading-tight truncate">Nguyễn Thiện Nhân</div>
+            <div class="mt-1 flex items-center gap-1.5 flex-wrap text-[11.5px] text-pink-100/95 font-semibold">
+              <span id="prof-phone" class="tabular">0903 884 192</span>
+              <span class="opacity-50">•</span>
+              <span id="prof-job" class="px-2 py-0.5 rounded-full bg-white/16 text-[10.5px] font-bold">Nhân viên văn phòng</span>
+            </div>
+            <div class="mt-1.5 inline-flex items-center gap-1 text-[10.5px] font-bold text-emerald-300">
+              <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span>Đã xác thực eKYC • Bảo mật 2 lớp</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Scrollable Profile & Connected Apps Body -->
+      <div id="profile-scroll" class="flex-1 min-h-0 overflow-y-auto no-scrollbar px-3.5 pt-3 pb-7 space-y-3">
+
+        <!-- 1. THÔNG TIN NHÂN VẬT GIỮ KÉT (ĐỔI BIỆT DANH HOẶC ĐỔI NHÂN VẬT) -->
+        <section class="bg-white rounded-[22px] p-3.5 shadow-2xs border border-slate-200/70">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Người giữ két hiện tại</span>
+            <button id="btn-switch-keeper" type="button" class="text-[11.5px] font-extrabold text-momo hover:underline flex items-center gap-0.5">
+              <span>Đổi nhân vật</span>
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <!-- Vector Mascot Avatar -->
+            <div id="prof-keeper-avatar" class="w-13 h-13 rounded-2xl bg-gradient-to-br from-pink-50 to-purple-100 border-2 border-pink-200 flex items-center justify-center shrink-0 overflow-hidden">
+              <svg viewBox="0 0 64 64" class="w-12 h-12">
+                <circle cx="32" cy="32" r="25" fill="#F472B6"/>
+                <rect x="14" y="19" width="36" height="30" rx="12" fill="#F9B4B4"/>
+                <path d="M 13 28 C 13 15 21 10 32 10 C 43 10 51 15 51 28 Z" fill="#D82D8B"/>
+                <path d="M 20 33 Q 24 27 28 33" fill="none" stroke="#3B0764" stroke-width="2.6" stroke-linecap="round"/>
+                <path d="M 36 33 Q 40 27 44 33" fill="none" stroke="#3B0764" stroke-width="2.6" stroke-linecap="round"/>
+                <path d="M 27 41 Q 32 46 37 41" fill="none" stroke="#3B0764" stroke-width="2.4" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span id="prof-keeper-nick" class="text-[14.5px] font-black text-slate-900 truncate">Bé Mỡ Giữ Két</span>
+                <span id="prof-keeper-role" class="px-2 py-0.5 rounded-full bg-pink-50 text-momo-dark text-[10px] font-extrabold shrink-0">Bạn Gái</span>
+              </div>
+              <p class="text-[11.5px] text-slate-500 mt-0.5">Đang giám sát hạn mức &amp; kiểm duyệt mở két</p>
+            </div>
+            <button id="btn-edit-nickname" type="button" aria-label="Đổi biệt danh nhân vật"
+                    class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-pink-50 text-slate-600 hover:text-momo-dark flex items-center justify-center shrink-0 active:scale-90 transition-all">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- 2. TRUNG TÂM LIÊN KẾT & ỦY QUYỀN DỮ LIỆU ỨNG DỤNG THỨ 3 (CORE FEATURE) -->
+        <section id="linked-apps-section" class="bg-white rounded-[22px] p-3.5 shadow-2xs border border-slate-200/70 transition-all">
+          <div class="flex items-start justify-between gap-2 mb-2.5">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[13.5px] font-black text-slate-900">Liên kết &amp; Quyền bảo vệ AI</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                Momon chỉ đọc đơn hàng &amp; tin nhắn cảnh báo sau khi bạn đồng ý cấp quyền cho từng ứng dụng.
+              </p>
+            </div>
+            <span id="linked-progress-badge" class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10.5px] font-extrabold shrink-0 tabular">
+              0 / 5
+            </span>
+          </div>
+
+          <!-- Protection Shield Meter -->
+          <div class="mb-3 p-2.5 rounded-2xl bg-[#F8F6FC] border border-purple-100/80">
+            <div class="flex items-center justify-between text-[11px] font-bold mb-1.5">
+              <span id="shield-level-txt" class="text-purple-900">Mức độ Lá chắn AI: Cơ bản</span>
+              <span id="shield-pct-txt" class="text-momo-dark tabular">0%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-200/80 overflow-hidden">
+              <div id="shield-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-[#D82D8B] via-[#7C3AED] to-[#10B981] transition-all duration-500"></div>
+            </div>
+          </div>
+
+          <!-- 5 Third-Party App OAuth Rows -->
+          <div id="connected-apps-list" class="divide-y divide-slate-100"></div>
+
+          <!-- Privacy Guarantee Footer -->
+          <div class="mt-2.5 pt-2.5 border-t border-slate-100 flex items-center gap-2 text-[10.5px] text-slate-500 font-medium">
+            <svg class="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>Chuẩn ủy quyền <b>OAuth 2.0 Chỉ-đọc</b>. Bạn có thể thu hồi quyền bất kỳ lúc nào chỉ với 1 chạm.</span>
+          </div>
+        </section>
+
+        <!-- 3. THÔNG TIN TÀI KHOẢN & TIỆN ÍCH NHANH (MOMO STYLE) -->
+        <section class="bg-white rounded-[22px] overflow-hidden shadow-2xs border border-slate-200/70 divide-y divide-slate-100 text-[13px] font-semibold">
+          <button type="button" id="row-edit-info" class="w-full px-4 py-3.5 flex items-center justify-between text-left active:bg-slate-50">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-pink-50 text-momo flex items-center justify-center">
+                <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+              </span>
+              <div>
+                <div class="text-slate-900 font-bold">Cập nhật hồ sơ &amp; nghề nghiệp</div>
+                <div class="text-[11px] text-slate-400 font-medium">Giúp AI gợi ý hạn mức sát thu nhập thực tế</div>
+              </div>
+            </div>
+            <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+
+          <button type="button" id="row-edit-keeper" class="w-full px-4 py-3.5 flex items-center justify-between text-left active:bg-slate-50">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </span>
+              <div>
+                <div class="text-slate-900 font-bold">Đổi nhân vật giữ két (10 vai)</div>
+                <div class="text-[11px] text-slate-400 font-medium">Bạn gái, Vợ, Mẹ, Con Vịt, Cố vấn AI...</div>
+              </div>
+            </div>
+            <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </section>
+
+      </div>
+    </section>
+
+    <!-- ==================== STANDALONE DEMO BOTTOM NAV BAR (HIDDEN WHEN EMBEDDED) ==================== -->
+    <nav id="demo-bnav" class="demo-only shrink-0 h-[68px] pb-3.5 pt-1.5 bg-white border-t border-slate-200/80 grid grid-cols-3 items-center z-30">
+      <button type="button" data-dtab="home" class="d-nav flex flex-col items-center gap-0.5 text-slate-400 font-bold">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 3 10.5V21h6.5v-6h5v6H21V10.5L12 3z"/></svg>
+        <span class="text-[10px]">Trang chủ</span>
+      </button>
+      <button type="button" data-dtab="ai" class="d-nav flex flex-col items-center gap-0.5 text-slate-400 font-bold">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span class="text-[10px]">Trợ lý AI</span>
+      </button>
+      <button type="button" data-dtab="profile" class="d-nav relative flex flex-col items-center gap-0.5 text-momo font-extrabold">
+        <div class="relative">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          <span id="nav-toi-dot" class="absolute -top-0.5 -right-1.5 w-2.5 h-2.5 rounded-full bg-rose-500 border-2 border-white"></span>
+        </div>
+        <span class="text-[10px]">Tôi</span>
+      </button>
+    </nav>
+
+    <!-- ==================== OVERLAY SCRIM, OAUTH 2-APP SHEET & iOS SMS ALERT ==================== -->
+    <div id="modal-scrim" class="modal-scrim"></div>
+    <div id="oauth-sheet" class="oauth-sheet"></div>
+    <div id="ios-sys-alert" class="ios-sys-alert"></div>
+
+    <!-- Floating Toast -->
+    <div id="m-toast" class="m-toast">Đã cập nhật thông tin</div>
+
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * MOMON PROFILE & 2-APP OAUTH PERMISSION ENGINE
+     * Storage Keys (Shared with /momo/app.js & momon-chat.js):
+     *  - "momon_linked_apps"    : { shopee, tiktok, sms, zalo, facebook }
+     *  - "momon_user_profile"   : { name, phone, job, keeperNickname }
+     * =========================================================================
+     */
+    (function () {
+      "use strict";
+
+      const PERM_KEY = "momon_linked_apps";
+      const PROF_KEY = "momon_user_profile";
+
+      /* 5 Third-Party Apps with Authentic Brand Colors, Logos & Granular OAuth Scopes */
+      const APPS = [
+        {
+          id: "shopee",
+          name: "Shopee",
+          shortDesc: "Đọc mã vận đơn SPX & đối chiếu tiền COD",
+          accountHandle: "thiennhan.momo • Thành viên Bạc",
+          brandColor: "#EE4D2D",
+          brandGradient: "linear-gradient(135deg, #FF6533 0%, #EE4D2D 100%)",
+          authTitle: "Xác thực tài khoản Shopee",
+          authSubtitle: "Shopee Open Platform • OAuth 2.0",
+          logoSVG: `<svg width="26" height="26" viewBox="0 0 40 40" fill="none"><path d="M14 14v-2a6 6 0 0 1 12 0v2" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"/><rect x="8" y="14" width="24" height="20" rx="4" fill="#FFFFFF"/><text x="20" y="29" text-anchor="middle" fill="#EE4D2D" font-size="14" font-weight="900" font-family="system-ui">S</text></svg>`,
+          allows: [
+            "Đọc danh sách đơn mua đang giao & mã vận đơn (SPXVN...)",
+            "Đối chiếu số tiền thu hộ (COD) & trạng thái đã thanh toán"
+          ],
+          denies: [
+            "Không được đặt hàng, hủy đơn hay thay đổi địa chỉ nhận",
+            "Không truy cập mật khẩu Shopee hoặc số thẻ thanh toán"
+          ]
+        },
+        {
+          id: "tiktok",
+          name: "TikTok Shop",
+          shortDesc: "Kiểm tra đơn TikTok Shop & trạng thái giao",
+          accountHandle: "@thiennhan.official",
+          brandColor: "#161823",
+          brandGradient: "linear-gradient(135deg, #161823 0%, #27272A 100%)",
+          accentBtn: "#FE2C55",
+          authTitle: "Ủy quyền cho Momon từ TikTok",
+          authSubtitle: "TikTok Shop Partner API • Chỉ-đọc",
+          logoSVG: `<svg width="24" height="24" viewBox="0 0 36 36" fill="none"><path d="M23.5 6v14.8a6.2 6.2 0 1 1-4.8-6v4.4a2.2 2.2 0 1 0 1.6 2.1V6h3.2c.6 3.1 2.9 5.4 6 5.9v3.4c-2.4-.2-4.6-1.2-6-2.8z" fill="#25F4EE" transform="translate(-1,-1)"/><path d="M23.5 6v14.8a6.2 6.2 0 1 1-4.8-6v4.4a2.2 2.2 0 1 0 1.6 2.1V6h3.2c.6 3.1 2.9 5.4 6 5.9v3.4c-2.4-.2-4.6-1.2-6-2.8z" fill="#FE2C55" transform="translate(1,1)"/><path d="M23.5 6v14.8a6.2 6.2 0 1 1-4.8-6v4.4a2.2 2.2 0 1 0 1.6 2.1V6h3.2c.6 3.1 2.9 5.4 6 5.9v3.4c-2.4-.2-4.6-1.2-6-2.8z" fill="#FFFFFF"/></svg>`,
+          allows: [
+            "Đọc trạng thái đơn hàng & mã vận đơn TikTok Shop (TTVN...)",
+            "Cảnh báo khi có shipper đòi thu tiền COD đơn đã trả trước"
+          ],
+          denies: [
+            "Không đăng video, bình luận hay nhắn tin thay bạn",
+            "Không đọc tin nhắn riêng tư trên TikTok"
+          ]
+        },
+        {
+          id: "sms",
+          name: "Tin nhắn (SMS)",
+          shortDesc: "Lọc tin nhắn shipper lạ, link giả & bảo vệ OTP",
+          accountHandle: "Quyền hệ thống iOS • Xử lý cục bộ",
+          brandColor: "#22C55E",
+          brandGradient: "linear-gradient(180deg, #4ADE80 0%, #16A34A 100%)",
+          isIOSNativeDialog: true,
+          logoSVG: `<svg width="24" height="24" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M12 3C6.5 3 2 6.8 2 11.5c0 2.5 1.3 4.8 3.4 6.3L4 21l4.4-1.5c1.1.3 2.3.5 3.6.5 5.5 0 10-3.8 10-8.5S17.5 3 12 3z"/></svg>`,
+          allows: [
+            "Quét cục bộ tin nhắn SMS từ số lạ chứa mã đơn / STK / đường link",
+            "Phát cảnh báo tức thì khi phát hiện bẫy 'hủy gói hội viên'"
+          ],
+          denies: [
+            "Không tải nội dung tin nhắn cá nhân lên máy chủ bên thứ 3",
+            "Không đọc hoặc chia sẻ mã OTP ngân hàng của bạn"
+          ]
+        },
+        {
+          id: "zalo",
+          name: "Zalo",
+          shortDesc: "Soi tin nhắn chuyển tiếp & nhận diện mạo danh",
+          accountHandle: "Thiện Nhân • 0903 *** 192",
+          brandColor: "#0068FF",
+          brandGradient: "linear-gradient(135deg, #0084FF 0%, #0068FF 100%)",
+          authTitle: "Xác thực liên kết Zalo",
+          authSubtitle: "Zalo Official Auth • An toàn tài khoản",
+          logoSVG: `<svg width="26" height="26" viewBox="0 0 48 48" fill="none"><path d="M24 9C14.6 9 7 15.6 7 23.8c0 4.5 2.4 8.6 6.2 11.3L11 41l7-2.6c1.9.5 3.9.8 6 .8 9.4 0 17-6.6 17-14.8S33.4 9 24 9z" fill="#FFFFFF"/><text x="24" y="28" text-anchor="middle" fill="#0068FF" font-size="12.5" font-weight="900" font-family="system-ui">Zalo</text></svg>`,
+          allows: [
+            "Nhận nội dung tin nhắn bạn chủ động chuyển tiếp sang Momon",
+            "Phân tích dấu hiệu giả mạo bạn bè mượn tiền hoặc tuyển CTV ảo"
+          ],
+          denies: [
+            "Không tự động đọc lịch sử trò chuyện riêng tư của bạn",
+            "Không tự ý gửi tin nhắn tới danh bạ Zalo"
+          ]
+        },
+        {
+          id: "facebook",
+          name: "Facebook",
+          shortDesc: "Kiểm tra bài viết, link sale & Marketplace",
+          accountHandle: "Nguyễn Thiện Nhân • Facebook",
+          brandColor: "#0866FF",
+          brandGradient: "linear-gradient(135deg, #1877F2 0%, #0866FF 100%)",
+          authTitle: "Tiếp tục với Facebook",
+          authSubtitle: "Meta Login • Cấp quyền kiểm tra nội dung",
+          logoSVG: `<svg width="22" height="25" viewBox="0 0 36 42" fill="none"><path d="M25.5 24l1.1-7.2h-6.9v-4.7c0-2 .9-3.9 4.1-3.9H27V2.1S24.1 1.6 21.3 1.6c-5.8 0-9.6 3.5-9.6 9.9v5.3H5.3V24h6.4v18h8V24h5.8z" fill="#FFFFFF"/></svg>`,
+          allows: [
+            "Phân tích bài viết & bài niêm yết Marketplace bạn chia sẻ sang Momon",
+            "Cảnh báo trang giả mạo 'thu hồi vốn treo' hoặc yêu cầu cọc trước"
+          ],
+          denies: [
+            "Không đăng bài lên tường cá nhân của bạn",
+            "Không truy cập danh sách bạn bè hay tin nhắn Messenger"
+          ]
+        }
+      ];
+
+      const OCCUPATIONS = [
+        "Sinh viên", "Nhân viên văn phòng", "Kỹ sư IT / Tech",
+        "Freelancer", "Kinh doanh tự do", "Giáo viên / Giảng viên", "Khác"
+      ];
+
+      const KEEPERS = [
+        { id: "ban_gai", name: "Bạn Gái", defaultNick: "Bé Mỡ Giữ Két" },
+        { id: "vo", name: "Vợ", defaultNick: "Nóc Nhà Quyền Lực" },
+        { id: "me", name: "Mẹ", defaultNick: "Mẹ Yêu" },
+        { id: "con_vit", name: "Con Vịt", defaultNick: "Vịt Cạp Cạp" },
+        { id: "co_van", name: "Cố vấn AI", defaultNick: "Lá Chắn AI" },
+        { id: "meo_than_tai", name: "Mèo Thần Tài", defaultNick: "Mèo Chiêu Tài" }
+      ];
+
+      /* ==================== STATE LOAD & PERSISTENCE ==================== */
+      function loadLinked() {
+        const base = { shopee: false, tiktok: false, sms: false, zalo: false, facebook: false };
+        try {
+          const saved = JSON.parse(localStorage.getItem(PERM_KEY) || "null");
+          if (saved && typeof saved === "object") return Object.assign(base, saved);
+        } catch (_) {}
+        return base;
+      }
+
+      function saveLinked(obj) {
+        try { localStorage.setItem(PERM_KEY, JSON.stringify(obj)); } catch (_) {}
+        try {
+          window.parent.postMessage({ type: "MOMON_PERMISSIONS_UPDATED", permissions: obj }, "*");
+        } catch (_) {}
+      }
+
+      function loadProfile() {
+        const base = {
+          name: "Nguyễn Thiện Nhân",
+          phone: "0903 884 192",
+          job: "Nhân viên văn phòng",
+          keeperId: "ban_gai",
+          keeperRole: "Bạn Gái",
+          keeperNickname: "Bé Mỡ Giữ Két"
+        };
+        try {
+          const p = JSON.parse(localStorage.getItem(PROF_KEY) || "null");
+          if (p && typeof p === "object") Object.assign(base, p);
+          const vc = JSON.parse(localStorage.getItem("vaultmate_selected_character") || "null");
+          if (vc && vc.name) {
+            base.keeperId = vc.characterId || base.keeperId;
+            base.keeperRole = vc.name;
+          }
+        } catch (_) {}
+        return base;
+      }
+
+      function saveProfile(p) {
+        try { localStorage.setItem(PROF_KEY, JSON.stringify(p)); } catch (_) {}
+        try {
+          window.parent.postMessage({ type: "MOMON_PROFILE_UPDATED", profile: p }, "*");
+        } catch (_) {}
+      }
+
+      const State = {
+        linked: loadLinked(),
+        profile: loadProfile(),
+        demoTab: "profile", // profile | home | ai
+        isEmbedded: false,
+        nudgeShown: false,
+        nudgeTimer: null,
+        countdownVal: 10
+      };
+
+      const $ = (s) => document.querySelector(s);
+      const esc = (s) =>
+        String(s == null ? "" : s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const t = $("#m-toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+      }
+
+      function getInitials(name) {
+        const parts = String(name || "MN").trim().split(/\s+/);
+        if (parts.length >= 2) return (parts[parts.length - 2][0] + parts[parts.length - 1][0]).toUpperCase();
+        return (parts[0] || "MN").slice(0, 2).toUpperCase();
+      }
+
+      function countLinked() {
+        return APPS.filter((a) => !!State.linked[a.id]).length;
+      }
+
+      /* ==================== RENDER PROFILE & CONNECTED APPS ==================== */
+      function renderProfileUI() {
+        const p = State.profile;
+        $("#prof-name").textContent = p.name;
+        $("#prof-initials").textContent = getInitials(p.name);
+        $("#prof-phone").textContent = p.phone;
+        $("#prof-job").textContent = p.job;
+        $("#prof-keeper-nick").textContent = p.keeperNickname || p.keeperRole;
+        $("#prof-keeper-role").textContent = p.keeperRole;
+        if ($("#home-greet-name")) $("#home-greet-name").textContent = "Xin chào, " + p.name;
+
+        const cnt = countLinked();
+        const total = APPS.length;
+        const pct = Math.round((cnt / total) * 100);
+
+        $("#linked-progress-badge").textContent = `${cnt} / ${total}`;
+        $("#linked-progress-badge").className = cnt === total
+          ? "px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10.5px] font-extrabold shrink-0 tabular"
+          : "px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10.5px] font-extrabold shrink-0 tabular";
+
+        $("#shield-pct-txt").textContent = pct + "%";
+        $("#shield-bar").style.width = pct + "%";
+        $("#shield-level-txt").textContent =
+          cnt === 0 ? "Mức độ Lá chắn AI: Chưa kích hoạt"
+          : cnt <= 2 ? "Mức độ Lá chắn AI: Cơ bản"
+          : cnt <= 4 ? "Mức độ Lá chắn AI: Nâng cao"
+          : "Mức độ Lá chắn AI: Bảo vệ toàn diện";
+
+        if ($("#home-shield-pill")) {
+          $("#home-shield-pill").textContent = `${cnt} / ${total} ứng dụng`;
+          $("#home-shield-pill").className = cnt > 0 ? "font-extrabold text-emerald-600" : "font-extrabold text-amber-600";
+        }
+        if ($("#ai-perm-badge")) {
+          $("#ai-perm-badge").textContent = `${cnt}/${total} Đã cấp`;
+          $("#ai-perm-badge").className = cnt > 0
+            ? "px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10.5px] font-extrabold"
+            : "px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[10.5px] font-extrabold";
+        }
+        if ($("#nav-toi-dot")) {
+          $("#nav-toi-dot").style.display = cnt === 0 ? "block" : "none";
+        }
+
+        // Render 5 Connected App Rows
+        $("#connected-apps-list").innerHTML = APPS.map((app) => {
+          const isOn = !!State.linked[app.id];
+          return `
+            <div class="py-3 flex items-center justify-between gap-2.5">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-[14px] flex items-center justify-center shrink-0 shadow-xs relative" style="background:${app.brandGradient}">
+                  ${app.logoSVG}
+                  ${isOn ? `<span class="absolute -bottom-1 -right-1 w-4.5 h-4.5 rounded-full bg-emerald-500 text-white border-2 border-white flex items-center justify-center"><svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M20 6 9 17l-5-5"/></svg></span>` : ""}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[13.5px] font-extrabold text-slate-900">${esc(app.name)}</span>
+                    ${isOn ? `<span class="px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[9.5px] font-extrabold">Đã liên kết</span>` : ""}
+                  </div>
+                  <div class="text-[11px] text-slate-500 leading-snug line-clamp-1 mt-0.5">${esc(app.shortDesc)}</div>
+                </div>
+              </div>
+              <button type="button" data-oauth-app="${app.id}"
+                      class="shrink-0 px-3 py-1.5 rounded-xl text-[11.5px] font-extrabold active:scale-95 transition-all ${
+                        isOn
+                          ? "bg-slate-100 text-slate-600 border border-slate-200"
+                          : "bg-gradient-to-r from-[#A50064] to-[#D82D8B] text-white shadow-sm"
+                      }">
+                ${isOn ? "Quản lý" : "Liên kết"}
+              </button>
+            </div>
+          `;
+        }).join("");
+      }
+
+      /* ==================== MODALS: CLOSE HELPERS ==================== */
+      function closeAllModals() {
+        $("#modal-scrim").classList.remove("open");
+        $("#oauth-sheet").classList.remove("open");
+        $("#ios-sys-alert").classList.remove("open");
+      }
+
+      /* ==================== AUTHENTIC 2-APP OAUTH / iOS PERMISSION FLOW ==================== */
+      function openOAuthModal(appId, onSuccessCallback) {
+        const app = APPS.find((a) => a.id === appId);
+        if (!app) return;
+
+        const isLinked = !!State.linked[app.id];
+
+        // If ALREADY linked -> Show clean Manage / Revoke Permission Sheet
+        if (isLinked) {
+          const sheet = $("#oauth-sheet");
+          sheet.innerHTML = `
+            <div class="w-10 h-1 rounded-full bg-slate-300 mx-auto mt-3 mb-2"></div>
+            <div class="px-5 pb-6 overflow-y-auto no-scrollbar">
+              <div class="flex items-center gap-3 pb-3.5 border-b border-slate-100">
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0" style="background:${app.brandGradient}">${app.logoSVG}</div>
+                <div>
+                  <div class="text-[15.5px] font-black text-slate-900">Đã liên kết với ${esc(app.name)}</div>
+                  <div class="text-[11.5px] font-semibold text-emerald-600 flex items-center gap-1 mt-0.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    ${esc(app.accountHandle)}
+                  </div>
+                </div>
+              </div>
+
+              <div class="py-3.5 space-y-2">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Quyền đang cấp cho Momon</div>
+                ${app.allows.map((t) => `
+                  <div class="flex items-start gap-2 text-[12.5px] text-slate-700 font-medium">
+                    <span class="w-4.5 h-4.5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5 text-[10px] font-black">✓</span>
+                    <span>${esc(t)}</span>
+                  </div>
+                `).join("")}
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5 pt-2">
+                <button type="button" id="oa-close" class="py-3 rounded-2xl bg-slate-100 text-slate-700 text-[13px] font-extrabold active:scale-95">Đóng</button>
+                <button type="button" id="oa-revoke" class="py-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-[13px] font-extrabold active:scale-95">Ngắt liên kết</button>
+              </div>
+            </div>
+          `;
+          $("#modal-scrim").classList.add("open");
+          requestAnimationFrame(() => sheet.classList.add("open"));
+
+          sheet.querySelector("#oa-close").onclick = closeAllModals;
+          sheet.querySelector("#oa-revoke").onclick = () => {
+            State.linked[app.id] = false;
+            saveLinked(State.linked);
+            renderProfileUI();
+            closeAllModals();
+            showToast(`Đã thu hồi quyền truy cập ${app.name}`);
+          };
+          return;
+        }
+
+        // SPECIAL CASE: SMS uses Authentic Native iOS 18 Centered System Permission Dialog!
+        if (app.isIOSNativeDialog) {
+          const box = $("#ios-sys-alert");
+          box.innerHTML = `
+            <div class="px-5 pt-5 pb-4 text-center">
+              <div class="w-12 h-12 mx-auto mb-3 rounded-[14px] flex items-center justify-center shadow-sm" style="background:${app.brandGradient}">
+                ${app.logoSVG}
+              </div>
+              <h3 class="text-[16px] font-extrabold text-slate-900 leading-snug">“Momon” muốn truy cập Tin nhắn (SMS) của bạn</h3>
+              <p class="text-[12px] text-slate-600 leading-relaxed mt-2">
+                Cho phép Momon lọc tự động tin nhắn shipper lạ, đối chiếu mã vận đơn và cảnh báo đường link lừa đảo. Nội dung được xử lý an toàn trên thiết bị và không chia sẻ mã OTP.
+              </p>
+            </div>
+            <div class="border-t border-slate-300/80 grid grid-cols-2 divide-x divide-slate-300/80">
+              <button type="button" id="ios-deny" class="py-3 text-[14.5px] font-semibold text-[#007AFF] active:bg-black/5">Không cho phép</button>
+              <button type="button" id="ios-allow" class="py-3 text-[14.5px] font-extrabold text-[#007AFF] active:bg-black/5">Cho phép</button>
+            </div>
+          `;
+          $("#modal-scrim").classList.add("open");
+          requestAnimationFrame(() => box.classList.add("open"));
+
+          box.querySelector("#ios-deny").onclick = closeAllModals;
+          box.querySelector("#ios-allow").onclick = () => {
+            State.linked.sms = true;
+            saveLinked(State.linked);
+            renderProfileUI();
+            closeAllModals();
+            showToast("Đã cấp quyền bảo vệ Tin nhắn (SMS)!");
+            if (typeof onSuccessCallback === "function") onSuccessCallback();
+          };
+          return;
+        }
+
+        // AUTHENTIC 2-APP OAUTH 2.0 CONSENT SCREEN (Shopee / TikTok / Zalo / Facebook)
+        const sheet = $("#oauth-sheet");
+        const ctaBg = app.accentBtn || app.brandColor;
+
+        sheet.innerHTML = `
+          <!-- Third-Party Brand Top Strip -->
+          <div class="px-5 pt-3.5 pb-4 text-white shrink-0" style="background:${app.brandGradient}">
+            <div class="w-10 h-1 rounded-full bg-white/35 mx-auto mb-3"></div>
+            <div class="flex items-center justify-between">
+              <div class="text-[11px] font-bold uppercase tracking-wider opacity-85">${esc(app.authSubtitle)}</div>
+              <button type="button" id="oa-x" class="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center text-sm font-bold">×</button>
+            </div>
+            <div class="text-[17px] font-black mt-1">${esc(app.authTitle)}</div>
+
+            <!-- Two-App Bridge Visual: [Momon] <---🔒---> [Third-Party App] -->
+            <div class="mt-4 flex items-center justify-center gap-4">
+              <div class="flex flex-col items-center gap-1">
+                <div class="w-13 h-13 rounded-2xl bg-gradient-to-br from-[#A50064] to-[#D82D8B] border-2 border-white/80 shadow-lg flex items-center justify-center font-black text-xl text-white">M</div>
+                <span class="text-[10.5px] font-bold opacity-90">Momon</span>
+              </div>
+
+              <div class="relative w-16 h-6 flex items-center justify-center">
+                <div class="w-full border-t-2 border-dashed border-white/55"></div>
+                <div class="oauth-beam-dot absolute left-2 w-2.5 h-2.5 rounded-full bg-emerald-300 shadow-[0_0_8px_#6EE7B7]"></div>
+                <div class="absolute w-6 h-6 rounded-full bg-white text-slate-900 flex items-center justify-center shadow-md">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+                </div>
+              </div>
+
+              <div class="flex flex-col items-center gap-1">
+                <div class="w-13 h-13 rounded-2xl border-2 border-white/80 shadow-lg flex items-center justify-center" style="background:${app.brandGradient}">
+                  ${app.logoSVG}
+                </div>
+                <span class="text-[10.5px] font-bold opacity-90">${esc(app.name)}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Consent Body -->
+          <div id="oa-consent-body" class="p-5 pb-7 overflow-y-auto no-scrollbar space-y-3.5">
+            <!-- Logged-in Account Verification Pill -->
+            <div class="rounded-2xl bg-slate-50 border border-slate-200/80 px-3.5 py-2.5 flex items-center justify-between">
+              <div class="min-w-0">
+                <div class="text-[10.5px] font-semibold text-slate-400">Tài khoản ${esc(app.name)} đang đăng nhập</div>
+                <div class="text-[12.5px] font-extrabold text-slate-900 truncate">${esc(app.accountHandle)}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold shrink-0">Hợp lệ</span>
+            </div>
+
+            <!-- Granular Scopes -->
+            <div class="space-y-2">
+              <div class="text-[12px] font-extrabold text-slate-900">Momon yêu cầu chia sẻ dữ liệu sau:</div>
+              ${app.allows.map((t) => `
+                <div class="flex items-start gap-2.5 text-[12px] text-slate-700 font-medium leading-snug">
+                  <span class="w-4.5 h-4.5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5 text-[10px] font-black">✓</span>
+                  <span>${esc(t)}</span>
+                </div>
+              `).join("")}
+            </div>
+
+            <!-- Explicit Privacy Boundaries -->
+            <div class="rounded-2xl bg-slate-50 p-3 space-y-1.5 border border-slate-100">
+              <div class="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400">Cam kết giới hạn quyền</div>
+              ${app.denies.map((t) => `
+                <div class="flex items-start gap-2 text-[11.5px] text-slate-500 font-medium leading-snug">
+                  <span class="text-rose-500 font-black">✕</span>
+                  <span>${esc(t)}</span>
+                </div>
+              `).join("")}
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="pt-1 space-y-2">
+              <button type="button" id="oa-approve"
+                      class="w-full h-12 rounded-2xl text-white font-extrabold text-[13.5px] shadow-lg active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+                      style="background:${ctaBg}">
+                <span>Đồng ý &amp; Liên kết với ${esc(app.name)}</span>
+              </button>
+              <button type="button" id="oa-cancel" class="w-full py-2.5 rounded-xl text-[12.5px] font-bold text-slate-500 hover:text-slate-800">
+                Hủy, không chia sẻ dữ liệu
+              </button>
+            </div>
+          </div>
+
+          <!-- Animated OAuth Handshake Progress State -->
+          <div id="oa-handshake-body" class="hidden p-7 pb-9 text-center space-y-3">
+            <div id="oa-spin-box" class="w-14 h-14 mx-auto rounded-full border-4 border-slate-200 border-t-[#D82D8B] spin-fast"></div>
+            <div id="oa-ok-box" class="hidden w-14 h-14 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+              <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>
+            </div>
+            <div id="oa-step-title" class="text-[15px] font-black text-slate-900">Đang xác thực với ${esc(app.name)}...</div>
+            <div id="oa-step-sub" class="text-[12px] font-medium text-slate-500">Đang thiết lập khóa kết nối chỉ-đọc OAuth 2.0</div>
+          </div>
+        `;
+
+        $("#modal-scrim").classList.add("open");
+        requestAnimationFrame(() => sheet.classList.add("open"));
+
+        sheet.querySelector("#oa-x").onclick = closeAllModals;
+        sheet.querySelector("#oa-cancel").onclick = closeAllModals;
+        sheet.querySelector("#oa-approve").onclick = () => {
+          sheet.querySelector("#oa-consent-body").classList.add("hidden");
+          sheet.querySelector("#oa-handshake-body").classList.remove("hidden");
+
+          setTimeout(() => {
+            const sub = sheet.querySelector("#oa-step-sub");
+            if (sub) sub.textContent = `Đang đồng bộ trạng thái đơn hàng từ ${app.name}...`;
+          }, 520);
+
+          setTimeout(() => {
+            sheet.querySelector("#oa-spin-box").classList.add("hidden");
+            sheet.querySelector("#oa-ok-box").classList.remove("hidden");
+            sheet.querySelector("#oa-step-title").textContent = `Đã liên kết ${app.name} thành công!`;
+            sheet.querySelector("#oa-step-sub").textContent = "Momon AI đã có thể đọc và bảo vệ dữ liệu cho bạn.";
+
+            State.linked[app.id] = true;
+            saveLinked(State.linked);
+            renderProfileUI();
+          }, 1100);
+
+          setTimeout(() => {
+            closeAllModals();
+            showToast(`Đã liên kết thành công với ${app.name}!`);
+            if (typeof onSuccessCallback === "function") onSuccessCallback();
+          }, 1750);
+        };
+      }
+
+      /* ==================== EDIT PERSONAL PROFILE & KEEPER NICKNAME SHEET ==================== */
+      function openEditProfileSheet(focusField = "name") {
+        const p = State.profile;
+        const sheet = $("#oauth-sheet");
+        sheet.innerHTML = `
+          <div class="w-10 h-1 rounded-full bg-slate-300 mx-auto mt-3 mb-2"></div>
+          <div class="px-5 pb-7 overflow-y-auto no-scrollbar">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h3 class="text-[16px] font-black text-slate-900">Chỉnh sửa thông tin cá nhân</h3>
+              <button type="button" id="ep-close" class="text-[13px] font-bold text-slate-400">Đóng</button>
+            </div>
+
+            <form id="ep-form" class="pt-3.5 space-y-3">
+              <div>
+                <label class="text-[11px] font-extrabold text-slate-500 uppercase">Họ và tên</label>
+                <input id="ep-name" type="text" value="${esc(p.name)}" class="mt-1 w-full h-11 rounded-xl border border-slate-200 px-3.5 text-[13.5px] font-bold outline-none focus:border-momo" />
+              </div>
+
+              <div>
+                <label class="text-[11px] font-extrabold text-slate-500 uppercase">Số điện thoại</label>
+                <input id="ep-phone" type="tel" value="${esc(p.phone)}" class="mt-1 w-full h-11 rounded-xl border border-slate-200 px-3.5 text-[13.5px] font-bold tabular outline-none focus:border-momo" />
+              </div>
+
+              <div>
+                <label class="text-[11px] font-extrabold text-slate-500 uppercase">Nghề nghiệp hiện tại</label>
+                <div class="flex flex-wrap gap-1.5 mt-1.5 mb-2" id="ep-job-chips">
+                  ${OCCUPATIONS.map((job) => `
+                    <button type="button" data-pick-job="${esc(job)}"
+                            class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all ${
+                              p.job === job ? "bg-momo text-white border-momo" : "bg-slate-50 text-slate-600 border-slate-200"
+                            }">
+                      ${esc(job)}
+                    </button>
+                  `).join("")}
+                </div>
+                <input id="ep-job" type="text" value="${esc(p.job)}" placeholder="Nhập nghề nghiệp của bạn" class="w-full h-10 rounded-xl border border-slate-200 px-3.5 text-[13px] font-semibold outline-none focus:border-momo" />
+              </div>
+
+              <div>
+                <label class="text-[11px] font-extrabold text-slate-500 uppercase">Tên biệt danh người giữ két</label>
+                <input id="ep-nick" type="text" value="${esc(p.keeperNickname)}" placeholder="VD: Bé Mỡ, Nóc nhà, Vịt cạp cạp..." class="mt-1 w-full h-11 rounded-xl border border-slate-200 px-3.5 text-[13.5px] font-bold outline-none focus:border-momo" />
+              </div>
+
+              <button type="submit" class="w-full h-12 rounded-2xl bg-gradient-to-r from-[#A50064] to-[#D82D8B] text-white font-extrabold text-[14px] shadow-md active:scale-[0.98]">
+                Lưu thay đổi
+              </button>
+            </form>
+          </div>
+        `;
+
+        $("#modal-scrim").classList.add("open");
+        requestAnimationFrame(() => {
+          sheet.classList.add("open");
+          if (focusField === "nick") $("#ep-nick").focus();
+        });
+
+        sheet.querySelector("#ep-close").onclick = closeAllModals;
+        sheet.querySelector("#ep-job-chips").addEventListener("click", (e) => {
+          const b = e.target.closest("[data-pick-job]");
+          if (!b) return;
+          $("#ep-job").value = b.dataset.pickJob;
+          sheet.querySelectorAll("[data-pick-job]").forEach((x) => {
+            const on = x === b;
+            x.className = on
+              ? "px-2.5 py-1 rounded-full text-[11px] font-bold border bg-momo text-white border-momo"
+              : "px-2.5 py-1 rounded-full text-[11px] font-bold border bg-slate-50 text-slate-600 border-slate-200";
+          });
+        });
+
+        sheet.querySelector("#ep-form").onsubmit = (e) => {
+          e.preventDefault();
+          State.profile.name = $("#ep-name").value.trim() || State.profile.name;
+          State.profile.phone = $("#ep-phone").value.trim() || State.profile.phone;
+          State.profile.job = $("#ep-job").value.trim() || State.profile.job;
+          State.profile.keeperNickname = $("#ep-nick").value.trim() || State.profile.keeperRole;
+          saveProfile(State.profile);
+          renderProfileUI();
+          closeAllModals();
+          showToast("Đã cập nhật hồ sơ cá nhân!");
+        };
+      }
+
+      /* ==================== SWITCH CHARACTER ACTION ==================== */
+      function triggerSwitchKeeper() {
+        if (State.isEmbedded) {
+          try { window.parent.postMessage({ type: "MOMON_OPEN_CHARACTER_PICKER" }, "*"); } catch (_) {}
+          return;
+        }
+        // Standalone quick keeper switcher sheet
+        const sheet = $("#oauth-sheet");
+        sheet.innerHTML = `
+          <div class="w-10 h-1 rounded-full bg-slate-300 mx-auto mt-3 mb-2"></div>
+          <div class="px-5 pb-7">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h3 class="text-[16px] font-black text-slate-900">Đổi nhân vật giữ két</h3>
+              <button type="button" id="sk-close" class="text-[13px] font-bold text-slate-400">Đóng</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 pt-3.5">
+              ${KEEPERS.map((k) => `
+                <button type="button" data-pick-keeper="${k.id}"
+                        class="p-3 rounded-2xl border text-left active:scale-95 transition-all ${
+                          State.profile.keeperId === k.id ? "bg-pink-50 border-momo" : "bg-slate-50 border-slate-200"
+                        }">
+                  <div class="text-[13.5px] font-extrabold text-slate-900">${esc(k.name)}</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">${esc(k.defaultNick)}</div>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+        `;
+        $("#modal-scrim").classList.add("open");
+        requestAnimationFrame(() => sheet.classList.add("open"));
+        sheet.querySelector("#sk-close").onclick = closeAllModals;
+        sheet.querySelectorAll("[data-pick-keeper]").forEach((b) => {
+          b.onclick = () => {
+            const k = KEEPERS.find((x) => x.id === b.dataset.pickKeeper);
+            if (!k) return;
+            State.profile.keeperId = k.id;
+            State.profile.keeperRole = k.name;
+            State.profile.keeperNickname = k.defaultNick;
+            saveProfile(State.profile);
+            renderProfileUI();
+            closeAllModals();
+            showToast(`Đã đổi người giữ két sang ${k.name}!`);
+          };
+        });
+      }
+
+      /* ==================== PERMISSION-GATED AI CHAT DEMO ==================== */
+      function appendAIMessage(html, isUser = false) {
+        const log = $("#ai-chat-log");
+        if (!log) return;
+        const wrap = document.createElement("div");
+        wrap.className = isUser ? "flex justify-end" : "flex justify-start";
+        wrap.innerHTML = isUser
+          ? `<div class="max-w-[84%] rounded-2xl rounded-br-sm bg-gradient-to-r from-[#A50064] to-[#D82D8B] text-white px-3.5 py-2 text-[12.5px] font-semibold shadow-xs">${html}</div>`
+          : `<div class="max-w-[92%] rounded-2xl rounded-bl-sm bg-white border border-slate-200/80 p-3 text-[12.5px] text-slate-800 shadow-xs">${html}</div>`;
+        log.appendChild(wrap);
+        log.scrollTop = log.scrollHeight;
+      }
+
+      function runAIPermissionTest(appId) {
+        const app = APPS.find((a) => a.id === appId);
+        if (!app) return;
+
+        const queries = {
+          shopee: "Kiểm tra giúp mình đơn Shopee mã SPXVN048291042 xem có thật không?",
+          tiktok: "Shipper đòi thu 320k đơn TikTok TTVN99210482 có đúng không?",
+          sms: "Quét giúp mình tin nhắn SMS shipper mới gửi xem có lừa đảo không?"
+        };
+        appendAIMessage(esc(queries[appId]), true);
+
+        setTimeout(() => {
+          if (!State.linked[appId]) {
+            // NOT AUTHORIZED YET -> AI refuses cleanly & invites OAuth!
+            appendAIMessage(`
+              <div class="flex items-center gap-1.5 text-[11px] font-extrabold text-amber-700 mb-1">
+                <span>🔒 Chưa có quyền truy cập ${esc(app.name)}</span>
+              </div>
+              <p class="leading-relaxed">
+                Mình chưa được bạn cấp quyền liên kết với <b>${esc(app.name)}</b> nên không thể đọc trạng thái đơn hàng hay dữ liệu từ ứng dụng này để đảm bảo quyền riêng tư.
+              </p>
+              <button type="button" data-ai-authorize="${app.id}"
+                      class="mt-2.5 w-full py-2 rounded-xl bg-gradient-to-r from-[#A50064] to-[#D82D8B] text-white text-[12px] font-extrabold active:scale-95">
+                Xác thực liên kết ${esc(app.name)} ngay →
+              </button>
+            `);
+          } else {
+            // AUTHORIZED -> AI reads real order / SMS status!
+            const replies = {
+              shopee: `
+                <div class="text-[11px] font-extrabold text-emerald-700 mb-1">✓ Đã đối chiếu qua kết nối Shopee</div>
+                <p class="leading-relaxed">Đơn <b>SPXVN048291042</b> (Tai nghe Baseus) là <b>ĐƠN HÀNG CÓ THẬT</b>, tài xế Nguyễn Văn Hùng đang giao, thu hộ đúng <b>189.000đ</b>. Bạn yên tâm nhận trực tiếp nhé!</p>
+              `,
+              tiktok: `
+                <div class="text-[11px] font-extrabold text-rose-600 mb-1">⚠ CẢNH BÁO TỪ DỮ LIỆU TIKTOK SHOP</div>
+                <p class="leading-relaxed">Đơn <b>TTVN99210482</b> (Áo Khoác Bomber DirtyCoins) đã <b>THANH TOÁN TRƯỚC (0đ COD)</b>! Tuyệt đối không chuyển thêm 320.000đ cho shipper lạ nhé!</p>
+              `,
+              sms: `
+                <div class="text-[11px] font-extrabold text-rose-600 mb-1">⚠ LÁ CHẮN SMS PHÁT HIỆN RỦI RO 96/100</div>
+                <p class="leading-relaxed">Tin nhắn từ số lạ chứa dấu hiệu <b>giả mạo shipper gửi bảo vệ + dụ bấm link hủy gói hội viên 3.500.000đ</b>. Mình đã đánh dấu chặn an toàn!</p>
+              `
+            };
+            appendAIMessage(replies[appId]);
+          }
+        }, 320);
+      }
+
+      /* ==================== 10.5-SECOND ONBOARDING NUDGE TIMER ==================== */
+      function showNudgeArrow() {
+        if (countLinked() > 0) return;
+        State.nudgeShown = true;
+        const box = $("#link-nudge-box");
+        if (box) box.classList.remove("hidden");
+        const cdCard = $("#home-countdown-card");
+        if (cdCard) cdCard.style.opacity = "0.45";
+      }
+
+      function startNudgeTimer() {
+        clearInterval(State.nudgeTimer);
+        if (State.isEmbedded || countLinked() > 0) return;
+        State.countdownVal = 10;
+        State.nudgeTimer = setInterval(() => {
+          if (State.demoTab !== "home" || countLinked() > 0) return;
+          State.countdownVal--;
+          const cdEl = $("#home-cd-sec");
+          if (cdEl) cdEl.textContent = Math.max(0, State.countdownVal) + "s";
+          if (State.countdownVal <= 0) {
+            clearInterval(State.nudgeTimer);
+            showNudgeArrow();
+          }
+        }, 1000);
+      }
+
+      /* ==================== TAB SWITCHING (DEMO MODE) ==================== */
+      function switchDemoTab(tab, highlightApps = false) {
+        State.demoTab = tab;
+        $("#view-home").classList.toggle("active", tab === "home");
+        $("#view-ai-test").classList.toggle("active", tab === "ai");
+        $("#view-profile").classList.toggle("active", tab === "profile");
+
+        const sb = $("#demo-statusbar");
+        if (sb) {
+          const isDarkBg = tab === "profile" || tab === "home";
+          sb.style.background = isDarkBg ? "#A50064" : "#FFFFFF";
+          sb.style.color = isDarkBg ? "#FFFFFF" : "#0F172A";
+        }
+
+        document.querySelectorAll(".d-nav").forEach((b) => {
+          const on = b.dataset.dtab === tab;
+          b.classList.toggle("text-momo", on);
+          b.classList.toggle("font-extrabold", on);
+          b.classList.toggle("text-slate-400", !on);
+          b.classList.toggle("font-bold", !on);
+        });
+
+        if (tab === "profile" && highlightApps) {
+          const sec = $("#linked-apps-section");
+          setTimeout(() => {
+            sec.scrollIntoView({ behavior: "smooth", block: "center" });
+            sec.classList.remove("spotlight-ring");
+            void sec.offsetWidth;
+            sec.classList.add("spotlight-ring");
+          }, 120);
+        }
+      }
+
+      /* ==================== BOOTSTRAP ==================== */
+      window.addEventListener("DOMContentLoaded", () => {
+        const params = new URLSearchParams(window.location.search);
+        let inFrame = false;
+        try { inFrame = window.self !== window.top; } catch (_) { inFrame = true; }
+        State.isEmbedded = params.get("embed") === "1" || inFrame;
+
+        if (State.isEmbedded) {
+          document.body.classList.add("is-embedded");
+          switchDemoTab("profile", params.get("focus") === "links");
+          $("#btn-embed-back").classList.remove("hidden");
+        } else {
+          document.body.classList.toggle("is-mobile", window.innerWidth <= 540);
+          switchDemoTab("profile");
+          startNudgeTimer();
+        }
+
+        const clk = $("#demo-clock");
+        if (clk) clk.textContent = new Date().toTimeString().slice(0, 5);
+
+        renderProfileUI();
+
+        // Seed intro message in AI Permission Test tab
+        appendAIMessage("Chào bạn! Thử bấm 1 câu hỏi bên dưới khi <b>chưa liên kết</b> Shopee / TikTok / SMS để xem mình bảo vệ quyền riêng tư thế nào nhé!");
+
+        // Wire Profile Buttons
+        $("#btn-edit-profile").onclick = () => openEditProfileSheet("name");
+        $("#row-edit-info").onclick = () => openEditProfileSheet("name");
+        $("#btn-edit-nickname").onclick = () => openEditProfileSheet("nick");
+        $("#btn-switch-keeper").onclick = triggerSwitchKeeper;
+        $("#row-edit-keeper").onclick = triggerSwitchKeeper;
+        $("#btn-embed-back").onclick = () => {
+          try { window.parent.postMessage({ type: "MOMON_PROFILE_BACK" }, "*"); } catch (_) {}
+        };
+
+        // Wire OAuth App Buttons
+        $("#connected-apps-list").addEventListener("click", (e) => {
+          const b = e.target.closest("[data-oauth-app]");
+          if (b) openOAuthModal(b.dataset.oauthApp);
+        });
+
+        // Wire Demo Tabs & 10s Nudge
+        $("#demo-bnav").addEventListener("click", (e) => {
+          const b = e.target.closest("[data-dtab]");
+          if (b) switchDemoTab(b.dataset.dtab);
+        });
+        $("#btn-trigger-nudge-now").onclick = showNudgeArrow;
+        $("#btn-nudge-close").onclick = () => $("#link-nudge-box").classList.add("hidden");
+        $("#btn-nudge-go").onclick = () => {
+          $("#link-nudge-box").classList.add("hidden");
+          switchDemoTab("profile", true);
+        };
+
+        // Wire AI Permission Gate Demo
+        $("#view-ai-test").addEventListener("click", (e) => {
+          const testBtn = e.target.closest("[data-ai-test]");
+          if (testBtn) return runAIPermissionTest(testBtn.dataset.aiTest);
+
+          const authBtn = e.target.closest("[data-ai-authorize]");
+          if (authBtn) {
+            const appId = authBtn.dataset.aiAuthorize;
+            openOAuthModal(appId, () => runAIPermissionTest(appId));
+          }
+        });
+
+        // Parent commands (e.g. open specific app OAuth directly from Momon Chat!)
+        window.addEventListener("message", (e) => {
+          const d = e.data;
+          if (!d || typeof d !== "object") return;
+          if (d.type === "MOMON_OPEN_OAUTH" && d.appId) {
+            openOAuthModal(d.appId);
+          } else if (d.type === "MOMON_HIGHLIGHT_LINKS") {
+            const sec = $("#linked-apps-section");
+            if (sec) {
+              sec.scrollIntoView({ behavior: "smooth", block: "center" });
+              sec.classList.add("spotlight-ring");
+            }
+          } else if (d.type === "MOMON_SYNC_PROFILE") {
+            State.profile = loadProfile();
+            State.linked = loadLinked();
+            renderProfileUI();
+          }
+        });
+
+        $("#modal-scrim").addEventListener("click", closeAllModals);
+      });
+    })();
+  </script>
+  <script src="/momo/assets/momon-home-scenes.js?v=20261201bg"></script>
+  <script src="/momo/assets/momon-ios-widget.js?v=20261201widget"></script>
+</body>
+</html>

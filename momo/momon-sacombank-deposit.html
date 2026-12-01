@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Momon — Xác thực Nạp Quỹ từ Sacombank</title>
+
+  <!-- Google Fonts: Be Vietnam Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            momo: {
+              DEFAULT: '#D82D8B',
+              dark: '#A50064',
+              soft: '#FDF2F8',
+            },
+            sacom: {
+              DEFAULT: '#0054A6',
+              dark: '#003B75',
+              gold: '#FBB03B',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =========================================================================
+     * MOMON x SACOMBANK AUTHENTIC DEPOSIT & LEDGER DEDUCTION FLOW
+     * Shared LocalStorage Key: "momon_sacombank_state"
+     *  -> { balance: number, history: Array<{title, sub, amount, type, txId}> }
+     * ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      color: #0F172A;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 18% 16%, rgba(0, 84, 166, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 82% 84%, rgba(216, 45, 139, 0.18) 0%, transparent 48%),
+        #EFF2F8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 100dvh;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; width: 0; height: 0; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Standalone Preview Controls (Auto-hidden when embedded in /momo/app.html) */
+    .preview-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.14);
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+    }
+    .pv-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #F1F5F9;
+      color: #0F172A;
+      transition: all 0.16s ease;
+    }
+    .pv-chip.on { background: #A50064; color: #FFFFFF; }
+
+    /* 393x852 iPhone Frame on Desktop */
+    .deposit-frame {
+      position: relative;
+      width: 393px;
+      height: min(818px, 90dvh);
+      border-radius: 48px;
+      overflow: hidden;
+      background: #F4F5FA;
+      box-shadow:
+        0 34px 80px -16px rgba(15, 23, 42, 0.34),
+        0 0 0 10px #18181B,
+        0 0 0 12px #3F3F46;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Edge-to-Edge Embed Mode (?embed=1 or Mobile) */
+    body.is-embedded,
+    body.is-mobile {
+      background: transparent;
+      display: block;
+      gap: 0;
+    }
+    body.is-embedded .preview-bar,
+    body.is-mobile .preview-bar,
+    body.is-embedded .demo-statusbar,
+    body.is-mobile .demo-statusbar {
+      display: none !important;
+    }
+    body.is-embedded .deposit-frame,
+    body.is-mobile .deposit-frame {
+      width: 100vw;
+      height: 100dvh;
+      max-height: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    @media (max-width: 540px) {
+      body { background: transparent; display: block; }
+      .preview-bar, .demo-statusbar { display: none !important; }
+      .deposit-frame { width: 100vw; height: 100dvh; max-height: none; border-radius: 0; box-shadow: none; }
+    }
+
+    /* Animated Transfer Flow Dots */
+    @keyframes flowRight {
+      0%   { transform: translateX(-14px); opacity: 0; }
+      45%  { opacity: 1; }
+      100% { transform: translateX(30px); opacity: 0; }
+    }
+    .flow-dot { animation: flowRight 1.15s linear infinite; }
+
+    /* FaceID Laser Scan Line */
+    @keyframes faceSweep {
+      from { transform: translateY(0); }
+      to   { transform: translateY(62px); }
+    }
+    .face-laser {
+      animation: faceSweep 0.85s ease-in-out infinite alternate;
+    }
+
+    /* Checkmark Draw Animation */
+    @keyframes drawCheck {
+      from { stroke-dashoffset: 48; }
+      to   { stroke-dashoffset: 0; }
+    }
+    .check-stroke {
+      stroke-dasharray: 48;
+      stroke-dashoffset: 48;
+      animation: drawCheck 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+    }
+
+    @keyframes popScale {
+      0%   { transform: scale(0.7); opacity: 0; }
+      70%  { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in { animation: popScale 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* Modal Bottom Sheet (Sacombank mSign Auth) */
+    .scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+    .scrim.open { opacity: 1; pointer-events: auto; }
+
+    .msign-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 60;
+      background: #FFFFFF;
+      border-radius: 28px 28px 0 0;
+      transform: translateY(105%);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 -22px 54px rgba(0, 35, 75, 0.36);
+      overflow: hidden;
+    }
+    .msign-sheet.open { transform: translateY(0); }
+
+    /* Authentic iOS Bank Push Notification Banner */
+    .bank-push {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      top: 46px;
+      z-index: 80;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 20px;
+      padding: 11px 13px;
+      box-shadow: 0 20px 44px -10px rgba(0, 35, 75, 0.32);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transform: translateY(-150%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+    .bank-push.show {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    body.is-embedded .bank-push { top: 10px; }
+
+    /* Step Views */
+    .step-pane {
+      display: none;
+      flex: 1 1 auto;
+      min-height: 0;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .step-pane.active { display: flex; }
+
+    /* OTP Box */
+    .otp-box {
+      width: 42px;
+      height: 48px;
+      border-radius: 13px;
+      border: 2px solid #CBD5E1;
+      background: #F8FAFC;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 900;
+      color: #003B75;
+      transition: all 0.16s ease;
+    }
+    .otp-box.filled {
+      border-color: #0054A6;
+      background: #EFF6FF;
+      transform: scale(1.04);
+    }
+    .otp-box.ok {
+      border-color: #10B981;
+      background: #ECFDF5;
+      color: #047857;
+    }
+
+    /* Primary Button Shimmer */
+    .cta-sacom {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(112deg, #003B75 0%, #0054A6 52%, #0284C7 100%);
+      box-shadow: 0 12px 26px -6px rgba(0, 84, 166, 0.48);
+    }
+    .cta-momo {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(112deg, #A50064 0%, #D82D8B 52%, #7C3AED 100%);
+      box-shadow: 0 12px 26px -6px rgba(216, 45, 139, 0.45);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Standalone Preview Amount Switcher (Hidden when embedded in /momo/app.html) -->
+  <div class="preview-bar">
+    <span>Test mức quỹ nhập:</span>
+    <button type="button" class="pv-chip on" data-pv-amt="1700000">1.700.000đ</button>
+    <button type="button" class="pv-chip" data-pv-amt="5000000">5.000.000đ</button>
+    <button type="button" class="pv-chip" data-pv-amt="10000000">10.000.000đ</button>
+    <button type="button" id="pv-reset-sb" class="pv-chip" style="color:#0054A6">Reset SB</button>
+  </div>
+
+  <!-- ==================== 393x852 MOBILE DEPOSIT CONTAINER ==================== -->
+  <div id="deposit-frame" class="deposit-frame">
+
+    <!-- Standalone Status Bar -->
+    <div class="demo-statusbar shrink-0 flex items-center justify-between px-6 pt-3 pb-1 text-[12.5px] font-bold bg-white text-slate-900">
+      <span id="demo-clock" class="tabular">21:38</span>
+      <div class="w-[100px] h-[26px] bg-zinc-950 rounded-full flex items-center justify-end pr-2.5">
+        <div class="w-2.5 h-2.5 rounded-full bg-zinc-800 border border-zinc-700"></div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 17 11" fill="currentColor">
+          <rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/>
+          <rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/>
+        </svg>
+        <span class="text-[10.5px]">5G</span>
+        <div class="w-5 h-2.5 rounded-[3px] border border-current opacity-85 p-[1.5px] flex items-center">
+          <div class="w-3.5 h-full bg-current rounded-[1px]"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- iOS Bank Push Notification Banner (Drops on OTP & On Real Deduction!) -->
+    <div id="bank-push" class="bank-push">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0054A6] to-[#003B75] text-white font-black text-[15px] flex items-center justify-center shrink-0 shadow-sm">
+        S
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <span id="bp-app" class="text-[11px] font-extrabold text-[#0054A6]">Sacombank Pay • Biến động số dư</span>
+          <span class="text-[10px] font-semibold text-slate-400">Vừa xong</span>
+        </div>
+        <div id="bp-title" class="text-[12.5px] font-black text-slate-900 tabular mt-0.5">-1.700.000 VND</div>
+        <div id="bp-desc" class="text-[11px] font-medium text-slate-600 leading-snug mt-0.5">
+          TK 0602***9920 • Số dư còn lại: 13.800.000 VND
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         STEP 1: XÁC NHẬN NẠP QUỸ THÁNG TỪ SACOMBANK VÀO KÉT MOMON
+         ══════════════════════════════════════════════════════════════════════ -->
+    <section id="step-review" class="step-pane active bg-[#F4F5FA]">
+
+      <!-- Top Header Matching #s-onboard Aesthetic -->
+      <header class="shrink-0 bg-white px-4 pt-3 pb-3">
+        <div class="flex items-center justify-between gap-2">
+          <button id="btn-back-onboard" type="button" aria-label="Quay lại thiết lập quỹ"
+                  class="w-9 h-9 rounded-full bg-slate-50 border border-slate-200/80 text-momo-dark flex items-center justify-center active:scale-90 transition-transform">
+            <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          </button>
+
+          <div class="flex-1 px-2 text-center">
+            <span class="text-[13.5px] font-extrabold text-momo-dark">Xác thực nạp quỹ</span>
+          </div>
+
+          <div class="w-9 h-9 rounded-full bg-blue-50 border border-blue-100 text-[#0054A6] flex items-center justify-center shrink-0" title="Kết nối Napas 247">
+            <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+        </div>
+      </header>
+
+      <!-- Scrollable Confirmation Content -->
+      <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pt-3.5 pb-6 space-y-3">
+
+        <!-- 1. Hero Two-App Transfer Visual: Sacombank -> Momon Vault -->
+        <div class="rounded-[24px] p-4 text-white relative overflow-hidden shadow-[0_16px_34px_-12px_rgba(0,59,117,0.45)]"
+             style="background: linear-gradient(142deg, #003366 0%, #0054A6 58%, #0284C7 100%);">
+          <div class="pointer-events-none absolute -right-10 -top-10 w-36 h-36 rounded-full bg-[#FBB03B]/25 blur-2xl"></div>
+
+          <div class="relative z-10 flex items-center justify-between mb-3">
+            <span class="px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10px] font-extrabold tracking-wide uppercase">
+              Liên kết Ngân hàng 24/7
+            </span>
+            <span class="text-[11px] font-bold text-amber-300">Miễn phí 0đ</span>
+          </div>
+
+          <!-- Two-App Bridge Icons -->
+          <div class="relative z-10 flex items-center justify-center gap-4 my-1">
+            <div class="flex flex-col items-center gap-1">
+              <div class="w-13 h-13 rounded-2xl bg-white text-[#0054A6] border-2 border-amber-300 shadow-lg flex items-center justify-center font-black text-[22px]">
+                S
+              </div>
+              <span class="text-[10.5px] font-bold text-blue-100">Sacombank</span>
+            </div>
+
+            <div class="relative w-20 h-6 flex items-center justify-center">
+              <div class="w-full border-t-2 border-dashed border-white/50"></div>
+              <div class="flow-dot absolute left-2 w-2.5 h-2.5 rounded-full bg-[#FBB03B] shadow-[0_0_8px_#FBB03B]"></div>
+              <div class="absolute w-6 h-6 rounded-full bg-white text-[#0054A6] flex items-center justify-center shadow-md">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </div>
+            </div>
+
+            <div class="flex flex-col items-center gap-1">
+              <div class="w-13 h-13 rounded-2xl bg-gradient-to-br from-[#A50064] to-[#D82D8B] text-white border-2 border-white/80 shadow-lg flex items-center justify-center font-black text-[21px]">
+                M
+              </div>
+              <span class="text-[10.5px] font-bold text-pink-200">Két Momon</span>
+            </div>
+          </div>
+
+          <!-- Exact Amount Read from Step 1 -->
+          <div class="relative z-10 text-center mt-3 pt-3 border-t border-white/15">
+            <div class="text-[11px] font-semibold text-blue-100">Tổng quỹ tháng sẽ nạp vào Két Momon</div>
+            <div id="rev-amount" class="text-[28px] font-black tracking-tight tabular leading-tight mt-0.5">1.700.000 VND</div>
+          </div>
+        </div>
+
+        <!-- 2. Source Sacombank Account Card (Real Live Balance!) -->
+        <div class="bg-white rounded-[20px] p-3.5 border border-slate-200/80 shadow-2xs space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Nguồn tiền trích nạp</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-extrabold">Đã liên kết</span>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#0054A6] to-[#003B75] text-white font-black text-lg flex items-center justify-center shrink-0 shadow-xs">
+              S
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-[13.5px] font-extrabold text-slate-900">Sacombank Pay • TK Thanh toán</div>
+              <div class="text-[11.5px] font-semibold text-slate-500 tabular">0602 8841 9920 • <span id="rev-owner">NGUYEN THIEN NHAN</span></div>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-[#F2F6FC] px-3 py-2.5 space-y-1.5 text-[12px]">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-slate-500">Số dư hiện tại Sacombank</span>
+              <span id="rev-sb-before" class="font-extrabold text-[#003B75] tabular">15.500.000 VND</span>
+            </div>
+            <div class="flex items-center justify-between border-t border-blue-100/80 pt-1.5">
+              <span class="font-semibold text-slate-500">Số dư sau khi nạp Momon</span>
+              <span id="rev-sb-after" class="font-extrabold text-emerald-700 tabular">13.800.000 VND</span>
+            </div>
+          </div>
+
+          <!-- Insufficient Balance Guard Banner (Shown only if user enters > Sacombank balance) -->
+          <div id="sb-insufficient-box" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-2.5 text-[11.5px] text-rose-700 font-semibold flex items-center justify-between gap-2">
+            <span>Số dư Sacombank chưa đủ cho mức quỹ này.</span>
+            <button id="btn-quick-topup-sb" type="button" class="shrink-0 px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[10.5px] font-extrabold active:scale-95">
+              +15tr Demo
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Automatic 2-Wallet Split Breakdown -->
+        <div class="bg-white rounded-[20px] p-3.5 border border-slate-200/80 shadow-2xs space-y-2 text-[12px]">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Phân bổ tự động sau khi nạp</div>
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-slate-600 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-momo"></span>
+              Ví chi tiêu hôm nay
+            </span>
+            <span id="rev-daily" class="font-extrabold text-momo-dark tabular">200.000 VND</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-slate-600 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span>
+              Khóa an toàn trong Két sắt
+            </span>
+            <span id="rev-vault" class="font-extrabold text-purple-700 tabular">1.500.000 VND</span>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+            <span class="font-semibold text-slate-500">Nội dung giao dịch</span>
+            <span class="font-bold text-slate-800 text-right">Nạp quỹ tháng Két sắt Momon</span>
+          </div>
+        </div>
+
+        <!-- Security Footnote -->
+        <div class="flex items-center gap-2 px-1 text-[10.5px] font-medium text-slate-500">
+          <svg class="w-4 h-4 text-[#0054A6] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>Số tiền nạp sẽ được trừ trực tiếp từ tài khoản Sacombank liên kết và chỉ chuyển về ví chính chủ của bạn.</span>
+        </div>
+
+      </div>
+
+      <!-- Sticky Bottom Confirm CTA -->
+      <footer class="shrink-0 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-4 pt-3 pb-5">
+        <button id="btn-open-msign" type="button"
+                class="cta-sacom w-full h-[52px] rounded-[18px] text-white font-extrabold text-[14px] flex items-center justify-center gap-2 active:scale-[0.98] transition-transform">
+          <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span id="btn-msign-lbl">Xác thực Sacombank &amp; Nạp 1.700.000đ</span>
+        </button>
+      </footer>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         STEP 2: NẠP TIỀN THÀNH CÔNG + BIÊN LAI TRỪ TIỀN SACOMBANK -> CHỌN NHÂN VẬT
+         ══════════════════════════════════════════════════════════════════════ -->
+    <section id="step-success" class="step-pane bg-[#F4F5FA]">
+      <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pt-8 pb-6 flex flex-col items-center">
+
+        <!-- Animated Emerald Success Badge -->
+        <div class="pop-in w-20 h-20 rounded-full bg-emerald-100 border-4 border-white shadow-[0_14px_30px_-6px_rgba(16,185,129,0.45)] flex items-center justify-center mb-3">
+          <svg class="w-10 h-10 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+            <path class="check-stroke" d="M20 6 9 17l-5-5"/>
+          </svg>
+        </div>
+
+        <div class="text-[12px] font-extrabold uppercase tracking-wider text-emerald-600">Giao dịch thành công</div>
+        <h2 class="text-[20px] font-black text-slate-900 mt-1 text-center">Đã nạp quỹ vào Két Momon!</h2>
+        <div id="suc-amount" class="text-[30px] font-black text-momo-dark tabular mt-1">+1.700.000 VND</div>
+        <p class="text-[12px] font-medium text-slate-500 text-center mt-1 max-w-[300px]">
+          Số dư tài khoản <b>Sacombank</b> đã được trừ tương ứng. Giờ hãy chọn <b>Người giữ két</b> để giao chìa khóa nhé!
+        </p>
+
+        <!-- Detailed Bank Receipt Card -->
+        <div class="w-full mt-4 bg-white rounded-[22px] p-4 border border-slate-200/80 shadow-sm space-y-2.5 text-[12.5px]">
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500 font-medium">Trích từ tài khoản</span>
+            <span class="font-extrabold text-[#0054A6]">Sacombank •••• 9920</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500 font-medium">Số dư Sacombank còn lại</span>
+            <span id="suc-sb-left" class="font-extrabold text-slate-900 tabular">13.800.000 VND</span>
+          </div>
+          <div class="border-t border-dashed border-slate-200 my-1"></div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500 font-medium">Ví chi tiêu hôm nay</span>
+            <span id="suc-daily" class="font-extrabold text-momo-dark tabular">200.000 VND</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500 font-medium">Khóa trong Két sắt</span>
+            <span id="suc-vault" class="font-extrabold text-purple-700 tabular">1.500.000 VND</span>
+          </div>
+          <div class="border-t border-dashed border-slate-200 my-1"></div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500 font-medium">Mã tham chiếu Napas</span>
+            <span id="suc-txid" class="font-bold text-slate-700 tabular">STB2612018842</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500 font-medium">Thời gian</span>
+            <span id="suc-time" class="font-bold text-slate-700 tabular">21:38 • 01/12/2026</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sticky Next CTA -> Jumps directly to Character Picker (#s-persona)! -->
+      <footer class="shrink-0 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-4 pt-3 pb-5">
+        <button id="btn-go-picker" type="button"
+                class="cta-momo w-full h-[52px] rounded-[18px] text-white font-extrabold text-[14.5px] flex items-center justify-center gap-2 active:scale-[0.98] transition-transform">
+          <span>Chọn Người giữ két ngay</span>
+          <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </button>
+      </footer>
+    </section>
+
+    <!-- ==================== SACOMBANK mSign AUTHENTICATION BOTTOM SHEET ==================== -->
+    <div id="msign-scrim" class="scrim"></div>
+    <div id="msign-sheet" class="msign-sheet">
+      <!-- Authentic Sacombank Blue-Gold Header -->
+      <div class="px-5 pt-3.5 pb-4 text-white" style="background: linear-gradient(135deg, #003366 0%, #0054A6 100%);">
+        <div class="w-10 h-1 rounded-full bg-white/30 mx-auto mb-3"></div>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-white text-[#0054A6] font-black text-sm flex items-center justify-center">S</span>
+            <div>
+              <div class="text-[14px] font-black leading-none">Sacombank <span class="text-[#FBB03B]">mSign</span></div>
+              <div class="text-[10px] text-blue-200 font-semibold mt-0.5">Xác thực trích nợ trực tuyến</div>
+            </div>
+          </div>
+          <button id="btn-msign-close" type="button" class="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center text-sm font-bold">×</button>
+        </div>
+
+        <div class="mt-3 rounded-xl bg-white/12 border border-white/15 px-3.5 py-2 flex items-center justify-between text-[12px]">
+          <span class="text-blue-100 font-medium">Nạp vào Két sắt Momon</span>
+          <span id="msign-amt" class="font-black text-[#FBB03B] text-[14.5px] tabular">1.700.000 VND</span>
+        </div>
+      </div>
+
+      <!-- Auth Method Switcher Tabs -->
+      <div class="p-4 pb-6">
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 mb-4">
+          <button type="button" data-auth-tab="face" class="auth-tab py-2 rounded-lg text-[12px] font-extrabold bg-white text-[#003B75] shadow-2xs transition-all">
+            FaceID Sacombank
+          </button>
+          <button type="button" data-auth-tab="otp" class="auth-tab py-2 rounded-lg text-[12px] font-bold text-slate-500 transition-all">
+            Smart OTP (6 số)
+          </button>
+        </div>
+
+        <!-- Panel 1: FaceID Biometric Verification -->
+        <div id="auth-panel-face" class="text-center py-1 space-y-3">
+          <div id="face-ring" class="relative w-22 h-22 mx-auto rounded-[26px] bg-blue-50 border-2 border-[#0054A6]/30 flex items-center justify-center text-[#0054A6] overflow-hidden cursor-pointer transition-all">
+            <svg id="face-icon" class="w-11 h-11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/>
+              <path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01M12 9v3h-1"/>
+            </svg>
+            <div id="face-laser" class="face-laser absolute left-2 right-2 top-2 h-[3px] rounded-full bg-gradient-to-r from-transparent via-[#0054A6] to-transparent shadow-[0_0_10px_#0054A6]"></div>
+          </div>
+          <div id="face-status" class="text-[13px] font-bold text-slate-700">Đang xác thực khuôn mặt Sacombank...</div>
+          <button id="btn-face-confirm" type="button" class="cta-sacom w-full h-12 rounded-2xl text-white font-extrabold text-[13.5px] active:scale-[0.98]">
+            Xác nhận trích tiền ngay
+          </button>
+        </div>
+
+        <!-- Panel 2: Authentic Sacombank Smart OTP + iOS QuickType Auto-Fill -->
+        <div id="auth-panel-otp" class="hidden space-y-3">
+          <div class="text-center">
+            <div class="text-[12px] font-semibold text-slate-500">Nhập mã Smart OTP đã gửi về SĐT đăng ký Sacombank</div>
+            <!-- Authentic iOS SMS QuickType Autofill Pill -->
+            <button id="btn-autofill-otp" type="button"
+                    class="mt-2 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-[#0054A6] text-[11.5px] font-extrabold active:scale-95 transition-transform">
+              <span>Từ Tin nhắn:</span>
+              <span id="otp-autofill-code" class="tabular tracking-wider font-black">482910</span>
+            </button>
+          </div>
+
+          <div id="otp-boxes" class="flex items-center justify-center gap-2">
+            <div class="otp-box"></div><div class="otp-box"></div><div class="otp-box"></div>
+            <div class="otp-box"></div><div class="otp-box"></div><div class="otp-box"></div>
+          </div>
+
+          <!-- Compact Keypad -->
+          <div id="otp-keypad" class="grid grid-cols-3 gap-2 pt-1">
+            <button type="button" class="h-11 rounded-xl bg-slate-100 font-extrabold text-[17px] active:bg-blue-100" data-k="1">1</button>
+            <button type="button" class="h-11 rounded-xl bg-slate-100 font-extrabold text-[17px] active:bg-blue-100" data-k="2">2</button>
+            <button type="button" class="h-11 rounded-xl bg-slate-100 font-extrabold text-[17px] active:bg-blue-100" data-k="3">3</button>
+            <button type="button" class="h-11 rounded-xl bg-slate-100 font-extrabold text-[17px] active:bg-blue-100" data-k="4">4</button>
+            <button type="button" class="h-11 rounded-xl bg-slate-100 font-extrabold text-[17px] active:bg-blue-100" data-k="5">5</button>
+            <button type="button" class="h-11 rounded-xl bg-slate-100 font-extrabold text-[17px] active:bg-blue-100" data-k="6">6</button>
+            <button type="button" class="h-11 rounded-xl bg-slate-100 font-extrabold text-[17px] active:bg-blue-100" data-k="7">7</button>
+            <button type="button" class="h-11 rounded-xl bg-slate-100 font-extrabold text-[17px] active:bg-blue-100" data-k="8">8</button>
+            <button type="button" class="h-11 rounded-xl bg-slate-100 font-extrabold text-[17px] active:bg-blue-100" data-k="9">9</button>
+            <button type="button" class="h-11 rounded-xl bg-white border border-slate-200 font-bold text-[11px] text-slate-500" data-k="face">FaceID</button>
+            <button type="button" class="h-11 rounded-xl bg-slate-100 font-extrabold text-[17px] active:bg-blue-100" data-k="0">0</button>
+            <button type="button" class="h-11 rounded-xl bg-white border border-slate-200 font-bold text-[13px] text-slate-600" data-k="del">⌫</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * MOMON x SACOMBANK DEPOSIT VERIFICATION & REAL BANK DEDUCTION ENGINE
+     *
+     * Shared localStorage key: "momon_sacombank_state"
+     *   {
+     *     balance: 15500000,
+     *     history: [ { title, sub, amount, type: "in"|"out", txId } ]
+     *   }
+     *
+     * Query params supported when embedded in /momo/app.html:
+     *   ?embed=1&amount=1700000&daily=200000&name=Thien+Nhan
+     *
+     * PostMessage events:
+     *   Incoming: { type: "MOMON_DEPOSIT_INIT", amount, dailyCap, userName }
+     *   Outgoing:
+     *     - { type: "MOMON_SACOMBANK_DEDUCTED", amount, newBalance, txId, entry } (to parent & top!)
+     *     - { type: "MOMON_SACOMBANK_DEPOSIT_DONE", amount, dailyCap, vaultLocked, newSacombankBalance, txId }
+     *     - { type: "MOMON_DEPOSIT_BACK" }
+     * =========================================================================
+     */
+    (function () {
+      "use strict";
+
+      const SB_STATE_KEY = "momon_sacombank_state";
+      const DEFAULT_SB_BALANCE = 15500000;
+
+      const State = {
+        amount: 1700000,
+        dailyCap: 200000,
+        userName: "Thiện Nhân",
+        otpCode: "482910",
+        enteredOtp: "",
+        txId: "",
+        authSettled: false,
+        autoFaceTimer: null,
+        pushTimer: null
+      };
+
+      const $ = (s) => document.querySelector(s);
+      const fmtVND = (n) => Math.max(0, Math.round(Number(n) || 0)).toLocaleString("vi-VN") + " VND";
+      const fmtShort = (n) => Math.max(0, Math.round(Number(n) || 0)).toLocaleString("vi-VN") + "đ";
+
+      /* ---------------- WEB AUDIO SUBTLE BANK CHIME ---------------- */
+      function playChime(kind = "success") {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          const ctx = new AC();
+          const tone = (freq, start, dur, gain) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, ctx.currentTime + start);
+            g.gain.setValueAtTime(0.0001, ctx.currentTime + start);
+            g.gain.linearRampToValueAtTime(gain, ctx.currentTime + start + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + start + dur);
+            osc.connect(g);
+            g.connect(ctx.destination);
+            osc.start(ctx.currentTime + start);
+            osc.stop(ctx.currentTime + start + dur + 0.02);
+          };
+          if (kind === "success") {
+            tone(659.25, 0, 0.14, 0.055);
+            tone(880, 0.09, 0.16, 0.06);
+            tone(1318.5, 0.18, 0.28, 0.065);
+          } else {
+            tone(740, 0, 0.06, 0.03);
+          }
+        } catch (_) {}
+      }
+
+      /* ---------------- SHARED SACOMBANK LEDGER STORAGE ---------------- */
+      function loadSacombankState() {
+        const fallback = {
+          balance: DEFAULT_SB_BALANCE,
+          history: [
+            { title: "Nhận lương tháng 12", sub: "Công ty TNHH Công Nghệ • Hôm qua", amount: DEFAULT_SB_BALANCE, type: "in" }
+          ]
+        };
+        try {
+          const raw = JSON.parse(localStorage.getItem(SB_STATE_KEY) || "null");
+          if (raw && typeof raw.balance === "number") {
+            if (!Array.isArray(raw.history)) raw.history = fallback.history;
+            return raw;
+          }
+        } catch (_) {}
+        try { localStorage.setItem(SB_STATE_KEY, JSON.stringify(fallback)); } catch (_) {}
+        return fallback;
+      }
+
+      function saveSacombankState(sb) {
+        try { localStorage.setItem(SB_STATE_KEY, JSON.stringify(sb)); } catch (_) {}
+      }
+
+      function stripVietnamese(str) {
+        return String(str || "NGUYEN THIEN NHAN")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/đ/g, "d")
+          .replace(/Đ/g, "D")
+          .toUpperCase();
+      }
+
+      function generateTxId() {
+        const d = new Date();
+        const yy = String(d.getFullYear()).slice(-2);
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        const rnd = String(Math.floor(100000 + Math.random() * 899999));
+        return `STB${yy}${mm}${dd}${rnd}`;
+      }
+
+      /* ---------------- PUSH NOTIFICATION BANNER ---------------- */
+      function showBankPush(app, title, desc, duration = 4500) {
+        $("#bp-app").textContent = app;
+        $("#bp-title").textContent = title;
+        $("#bp-desc").textContent = desc;
+        const el = $("#bank-push");
+        el.classList.add("show");
+        clearTimeout(State.pushTimer);
+        State.pushTimer = setTimeout(() => el.classList.remove("show"), duration);
+      }
+
+      /* ---------------- RENDER STEP 1 (REVIEW) ---------------- */
+      function renderReview() {
+        const sb = loadSacombankState();
+        const amount = Math.max(50000, Math.round(Number(State.amount) || 1700000));
+        const daily = Math.min(amount, Math.max(0, Math.round(Number(State.dailyCap) || 200000)));
+        const vault = Math.max(0, amount - daily);
+        const after = sb.balance - amount;
+        const enough = after >= 0;
+
+        $("#rev-amount").textContent = fmtVND(amount);
+        $("#rev-owner").textContent = stripVietnamese(State.userName);
+        $("#rev-sb-before").textContent = fmtVND(sb.balance);
+        $("#rev-sb-after").textContent = enough ? fmtVND(after) : "Không đủ số dư";
+        $("#rev-sb-after").className = enough ? "font-extrabold text-emerald-700 tabular" : "font-extrabold text-rose-600 tabular";
+
+        $("#rev-daily").textContent = fmtVND(daily);
+        $("#rev-vault").textContent = fmtVND(vault);
+        $("#btn-msign-lbl").textContent = `Xác thực Sacombank & Nạp ${fmtShort(amount)}`;
+        $("#msign-amt").textContent = fmtVND(amount);
+
+        $("#sb-insufficient-box").classList.toggle("hidden", enough);
+        $("#btn-open-msign").disabled = !enough;
+        $("#btn-open-msign").style.opacity = enough ? "1" : "0.5";
+      }
+
+      /* ---------------- SACOMBANK mSign AUTH MODAL ---------------- */
+      function openMSignModal() {
+        const sb = loadSacombankState();
+        if (sb.balance < State.amount) return;
+
+        State.authSettled = false;
+        State.enteredOtp = "";
+        State.otpCode = String(Math.floor(100000 + Math.random() * 899999));
+        $("#otp-autofill-code").textContent = State.otpCode;
+        renderOtpBoxes();
+
+        // Reset FaceID visual
+        const ring = $("#face-ring");
+        ring.className = "relative w-22 h-22 mx-auto rounded-[26px] bg-blue-50 border-2 border-[#0054A6]/30 flex items-center justify-center text-[#0054A6] overflow-hidden cursor-pointer transition-all";
+        $("#face-laser").classList.remove("hidden");
+        $("#face-icon").innerHTML = `
+          <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/>
+          <path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01M12 9v3h-1"/>
+        `;
+        $("#face-status").textContent = "Đang nhận diện khuôn mặt Sacombank...";
+        $("#face-status").className = "text-[13px] font-bold text-slate-700";
+
+        switchAuthTab("face");
+        $("#msign-scrim").classList.add("open");
+        requestAnimationFrame(() => $("#msign-sheet").classList.add("open"));
+
+        // Auto-complete FaceID smoothly after 1.15s like real Apple Pay / Sacombank mSign
+        clearTimeout(State.autoFaceTimer);
+        State.autoFaceTimer = setTimeout(() => {
+          if (!State.authSettled) triggerFaceVerified();
+        }, 1200);
+      }
+
+      function closeMSignModal() {
+        clearTimeout(State.autoFaceTimer);
+        $("#msign-scrim").classList.remove("open");
+        $("#msign-sheet").classList.remove("open");
+      }
+
+      function switchAuthTab(tab) {
+        clearTimeout(State.autoFaceTimer);
+        document.querySelectorAll(".auth-tab").forEach((b) => {
+          const on = b.dataset.authTab === tab;
+          b.className = on
+            ? "auth-tab py-2 rounded-lg text-[12px] font-extrabold bg-white text-[#003B75] shadow-2xs transition-all"
+            : "auth-tab py-2 rounded-lg text-[12px] font-bold text-slate-500 transition-all";
+        });
+        $("#auth-panel-face").classList.toggle("hidden", tab !== "face");
+        $("#auth-panel-otp").classList.toggle("hidden", tab !== "otp");
+
+        if (tab === "otp") {
+          showBankPush(
+            "Sacombank • Smart OTP",
+            `Mã xác thực OTP: ${State.otpCode}`,
+            `Giao dịch nạp ${fmtVND(State.amount)} vào Két sắt Momon. Hiệu lực 60 giây.`,
+            5000
+          );
+        } else if (!State.authSettled) {
+          State.autoFaceTimer = setTimeout(() => {
+            if (!State.authSettled) triggerFaceVerified();
+          }, 1150);
+        }
+      }
+
+      function renderOtpBoxes(ok = false) {
+        const boxes = document.querySelectorAll("#otp-boxes .otp-box");
+        boxes.forEach((box, idx) => {
+          const ch = State.enteredOtp[idx] || "";
+          box.textContent = ch;
+          box.classList.toggle("filled", !!ch && !ok);
+          box.classList.toggle("ok", ok);
+        });
+      }
+
+      function triggerFaceVerified() {
+        if (State.authSettled) return;
+        State.authSettled = true;
+        clearTimeout(State.autoFaceTimer);
+
+        const ring = $("#face-ring");
+        ring.className = "relative w-22 h-22 mx-auto rounded-[26px] bg-emerald-50 border-2 border-emerald-500 flex items-center justify-center text-emerald-600 scale-105 shadow-lg transition-all";
+        $("#face-laser").classList.add("hidden");
+        $("#face-icon").innerHTML = `<path d="M20 6 9 17l-5-5" stroke-width="2.8"/>`;
+        $("#face-status").textContent = "Xác thực FaceID thành công!";
+        $("#face-status").className = "text-[13px] font-extrabold text-emerald-600";
+
+        playChime("success");
+        setTimeout(() => executeRealSacombankDeduction(), 450);
+      }
+
+      /* ---------------- CORE LOGIC: DEDUCT SACOMBANK BALANCE & SHOW RECEIPT ---------------- */
+      function executeRealSacombankDeduction() {
+        const sb = loadSacombankState();
+        const amount = Math.max(50000, Math.round(Number(State.amount) || 1700000));
+        const daily = Math.min(amount, Math.max(0, Math.round(Number(State.dailyCap) || 200000)));
+        const vault = Math.max(0, amount - daily);
+
+        sb.balance = Math.max(0, sb.balance - amount);
+        State.txId = generateTxId();
+
+        const now = new Date();
+        const hhmm = now.toTimeString().slice(0, 5);
+        const dateStr = now.toLocaleDateString("vi-VN");
+
+        const debitEntry = {
+          title: "Nạp quỹ tháng vào Két Momon",
+          sub: `Chuyển cho người giữ két • Hôm nay ${hhmm}`,
+          amount,
+          type: "out",
+          txId: State.txId
+        };
+        sb.history.unshift(debitEntry);
+        saveSacombankState(sb);
+
+        // Broadcast deduction to BOTH direct parent (/momo/app.html) AND top window (iOS Launcher Sacombank Pay!)
+        const syncMsg = {
+          type: "MOMON_SACOMBANK_DEDUCTED",
+          amount,
+          dailyCap: daily,
+          vaultLocked: vault,
+          newBalance: sb.balance,
+          txId: State.txId,
+          entry: debitEntry
+        };
+        try { window.parent.postMessage(syncMsg, "*"); } catch (_) {}
+        try { if (window.top && window.top !== window.parent) window.top.postMessage(syncMsg, "*"); } catch (_) {}
+
+        closeMSignModal();
+
+        // Populate Success Receipt
+        $("#suc-amount").textContent = "+" + fmtVND(amount);
+        $("#suc-sb-left").textContent = fmtVND(sb.balance);
+        $("#suc-daily").textContent = fmtVND(daily);
+        $("#suc-vault").textContent = fmtVND(vault);
+        $("#suc-txid").textContent = State.txId;
+        $("#suc-time").textContent = `${hhmm} • ${dateStr}`;
+
+        // Switch to Step 2 (Success Receipt)
+        $("#step-review").classList.remove("active");
+        $("#step-success").classList.add("active");
+
+        // Authentic iOS Bank Debit Push Notification!
+        showBankPush(
+          "Sacombank • Biến động số dư",
+          `-${fmtVND(amount)} • Nạp quỹ Momon`,
+          `TK 0602***9920. Số dư khả dụng còn lại: ${fmtVND(sb.balance)}.`,
+          5200
+        );
+      }
+
+      /* ---------------- FINISH -> ADVANCE TO CHARACTER PICKER (#s-persona) ---------------- */
+      function proceedToCharacterPicker() {
+        const sb = loadSacombankState();
+        const amount = Math.max(50000, Math.round(Number(State.amount) || 1700000));
+        const daily = Math.min(amount, Math.max(0, Math.round(Number(State.dailyCap) || 200000)));
+        const vault = Math.max(0, amount - daily);
+
+        const donePayload = {
+          type: "MOMON_SACOMBANK_DEPOSIT_DONE",
+          amount,
+          dailyCap: daily,
+          vaultLocked: vault,
+          newSacombankBalance: sb.balance,
+          txId: State.txId
+        };
+        try { window.parent.postMessage(donePayload, "*"); } catch (_) {}
+
+        // In standalone Preview, reset back to review to allow testing again with updated Sacombank balance!
+        if (!document.body.classList.contains("is-embedded")) {
+          $("#step-success").classList.remove("active");
+          $("#step-review").classList.add("active");
+          renderReview();
+          showBankPush(
+            "Momon • Sẵn sàng chọn nhân vật",
+            `Số dư Sacombank đã còn ${fmtVND(sb.balance)}`,
+            "Khi gắn vào Momon, nút này sẽ chuyển thẳng sang màn Chọn 10 Người giữ két!",
+            3800
+          );
+        }
+      }
+
+      /* ---------------- BOOTSTRAP & EVENT WIRING ---------------- */
+      window.addEventListener("DOMContentLoaded", () => {
+        const params = new URLSearchParams(window.location.search);
+        let inFrame = false;
+        try { inFrame = window.self !== window.top; } catch (_) { inFrame = true; }
+        if (params.get("embed") === "1" || inFrame) document.body.classList.add("is-embedded");
+        document.body.classList.toggle("is-mobile", window.innerWidth <= 540);
+
+        if (params.get("amount")) State.amount = Number(params.get("amount")) || 1700000;
+        if (params.get("daily")) State.dailyCap = Number(params.get("daily")) || 200000;
+        if (params.get("name")) State.userName = params.get("name");
+
+        const clk = $("#demo-clock");
+        if (clk) clk.textContent = new Date().toTimeString().slice(0, 5);
+
+        renderReview();
+
+        // Listen for dynamic amount from /momo/app.html (#s-onboard)
+        window.addEventListener("message", (e) => {
+          const d = e.data;
+          if (!d || typeof d !== "object") return;
+          if (d.type === "MOMON_DEPOSIT_INIT") {
+            if (d.amount) State.amount = Number(d.amount) || 1700000;
+            if (d.dailyCap) State.dailyCap = Number(d.dailyCap) || 200000;
+            if (d.userName) State.userName = d.userName;
+            $("#step-success").classList.remove("active");
+            $("#step-review").classList.add("active");
+            closeMSignModal();
+            renderReview();
+          }
+        });
+
+        // Review buttons
+        $("#btn-back-onboard").onclick = () => {
+          try { window.parent.postMessage({ type: "MOMON_DEPOSIT_BACK" }, "*"); } catch (_) {}
+        };
+        $("#btn-open-msign").onclick = openMSignModal;
+        $("#btn-quick-topup-sb").onclick = () => {
+          const sb = loadSacombankState();
+          sb.balance += 15000000;
+          sb.history.unshift({ title: "Nạp bổ sung tài khoản", sub: "Chuyển khoản đến • Vừa xong", amount: 15000000, type: "in" });
+          saveSacombankState(sb);
+          renderReview();
+        };
+
+        // mSign Auth Modal controls
+        $("#msign-scrim").onclick = closeMSignModal;
+        $("#btn-msign-close").onclick = closeMSignModal;
+        document.querySelectorAll(".auth-tab").forEach((b) => {
+          b.onclick = () => switchAuthTab(b.dataset.authTab);
+        });
+        $("#face-ring").onclick = triggerFaceVerified;
+        $("#btn-face-confirm").onclick = triggerFaceVerified;
+
+        // Smart OTP 1-tap iOS QuickType Autofill
+        $("#btn-autofill-otp").onclick = () => {
+          if (State.authSettled) return;
+          State.authSettled = true;
+          State.enteredOtp = State.otpCode;
+          renderOtpBoxes(true);
+          playChime("success");
+          setTimeout(() => executeRealSacombankDeduction(), 420);
+        };
+
+        // Manual OTP Keypad
+        $("#otp-keypad").addEventListener("click", (e) => {
+          const b = e.target.closest("[data-k]");
+          if (!b || State.authSettled) return;
+          const k = b.dataset.k;
+          if (k === "face") return switchAuthTab("face");
+          playChime("tap");
+          if (k === "del") {
+            State.enteredOtp = State.enteredOtp.slice(0, -1);
+          } else if (State.enteredOtp.length < 6) {
+            State.enteredOtp += k;
+          }
+          renderOtpBoxes(false);
+          if (State.enteredOtp.length === 6) {
+            State.authSettled = true;
+            renderOtpBoxes(true);
+            playChime("success");
+            setTimeout(() => executeRealSacombankDeduction(), 380);
+          }
+        });
+
+        // Success -> Next to Character Picker
+        $("#btn-go-picker").onclick = proceedToCharacterPicker;
+
+        // Standalone Preview Chips
+        document.querySelectorAll("[data-pv-amt]").forEach((b) => {
+          b.onclick = () => {
+            document.querySelectorAll("[data-pv-amt]").forEach((x) => x.classList.remove("on"));
+            b.classList.add("on");
+            State.amount = Number(b.dataset.pvAmt);
+            $("#step-success").classList.remove("active");
+            $("#step-review").classList.add("active");
+            renderReview();
+          };
+        });
+        $("#pv-reset-sb").onclick = () => {
+          saveSacombankState({
+            balance: DEFAULT_SB_BALANCE,
+            history: [{ title: "Nhận lương tháng 12", sub: "Công ty TNHH Công Nghệ • Hôm qua", amount: DEFAULT_SB_BALANCE, type: "in" }]
+          });
+          renderReview();
+          showBankPush("Sacombank Pay", "Đã đặt lại số dư 15.500.000 VND", "Sẵn sàng kiểm thử lại luồng trừ tiền.", 2600);
+        };
+      });
+    })();
+  </script>
+</body>
+</html>

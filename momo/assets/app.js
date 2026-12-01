@@ -11,6 +11,11 @@ const $$ = (s) => [...document.querySelectorAll(s)];
 // Cables exposed for non-code UI hooks (e.g. static tiles the legacy renderer
 // cannot see). app.js remains the single owner of every screen/sheet mutation.
 window.VaultMateApp = {
+  answerMerchantCategory: (text) => answerMerchantCategory(text),
+  pendingMerchantInquiry: () => (S && S.pendingMerchantInquiry) || null,
+  merchantCats: () => MERCHANT_CATS.map(([id, label, icon]) => ({ id, label, icon })),
+  // Trạng thái sổ tiền hiện tại — chỉ đọc, dùng cho kiểm thử tự động.
+  debugState: () => S,
   openMoneySheet: (kind) => openMoneySheet(kind),
   toggleMode: () => toggleMode(),
   renderIcons: () => renderIcons(),
@@ -18,7 +23,56 @@ window.VaultMateApp = {
 const IC = "/momo/assets/generated/icons/";
 const AV = "/momo/assets/generated/";
 const STORAGE_KEY = "momon_app_state";
+/* ---- Kịch bản theo lượt truy cập: 1..10, tăng khi vào Home / resume >20s ---- */
+const VISIT_STAGE_KEY = "momon_visit_stage";
+function getVisitStage() {
+  var n = 1;
+  try { n = parseInt(localStorage.getItem(VISIT_STAGE_KEY) || "1", 10); } catch (_) {}
+  if (!Number.isFinite(n) || n < 1) n = 1;
+  if (n > 10) n = 10;
+  return n;
+}
+function bumpVisitStage() {
+  var fresh = true;
+  try { fresh = !localStorage.getItem(VISIT_STAGE_KEY); } catch (_) {}
+  // Lần đầu vào Home = kịch bản 1; các lần sau tăng 1 nấc (tối đa 10).
+  var stage = fresh ? 1 : Math.min(10, getVisitStage() + 1);
+  try { localStorage.setItem(VISIT_STAGE_KEY, String(stage)); } catch (_) {}
+  try { window.parent.postMessage({ type: "MOMON_VISIT_STAGE", stage: stage }, "*"); } catch (_) {}
+  return stage;
+}
+let visitHiddenAt = 0;
+function enterHomeVisit() {
+  var home = $("#s-home");
+  if (!home || home.classList.contains("hide")) return;
+  bumpVisitStage();
+}
+window.getVisitStage = getVisitStage;
+window.bumpVisitStage = bumpVisitStage;
 let S = null;
+/* ---------- Sulking (dỗi) sau phá két: uy tín 0% + khóa nạp két 30 ngày ---------- */
+const SULKING_KEY = "momon_vault_sulking_until";
+const SULKING_MS = 30 * 24 * 60 * 60 * 1000;
+function getSulkingDaysLeft() {
+  var until = 0;
+  try { until = Number(localStorage.getItem(SULKING_KEY) || 0); } catch (_) {}
+  if (!until && S && S.vault_locked_until) until = Number(S.vault_locked_until) || 0;
+  if (!until || until <= Date.now()) return 0;
+  return Math.max(1, Math.ceil((until - Date.now()) / (24 * 60 * 60 * 1000)));
+}
+function startSulking() {
+  var until = Date.now() + SULKING_MS;
+  if (S) { S.trust_score = 0; S.vault_locked_until = until; }
+  try { localStorage.setItem(SULKING_KEY, String(until)); } catch (_) {}
+  return until;
+}
+function sulkingDialogue() {
+  var pn = (S && S.persona_name) || "người giữ két";
+  return pn + " đang dỗi vì bạn phá két: “Hứ! Còn " + getSulkingDaysLeft() + " ngày nữa tui mới tha. Đừng hòng nạp tiền vào két, tui không giữ hộ nữa!”";
+}
+window.getSulkingDaysLeft = getSulkingDaysLeft;
+window.startSulking = startSulking;
+window.sulkingDialogue = sulkingDialogue;
 let persona = null;
 let chatOpen = false;
 let teaserTimer = null;
@@ -64,6 +118,39 @@ function currentMood() {
   return base;
 }
 function moodCtx() { return MOOD_CTX[currentMood()] || "good"; }
+
+/* ---------- Momon iOS widget: snapshot bridge ----------
+   Mọi thay đổi ví/két/nhân vật/cảm xúc được đẩy sang launcher (iframe cha)
+   và lưu localStorage để widget đọc ngay cả khi app chưa mở. Module widget
+   có thể chưa nạp -> chỉ dùng localStorage/postMessage, không gọi trực tiếp. */
+const WIDGET_SNAPSHOT_KEY = "momon_widget_snapshot";
+function widgetSnapshot() {
+  const vc = window.__vmCharacter || null;
+  const charId = (vc && (vc.characterId || vc.id)) || (S && !S._fresh ? S.persona : null) || null;
+  const charName = (vc && vc.name) || (S && S.persona_name) || null;
+  return {
+    allowance: Number((S && S.wallet_allowance) || 0),
+    dailyCap: Number((S && S.daily_cap) || 0),
+    vaultLocked: Number(S && S.vault_locked != null
+      ? S.vault_locked
+      : ((Number(S && S.total_balance) || 0) - (Number(S && S.wallet_allowance) || 0))),
+    mood: currentMood(),
+    charId,
+    charName
+  };
+}
+function syncWidgetState() {
+  const snapshot = widgetSnapshot();
+  try { localStorage.setItem(WIDGET_SNAPSHOT_KEY, JSON.stringify(snapshot)); } catch (_) {}
+  try {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "MOMON_WIDGET_SYNC_STATE", snapshot }, "*");
+    }
+  } catch (_) {}
+  try { window.dispatchEvent(new CustomEvent("momon-widget-sync-state", { detail: { snapshot } })); } catch (_) {}
+  return snapshot;
+}
+window.syncWidgetState = syncWidgetState;
 function walletCtx() { return moodCtx(); }
 function say(ctx) {
   const fn = window.personaQuote;
@@ -306,18 +393,66 @@ function seedHistory() {
   const now = new Date();
   const at = (daysAgo, h, m) => { const d = new Date(now); d.setDate(d.getDate()-daysAgo); d.setHours(h,m,0,0); return d.toISOString(); };
   const rows = [
+    // ---- Hôm nay ----
     [0, 8, 15, "Highlands Coffee", "food", 45000, "out"],
     [0, 7, 50, "Bảo hiểm y tế", "study", 0, "note"],
+    // ---- Hôm qua ----
     [1, 19, 30, "Sacombank • Chuyển vào Két", "internal", 200000, "internal"],
     [1, 12, 10, "Grab ride", "move", 32000, "out"],
     [1, 9, 5, "Nhận lương tháng 12", "income", 15500000, "in"],
+    // ---- 2 ngày trước ----
     [2, 20, 45, "Co.opmart", "grocery", 268000, "out"],
     [2, 18, 0, "Phở bò", "food", 55000, "out"],
+    // ---- 3 ngày trước ----
     [3, 21, 20, "Vé xem phim CGV", "fun", 120000, "out"],
     [3, 13, 40, "Mở thêm hạn mức", "internal", 100000, "internal"],
+    // ---- 4 ngày trước ----
     [4, 11, 25, "Thanh toán điện", "bill", 187000, "out"],
+    // ---- 5 ngày trước ----
     [5, 17, 5, "Mua sách", "study", 98000, "out"],
+    // ---- 6 ngày trước ----
     [6, 10, 30, "Cà phê sữa đá", "food", 29000, "out"],
+    // ---- Tuần trước ----
+    [7, 19, 0, "Ăn tối cùng bạn", "food", 165000, "out"],
+    [8, 8, 20, "Bánh mì sáng", "food", 25000, "out"],
+    [8, 14, 0, "Grab đi học", "move", 28000, "out"],
+    [9, 20, 10, "Mua sắm online", "shopping", 349000, "out"],
+    [9, 7, 45, "Cà phê sữa đá", "food", 29000, "out"],
+    [10, 18, 30, "Nạp điện thoại", "bill", 50000, "out"],
+    [10, 12, 0, "Cơm tấm", "food", 60000, "out"],
+    [11, 21, 0, "Xem phim IMAX", "fun", 180000, "out"],
+    [12, 9, 10, "Tiền trọ tháng 12", "bill", 1800000, "out"],
+    [12, 19, 30, "Ví Hôm Nay → Két", "internal", 150000, "internal"],
+    [13, 16, 20, "Thẻ xe bus tháng", "move", 100000, "out"],
+    [13, 10, 0, "Sữa chua", "grocery", 32000, "out"],
+    // ---- 2 tuần trước ----
+    [14, 11, 30, "Trà sữa", "food", 55000, "out"],
+    [15, 20, 0, "Ăn lẩu", "food", 240000, "out"],
+    [16, 13, 15, "Grab đi làm thêm", "move", 35000, "out"],
+    [17, 9, 0, "Mua áo thun", "shopping", 199000, "out"],
+    [18, 19, 0, "Siêu thị Winmart", "grocery", 310000, "out"],
+    [18, 7, 50, "Bánh mì", "food", 25000, "out"],
+    [19, 21, 30, "Két → Ví Hôm Nay", "internal", 200000, "internal"],
+    [20, 8, 0, "Cà phê", "food", 35000, "out"],
+    [20, 15, 30, "In tài liệu", "study", 40000, "out"],
+    [21, 18, 0, "Cơm gà", "food", 55000, "out"],
+    // ---- 3 tuần trước ----
+    [22, 10, 0, "Vé xem concert", "fun", 450000, "out"],
+    [23, 12, 30, "Grab", "move", 30000, "out"],
+    [24, 20, 0, "Nhà thuốc", "study", 85000, "out"],
+    [25, 9, 30, "Bún bò", "food", 50000, "out"],
+    [26, 19, 0, "Mua tai nghe", "shopping", 290000, "out"],
+    [26, 7, 45, "Cà phê sữa đá", "food", 29000, "out"],
+    [27, 14, 0, "Thanh toán nước", "bill", 95000, "out"],
+    [28, 20, 30, "Ăn tối gia đình", "food", 320000, "out"],
+    // ---- 4 tuần trước ----
+    [30, 9, 0, "Nhận lương tháng 11", "income", 14800000, "in"],
+    [30, 19, 0, "Chuyển vào Két", "internal", 300000, "internal"],
+    [31, 11, 0, "Mua giày", "shopping", 550000, "out"],
+    [32, 18, 0, "Grab đi chơi", "move", 42000, "out"],
+    [33, 20, 0, "Xem phim", "fun", 130000, "out"],
+    [34, 8, 30, "Bánh mì", "food", 25000, "out"],
+    [35, 12, 0, "Cơm văn phòng", "food", 65000, "out"],
   ];
   return rows.map((r, i) => ({id:"seed-"+i, ts:at(r[0],r[1],r[2]), payee:r[3], category:r[4], amount:r[5], dir:r[6], status: r[6]==="in"?"done":r[6]==="internal"?"internal":"auto_approved"}));
 }
@@ -386,6 +521,78 @@ async function api(path, body = {}) {
   return S;
 }
 
+/* ---------------- quyền đọc dữ liệu app bên thứ ba (OAuth) ----------------
+ * Momon KHÔNG được đọc dữ liệu đơn/SMS/Zalo/Facebook khi người dùng chưa cấp
+ * quyền. Nguồn sự thật duy nhất là localStorage "momon_linked_apps" do màn
+ * "Tôi" (momon-profile-hub.html) ghi sau khi OAuth hoàn tất. */
+const LINKED_APPS_KEY = "momon_linked_apps";
+function loadLinkedApps() {
+  try {
+    const o = JSON.parse(localStorage.getItem(LINKED_APPS_KEY) || "{}");
+    return o && typeof o === "object" ? o : {};
+  } catch (_) { return {}; }
+}
+function hasAppPermission(appId) {
+  if (!appId) return false;
+  return loadLinkedApps()[appId] === true;
+}
+window.MomonPermissions = { hasAppPermission, loadLinkedApps, key: LINKED_APPS_KEY };
+window.hasAppPermission = hasAppPermission;
+
+/* ---------------- màn "Tôi" (momon-profile-hub.html trong iframe) ---------------- */
+function profileFrame() { return $("#profile-frame"); }
+function openProfileHub(highlight) {
+  const f = profileFrame();
+  if (!f) return;
+  const base = "/momo/momon-profile-hub.html?embed=1";
+  const want = base + (highlight === "links" ? "&focus=links" : "");
+  let current = "";
+  try { current = f.getAttribute("src") || ""; } catch (_) {}
+  if (current.indexOf("momon-profile-hub.html") < 0) {
+    f.setAttribute("src", want);
+  } else if (highlight) {
+    try { f.contentWindow.postMessage({ type: "MOMON_HIGHLIGHT_LINKS" }, "*"); } catch (_) {}
+  }
+}
+function openAppOAuth(appId) {
+  const f = profileFrame();
+  if (!f) return;
+  try { f.contentWindow.postMessage({ type: "MOMON_OPEN_OAUTH", appId }, "*"); } catch (_) {}
+}
+window.MomonProfileHub = { open: openProfileHub, openOAuth: openAppOAuth, frame: profileFrame };
+// Expose cho harness/bridge (app.js dùng top-level function, không phải window.*).
+window.show = show;
+
+/* ---------------- gợi ý liên kết ứng dụng sau 10,5s ở #s-home ----------------
+ * Chỉ hiện MỘT lần mỗi phiên: chưa liên kết app nào + chưa tự đóng trong phiên. */
+const LINK_NUDGE_FLAG = "momon_link_nudge_dismissed";
+let linkNudgeTimer = null;
+function anyAppLinked() {
+  const o = loadLinkedApps();
+  return Object.keys(o).some((k) => o[k] === true);
+}
+function hideLinkNudge(dismiss) {
+  const box = $("#link-nudge");
+  if (box) box.classList.add("hide");
+  if (dismiss) { try { sessionStorage.setItem(LINK_NUDGE_FLAG, "1"); } catch (_) {} }
+}
+function showLinkNudge() {
+  if (anyAppLinked()) return;
+  try { if (sessionStorage.getItem(LINK_NUDGE_FLAG) === "1") return; } catch (_) {}
+  const box = $("#link-nudge");
+  if (!box) return;
+  box.classList.remove("hide");
+  const go = $("#ln-go"), close = $("#ln-close");
+  if (go) go.onclick = () => { hideLinkNudge(false); show("s-profile"); openProfileHub("links"); };
+  if (close) close.onclick = () => hideLinkNudge(true);
+}
+function scheduleLinkNudge() {
+  clearTimeout(linkNudgeTimer);
+  if (anyAppLinked()) return;
+  try { if (sessionStorage.getItem(LINK_NUDGE_FLAG) === "1") return; } catch (_) {}
+  linkNudgeTimer = setTimeout(showLinkNudge, 10500);
+}
+
 function setChatHeadVisible(visible) {
   const ch = $("#chathead");
   if (!ch) return;
@@ -409,20 +616,108 @@ function show(id) {
   }
   el.classList.remove("hide");
   el.style.animation = "none"; void el.offsetWidth; el.style.animation = "";
-  if (id === "s-home") syncHomeFrame();
+  if (id === "s-home") { syncHomeFrame(); scheduleLinkNudge(); try { enterHomeVisit(); } catch (_) {} }
   // Chathead: ẩn ở onboarding/login/persona/name (chưa chọn nhân vật xong);
   // hiện từ #s-greet trở đi. Messenger mở thì luôn ẩn.
-  const NO_CH = ["s-intro","s-login","s-onboard","s-persona","s-name","s-greet"];
+  const NO_CH = ["s-intro","s-login","s-onboard","s-deposit","s-persona","s-name","s-greet","s-profile"];
   if (id !== "s-home" && chatIntroTimer) { clearTimeout(chatIntroTimer); chatIntroTimer = null; }
+  if (id !== "s-home") { clearTimeout(linkNudgeTimer); linkNudgeTimer = null; }
   if (id === "s-home") scheduleChatIntroduction();
   setChatHeadVisible(!chatOpen && !NO_CH.includes(id) && !CH.hidden);
 }
 
 /* ---------------- onboarding ---------------- */
+/* ---------------- onboarding → Sacombank nạp quỹ → persona ----------------
+   Tiếp tục từ onboard: đẩy số liệu quỹ xuống iframe xác thực ngân hàng.
+   Iframe có thể chưa load xong → gửi qua query params trong src. */
+let depositInit = null;
+let depositDoneHandled = false;
+function sendDepositInit() {
+  const frame = $("#deposit-frame");
+  if (!frame || !depositInit) return;
+  try {
+    frame.contentWindow?.postMessage(
+      { type: "MOMON_DEPOSIT_INIT", amount: depositInit.amount,
+        dailyCap: depositInit.dailyCap, userName: depositInit.userName }, "*");
+  } catch (_) {}
+}
 $("#ob-go").onclick = () => {
   try { localStorage.removeItem("momon_coach_done"); } catch (_) {}
-  show("s-persona"); renderPersonas();
+  const amount = moneyVal("#ob-fund", 1700000);
+  const dailyCap = Math.min(amount, moneyVal("#ob-cap", 200000));
+  depositInit = {
+    amount,
+    dailyCap,
+    userName: ($("#ob-name")?.value || "").trim() || "Thiện Nhân"
+  };
+  depositDoneHandled = false;
+  const frame = $("#deposit-frame");
+  if (frame) {
+    const src = `/momo/momon-sacombank-deposit.html?embed=1&amount=${encodeURIComponent(amount)}`
+      + `&daily=${encodeURIComponent(dailyCap)}&name=${encodeURIComponent(depositInit.userName)}`;
+    // Nạp lại iframe mỗi lần onboard (tránh state cũ của lần trước).
+    frame.src = src;
+    if (frame.readyState === "complete") frame.addEventListener("load", sendDepositInit, { once: true });
+    else frame.addEventListener("load", sendDepositInit, { once: true });
+  }
+  show("s-deposit");
 };
+
+/* Nhận kết quả từ iframe nạp quỹ:
+   - BACK → quay lại onboard giữ nguyên dữ liệu đã nhập.
+   - DONE → khởi tạo state Momon với số tiền đã trừ thật từ Sacombank.
+   - DEDUCTED → chuyển tiếp lên iOS launcher để app Sacombank đồng bộ. */
+window.addEventListener("message", (e) => {
+  const d = e.data;
+  if (!d || typeof d !== "object") return;
+  const frame = $("#deposit-frame");
+  if (!frame || e.source !== frame.contentWindow) return;
+  if (d.type === "MOMON_DEPOSIT_BACK") {
+    show("s-onboard");
+    return;
+  }
+  if (d.type === "MOMON_SACOMBANK_DEDUCTED") {
+    try { window.parent.postMessage(d, "*"); } catch (_) {}
+    return;
+  }
+  if (d.type !== "MOMON_SACOMBANK_DEPOSIT_DONE" || depositDoneHandled) return;
+  depositDoneHandled = true;
+  const amount = Math.max(0, Math.round(Number(d.amount) || depositInit?.amount || 0));
+  const dailyCap = Math.max(0, Math.round(Number(d.dailyCap) || depositInit?.dailyCap || 0));
+  const locked = Math.max(0, Math.round(Number(d.vaultLocked) || (amount - dailyCap)));
+  const hist = seedHistory();
+  hist.unshift({
+    id: "sb-deposit-" + (d.txId || Date.now()),
+    ts: new Date().toISOString(),
+    payee: "Nạp quỹ từ Sacombank •••• 9920",
+    category: "income",
+    amount,
+    dir: "in",
+    status: "done",
+    txId: d.txId
+  });
+  const spentToday = hist.filter(t => t.dir === "out" && new Date(t.ts).toDateString() === new Date().toDateString())
+    .reduce((n, t) => n + Number(t.amount || 0), 0);
+  S = normalizeLedger({
+    session_id: "local-" + Date.now(),
+    user: {name: depositInit?.userName || "Thiện Nhân", age: Number($("#ob-age")?.value) || 20,
+      phone: ($("#ob-phone")?.value || "").trim()},
+    persona: null, persona_name: "", mode_on: true,
+    month_fund: amount, daily_cap: dailyCap,
+    wallet_allowance: Math.min(dailyCap, amount), vault_locked: locked,
+    spent_today: Math.min(spentToday, Math.min(dailyCap, amount)),
+    history: hist, cat_spend: {}, categories: [], txId: d.txId
+  });
+  // The verified bank debit is the source of truth. Persist before persona
+  // selection so a reload mid-picker keeps the exact funded balance.
+  persistLedger();
+  // start() normally owns /api/onboard; here the verified bank debit is the
+  // source of truth, so fill S directly and reuse its render path.
+  renderHome();
+  renderAllCharacterAvatars();
+  show("s-persona");
+  renderPersonas();
+});
 
 function renderPersonas() {
   // The persona screen is now the character-picker iframe (#picker-frame), so
@@ -551,7 +846,21 @@ function renderHomeRecent() {
     </div>`).join("");
 }
 
-$$("[data-back]").forEach((b) => (b.onclick = () => show(b.dataset.back)));
+$$("[data-back]").forEach((b) => (b.onclick = () => {
+  const target = b.dataset.back;
+  // Quay lại từ Onboard: nếu đã có state (đã đăng nhập) → hỏi đăng xuất thay vì đứng hình.
+  if (target === "s-login" && S && !S._fresh) {
+    if (window.confirm("Bạn có muốn đăng xuất không?")) {
+      try {
+        [STORAGE_KEY,"momon_custom_categories","momon_coach_done","vaultmate_selected_character","vm_display_name","momon_emotion_state","momon_vault_sulking_until","momon_home_scene_cfg","momon_linked_apps","momon_user_profile","momon_sacombank_state","momon_visit_stage","momon_known_merchants"].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+      } catch (_) {}
+      S = null; window.__vmCharacter = null;
+      location.reload();
+    }
+    return;
+  }
+  show(target);
+}));
 
 async function start(payload) {
   try { localStorage.removeItem("momon_coach_done"); } catch (_) {}
@@ -711,6 +1020,8 @@ function renderHome() {
   // Home is now #home-frame (/momo/home-view.html); its own engine boots
   // inside the iframe, so only the ledger state crosses the boundary.
   syncHomeFrame();
+  // Widget iOS hồ sơ Tôi: ví/két/nhân vật/cảm xúc mới nhất sau mỗi render.
+  syncWidgetState();
 }
 
 /* ---------- New home: mood canvas + chip + speech + budget segments ---------- */
@@ -739,6 +1050,8 @@ function renderHomeMood() {
     const q = window.personaQuote ? personaQuote(S.persona, ctx, lastQuote) : "";
     if (q) { lastQuote = q; if (homeRig && homeRig.speak) homeRig.speak($("#speech-text"), q); }
   }
+  // Cảm xúc đổi (home-engine / emotion engine) -> widget cập nhật theo.
+  syncWidgetState();
 }
 function renderBudgetSegments() {
   const cap = S.daily_cap || 1;
@@ -1054,10 +1367,18 @@ function vmApplyEmotionReply(text, replyObj) {
     if (changed) window.MomonEmotion.saveState(em);
   }
   const hs = $("#s-home"); if (hs && targetMood) hs.dataset.mood = targetMood;
+  // Cảm xúc đổi qua chat -> đồng bộ widget.
+  syncWidgetState();
   if (!chatOpen) window.VaultMateChatHead?.notify(parsed.cleanText,targetMood);
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch (e) {}
 }
 async function send(text) {
+  // Câu trả lời cho câu hỏi "chỗ lạ" được xử lý tại chỗ, không gọi LLM.
+  if (S && S.pendingMerchantInquiry && answerMerchantCategory(text)) {
+    const ai = vmActiveInput(); if (ai) ai.value = "";
+    renderChat();
+    return true;
+  }
   if (window.MomonChat) return MomonChat.submit(text, sendCore);
   return sendCore(text);
 }
@@ -1615,7 +1936,17 @@ function chBuildPopover() {
   window.MomonChat?.mount({
     state: () => S, mood: currentMood, open: () => CH.open, persist: persistLedger,
     refresh: () => { persistLedger(); renderChat(); renderHome(); },
+    answerMerchant: (cat) => { if (answerMerchantCategory(cat)) { renderChat(); renderHome(); } },
     navigate: action => {
+      // Mở màn "Tôi" + OAuth cho một app cụ thể (nút xác thực trong chat).
+      if (typeof action === "string" && action.indexOf("open-oauth:") === 0) {
+        const appId = action.slice("open-oauth:".length);
+        chClosePopover();
+        show("s-profile");
+        openProfileHub("links");
+        setTimeout(() => openAppOAuth(appId), 260);
+        return;
+      }
       const screens = {open_history:"s-history",open_spending:"s-history",open_vault:"s-vault",open_qr:"s-qr"};
       const target = screens[action];
       if (!target || !document.getElementById(target)) return;
@@ -1832,6 +2163,7 @@ let qrTab = "scan";
 function openQR(tab) {
   openSub("s-qr");
   setQRTab(tab || "scan");
+  renderQRMerchants();
 }
 function setQRTab(t) {
   qrTab = t;
@@ -1856,6 +2188,142 @@ $("#qr-quick").onclick = () => {
   }));
 };
 $("#qr-album").onclick = () => openAlbumSheet();
+
+/* ---------- danh mục QR đa cửa hàng (10 điểm quét) ---------- */
+let qrFilter = "all", qrQuery = "";
+function qrMerchantCat(m) {
+  return knownCategory(m.payee, m.stk) || m.category || "other";
+}
+function renderMerchantList() {
+  const box = $("#qr-merchant-list");
+  if (!box) return;
+  const q = noAccent(qrQuery).toLowerCase().trim();
+  const rows = DEMO_MERCHANTS
+    .map((m, i) => ({ m, i }))
+    .filter(({ m }) => (qrFilter === "all" || m.group === qrFilter) &&
+      (!q || noAccent(m.payee + " " + (m.stk || "")).toLowerCase().includes(q)));
+  const order = { familiar: 0, unknown: 1, danger: 2 };
+  rows.sort((a, b) => order[a.m.group] - order[b.m.group] || a.i - b.i);
+  let lastGroup = "";
+  box.innerHTML = rows.length ? rows.map(({ m, i }) => {
+    const groupHead = (m.group !== lastGroup)
+      ? `<div class="qm-group-h">${escText(QR_GROUP_LABEL[m.group])} · ${rows.filter(r => r.m.group === m.group).length}</div>`
+      : "";
+    lastGroup = m.group;
+    const cat = qrMerchantCat(m);
+    const learned = !!knownCategory(m.payee, m.stk);
+    const badge = m.group === "danger"
+      ? `<span class="qm-badge danger">AI Shield · ${m.risk}/100</span>`
+      : `<span class="qm-badge ${learned ? "known" : "new"}">${escText(learned ? catName(cat) : "Chưa phân loại")}</span>`;
+    const bank = bankById(m.bank);
+    return `${groupHead}<button type="button" class="qm-row ${m.group === "danger" ? "danger" : ""}" data-qr="${i}">
+      <span class="qm-ico">${ico(m.icon || "qr-code")}</span>
+      <span class="qm-mid"><b>${escText(m.label)}</b>
+        <small>${escText(bank.name)} · ${escText(m.stk ? "STK " + m.stk : "")}</small>
+        <small class="qm-group">${escText(QR_GROUP_LABEL[m.group])}${m.holder ? " · " + escText(m.holder) : ""}</small></span>
+      ${badge}
+      <span class="qm-amt num">${fmt(m.amount)}</span>
+    </button>`;
+  }).join("") : `<p class="muted" style="grid-column:1/-1;text-align:center;padding:12px">Không có điểm quét nào khớp.</p>`;
+  const cnt = $("#qm-count");
+  if (cnt) cnt.textContent = rows.length + " điểm";
+  $$("#qr-merchant-list [data-qr]").forEach((el) => {
+    el.onclick = () => {
+      const m = DEMO_MERCHANTS[+el.dataset.qr];
+      closeSheet();
+      laserFlash(() => openBankFromQR({ label: m.label, payee: m.payee, holder: m.holder,
+        amount: m.amount, bank: m.bank, stk: m.stk, icon: ico(m.icon || "qr-code"), scam: !!m.scam }));
+    };
+  });
+}
+function renderQRMerchants() {
+  const box = $("#qr-merchant-list");
+  if (!box) return;
+  $$("#qr-filter .pill").forEach((b) => b.classList.toggle("active", b.dataset.qf === qrFilter));
+  renderMerchantList();
+}
+/* app.html không sửa được → dựng panel điểm quét (10 cửa hàng) ngay trong app.js. */
+const QR_PANEL_STYLE = `
+.qm-wrap{margin-top:14px;background:#fff;border-radius:20px;padding:14px 14px 10px;box-shadow:0 8px 24px rgba(15,23,42,.06)}
+.qm-head{display:flex;align-items:baseline;gap:8px;margin-bottom:2px}
+.qm-head b{font-size:14px;color:var(--ink)}
+.qm-head small{margin-left:auto;color:#98A2B3;font-size:11px;font-weight:600}
+.qm-sub{color:#667085;font-size:11.5px;margin:0 0 10px;line-height:1.45}
+.qm-filter{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}
+.qm-filter::-webkit-scrollbar{display:none}
+.qm-filter .pill{flex:0 0 auto;padding:6px 12px;font-size:11.5px;font-weight:700}
+.qm-search{display:flex;align-items:center;gap:8px;background:#F7F8FA;border-radius:12px;padding:9px 12px;margin-bottom:10px}
+.qm-search svg{width:15px;height:15px;color:#98A2B3;flex:0 0 auto}
+.qm-search input{border:0;background:none;outline:none;font-size:13px;width:100%;color:var(--ink);font-family:inherit}
+.qm-list{display:flex;flex-direction:column;gap:7px;max-height:none;overflow-y:auto;padding-right:1px}
+.qm-group-h{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#98A2B3;margin:8px 2px 2px}
+.qm-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#FAFBFC;border:1px solid #EFF1F5;border-radius:14px;padding:10px 11px;cursor:pointer;font-family:inherit;transition:background .15s,border-color .15s}
+.qm-row:hover{background:#fff;border-color:#E6D8EE}
+.qm-row.danger{background:#FEF3F2;border-color:#FBD5D1}
+.qm-ico{width:34px;height:34px;border-radius:11px;background:#FDF0F6;color:var(--accent);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.qm-ico svg{width:17px;height:17px}
+.qm-row.danger .qm-ico{background:#FEE4E2;color:#D92D20}
+.qm-mid{display:flex;flex-direction:column;min-width:0;flex:1}
+.qm-mid b{font-size:12.8px;color:var(--ink);font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qm-mid small{font-size:10.5px;color:#8A94A6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qm-mid .qm-group{color:#B0B7C3;font-weight:600}
+.qm-badge{font-size:9.6px;font-weight:800;padding:3px 7px;border-radius:999px;white-space:nowrap;flex:0 0 auto}
+.qm-badge.known{background:#E8F7EF;color:#067647}
+.qm-badge.new{background:#F1F2F5;color:#667085}
+.qm-badge.danger{background:#D92D20;color:#fff}
+.qm-amt{font-size:12.5px;font-weight:800;color:var(--ink);flex:0 0 auto}
+@media (min-width:700px){.qm-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}.qm-group-h{grid-column:1/-1}}
+@media (max-width:540px){
+  .qm-wrap{padding:12px 11px 8px;border-radius:18px}
+  .qm-row{padding:8px 9px;gap:8px}
+  .qm-ico{width:30px;height:30px;border-radius:10px}
+  .qm-mid b{font-size:12.2px}
+  .qm-mid .qm-group{display:none}
+  .qm-badge{font-size:9px;padding:2px 6px}
+  .qm-amt{font-size:11.8px}
+  .qm-list{gap:6px}
+  .qm-group-h{margin:7px 2px 1px}
+}
+`;
+const PING_STYLE = `
+@keyframes qmPingRed{0%,100%{box-shadow:0 0 0 0 rgba(217,45,32,.0)}50%{box-shadow:0 0 0 7px rgba(217,45,32,.32)}}
+#chathead.merchant-ping{animation:qmPingRed 1.05s ease-in-out infinite!important;box-shadow:0 0 0 4px rgba(217,45,32,.4)!important;border-color:#D92D20!important}
+.mc-cats{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.mc-cat{flex:0 0 auto;padding:8px 12px;border-radius:999px;border:1px solid #E6E8EC;background:#fff;color:#344054;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.mc-cat:hover{border-color:var(--accent);color:var(--accent)}
+.mc-cat:disabled{opacity:.5;cursor:default}
+`;
+function installQRMerchantPanel() {
+  const panel = $("#qr-scan-panel");
+  if (!panel || $("#qr-merchant-list")) return;
+  if (!$("#qm-style")) {
+      const st = document.createElement("style");
+      st.id = "qm-style"; st.textContent = QR_PANEL_STYLE + PING_STYLE;
+      document.head.appendChild(st);
+  }
+  const wrap = document.createElement("div");
+  wrap.className = "qm-wrap";
+  // Panel cuộn trong chính nó: nút quét (fab) + qrtabs ở đáy không bị 10 dòng che.
+  wrap.style.maxHeight = "calc(100% - 96px)";
+  wrap.style.overflowY = "auto";
+  wrap.innerHTML = `<div class="qm-head"><b>Điểm quét gần bạn</b><small id="qm-count">10 điểm</small></div>
+    <p class="qm-sub">Momon đọc VietQR của mọi ngân hàng. Chỗ quen thì vào đúng nhóm cũ, chỗ lạ thì Momon hỏi lại một lần rồi nhớ luôn.</p>
+    <div class="qm-filter" id="qr-filter">
+      <button type="button" class="pill active" data-qf="all">Tất cả</button>
+      <button type="button" class="pill" data-qf="familiar">Quen thuộc</button>
+      <button type="button" class="pill" data-qf="unknown">Chỗ lạ</button>
+      <button type="button" class="pill" data-qf="danger">Cảnh báo</button>
+    </div>
+    <div class="qm-search">${ico("search")}<input id="qr-merchant-search" type="search" placeholder="Tìm cửa hàng hoặc số tài khoản" aria-label="Tìm cửa hàng hoặc số tài khoản"></div>
+    <div class="qm-list" id="qr-merchant-list"></div>`;
+  panel.appendChild(wrap);
+  $$("#qr-filter .pill").forEach((b) => (b.onclick = () => { qrFilter = b.dataset.qf || "all"; renderQRMerchants(); }));
+  const qi = $("#qr-merchant-search");
+  if (qi) qi.oninput = () => { qrQuery = qi.value || ""; renderMerchantList(); };
+  renderQRMerchants();
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", installQRMerchantPanel);
+else installQRMerchantPanel();
 
 function laserFlash(done) {
   let f = $("#flash");
@@ -1937,7 +2405,177 @@ const SCAM_REASONS = [
   "Tên chủ tài khoản không khớp với nội dung giao dịch.",
   "Mẫu giao dịch giống các vụ mạo danh thương hiệu đã bị chặn.",
 ];
-let momonRequestBusy = false;
+let momonRequestBusy = false; /* merchant-anchor */
+/* ---------- QR đa cửa hàng + tự học phân loại ---------- */
+const MERCHANT_KEY_KEY = "momon_known_merchants";
+const MERCHANT_CATS = [
+  ["food", "Ăn uống", "utensils"], ["shopping", "Mua sắm", "shopping-bag"],
+  ["move", "Di chuyển", "car"], ["fun", "Giải trí", "film"],
+  ["grocery", "Chợ-Siêu thị", "shopping-bag"],
+  ["other", "Chi tiêu khác", "banknote"],
+];
+const DEMO_MERCHANTS = [
+  { group: "familiar", label: "Cơm Tấm Sà Bì Chưởng", payee: "Cơm Tấm Sà Bì Chưởng", amount: 38000, bank: "vcb", stk: "0123456789", category: "food", catLabel: "Ăn uống", icon: "utensils" },
+  { group: "familiar", label: "Circle K Quận 7", payee: "Circle K Quận 7", amount: 24000, bank: "techcombank", stk: "3344556677", category: "grocery", catLabel: "Chợ-Siêu thị", icon: "shopping-bag" },
+  { group: "familiar", label: "Trạm Xăng Petrolimex Số 14", payee: "Trạm Xăng Petrolimex Số 14", amount: 50000, bank: "bidv", stk: "5566778899", category: "move", catLabel: "Di chuyển", icon: "car" },
+  { group: "unknown", label: "Tiệm Tạp Hóa Cô Ba", payee: "Tiệm Tạp Hóa Cô Ba", holder: "NGUYEN THI BA", amount: 45000, bank: "agribank", stk: "1020304050", icon: "store" },
+  { group: "unknown", label: "Katinat Saigon Kafe", payee: "Katinat Saigon Kafe", amount: 65000, bank: "mbbank", stk: "1122334455", icon: "coffee" },
+  { group: "unknown", label: "Nhà Thuốc Long Châu #412", payee: "Nhà Thuốc Long Châu #412", amount: 115000, bank: "vietinbank", stk: "2233445566", icon: "heart" },
+  { group: "unknown", label: "Bida & Gaming Club 88", payee: "Bida & Gaming Club 88", amount: 90000, bank: "acb", stk: "4455667788", icon: "gamepad-2" },
+  { group: "unknown", label: "Phụ Kiện TechZone", payee: "Phụ Kiện TechZone", amount: 145000, bank: "vpbank", stk: "6677889900", icon: "smartphone" },
+  { group: "unknown", label: "Rửa Xe Minh Phát", payee: "Rửa Xe Minh Phát", amount: 30000, bank: "sacombank", stk: "7788990011", icon: "car" },
+  { group: "danger", label: "Công ty TNHH Vàng Chanh", payee: "Công ty TNHH Vàng Chanh", amount: 450000, bank: "acb", stk: "9988776655", icon: "alert-triangle", scam: true, risk: 94 },
+];
+const QR_GROUP_LABEL = { familiar: "Quen thuộc", unknown: "Chỗ lạ", danger: "Cảnh báo" };
+function normalizeMerchant(v) {
+  return noAccent(String(v || "")).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
+}
+function merchantKey(payee, stk) { return normalizeMerchant(payee) + "|" + (stk || ""); }
+function defaultKnownMerchants() {
+  const out = {};
+  DEMO_MERCHANTS.filter(m => m.category).forEach(m => { out[merchantKey(m.payee, m.stk)] = m.category; });
+  return out;
+}
+function loadKnownMerchants() {
+  let map = null;
+  try {
+    const raw = JSON.parse(localStorage.getItem(MERCHANT_KEY_KEY) || "null");
+    if (raw && typeof raw === "object" && !Array.isArray(raw)) map = raw;
+  } catch (_) {}
+  // Seed đủ 3 cửa quen thuộc (Cơm Tấm Sà Bì Chưởng / Circle K Quận 7 /
+  // Trạm Xăng Petrolimex Số 14) cả khi localStorage đã có map dở chỉ vài chỗ.
+  const seeded = defaultKnownMerchants();
+  let changed = !map;
+  if (!map) map = {};
+  Object.keys(seeded).forEach((k) => {
+    if (!Object.prototype.hasOwnProperty.call(map, k)) { map[k] = seeded[k]; changed = true; }
+  });
+  if (changed) { try { localStorage.setItem(MERCHANT_KEY_KEY, JSON.stringify(map)); } catch (_) {} }
+  return map;
+}
+function saveKnownMerchants(map) {
+  try { localStorage.setItem(MERCHANT_KEY_KEY, JSON.stringify(map || {})); } catch (_) {}
+}
+let knownMerchants = loadKnownMerchants();
+function knownCategory(payee, stk) { return knownMerchants[merchantKey(payee, stk)] || null; }
+function rememberMerchant(payee, stk, category) {
+  const key = merchantKey(payee, stk);
+  if (!key || key === "|") return;
+  knownMerchants[key] = category;
+  saveKnownMerchants(knownMerchants);
+}
+/* Nhận diện danh mục từ câu trả lời tự do của người dùng. */
+function categoryFromAnswer(text) {
+  const t = noAccent(String(text || "")).toLowerCase();
+  const rules = [
+    ["move", /rua xe|di chuyen|xang|grab|taxi|xe om|may bay|ve xe|giu xe|phuong tien|petrol|do xang/],
+    ["study", /hoc|sach|giao trinh|khoa hoc|lop hoc|dai hoc|truong/],
+    ["fun", /giai tri|bida|game|karaoke|phim|cinema|concert|the thao|gym|netflix/],
+    ["grocery", /tap hoa|sie thi|cho|thuoc|duoc|thuc pham|rau|gia dung|vo sinh|hang nhat|do dung/],
+    ["shopping", /mua sam|quan ao|phu kien|dien tu|dien thoai|my pham|trang suc|giay|tui|laptop|noi that/],
+    ["food", /an uong|an sang|an trua|an toi|ca phe|cafe|tra sua|nuoc|do an|nha hang|quan an|bun|pho|banh mi/],
+  ];
+  for (const [id, re] of rules) if (re.test(t)) return id;
+  const hit = MERCHANT_CATS.find(c => noAccent(c[1]).toLowerCase() === t.trim());
+  return hit ? hit[0] : null;
+}
+/* Xưng hô đúng vai nhân vật (cô/chú/em/anh…) trong câu hỏi lại merchant. */
+function personaAddress() {
+  const p = (window.__vmCharacter && window.__vmCharacter.characterId) || (S && S.persona) || "";
+  if (/wife|husband|girlfriend|boyfriend|ban_gai|ban_trai|chong|vo\b/i.test(p)) return { self: "em", you: "anh", tail: "nha" };
+  if (/mom|me\b/i.test(p)) return { self: "mẹ", you: "con", tail: "nhé" };
+  if (/dad|ba\b/i.test(p)) return { self: "ba", you: "con", tail: "nha" };
+  if (/secretary|thu_ky|co_van|ai_advisor/i.test(p)) return { self: "tôi", you: "bạn", tail: "nha" };
+  if (/duck|meo/i.test(p)) return { self: "tớ", you: "bạn", tail: "nha" };
+  return { self: "mình", you: "bạn", tail: "nha" };
+}
+function catName(id) { return (MERCHANT_CATS.find(c => c[0] === id) || ["other", "Chi tiêu khác"])[1]; }
+const cap = (s) => { const v = String(s || ""); return v ? v[0].toUpperCase() + v.slice(1) : v; };
+let merchantInquiryTimer = null;
+function askMerchantCategory(inquiry) {
+  if (!S || !inquiry) return;
+  const a = personaAddress();
+  const card = { from: "ai", kind: "merchant_inquiry", txId: inquiry.txId, merchantKey: inquiry.merchantKey,
+    payee: inquiry.payee, amount: inquiry.amount, ts: new Date().toISOString() };
+  const say = (window.MomonChat && typeof window.MomonChat.say === "function") ? window.MomonChat.say : null;
+  if (say) {
+    say(`${cap(a.self)} thấy ${inquiry.payee} này lần đầu, vừa trừ ${fmt(inquiry.amount || 0)}. ${cap(a.you)} tiêu ở chỗ này vào nhóm nào để ${a.self} nhớ cho lần sau?`);
+    say(null, card);
+  } else {
+    S.chat.push({ from: "ai", kind: "text", text:
+      `${cap(a.self)} thấy ${inquiry.payee} này lần đầu, vừa trừ ${fmt(inquiry.amount || 0)}. ${cap(a.you)} tiêu ở chỗ này vào nhóm nào để ${a.self} nhớ cho lần sau?`,
+      ts: new Date().toISOString() });
+    S.chat.push(card);
+  }
+  persistLedger(); renderChat(); renderHome();
+  try {
+    window.VaultMateChatHead?.notify(`${inquiry.payee}: tiêu ở nhóm nào?`, "happy");
+    setChatHeadVisible(true);
+  } catch (_) {}
+}
+function scheduleMerchantInquiry(inquiry) {
+  S.pendingMerchantInquiry = inquiry;
+  try { window.parent.postMessage({ type: "MOMON_MERCHANT_INQUIRY", inquiry: inquiry }, "*"); } catch (_) {}
+  clearTimeout(merchantInquiryTimer);
+  merchantInquiryTimer = setTimeout(() => {
+    merchantInquiryTimer = null;
+    if (!S || !S.pendingMerchantInquiry || S.pendingMerchantInquiry.txId !== inquiry.txId) return;
+    askMerchantCategory(S.pendingMerchantInquiry);
+  }, 1100);
+}
+/* Trả lời chip, câu tự do, hoặc message MOMON_MERCHANT_ANSWER từ parent. */
+function answerMerchantCategory(text, opts) {
+  const pending = S && S.pendingMerchantInquiry;
+  const forced = opts && typeof opts === "object" ? opts : null;
+  if (!pending && !forced) return false;
+  const raw = String(text || "").trim();
+  let cat = forced && forced.category ? String(forced.category) : "";
+  if (!cat) cat = MERCHANT_CATS.some(c => c[0] === raw) ? raw : categoryFromAnswer(raw);
+  if (!cat) cat = "other";
+  const key = forced && forced.merchantKey ? forced.merchantKey : (pending && merchantKey(pending.payee, pending.stk));
+  if (key) { knownMerchants[key] = cat; saveKnownMerchants(knownMerchants); }
+  else if (pending) rememberMerchant(pending.payee, pending.stk, cat);
+  const txId = (forced && forced.txId) || (pending && pending.txId);
+  const tx = (S.history || []).find(t => t.id === txId);
+  if (tx) {
+    // Trừ khỏi nhóm cũ (kể cả "other" của lần hỏi đầu) rồi cộng sang nhóm mới.
+    if (tx.category && tx.category !== cat && S.cat_spend) {
+      const prev = S.cat_spend[tx.category] || 0;
+      S.cat_spend[tx.category] = Math.max(0, prev - (Number(tx.amount) || 0));
+    }
+    tx.category = cat;
+    if (S.cat_spend) S.cat_spend[cat] = (S.cat_spend[cat] || 0) + (Number(tx.amount) || 0);
+  }
+  S.pendingMerchantInquiry = null;
+  clearTimeout(merchantInquiryTimer);
+  const label = (pending && pending.payee) || (forced && (forced.payee || forced.merchantKey)) || "chỗ này";
+  const a = personaAddress();
+  S.chat.push({ from: "user", kind: "text", text: raw, ts: new Date().toISOString() });
+  S.chat.push({ from: "ai", kind: "text", text:
+    `Rồi, ${a.you} tiêu ở ${label} ${cat === "other" ? "sẽ để riêng" : "tính vào " + catName(cat)}. ${a.self} nhớ mãi rồi, lần sau không hỏi lại ${a.tail}!`,
+    ts: new Date().toISOString() });
+  persistLedger(); renderChat(); renderHome();
+  try { drawDonut(false); } catch (_) {}
+  if ($("#s-history") && !$("#s-history").classList.contains("hide")) { try { renderHistory(); } catch (_) {} }
+  showTeaser(`Đã nhớ ${label}: ${catName(cat)}`);
+  return true;
+}
+/* Parent (iOS shell / widget) trả lời hộ: MOMON_MERCHANT_ANSWER {merchantKey, category}
+   → lưu known_merchants + sửa tx + renderHome, xoá pendingMerchantInquiry. */
+window.addEventListener("message", (e) => {
+  const d = e.data;
+  if (!d || typeof d !== "object" || d.type !== "MOMON_MERCHANT_ANSWER") return;
+  const inquiry = (S && S.pendingMerchantInquiry) || null;
+  const merchantKeyIn = d.merchantKey || (inquiry && inquiry.merchantKey) || "";
+  const category = MERCHANT_CATS.some(c => c[0] === d.category) ? d.category : (d.category ? "other" : "");
+  if (!merchantKeyIn || !category) return;
+  if (answerMerchantCategory(category, {
+    merchantKey: merchantKeyIn, category: category,
+    txId: d.txId || (inquiry && inquiry.txId) || "",
+  })) {
+    try { window.parent.postMessage({ type: "MOMON_MERCHANT_LEARNED", merchantKey: merchantKeyIn, category: category }, "*"); } catch (_) {}
+  }
+});
 let momonRequestTail = Promise.resolve();
 function requestMomonReply(text, event = "") {
   // A user message waits for an in-flight situation instead of becoming a false error.
@@ -2022,7 +2660,11 @@ async function moveMoney({ amount, payee, kind, receiver }) {
     openLimitSheet(lack, amount, payee);
     return false;
   }
-  const r = await api("/api/transfer", { payee: payee || kind, amount, category: info.category });
+  // Chỗ lạ (merchantKey chưa học) → để category "other" rồi hỏi học sau 1.1s.
+  const mKey = merchantKey(info.payee || payee, info.stk);
+  const learnedCat = knownCategory(info.payee || payee, info.stk);
+  const spendCat = info.category || learnedCat || "other";
+  const r = await api("/api/transfer", { payee: payee || kind, amount, category: spendCat });
   // API có thể trả state rỗng/thiếu (mock, lỗi mạng) — không để undefined giết luồng.
   if (!r || !r.state) { toast("Két chưa trả lời được, thử lại nhé!"); return false; }
   if (r.decision === "HOLD") { openLimitSheet(amount - S.wallet_allowance, amount, payee); return false; }
@@ -2054,6 +2696,16 @@ async function moveMoney({ amount, payee, kind, receiver }) {
     bank: info.bank, stk: info.stk, phone: info.phone,
     id: last.id, ts: last.ts, category: last.category,
   });
+  // Học phân loại: merchantKey lạ → tx để "other" rồi hỏi sau 1.1s.
+  // Familiar merchant (đã seed) có spendCat = category đã học nên không hỏi.
+  if (!learnedCat && !info.category && last && last.id) {
+    last.category = "other";
+    const payeeName = info.payee || payee;
+    scheduleMerchantInquiry({
+      txId: last.id, merchantKey: mKey,
+      payee: payeeName, stk: info.stk || "", amount,
+    });
+  }
   return true;
 }
 function openLimitSheet(lack, amount, payee) {
@@ -2201,7 +2853,8 @@ function lookupHolder() {
   $("#bk-lookup").classList.add("hide");
   if (bkState.stk.length < 6) return;
   const names = ["NGUYEN VAN A", "TRAN THI B", "LE VAN C", "PHAM THI D"];
-  const nm = bkState.qr ? bkState.qr.payee.toUpperCase() : names[digitsOnly(bkState.stk).length % names.length];
+  const nm = (bkState.qr && bkState.qr.holder) ? bkState.qr.holder
+    : bkState.qr ? bkState.qr.payee.toUpperCase() : names[digitsOnly(bkState.stk).length % names.length];
   bkState.holder = nm;
   $("#bk-holder").textContent = nm;
   $("#bk-bank-sub").textContent = bkState.bank.name;
@@ -2278,7 +2931,8 @@ $("#p2p-next").onclick = () => {
   moveMoney({
     amount: info.amount, kind: "Chuyển tiền tới " + info.name,
     payee: info.payee || info.name,
-    receiver: { payee: info.payee || info.name, bank: info.bank, stk: info.stk, phone: info.phone, scam: info.scam, category: info.category },
+    receiver: { payee: info.payee || info.name, bank: info.bank, stk: info.stk, phone: info.phone, scam: info.scam,
+      category: info.category || knownCategory(info.payee || info.name, info.stk) || undefined },
   });
 };
 $("#p2p-shield").onclick = () => toast("Momon AI đang bảo vệ giao dịch của bạn");
@@ -2460,6 +3114,14 @@ function openMoneySheet(kind) {
     const b = bankById(bankSel.value);
     if (kind === "nap") {
       if (!a || a <= 0) return toast("Số tiền không hợp lệ");
+      // Đang dỗi sau phá két → chặn nạp vào két, giữ nguyên số dư.
+      if (getSulkingDaysLeft() > 0) {
+        closeSheet();
+        toast("Nạp tiền vào két thất bại!");
+        if (S) { S.chat = S.chat || []; S.chat.push({ from: "ai", kind: "text", text: sulkingDialogue(), ts: new Date().toISOString() }); renderChat(); persistLedger(); }
+        try { window.parent.postMessage({ type: "MOMON_VAULT_SULKING", daysLeft: getSulkingDaysLeft() }, "*"); } catch (_) {}
+        return;
+      }
       // Tiền mới nạp vào KÉT (Ví 1), không vào ví chi tiêu.
       S.vault_locked = (S.vault_locked || 0) + a;
       S.total_balance = (S.wallet_allowance || 0) + S.vault_locked;
@@ -2646,9 +3308,12 @@ tickClock(); setInterval(tickClock, 20000);
 
 api("/api/session", {}).catch(() => null).then((s) => {
   if (s) { S = s; renderHome(); }
-  // login screen is the default first screen; don't auto-show onboarding here
+  // Màn login là màn mặc định. Không tự nhảy sang onboard ở đây: server tĩnh
+  // không có API nên nhánh lỗi sẽ không bao giờ chạy, để lại #s-onboard bị show
+  // mà không màn nào được ẩn -> chồng màn hình / đứng hình.
   const login = $("#s-login");
-  if (!login || login.classList.contains("hide")) show("s-onboard");
+  if (login && !login.classList.contains("hide")) return;
+  if (s && !s._fresh) show("s-home");
 }).catch(() => {
   // local static server has no API; keep the login screen visible
 });
@@ -2750,11 +3415,17 @@ window.addEventListener("message", (ev) => {
   if (login) login.classList.add("hide");
   // Chưa chọn người giữ két thì TUYỆT ĐỐI không vào thẳng trang chính:
   // đi qua onboarding -> màn chọn nhân vật -> đặt tên -> coach.
-  const fresh = !S || !S.persona || !localStorage.getItem("vaultmate_selected_character");
-  show(fresh ? "s-onboard" : "s-home");
+  // Cờ momon_force_onboarding do nút auto-demo trong login.html bật lên:
+  // luôn đi qua màn thiết lập hạn mức dù máy đã có state/persona cũ.
+  let forceOnboard = false;
+  try { forceOnboard = localStorage.getItem("momon_force_onboarding") === "1"; } catch (_) {}
+  try { localStorage.removeItem("momon_force_onboarding"); } catch (_) {}
+  const fresh = forceOnboard || !S || !S.persona || !localStorage.getItem("vaultmate_selected_character");
+  const dest = fresh ? "s-onboard" : "s-home";
+  show(dest);
   if (!fresh) renderHome();
   // Chathead: ẩn ở login/onboarding/persona/name; hiện lại TỪ #s-greet trở đi.
-  setChatHeadVisible(!chatOpen && !["s-login","s-onboard","s-persona","s-name"].includes(fresh ? "s-onboard" : "s-home"));
+  setChatHeadVisible(!chatOpen && !["s-login","s-onboard","s-persona","s-name"].includes(dest));
 });
 
 /* ---------------- Phá két khẩn cấp ---------------- */
@@ -2828,6 +3499,22 @@ function openBreakVaultSheet() {
       window.MomonEmotion.recordVaultBreak({ isFull: all, amount: amt });
       _brkMood = window.MomonEmotion.getEffectiveMood(_brkMood);
     }
+    /* Phá két thành công → uy tín 0% + dỗi 30 ngày, chặn nạp/khóa két. */
+    startSulking();
+    _brkMood = "angry";
+    try {
+      if (window.MomonEmotion && MomonEmotion.getState) {
+        var _emSt = MomonEmotion.getState();
+        _emSt.trustScore = 0; _emSt.currentMood = "angry";
+        if (MomonEmotion.saveState) MomonEmotion.saveState(_emSt);
+      }
+    } catch (_) {}
+    if (S) {
+      S.chat = S.chat || [];
+      S.chat.push({ from: "ai", kind: "text", text: sulkingDialogue(), ts: new Date().toISOString() });
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch (_) {}
+    }
+    try { window.parent.postMessage({ type: "MOMON_VAULT_SULKING", daysLeft: getSulkingDaysLeft() }, "*"); } catch (_) {}
     var _hs = $("#s-home"); if (_hs) _hs.dataset.mood = _brkMood;
     try { var _hf = $("#home-frame"); if (_hf && _hf.contentWindow) _hf.contentWindow.postMessage({ type: "VM_SET_MOOD", mood: _brkMood === "crying" ? "sad" : _brkMood }, "*"); } catch (e) {}
     syncHomeFrame();
@@ -2851,6 +3538,12 @@ window.addEventListener("message", (e) => {
   if (!f || e.source !== f.contentWindow) return;
   // Home iframe vừa boot xong -> đẩy state (history + categories + mood) sang ngay.
   if (e.data && e.data.type === "VM_HOME_READY") { syncHomeFrame(); return; }
+  // Hồ sơ "Tôi" đổi không gian nền -> chuyển tiếp xuống home-frame để đổi ngay.
+  if (e.data && e.data.type === "MOMON_HOME_SCENE_UPDATED") {
+    try { e.source.postMessage(e.data, "*"); } catch (_) {}
+    try { const hf = $("#home-frame"); if (hf && hf.contentWindow) hf.contentWindow.postMessage(e.data, "*"); } catch (_) {}
+    return;
+  }
   if (e.data && e.data.type === "VM_NAVIGATE") {
     const t = e.data.target;
     ({
@@ -2858,8 +3551,9 @@ window.addEventListener("message", (e) => {
       "chuyen-tien": () => openTransfer(),
       "quet-qr": () => show("s-qr"),
       "chi-tieu": () => { show("s-history"); setT2("sp"); },
-      "lich-su": () => show("s-history"),
-      "toi": () => show("s-vault"),
+      // Phải render + chốt tab "Tất cả", nếu không lần đầu bấm sẽ thấy danh sách trống.
+      "lich-su": () => { show("s-history"); renderHistory(); setT2("tx"); },
+      "toi": () => { show("s-profile"); openProfileHub(); },
       "ket-sat": () => show("s-vault"),
       "gui-tiet-kiem": () => show("s-vault"),
       "nap-tien": () => openMoneySheet("nap"),
@@ -2873,6 +3567,135 @@ window.addEventListener("message", (e) => {
     })[t]?.();
     /* Quay về trang chủ: đồng bộ số dư + nhân vật ngay */
     setTimeout(() => { try { syncHomeFrame(); } catch (err) {} }, 120);
+  }
+});
+
+/* ---------- Vũ trụ tiện ích: overlay trượt lên từ home arc menu ---------- */
+window.addEventListener("message", (e) => {
+  const d = e && e.data;
+  if (!d || typeof d !== "object") return;
+  const home = $("#home-frame");
+  const overlay = $("#s-all-services");
+  const frame = $("#all-services-frame");
+  if (!overlay) return;
+
+  if (d.type === "MOMON_OPEN_ALL_SERVICES" && home && e.source === home.contentWindow) {
+    overlay.classList.remove("hide");
+    requestAnimationFrame(() => overlay.classList.add("open"));
+    setChatHeadVisible(false);
+    if (frame) {
+      const send = () => { try { frame.contentWindow.postMessage({ type: "MOMON_SERVICES_OPEN" }, "*"); } catch (_) {} };
+      if (frame.contentDocument && frame.contentDocument.readyState === "complete") send();
+      else frame.addEventListener("load", send, { once: true });
+    }
+    return;
+  }
+  if (d.type === "MOMON_SERVICES_CLOSE" && frame && e.source === frame.contentWindow) {
+    overlay.classList.remove("open");
+    overlay.classList.add("hide");
+    if (!CH.hidden) setChatHeadVisible(!chatOpen);
+  }
+});
+
+/* ---------- iframe bridge: iOS widget (launcher cha) <-> app ----------
+ *  - MOMON_WIDGET_DEEPLINK {target}: nhảy màn theo yêu cầu của widget.
+ *  - MOMON_CHATHEAD_TOGGLE {enabled}: ẩn/hiện bong bóng chat + lưu bền.
+ *  - MOMON_IOS_WIDGET_TOGGLE từ #profile-frame: relay tiếp lên launcher cha.
+ *  App không sở hữu #chathead nên chỉ điều khiển qua CH + setChatHeadVisible. */
+function momonHandleDeepLink(target) {
+  try {
+    if (target === "quet-qr") { show("s-qr"); openQR("scan"); }
+    else if (target === "chi-tieu") { show("s-history"); setT2("sp"); }
+    else if (target === "home") { show("s-home"); }
+    else return;
+  } catch (err) { try { console.warn("[widget deep-link]", err); } catch (_) {} }
+  try { localStorage.removeItem("momon_pending_deeplink"); } catch (_) {}
+}
+function momonApplyChathead(enabled) {
+  const on = !!enabled;
+  CH.hidden = !on;
+  setChatHeadVisible(on);
+  try { localStorage.setItem("momon_chathead_enabled", on ? "1" : "0"); } catch (_) {}
+  try {
+    const el = $("#chathead");
+    if (el) el.style.display = on ? "" : "none";
+  } catch (_) {}
+}
+window.addEventListener("message", (e) => {
+  const d = e && e.data;
+  if (!d || typeof d !== "object") return;
+  const pf = $("#profile-frame");
+  // Widget toggle bật/tắt từ hồ sơ Tôi -> relay lên launcher cha.
+  if (d.type === "MOMON_IOS_WIDGET_TOGGLE" && pf && e.source === pf.contentWindow) {
+    try { if (window.parent && window.parent !== window) window.parent.postMessage(d, "*"); } catch (_) {}
+    return;
+  }
+  if (d.type === "MOMON_WIDGET_DEEPLINK") { momonHandleDeepLink(d.target); return; }
+  if (d.type === "MOMON_CHATHEAD_TOGGLE") { momonApplyChathead(d.enabled); return; }
+});
+/* Lệnh deep-link có thể tới trước khi app sẵn sàng -> đọc pending lúc khởi động. */
+function momonFlushPendingDeepLink() {
+  try {
+    const raw = localStorage.getItem("momon_pending_deeplink");
+    if (!raw) return;
+    const p = JSON.parse(raw);
+    if (p && p.target) momonHandleDeepLink(p.target);
+    else localStorage.removeItem("momon_pending_deeplink");
+  } catch (_) { try { localStorage.removeItem("momon_pending_deeplink"); } catch (__) {} }
+}
+window.addEventListener("DOMContentLoaded", momonFlushPendingDeepLink);
+/* Dự phòng: frame khác (hồ sơ Tôi / launcher) ghi localStorage -> áp ngay.
+   Không phụ thuộc index.html có forward postMessage hay không. */
+window.addEventListener("storage", (e) => {
+  if (!e || !e.key) return;
+  if (e.key === "momon_pending_deeplink" && e.newValue) momonFlushPendingDeepLink();
+  if (e.key === "momon_chathead_enabled") momonApplyChathead(e.newValue !== "0");
+});
+/* Khôi phục trạng thái bóng chat đã lưu (widget tắt -> ẩn ngay từ đầu). */
+try {
+  if (localStorage.getItem("momon_chathead_enabled") === "0") {
+    CH.hidden = true;
+    const el = $("#chathead");
+    if (el) el.style.display = "none";
+  }
+} catch (_) {}
+
+/* ---------- iframe bridge: profile hub ("Tôi") -> parent state ---------- */
+window.addEventListener("message", (e) => {
+  const f = $("#profile-frame");
+  if (!f || e.source !== f.contentWindow) return;
+  const d = e.data || {};
+  // Hồ sơ cá nhân vừa sửa trong hub -> đồng bộ vào state + localStorage.
+  if (d.type === "MOMON_PROFILE_UPDATED" && d.profile) {
+    const p = d.profile;
+    if (S) {
+      S.user = S.user || {};
+      if (p.name) { S.user.name = p.name; S.user_name = p.name; }
+      if (p.phone) S.user.phone = p.phone;
+      if (p.job) S.user.job = p.job;
+      // keeperRole chỉ là nhãn vai trò; persona_name là tên nhân vật user đặt.
+      if (p.keeperRole) S.persona_name = p.keeperRole;
+      persistLedger();
+      renderHome();
+      renderChat();
+    }
+    const hn = $("#h-name"); if (hn && p.name) hn.textContent = p.name;
+    const g = $("#greet-name"); if (g && S && S.persona_name) g.textContent = S.persona_name;
+    const mp = $("#mp-name"); if (mp && S) mp.textContent = S.persona_name || vmNameOrQuestion();
+    try { syncHomeFrame(); } catch (_) {}
+    return;
+  }
+  // Hub xin mở màn chọn nhân vật (nút "Đổi người giữ két").
+  if (d.type === "MOMON_OPEN_CHARACTER_PICKER") { show("s-persona"); return; }
+  // Nút back của hub -> về Home.
+  if (d.type === "MOMON_PROFILE_BACK") { show("s-home"); return; }
+  // Quyền liên kết app vừa đổi -> lưu bền + tắt gợi ý mũi tên.
+  if (d.type === "MOMON_PERMISSIONS_UPDATED") {
+    const perms = (d.permissions && typeof d.permissions === "object") ? d.permissions : null;
+    if (perms) { try { localStorage.setItem(LINKED_APPS_KEY, JSON.stringify(perms)); } catch (_) {} }
+    const linked = perms ? Object.keys(perms).some((k) => perms[k] === true) : anyAppLinked();
+    if (linked) { hideLinkNudge(true); clearTimeout(linkNudgeTimer); linkNudgeTimer = null; }
+    return;
   }
 });
 
@@ -2903,6 +3726,16 @@ window.__vmPauseAnimations = function (pause) {
   return true;
 };
 document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { visitHiddenAt = Date.now(); }
+  else {
+    try {
+      if (Date.now() - visitHiddenAt > 20000) {
+        var home = $("#s-home");
+        if (home && !home.classList.contains("hide")) bumpVisitStage();
+        visitHiddenAt = 0;
+      }
+    } catch (_) {}
+  }
   if (!window.gsap || !window.gsap.globalTimeline) return;
   window.__vmPauseAnimations(document.hidden);
 });
@@ -2920,6 +3753,8 @@ window.addEventListener("message", (e) => {
     const nm = $("#ps-name"); if (nm) nm.value = window.__vmCharacter.name;
     // Nhân vật đổi -> vẽ lại toàn bộ avatar vector (chathead/popover/vault/QR).
     renderAllCharacterAvatars();
+    // Chọn nhân vật -> widget cập nhật tên/ảnh ngay (dù chưa sang màn đặt tên).
+    syncWidgetState();
     show("s-name");
   }
   if (e.data?.type === "VM_PICKER_BACK") show("s-onboard");
@@ -3094,7 +3929,7 @@ document.addEventListener("DOMContentLoaded", fixNoChar);
 /* ---- AUDIT FIX: Reset Demo xoá sạch localStorage ---- */
 (function(){
   function wipe(){
-    [STORAGE_KEY,"momon_custom_categories","momon_coach_done","vaultmate_selected_character","vm_display_name","momon_emotion_state"].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+    [STORAGE_KEY,"momon_custom_categories","momon_coach_done","vaultmate_selected_character","vm_display_name","momon_emotion_state","momon_vault_sulking_until","momon_home_scene_cfg","momon_linked_apps","momon_user_profile","momon_sacombank_state","momon_visit_stage","momon_known_merchants"].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
     try { S = null; window.__vmCharacter = null; } catch(e){}
     location.reload();
   }

@@ -38,9 +38,39 @@
   .zal-in{flex:0 0 auto;display:flex;gap:8px;padding:8px 12px 24px;background:#fff}
   .zal-in input{flex:1;border:1px solid #E5E7EB;border-radius:999px;padding:10px 14px;font-size:16px;outline:none;min-width:0}
   .zal-send{width:42px;height:42px;border-radius:50%;background:#0068FF;color:#fff;font-weight:800;flex:0 0 42px}
+  .zal-quick{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:5px;padding:8px 12px 0;background:#fff}
+  .zal-quick[hidden]{display:none}
+  .zal-quick button{flex:0 0 auto;white-space:nowrap;background:#EFF6FF;border:1px solid #BFDBFE;color:#0052CC;border-radius:999px;padding:6px 9px;font-size:10.5px;font-weight:700}
+  .zal-typing{color:#64748B;font-style:italic}
   `;
 
+  // Mẹ / Ba: xin tiền thật, cộng thẳng vào ví Sacombank qua localStorage.
+  const FAMILY_KEY = { z_mom: { who: "mẹ", name: "Mẹ Yêu ❤️" }, z_dad: { who: "ba", name: "Ba" } };
+  const SB_KEY = "momon_sacombank_state";
+  const ASK_COUNT_KEY = "momon_ask_money_count";
+  const QUICK = ["200k ăn uống", "500k cuối tháng", "1 triệu đóng tiền nhà"];
+  const fmtDots = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+
+  function parseAmount(text) {
+    const s = String(text || "").replace(/\u00a0/g, " ");
+    let m = s.match(/(\d+(?:[.,]\d+)*)\s*(triệu|tr)(?![\w])/i);
+    if (m) return Math.round(Number(m[1].replace(/\./g, "").replace(",", ".")) * 1000000);
+    m = s.match(/(\d+(?:[.,]\d+)*)\s*(nghìn|ngàn|k)(?![\w])/i);
+    if (m) return Math.round(Number(m[1].replace(/\./g, "").replace(",", ".")) * 1000);
+    m = s.match(/\b(\d{1,3}(?:\.\d{3})+|\d{4,})\b/);
+    if (m) return Math.round(Number(m[1].replace(/\./g, "")));
+    return 0;
+  }
+  function readStorage(key) { try { return JSON.parse(localStorage.getItem(key) || "null"); } catch (_) { return null; } }
+  function writeStorage(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {} }
+
   const THREADS = [
+    { id:"z_mom", name:"Mẹ Yêu ❤️", initials:"M", bg:"#F43F5E", avatar:"assets/zalo/zalo_mom.jpg", time:"09:14", unread:false,
+      preview:"Con ơi, cần tiền thì nhắn mẹ nha...",
+      messages:[{from:"them",text:"Con ơi sáng nay ăn cơm chưa? Cần gì thì nhắn mẹ, mẹ chuyển liền cho con nha ❤️"}]},
+    { id:"z_dad", name:"Ba", initials:"B", bg:"#0EA5E9", avatar:"assets/zalo/av_2.jpg", time:"Hôm qua", unread:false,
+      preview:"Ba lo cho con cái này nha...",
+      messages:[{from:"them",text:"Con trai ơi, ba đây. Cần tiền gì cứ nhắn ba, ba chuyển qua Sacombank liền nha."}]},
     { id:"z1", name:"Anh Hùng • SPX", initials:"H", bg:"#34C759", avatar:"assets/zalo/av_1.jpg", time:"14:23", unread:true,
       preview:"Em gửi hàng xuống bảo vệ rồi, anh chuyển khoản 245.000đ giúp em nha...",
       messages:[
@@ -75,6 +105,7 @@
           <div class="zal-bot-msg" style="display:none"></div>
           <div class="zal-rb" id="zal-rb"></div>
           <div id="zal-alert-slot"></div>
+          <div class="zal-quick" id="zal-quick" hidden></div>
           <form class="zal-in" id="zal-form"><input id="zal-inp" placeholder="Nhắn tin..."><button class="zal-send" type="submit">↑</button></form>
         </div>
         <div class="zal-bot">
@@ -100,11 +131,55 @@
       this.active=t; this.win.classList.add("in-room");
       this.win.querySelector("#zal-name").textContent=t.name;
       this.win.querySelector("#zal-rb").innerHTML=t.messages.map(m=>`<div class="zal-bub ${m.from}">${m.img?'<img src="'+m.img+'" style="max-width:100%;border-radius:10px;margin-bottom:4px">':''}${m.text}</div>`).join("");
+      const quick=this.win.querySelector("#zal-quick");
+      quick.hidden=!FAMILY_KEY[t.id];
+      if(!quick.hidden){
+        const who=FAMILY_KEY[t.id].who;
+        quick.innerHTML=QUICK.map(q=>`<button type="button" data-q="${q.replace(/"/g,"&quot;")}">Mẹ ơi cho con xin ${q}</button>`).join("");
+        if(who==="ba") quick.querySelectorAll("button").forEach(b=>{b.textContent=b.textContent.replace(/Mẹ/g,"Ba");});
+      }
       const slot=this.win.querySelector("#zal-alert-slot");
       if(t.id==="z1"){
         slot.innerHTML=`<div class="zal-alert">⚠️ Momon Shield: tin nhắn này có dấu hiệu lừa đảo (STK lạ + gói hội viên + link hủy). Không chuyển tiền.<br><button id="zal-ask-momon">Nhờ Momon kiểm tra</button></div>`;
         slot.querySelector("#zal-ask-momon").onclick=()=>this.askMomon(t);
       } else slot.innerHTML="";
+    }
+    appendBubble(text, from, typing){
+      const box=this.win.querySelector("#zal-rb");
+      const b=document.createElement("div");
+      b.className="zal-bub "+(from||"them")+(typing?" zal-typing":"");
+      b.textContent=text; box.appendChild(b); box.scrollTop=box.scrollHeight;
+      return b;
+    }
+    // Nhận diện mọi câu có số tiền: "Mẹ ơi cho con xin 500k...", "xin 1 triệu", "1.500.000"...
+    handleFamilyAsk(t, text){
+      const amount=parseAmount(text);
+      if(!amount) return false;
+      const fam=FAMILY_KEY[t.id];
+      const bubble=this.appendBubble("Đang nhập...","them",true);
+      setTimeout(()=>{
+        bubble.remove();
+        let count=(Number(readStorage(ASK_COUNT_KEY))||0)+1;
+        writeStorage(ASK_COUNT_KEY,count);
+        let paid=amount, joked=false;
+        if(count>3||amount>5000000){ paid=200000; joked=true; }
+        const reply=joked
+          ? `Ơ kìa tháng này mẹ mới gửi mấy lần rồi mà! Lần này mẹ phụ thêm 200k thôi nha`
+          : `Ừ ${fam.who} mới chuyển khoản ${fmtDots(paid)}đ cho con rồi đó, nhớ cất vào Két Momon nghe con ❤️`;
+        this.appendBubble(reply,"them");
+        t.messages.push({from:"them",text:reply});
+        this.depositToSacombank(paid,fam);
+      },1200);
+      return true;
+    }
+    depositToSacombank(amount, fam){
+      const sb=readStorage(SB_KEY)||{balance:15500000,history:[]};
+      const balance=(Number.isFinite(Number(sb.balance))?Number(sb.balance):15500000)+amount;
+      const who=fam.who==="mẹ"?"Mẹ":"Ba";
+      const entry={title:"MB NGUYEN THI LAN chuyen khoan",sub:`${who} chuyển cho con • Vừa xong`,amount:amount,type:"in"};
+      const next={balance:balance,history:[entry].concat(Array.isArray(sb.history)?sb.history:[])};
+      writeStorage(SB_KEY,next);
+      try{ window.parent.postMessage({type:"MOMON_SACOMBANK_DEPOSITED",amount:amount,newBalance:balance,entry:entry},"*"); }catch(_){}
     }
     askMomon(t){
       const msg=`Momon ơi, tin nhắn Zalo này có phải lừa đảo không: ${t.messages.map(m=>m.text).join(" ")}`;
@@ -128,10 +203,22 @@
       this.win.addEventListener("click",function(e){
         if(e.target===this)return;
       });
+      this.win.querySelector("#zal-quick").addEventListener("click",e=>{
+        const b=e.target.closest("[data-q]"); if(!b||!this.active)return;
+        this.sendMessage(b.dataset.q);
+      });
       this.win.querySelector("#zal-form").addEventListener("submit",e=>{
         e.preventDefault(); const inp=this.win.querySelector("#zal-inp"),v=inp.value.trim(); if(!v||!this.active)return;
-        this.active.messages.push({from:"me",text:v}); inp.value=""; this.openThread(this.active.id);
+        this.sendMessage(v);
       });
+    }
+    sendMessage(v){
+      const inp=this.win.querySelector("#zal-inp");
+      const t=this.active;
+      inp.value="";
+      t.messages.push({from:"me",text:v});
+      this.openThread(t.id);
+      if(FAMILY_KEY[t.id]) this.handleFamilyAsk(t,v);
     }
     setUserName(name){
      this.userName=name;

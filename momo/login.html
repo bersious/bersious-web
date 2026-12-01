@@ -1577,6 +1577,10 @@ html.is-embedded .vm-phone-frame,body.embedded .vm-phone-frame{
         // --- One-Click Automated Demo Sequence ---
         autoDemoBtn.addEventListener('click', () => {
           resetLoginScreen();
+          // Bat buoc di qua man thiet lap han muc/onboard (giong dang nhap thuong)
+          // du may da co state cu. Co nay duoc app.js doc trong handler
+          // VAULTMATE_LOGIN_SUCCESS roi xoa di.
+          try { localStorage.setItem('momon_force_onboarding', '1'); } catch (_) {}
 
           const demoUser = 'thiennhan.momo';
           const demoPass = 'VaultMate@26';
@@ -1631,6 +1635,25 @@ html.is-embedded .vm-phone-frame,body.embedded .vm-phone-frame{
         });
 
         [userInput, passInput].forEach(inp => inp.addEventListener('pointerdown', clearDemoTimers));
+
+        // ---- Replay animation khi quay lại màn login (tránh đứng hình) ----
+        window.__vmReplayLogin = function () {
+          try { clearDemoTimers(); } catch (_) {}
+          try { resetLoginScreen(); } catch (_) {}
+          // .from() khoi tao tu opacity 0: kill timeline cu roi set ve 1 truoc khi restart.
+          try { entranceTl.kill(); } catch (_) {}
+          try {
+            gsap.killTweensOf(['#vm-aurora-layer','#vm-brand-header','#vm-login-card','#vm-char-stage','.vm-stagger-item','#vm-demo-footer']);
+            gsap.set('#vm-aurora-layer', { opacity: 1 });
+            gsap.set('#vm-brand-header', { y: 0, opacity: 1 });
+            gsap.set('#vm-login-card', { y: 0, opacity: 1 });
+            gsap.set('#vm-char-stage', { y: 0, opacity: 1 });
+            gsap.set('.vm-stagger-item', { y: 0, opacity: 1 });
+            gsap.set('#vm-demo-footer', { y: 0, opacity: 1 });
+          } catch (_) {}
+          entranceTl.restart();
+        };
+        try { window.parent.postMessage({type:'VM_LOGIN_REPLAY_READY'}, '*'); } catch (_) {}
       });
     })();
     /* === END LOGIN MODULE JS === */

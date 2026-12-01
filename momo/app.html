@@ -152,6 +152,43 @@ html.shell-chat-mode #msgr-popover .msgr-pop-scrim{background:rgba(15,23,42,.35)
 
     <!-- LOGIN (animated, ported verbatim from momo_vaultmate_animated_login_screen.html) -->
     <div class="screen hide" id="s-login"><iframe id="login-frame" src="/momo/login.html?v=20261201indicator" style="width:100%; height:100%; border:none; display:block;"></iframe></div>
+    <script>
+      // Mỗi lần màn login hiện lại: chạy lại animation trong iframe (không đứng hình).
+      (function(){
+        var scr = document.getElementById('s-login');
+        var fr = document.getElementById('login-frame');
+        if (!scr || !fr) return;
+        var base = fr.getAttribute('src');
+        // Day len dau luong: dam bao luon co mot man hinh thay khi chua co API/session.
+        // (script nay chay truoc app.js nen show() co the chua ton tai)
+        var showLogin = function(){
+          if (typeof window.show === 'function') { try { window.show('s-login'); return; } catch (_) {} }
+          document.querySelectorAll('.screen').forEach(function(s){ s.classList.add('hide'); });
+          scr.classList.remove('hide');
+        };
+        showLogin();
+        var replay = function(){
+          if (scr.classList.contains('hide')) return;
+          var w = null;
+          try { w = fr.contentWindow; } catch (_) { return; }
+          if (!w) return;
+          if (typeof w.__vmReplayLogin === 'function') { try { w.__vmReplayLogin(); return; } catch (_) {} }
+          // iframe chưa nạp xong (hoặc là bản cache cũ) -> tải lại để animation chạy từ đầu.
+          try { fr.src = base + '&t=' + Date.now(); } catch (_) {}
+        };
+        new MutationObserver(replay).observe(scr, {attributes:true, attributeFilter:['class']});
+        // login.js bắn sự kiện này khi __vmReplayLogin đã sẵn sàng.
+        window.addEventListener('message', function(ev){
+          if (ev && ev.data && ev.data.type === 'VM_LOGIN_REPLAY_READY') replay();
+        });
+        fr.addEventListener('load', function(){
+          try {
+            if (fr.contentWindow && typeof fr.contentWindow.__vmReplayLogin === 'function')
+              fr.contentWindow.postMessage({type:'VM_LOGIN_SHELL_READY'}, '*');
+          } catch (_) {}
+        });
+      })();
+    </script>
 
     <!-- ONBOARD (3D Duolingo: stepper + member card + live split capsule) -->
     <div class="screen hide" id="s-onboard">
@@ -233,6 +270,9 @@ html.shell-chat-mode #msgr-popover .msgr-pop-scrim{background:rgba(15,23,42,.35)
       </footer>
     </div>
 
+    <!-- DEPOSIT (Sacombank xác thực nạp quỹ, embed từ momon-sacombank-deposit.html) -->
+    <section class="screen hide" id="s-deposit"><iframe id="deposit-frame" src="/momo/momon-sacombank-deposit.html?embed=1" style="width:100%;height:100%;border:0;display:block"></iframe></section>
+
     <!-- PERSONA -->
     <div class="screen hide" id="s-persona"><iframe id="picker-frame" src="/momo/character-picker.html" style="width:100%;height:100%;border:none;display:block;overflow:hidden"></iframe></div>
 
@@ -303,7 +343,31 @@ html.shell-chat-mode #msgr-popover .msgr-pop-scrim{background:rgba(15,23,42,.35)
     <!-- HOME -->
     <div class="screen hide" id="s-home">
   <iframe onload="window.fitPhoneToViewport()" id="home-frame" src="/momo/home-view.html?v=20261201exit1" allowtransparency="true" style="width:100%;height:100%;border:none;display:block;overflow:hidden;background:transparent"></iframe>
+  <!-- Gợi ý liên kết ứng dụng (10,5s) + mũi tên hồng chỉ xuống tab Tôi -->
+  <div class="ln-nudge hide" id="link-nudge" role="dialog" aria-label="Gợi ý liên kết ứng dụng">
+    <div class="ln-card">
+      <div class="ln-head">
+        <span class="ln-ico"><svg class="ic" aria-hidden="true"><use href="#i-shield-check"/></svg></span>
+        <b>Bật lá chắn bảo vệ toàn diện</b>
+        <button type="button" class="ln-close" id="ln-close" aria-label="Đóng gợi ý">×</button>
+      </div>
+      <p>Liên kết Shopee, TikTok, SMS tại mục <b>Tôi</b> để Momon soi đơn shipper giả &amp; bảo vệ bạn nhé!</p>
+      <button type="button" class="ln-go" id="ln-go">Liên kết ngay →</button>
+    </div>
+    <div class="ln-arrow-wrap"><span class="ln-arrow"><svg class="ic" aria-hidden="true"><use href="#i-arrow-down"/></svg></span></div>
+  </div>
 </div>
+
+    <!-- TÔI: hồ sơ cá nhân & liên kết ứng dụng (OAuth) -->
+    <div class="screen hide" id="s-profile">
+      <iframe id="profile-frame" src="/momo/momon-profile-hub.html?embed=1" allowtransparency="true" style="width:100%;height:100%;border:none;display:block;overflow:hidden;background:transparent"></iframe>
+    </div>
+
+    <!-- VŨ TRỤ TIỆN ÍCH: overlay toàn màn, trượt lên từ dưới (80 dịch vụ / 7 danh mục) -->
+    <div class="screen hide" id="s-all-services" style="position:fixed;inset:0;z-index:95;transform:translateY(100%);transition:transform .38s cubic-bezier(.22,1,.36,1)">
+      <iframe id="all-services-frame" src="/momo/momon-all-services.html?embed=1" style="width:100%;height:100%;border:0;display:block"></iframe>
+    </div>
+<style>#s-all-services.open{transform:translateY(0)!important}</style>
 
     <!-- VAULT -->
     <div class="screen hide" id="s-vault">
@@ -570,8 +634,8 @@ html.shell-chat-mode #msgr-popover .msgr-pop-scrim{background:rgba(15,23,42,.35)
 <script src="/momo/assets/web-adapter.js?v=20261201r1"></script>
 <script src="/momo/assets/character-registry.js?v=20261201r1"></script>
 <script src="/momo/assets/emotion-engine.js?v=20261201r1"></script>
-<script src="/momo/assets/momon-chat.js?v=20261201persona2"></script>
-<script src="/momo/assets/app.js?v=20261201persona2"></script>
+<script src="/momo/assets/momon-chat.js?v=20261201gate1"></script>
+<script src="/momo/assets/app.js?v=20261201gate1"></script>
 <script src="/momo/assets/screens-polish.js?v=20261201r1"></script>
 <script src="/momo/assets/vaultmate-fx.js?v=20261201r1"></script>
 <script src="/momo/assets/vault-break-fx.js?v=20261201r1"></script>
@@ -701,6 +765,12 @@ document.addEventListener('DOMContentLoaded',function(){
     var d = e.data || {};
     if (d.type === 'MOMON_BANK_TRANSFER') {
       try {
+        // Đang dỗi sau phá két → từ chối mọi khoản chuyển từ ngân hàng vào két.
+        if (typeof window.getSulkingDaysLeft === 'function' && window.getSulkingDaysLeft() > 0) {
+          if (typeof window.toast === 'function') window.toast('Nạp tiền vào két thất bại!');
+          try { window.parent.postMessage({type:'MOMON_VAULT_SULKING', daysLeft: window.getSulkingDaysLeft()}, '*'); } catch (_) {}
+          return;
+        }
         var pending = JSON.parse(localStorage.getItem('momon_pending_bank_transfer') || 'null');
         if (!pending || pending.ts !== d.ts) localStorage.setItem('momon_pending_bank_transfer', JSON.stringify(d));
       } catch (_) {}

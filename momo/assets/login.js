@@ -788,6 +788,26 @@
         });
 
         [userInput, passInput].forEach(inp => inp.addEventListener('pointerdown', clearDemoTimers));
+
+        // ---- Replay animation khi quay lại màn login (tránh đứng hình) ----
+        window.__vmReplayLogin = function () {
+          try { clearDemoTimers(); } catch (_) {}
+          try { resetLoginScreen(); } catch (_) {}
+          // .from() khoi tao tu opacity 0; kill tween truoc roi set ve 1 de khong dung hinh o 0.
+          try { entranceTl.kill(); } catch (_) {}
+          try {
+            gsap.killTweensOf(['#vm-aurora-layer','#vm-brand-header','#vm-login-card','#vm-char-stage','.vm-stagger-item','#vm-demo-footer']);
+            gsap.set('#vm-aurora-layer', { opacity: 1 });
+            gsap.set('#vm-brand-header', { y: 0, opacity: 1 });
+            gsap.set('#vm-login-card', { y: 0, opacity: 1 });
+            gsap.set('#vm-char-stage', { y: 0, opacity: 1 });
+            gsap.set('.vm-stagger-item', { y: 0, opacity: 1 });
+            gsap.set('#vm-demo-footer', { y: 0, opacity: 1 });
+          } catch (_) {}
+          entranceTl.restart();
+        };
+        // Da san sang: shell goi replay ngay lan hien thi dau tien (tranh animation chay trong iframe an).
+        window.dispatchEvent(new Event('vm-login-replay-ready'));
       });
     })();
     

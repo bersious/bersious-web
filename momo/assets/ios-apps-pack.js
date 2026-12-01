@@ -16,6 +16,136 @@
   if (window.IOSAppsPack) return;
 
   const ORDERS_KEY = "momon_real_orders";
+  const VISIT_STAGE_KEY = "momon_visit_stage";
+  const WALLET_KEY = "momon_widget_snapshot";
+  const LEDGER_KEY = "momon_app_state";
+
+  function getVisitStage() {
+    try {
+      var n = parseInt(localStorage.getItem(VISIT_STAGE_KEY) || "1", 10);
+      if (!Number.isFinite(n) || n < 1) n = 1;
+      return n > 10 ? 10 : n;
+    } catch (_) { return 1; }
+  }
+
+  /* ---- Ví hôm nay (snapshot widget do app.js ghi) -------------------------
+     ios-apps-pack chạy trong shell iOS: chỉ đọc/ghi localStorage + postMessage,
+     không gọi thẳng vào app.js. Thiếu snapshot -> coi như 0đ (chặn mua ví). */
+  function readWallet() {
+    var snap = { allowance: 0, dailyCap: 200000, mood: "happy", charId: "ban_gai", charName: "Bạn Gái" };
+    try {
+      var saved = JSON.parse(localStorage.getItem(WALLET_KEY) || "null");
+      if (saved && typeof saved === "object") {
+        snap.allowance = Math.max(0, Math.round(Number(saved.allowance) || 0));
+        snap.dailyCap = Math.max(0, Math.round(Number(saved.dailyCap) || 0)) || 200000;
+        if (saved.mood) snap.mood = String(saved.mood);
+        if (saved.charId) snap.charId = String(saved.charId);
+        if (saved.charName) snap.charName = String(saved.charName);
+        if (saved.vaultLocked != null) snap.vaultLocked = Number(saved.vaultLocked) || 0;
+      }
+    } catch (_) {}
+    return snap;
+  }
+
+  /** Ngưỡng cảm xúc giống app.js: r = đã tiêu / hạn mức ngày. */
+  function moodFromSpentRatio(r) {
+    if (!Number.isFinite(r)) r = 0;
+    return r >= 1 ? "crying" : r > 0.8 ? "angry" : r > 0.5 ? "warning" : "happy";
+  }
+
+  /** Trừ ví hôm nay + đổi cảm xúc nhân vật, đồng bộ widget & (best effort) sổ cái. */
+  function spendWallet(amount, note) {
+    var snap = readWallet();
+    var price = Math.max(0, Math.round(Number(amount) || 0));
+    if (price <= 0 || price > snap.allowance) return { ok: false, snap: snap, lack: price - snap.allowance };
+    snap.allowance -= price;
+    var ratio = 1 - snap.allowance / snap.dailyCap;
+    snap.mood = moodFromSpentRatio(ratio);
+    try { localStorage.setItem(WALLET_KEY, JSON.stringify(snap)); } catch (_) {}
+    // Sổ cái Momon (nếu đã onboard): ví giảm, két giữ nguyên, thêm dòng chi.
+    try {
+      var led = JSON.parse(localStorage.getItem(LEDGER_KEY) || "null");
+      if (led && typeof led === "object" && !led._fresh) {
+        if ((Number(led.wallet_allowance) || 0) >= price) {
+          led.wallet_allowance = (Number(led.wallet_allowance) || 0) - price;
+          led.spent_today = (Number(led.spent_today) || 0) + price;
+          led.vault_locked = Number(led.vault_locked) || 0;
+          led.total_balance = led.wallet_allowance + led.vault_locked;
+          led.cat_spend = led.cat_spend || {};
+          led.cat_spend.shopping = (Number(led.cat_spend.shopping) || 0) + price;
+          led.history = Array.isArray(led.history) ? led.history : [];
+          led.history.unshift({
+            id: "iap-" + Date.now(), ts: new Date().toISOString(),
+            payee: note || "Mua online", category: "shopping",
+            amount: price, dir: "out", status: "done"
+          });
+          localStorage.setItem(LEDGER_KEY, JSON.stringify(led));
+        }
+      }
+    } catch (_) {}
+    // Widget màn hình chính + shell cùng cập nhật (không có thì bỏ qua).
+    try {
+      if (window.MomonIOSWidget && window.MomonIOSWidget.updateSnapshot) window.MomonIOSWidget.updateSnapshot(snap);
+      window.postMessage({ type: "MOMON_WIDGET_SYNC_STATE", snapshot: snap }, location.origin);
+      window.dispatchEvent(new CustomEvent("momon-widget-sync-state", { detail: { snapshot: snap } }));
+    } catch (_) {}
+    return { ok: true, snap: snap, lack: 0 };
+  }
+
+  /** "Nhắn tin xin người giữ két": mở chat Momon ngay trong shell rồi gửi lời xin. */
+  function askKeeper(text) {
+    try {
+      if (typeof window.openApp === "function") window.openApp("momon");
+      else if (window.IOSAppsPack) window.IOSAppsPack.close();
+    } catch (_) {}
+    try { window.parent && window.parent !== window && window.parent.postMessage({ type: "MOMON_ASK_KEEPER", text: text }, "*"); } catch (_) {}
+    try {
+      var f = document.getElementById("momon-iframe");
+      var w = f && f.contentWindow;
+      if (w && w.MomonChat && typeof w.chOpenPopover === "function") {
+        w.chOpenPopover();
+        w.MomonChat.submit(text, function (t) { return w.sendCore ? w.sendCore(t) : Promise.resolve(); });
+        return true;
+      }
+      if (w) {
+        var tries = 0;
+        var timer = setInterval(function () {
+          w = f && f.contentWindow;
+          tries++;
+          if (!w || !w.MomonChat || typeof w.chOpenPopover !== "function") { if (tries > 40) clearInterval(timer); return; }
+          clearInterval(timer);
+          try { w.chOpenPopover(); } catch (_) {}
+          try { w.MomonChat.submit(text, function (t) { return w.sendCore ? w.sendCore(t) : Promise.resolve(); }); } catch (_) {}
+        }, 250);
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  /* Flash Sale / Gợi ý — chỉ xuất hiện từ lượt truy cập 3 (stage >= 3). */
+  const SUGGESTIONS = {
+    shopee: [
+      { id: "sp_sug_1", shopName: "Baseus Official Store", shopBadge: "Mall",
+        productName: "Sạc nhanh Baseus 65W GaN 2C+1A cho iPhone 16", variant: "Đen • Bảo hành 12T",
+        price: 329000, originalPrice: 599000, stock: 7, sold: 412,
+        thumbBg: "#FFF1F2", thumbColor: "#EE4D2D", thumbIcon: "headphones" },
+      { id: "sp_sug_2", shopName: "LocknLock Official Store", shopBadge: "Mall",
+        productName: "Bình giữ nhiệt LocknLock Metro 750ml", variant: "Xanh Navy • Kèm quai",
+        price: 189000, originalPrice: 320000, stock: 12, sold: 1208,
+        thumbBg: "#ECFDF5", thumbColor: "#059669", thumbIcon: "bottle" }
+    ],
+    tiktok: [
+      { id: "tt_sug_1", shopName: "DirtyCoins Studio VN", shopBadge: "Mall",
+        productName: "Áo Khoác Bomber Dù 2 Lớp Form Boxy Unisex", variant: "Đen Tuyền, L",
+        price: 269000, originalPrice: 450000, stock: 5, sold: 823,
+        thumbBg: "#F1F5F9", thumbColor: "#0F172A", thumbIcon: "jacket" },
+      { id: "tt_sug_2", shopName: "Cocoon Vietnam Official", shopBadge: "Mall",
+        productName: "Serum Cocoon Nghệ Đen Tinh chất 30ml", variant: "30ml • Da dầu",
+        price: 219000, originalPrice: 350000, stock: 9, sold: 2410,
+        thumbBg: "#EFF6FF", thumbColor: "#2563EB", thumbIcon: "bottle" }
+    ]
+  };
 
   /* ==========================================================================
    * 1. REALISTIC SEED DATA (SHOPEE, TIKTOK SHOP & NATIVE SMS INBOX)
@@ -308,6 +438,40 @@
       cursor: pointer;
     }
     .iap-num { font-variant-numeric: tabular-nums; }
+
+    /* Flash Sale / Gợi ý (mở từ lượt truy cập 3) + chọn thanh toán */
+    .iap-sug { padding: 10px 12px 4px; background:#FFFFFF; border-bottom:1px solid #ECECEC; }
+    .iap-sug-hd { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+    .iap-sug-hd b { font-size:15px; font-weight:900; letter-spacing:-.02em; }
+    .iap-sug-hd small { color:#EE4D2D; font-weight:700; font-size:10.5px; }
+    #app-tiktok .iap-sug-hd small { color:#FE2C55; }
+    .iap-sug-list { display:flex; gap:9px; overflow-x:auto; scrollbar-width:none; }
+    .iap-sug-list::-webkit-scrollbar { display:none; }
+    .iap-sug-card { flex:0 0 150px; background:#FFFFFF; border:1px solid #EEE; border-radius:10px; overflow:hidden; }
+    .iap-sug-thumb { width:100%; height:84px; display:flex; align-items:center; justify-content:center; }
+    .iap-sug-thumb svg { width:52px; height:52px; }
+    .iap-sug-body { padding:7px 8px 9px; }
+    .iap-sug-title { font-size:11px; line-height:1.3; font-weight:700; height:29px; overflow:hidden; }
+    .iap-sug-price { font-size:13px; font-weight:900; color:#EE4D2D; margin-top:4px; }
+    #app-tiktok .iap-sug-price { color:#FE2C55; }
+    .iap-sug-old { font-size:10px; color:#94A3B8; text-decoration:line-through; margin-left:4px; }
+    .iap-sug-buy { margin-top:7px; width:100%; padding:6px 8px; border-radius:6px; font-size:11px; font-weight:800; color:#FFFFFF; background:#EE4D2D; }
+    #app-tiktok .iap-sug-buy { background:#FE2C55; border-radius:8px; }
+    .iap-pay { position:absolute; inset:0; z-index:80; background:rgba(15,23,42,.45); display:none; align-items:flex-end; }
+    .iap-pay.open { display:flex; }
+    .iap-pay-sheet { width:100%; background:#FFFFFF; border-radius:18px 18px 0 0; padding:16px 16px 26px; }
+    .iap-pay-sheet h3 { font-size:15px; font-weight:900; margin-bottom:4px; }
+    .iap-pay-sheet .iap-pay-sub { font-size:11.5px; color:#64748B; margin-bottom:12px; }
+    .iap-pay-opt { display:flex; align-items:center; gap:10px; width:100%; padding:12px; border:1px solid #E2E8F0; border-radius:12px; margin-bottom:8px; text-align:left; }
+    .iap-pay-opt b { display:block; font-size:13px; }
+    .iap-pay-opt small { display:block; font-size:11px; color:#64748B; margin-top:2px; }
+    .iap-pay-opt .iap-pay-ico { width:32px; height:32px; border-radius:10px; display:flex; align-items:center; justify-content:center; color:#FFFFFF; font-weight:900; font-size:12px; flex:0 0 32px; }
+    .iap-pay-close { width:100%; margin-top:6px; padding:10px; border-radius:10px; background:#F1F5F9; font-size:12px; font-weight:700; color:#475569; }
+    .iap-pay-opt[hidden] { display:none; }
+    .iap-pay-opt.is-blocked { opacity:.58; background:#FFF7ED; border-color:#FED7AA; }
+    .iap-pay-opt.is-blocked b { color:#9A3412; }
+    .iap-pay-ask { background:#FFFBEB; border-color:#FDE68A; }
+    .iap-pay-ask b { color:#92400E; }
     .iap-scroll {
       flex: 1 1 auto;
       min-height: 0;
@@ -1171,9 +1335,16 @@
       this._buildWindows();
       this._autoHookLauncherIcons();
       this._hookHomeExit();
+      this._renderSuggestions("shopee");
+      this._renderSuggestions("tiktok");
       this.renderShopee();
       this.renderTikTok();
       this.renderSMSInbox();
+      this._bindPaySheet();
+      window.addEventListener("message", (e) => {
+        if (!e.data || e.data.type !== "MOMON_VISIT_STAGE") return;
+        this.refresh();
+      });
     }
 
     getOrders() { return loadOrders(); }
@@ -1211,12 +1382,14 @@
           </div>
         </header>
         <nav class="sp-tabs" id="sp-tabs">
-          <button type="button" class="sp-tab" data-tab="all">Tất cả</button>
+          <button type="button" class="sp-tab on" data-tab="all">Tất cả</button>
+          <button type="button" class="sp-tab" data-tab="suggest">Gợi ý</button>
           <button type="button" class="sp-tab" data-tab="pickup">Chờ lấy hàng</button>
-          <button type="button" class="sp-tab on" data-tab="shipping">Đang giao</button>
+          <button type="button" class="sp-tab" data-tab="shipping">Đang giao</button>
           <button type="button" class="sp-tab" data-tab="delivered">Đã giao</button>
           <button type="button" class="sp-tab" data-tab="cancelled">Đã hủy</button>
         </nav>
+        <div id="sp-suggest" class="iap-sug" hidden></div>
         <div class="iap-scroll"><div class="sp-list" id="sp-list"></div></div>
         <footer class="sp-bnav">
           <div class="sp-bnav-it"><span>Home</span></div>
@@ -1240,12 +1413,41 @@
         </header>
         <nav class="tt-tabs" id="tt-tabs">
           <button type="button" class="tt-tab on" data-tab="all">Tất cả</button>
+          <button type="button" class="tt-tab" data-tab="suggest">Gợi ý</button>
           <button type="button" class="tt-tab" data-tab="pickup">Chờ giao</button>
           <button type="button" class="tt-tab" data-tab="shipping">Đang giao</button>
           <button type="button" class="tt-tab" data-tab="delivered">Đã nhận</button>
         </nav>
+        <div id="tt-suggest" class="iap-sug" hidden></div>
         <div class="iap-scroll"><div class="sp-list" id="tt-list"></div></div>
         <div class="iap-detail" id="tt-detail"></div>
+      `;
+
+      // 2b. PAY SHEET — host-level (dùng chung Shopee + TikTok, không bị cửa sổ ẩn chặn click)
+      const pay = document.createElement("div");
+      pay.className = "iap-pay";
+      pay.id = "iap-pay";
+      pay.setAttribute("role", "dialog");
+      pay.setAttribute("aria-label", "Chọn phương thức thanh toán");
+      pay.innerHTML = `
+          <div class="iap-pay-sheet">
+            <h3 id="iap-pay-title">Chọn phương thức thanh toán</h3>
+            <div class="iap-pay-sub" id="iap-pay-sub"></div>
+            <button type="button" class="iap-pay-opt" id="iap-pay-wallet">
+              <span class="iap-pay-ico" style="background:#7f3eb0">M</span>
+              <span><b>Ví Momon</b><small id="iap-pay-wallet-sub">Trừ trong số dư khả dụng của Ví Hôm Nay</small></span>
+            </button>
+            <button type="button" class="iap-pay-opt" id="iap-pay-cod">
+              <span class="iap-pay-ico" style="background:#EE4D2D">COD</span>
+              <span><b>Thanh toán khi nhận hàng (COD)</b><small>Trả tiền mặt cho shipper khi nhận</small></span>
+            </button>
+            <button type="button" class="iap-pay-opt iap-pay-ask" id="iap-pay-ask" hidden>
+              <span class="iap-pay-ico" style="background:#F59E0B">?</span>
+              <span><b>Nhắn tin xin người giữ két</b><small id="iap-pay-ask-sub">Ví hôm nay không đủ — xin mở hạn mức</small></span>
+            </button>
+            <div class="iap-pay-sub" id="iap-pay-wallet-bal" style="margin:-2px 0 10px"></div>
+            <button type="button" class="iap-pay-close" id="iap-pay-close">Để sau</button>
+          </div>
       `;
 
       // 3. NATIVE IOS MESSAGES (SMS) WINDOW
@@ -1291,6 +1493,7 @@
 
       this.host.appendChild(sp);
       this.host.appendChild(tt);
+      this.host.appendChild(pay);
       this.host.appendChild(sms);
       this.win = { shopee: sp, tiktok: tt, sms };
 
@@ -1425,10 +1628,197 @@
       requestAnimationFrame(() => panel.classList.add("open"));
     }
 
+    /* ---------------- FLASH SALE / GỢI Ý + MUA NGAY ---------------- */
+    _renderSuggestions(platform) {
+      const isTT = platform === "tiktok";
+      const box = this.win[platform].querySelector(isTT ? "#tt-suggest" : "#sp-suggest");
+      if (!box) return;
+      const stage = getVisitStage();
+      if (stage < 3) { box.hidden = true; box.innerHTML = ""; return; }
+      box.hidden = false;
+      const items = SUGGESTIONS[platform];
+      box.innerHTML = `
+        <div class="iap-sug-hd">
+          <b>${isTT ? "Flash Sale" : "Gợi ý cho bạn"}</b>
+          <small>🔥 Lượt ${stage}/10 • Giảm đến 55%</small>
+        </div>
+        <div class="iap-sug-list">
+          ${items.map((p) => {
+            const thumb = THUMB_SVGS[p.thumbIcon] || THUMB_SVGS.headphones;
+            return `
+            <div class="iap-sug-card" data-sug-id="${esc(p.id)}">
+              <div class="iap-sug-thumb" style="background:${p.thumbBg};color:${p.thumbColor}">${thumb}</div>
+              <div class="iap-sug-body">
+                <div class="iap-sug-title">${esc(p.productName)}</div>
+                <div class="iap-sug-price iap-num">${fmtVND(p.price)}<span class="iap-sug-old">${fmtVND(p.originalPrice)}</span></div>
+                <button type="button" class="iap-sug-buy" data-buy="${esc(p.id)}">Mua ngay</button>
+              </div>
+            </div>`;
+          }).join("")}
+        </div>`;
+      box.querySelectorAll("[data-buy]").forEach((b) => {
+        b.onclick = () => this._openPaySheet(platform, b.dataset.buy);
+      });
+    }
+
+    _openPaySheet(platform, suggestId) {
+      const p = (SUGGESTIONS[platform] || []).find((x) => x.id === suggestId);
+      const sheet = document.getElementById("iap-pay");
+      if (!p || !sheet) return;
+      this.payPlatform = platform;
+      this.paySuggestion = p;
+      const wallet = readWallet();
+      const enough = wallet.allowance >= p.price;
+      sheet.querySelector("#iap-pay-title").textContent = "Xác nhận mua hàng";
+      sheet.querySelector("#iap-pay-sub").textContent =
+        `${p.productName} • ${fmtVND(p.price)} — chọn cách thanh toán`;
+      const walOpt = sheet.querySelector("#iap-pay-wallet");
+      walOpt.classList.toggle("is-blocked", !enough);
+      walOpt.disabled = !enough;
+      sheet.querySelector("#iap-pay-wallet-sub").textContent = enough
+        ? `Khả dụng ${fmtVND(wallet.allowance)} • trừ ngay khi xác nhận`
+        : `Chỉ còn ${fmtVND(wallet.allowance)} — thiếu ${fmtVND(p.price - wallet.allowance)}`;
+      const ask = sheet.querySelector("#iap-pay-ask");
+      ask.hidden = enough;
+      sheet.querySelector("#iap-pay-ask-sub").textContent =
+        `Ví hôm nay thiếu ${fmtVND(p.price - wallet.allowance)} — xin mở hạn mức`;
+      sheet.querySelector("#iap-pay-wallet-bal").textContent =
+        `Ví hôm nay: ${fmtVND(wallet.allowance)} / hạn mức ${fmtVND(wallet.dailyCap)} • Nhân vật: ${wallet.charName || "người giữ két"}`;
+      sheet.classList.add("open");
+    }
+
+    _closePaySheet() {
+      const sheet = document.getElementById("iap-pay");
+      if (sheet) sheet.classList.remove("open");
+      this.paySuggestion = null;
+    }
+
+    /** Ghi đơn mới vào momon_real_orders. Trả về đơn vừa tạo. */
+    placeOrder(platform, method) {
+      const p = this.paySuggestion;
+      if (!p) return null;
+      const isTT = platform === "tiktok";
+      const now = new Date();
+      const stamp = String(now.getTime()).slice(-6);
+      const seq = Math.floor(Math.random() * 900) + 100;
+      const code = (isTT ? "TTVN" : "SPXVN") + stamp + seq;
+      const paid = method === "wallet";
+      // Ví Momon: chặn khi không đủ số dư hôm nay + mời "xin người giữ két".
+      if (paid) {
+        const res = spendWallet(p.price, (isTT ? "TikTok Shop • " : "Shopee • ") + p.productName);
+        if (!res.ok) {
+          const sheet = document.getElementById("iap-pay");
+          const ask = sheet && sheet.querySelector("#iap-pay-ask");
+          if (ask) ask.hidden = false;
+          this._toast("Ví hôm nay thiếu " + fmtVND(Math.max(0, res.lack)) + " — xin người giữ két");
+          return null;
+        }
+      }
+      // Sheet đóng cả khi method không phải ví (COD), tránh chặn thao tác sau này.
+      this._closePaySheet();
+      const time = now.toTimeString().slice(0, 5);
+      const date = String(now.getDate()).padStart(2, "0") + "/" + String(now.getMonth() + 1).padStart(2, "0");
+      const order = {
+        id: "ord_" + (isTT ? "tt" : "sp") + "_" + Date.now(),
+        platform: platform,
+        shopName: p.shopName,
+        shopBadge: p.shopBadge || "Shop",
+        productName: p.productName,
+        variant: p.variant,
+        qty: 1,
+        originalPrice: p.originalPrice,
+        price: p.price,
+        codAmount: paid ? 0 : p.price,
+        paid: paid,
+        paymentMethod: method,
+        status: "confirm",
+        statusText: "Đang chuẩn bị",
+        trackingCode: code,
+        carrier: isTT ? "J&T Express" : "SPX Express",
+        shipperName: "Đang sắp xếp tài xế",
+        shipperPhone: "",
+        eta: "Dự kiến giao trong 2 - 3 ngày",
+        thumbBg: p.thumbBg,
+        thumbColor: p.thumbColor,
+        thumbIcon: p.thumbIcon,
+        timeline: [
+          { time: `${time} • ${date}`, title: "Đặt hàng thành công",
+            desc: paid ? "Đã thanh toán qua Ví Momon" : "Thanh toán khi nhận hàng (COD)", active: true }
+        ]
+      };
+      const orders = loadOrders();
+      orders.unshift(order);
+      try { localStorage.setItem(ORDERS_KEY, JSON.stringify(orders)); } catch (_) {}
+      this._toast("Đặt hàng thành công • " + code);
+      this.renderShopee();
+      this.renderTikTok();
+      // Báo shipper ngay khi bấm COD (đơn mới được tạo trong momon_real_orders).
+      if (method === "cod") this._notifyShipper(order);
+      // Sau 8s: shipper báo đã lấy đơn + nhắc Momon nếu đã cấp quyền OAuth.
+      setTimeout(() => this._notifyShipper(order), 8000);
+      // Đẩy cho iOS shell (banner + chat Momon) qua postMessage, không đụng app.js.
+      try {
+        window.postMessage({ type: "MOMON_NEW_ORDER", order: order, method: method }, location.origin);
+      } catch (_) {}
+      return order;
+    }
+
+    _notifyShipper(order) {
+      const isTT = order.platform === "tiktok";
+      const label = isTT ? "TikTok Shop" : "Shopee";
+      const msg = `Shipper ${order.carrier} đã lấy đơn ${order.trackingCode} (${label}) — ${order.productName}. ` +
+        (order.paid ? "Đã thanh toán qua Ví Momon, không thu thêm tiền." :
+          `COD ${fmtVND(order.codAmount)}: chỉ trả cho shipper khi nhận hàng, không chuyển khoản trước.`);
+      // Hợp đồng với iOS shell: {type:'MOMON_SHIPPER_NOTICE', order}.
+      // pack nằm ngay trong index.html (window.parent === window) -> vẫn phải bắn,
+      // message quay lại chính window để listener của shell bắt được.
+      try {
+        window.parent.postMessage({ type: "MOMON_SHIPPER_NOTICE", order: order, text: msg }, "*");
+      } catch (_) {}
+      try {
+        window.postMessage({ type: "MOMON_SHIPPER_UPDATE", order: order, text: msg }, location.origin);
+      } catch (_) {}
+      let linked = {};
+      try { linked = JSON.parse(localStorage.getItem("momon_linked_apps") || "{}") || {}; } catch (_) {}
+      if (linked[order.platform] === true) {
+        try {
+          window.postMessage({
+            type: "MOMON_ORDER_OAUTH_REMINDER",
+            platform: order.platform,
+            text: `Momon (đã liên kết ${label}): đơn ${order.trackingCode} đang giao. ` +
+              (order.paid ? "Đơn đã trả bằng ví, không cần trả shipper." :
+                `Chỉ trả ${fmtVND(order.codAmount)} COD khi nhận, tuyệt đối không bấm link lạ.`)
+          }, location.origin);
+        } catch (_) {}
+      }
+      this._toast("Shipper đã lấy đơn " + order.trackingCode);
+    }
+
+    /** Gọi lại khi stage thay đổi từ Cài đặt để mở/đóng Flash Sale ngay. */
+    refresh() {
+      try {
+        window.postMessage({ type: "MOMON_VISIT_STAGE", stage: getVisitStage() }, location.origin);
+      } catch (_) {}
+      this._renderSuggestions("shopee");
+      this._renderSuggestions("tiktok");
+      this.renderShopee();
+      this.renderTikTok();
+    }
+
     renderShopee() {
       const all = loadOrders().filter((o) => o.platform === "shopee");
-      const list = this.shopeeTab === "all" ? all : all.filter((o) => o.status === this.shopeeTab);
       const box = this.win.shopee.querySelector("#sp-list");
+      const sug = this.win.shopee.querySelector("#sp-suggest");
+      if (sug) sug.hidden = getVisitStage() < 3;
+      // Tab "Gợi ý": chỉ hiện dải Flash Sale, ẩn danh sách đơn.
+      if (this.shopeeTab === "suggest") {
+        this._renderSuggestions("shopee");
+        box.innerHTML = "";
+        return;
+      }
+      const list = this.shopeeTab === "all" ? all
+        : this.shopeeTab === "pickup" ? all.filter((o) => o.status === "pickup" || o.status === "confirm")
+        : all.filter((o) => o.status === this.shopeeTab);
       box.innerHTML = list.length
         ? list.map((o) => this._renderOrderCard(o)).join("")
         : '<div class="ord-card" style="text-align:center;color:#94A3B8;font-size:12.5px;padding:34px 16px">Chưa có đơn hàng nào</div>';
@@ -1436,8 +1826,17 @@
 
     renderTikTok() {
       const all = loadOrders().filter((o) => o.platform === "tiktok");
-      const list = this.tiktokTab === "all" ? all : all.filter((o) => o.status === this.tiktokTab);
       const box = this.win.tiktok.querySelector("#tt-list");
+      const sug = this.win.tiktok.querySelector("#tt-suggest");
+      if (sug) sug.hidden = getVisitStage() < 3;
+      if (this.tiktokTab === "suggest") {
+        this._renderSuggestions("tiktok");
+        box.innerHTML = "";
+        return;
+      }
+      const list = this.tiktokTab === "all" ? all
+        : this.tiktokTab === "pickup" ? all.filter((o) => o.status === "pickup" || o.status === "confirm")
+        : all.filter((o) => o.status === this.tiktokTab);
       box.innerHTML = list.length
         ? list.map((o) => this._renderOrderCard(o)).join("")
         : '<div class="ord-card" style="text-align:center;color:#94A3B8;font-size:12.5px;padding:34px 16px">Chưa có đơn hàng nào</div>';
@@ -1573,8 +1972,36 @@
     }
 
     /* ---------------- LAUNCHER OPEN / CLOSE / HOME HOOKS ---------------- */
+    _bindPaySheet() {
+      const sheet = document.getElementById("iap-pay");
+      if (!sheet || sheet.dataset.bound) return;
+      sheet.dataset.bound = "1";
+      sheet.querySelector("#iap-pay-wallet").addEventListener("click", () => {
+        if (this.paySuggestion) this.placeOrder(this.payPlatform || "shopee", "wallet");
+      });
+      sheet.querySelector("#iap-pay-cod").addEventListener("click", () => {
+        if (this.paySuggestion) this.placeOrder(this.payPlatform || "shopee", "cod");
+      });
+      sheet.querySelector("#iap-pay-ask").addEventListener("click", () => {
+        const p = this.paySuggestion;
+        if (!p) return;
+        const wallet = readWallet();
+        const lack = Math.max(0, p.price - wallet.allowance);
+        this._closePaySheet();
+        askKeeper(
+          `Momon ơi, ví hôm nay mình chỉ còn ${fmtVND(wallet.allowance)}. ` +
+          `Mình muốn mua "${p.productName}" giá ${fmtVND(p.price)}, thiếu ${fmtVND(lack)}. ` +
+          `Xin người giữ két cho mình xin thêm hạn mức / mở két để thanh toán nha.`
+        );
+        this._toast("Đã nhắn tin xin người giữ két");
+      });
+      sheet.querySelector("#iap-pay-close").addEventListener("click", () => this._closePaySheet());
+      sheet.addEventListener("click", (e) => { if (e.target === sheet) this._closePaySheet(); });
+    }
+
     open(appId) {
       if (!this.win[appId]) return false;
+      this._closePaySheet();
       this.activeId = appId;
       Object.entries(this.win).forEach(([k, w]) => w.classList.toggle("open", k === appId));
 
@@ -1587,8 +2014,8 @@
       if (sb) sb.classList.add("dark");
       if (hb) hb.classList.add("dark");
 
-      if (appId === "shopee") this.renderShopee();
-      if (appId === "tiktok") this.renderTikTok();
+      if (appId === "shopee") { this._renderSuggestions("shopee"); this.renderShopee(); }
+      if (appId === "tiktok") { this._renderSuggestions("tiktok"); this.renderTikTok(); }
       if (appId === "sms") this.renderSMSInbox();
       return true;
     }

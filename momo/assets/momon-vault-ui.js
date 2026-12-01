@@ -21,29 +21,40 @@
         #F6F4FA !important;
       display: flex;
       flex-direction: column;
+      height: 100%;
+      max-height: 100%;
       overflow: hidden;
     }
 
-    /* Ẩn thẻ streak cũ của momon-realism nếu đã chèn để tránh trùng 2 thẻ */
+    /* Ẩn thẻ streak cũ / nút đỏ trùng do app.html + renderVault() chèn vào #s-vault */
     #s-vault.mv-pro #mr-streak-card,
     #s-vault.mv-pro .vault-stage,
-    #s-vault.mv-pro #vt-relock {
+    #s-vault.mv-pro #vt-relock,
+    #s-vault.mv-pro #vt-emergency,
+    #s-vault.mv-pro #vt-brk-btn,
+    #s-vault.mv-pro .vault-emergency,
+    #s-vault.mv-pro .btn.danger-brk {
       display: none !important;
     }
 
-    /* Header gọn gàng, đồng bộ */
+    /* Header gọn gàng, đồng bộ — 1 dòng duy nhất */
     #s-vault.mv-pro .mv-hdr {
       flex: 0 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
+      min-height: 56px;
+      padding: calc(8px + env(safe-area-inset-top, 0px)) 14px 8px;
       background: rgba(255, 255, 255, 0.78);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid rgba(15, 23, 42, 0.05);
+      transition: box-shadow 0.2s ease;
       z-index: 5;
+    }
+    #s-vault.mv-pro .mv-hdr.is-scrolled {
+      box-shadow: 0 6px 18px -10px rgba(45, 10, 68, 0.3);
     }
 
     .mv-back {
@@ -63,7 +74,7 @@
     .mv-back:active { transform: scale(0.9); }
 
     .mv-hdr-mid {
-      flex: 1;
+      flex: 1 1 auto;
       min-width: 0;
     }
     .mv-hdr-mid h2 {
@@ -71,71 +82,123 @@
       font-weight: 800;
       color: #0F172A;
       letter-spacing: -0.02em;
-      line-height: 1.25;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
+      line-height: 1.2;
+      white-space: nowrap;
       overflow: hidden;
+      text-overflow: ellipsis;
     }
+    .mv-hdr-mid h2 .mv-hdr-title {
+      color: #A50064;
+      font-weight: 800;
+    }
+    .mv-hdr-mid h2 .mv-hdr-sep { color: #CBD5E1; font-weight: 600; }
     .mv-hdr-mid small {
       display: block;
-      font-size: 11px;
+      margin-top: 1px;
+      font-size: 10.5px;
       font-weight: 600;
       color: #64748B;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .mv-dir-pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 7px 11px;
+      gap: 4px;
+      padding: 6px 10px;
       border-radius: 999px;
       background: #FDF2F8;
       border: 1px solid rgba(216, 45, 139, 0.22);
       color: #A50064;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
+      white-space: nowrap;
       flex-shrink: 0;
       transition: transform 0.14s ease;
     }
     .mv-dir-pill:active { transform: scale(0.94); }
+    /* Nút Đổi vai nằm trong thẻ sân khấu, góc trên phải */
+    .mv-swap-corner {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 6;
+    }
 
-    /* Scroll Area */
+    /* Scroll Area — flex item co giãn đúng, không bị bóp chiều cao */
     .mv-scroll {
-      flex: 1 1 auto;
+      flex: 1 1 0%;
       min-height: 0;
       overflow-y: auto;
+      overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
-      padding: 12px 15px calc(26px + env(safe-area-inset-bottom, 10px));
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      touch-action: pan-y;
+      overscroll-behavior-y: contain;
+      padding: 12px 15px calc(40px + env(safe-area-inset-bottom, 0px));
       scrollbar-width: none;
     }
     .mv-scroll::-webkit-scrollbar { width: 0; }
+    /* Mọi khối con giữ nguyên chiều cao nội tại — không bị cắt nửa số tiền / nửa nhân vật */
+    .mv-scroll > * {
+      flex: 0 0 auto !important;
+      flex-shrink: 0 !important;
+      margin-bottom: 12px;
+    }
+    .mv-scroll > *:last-child { margin-bottom: 0; }
+    .mv-scroll.is-dragging { cursor: grabbing; user-select: none; }
+    .mv-scroll.is-dragging * { cursor: grabbing !important; }
+    /* Sheen quét nằm dưới nội dung chữ, không che số dư */
+    .mv-hero-top, .mv-balance-block, .mv-prog-wrap { z-index: 2; }
+    .mv-hero::before { z-index: 1; }
 
     /* ==================== 1. HERO VAULT CARD (DARK PLUM GLASS) ==================== */
     .mv-hero {
       position: relative;
       border-radius: 26px;
       padding: 16px 16px 14px;
+      height: auto;
+      min-height: 152px;
+      box-sizing: border-box;
       background: linear-gradient(150deg, #1E1138 0%, #3B1254 52%, #7E1257 100%);
       color: #FFFFFF;
       box-shadow:
         0 20px 40px -14px rgba(76, 29, 149, 0.45),
         inset 0 1px 0 rgba(255, 255, 255, 0.2);
       overflow: hidden;
+      isolation: isolate;
     }
+    /* Glass sheen quét chéo định kỳ */
     .mv-hero::before {
       content: "";
       position: absolute;
-      width: 210px;
-      height: 210px;
-      border-radius: 50%;
-      top: -70px;
-      right: -60px;
-      background: radial-gradient(circle, rgba(244, 114, 182, 0.34) 0%, transparent 70%);
+      top: -60%;
+      left: -140%;
+      width: 62%;
+      height: 220%;
+      background: linear-gradient(
+        100deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.16) 42%,
+        rgba(255, 255, 255, 0.3) 50%,
+        rgba(255, 255, 255, 0.16) 58%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: rotate(14deg);
       pointer-events: none;
+      z-index: 1;
+      animation: mvSheen 5.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+    }
+    @keyframes mvSheen {
+      0%   { left: -140%; opacity: 0; }
+      8%   { opacity: 1; }
+      45%  { left: 150%; opacity: 0.9; }
+      55%  { left: 150%; opacity: 0; }
+      100% { left: 150%; opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mv-hero::before { animation: none; opacity: 0; }
     }
     .mv-hero::after {
       content: "";
@@ -147,6 +210,7 @@
       left: -50px;
       background: radial-gradient(circle, rgba(139, 92, 246, 0.32) 0%, transparent 70%);
       pointer-events: none;
+      z-index: 0;
     }
 
     .mv-hero-top {
@@ -181,6 +245,14 @@
       border-radius: 50%;
       background: currentColor;
       box-shadow: 0 0 8px currentColor;
+      animation: mvLedBreath 2.1s ease-in-out infinite;
+    }
+    @keyframes mvLedBreath {
+      0%, 100% { opacity: 0.55; box-shadow: 0 0 4px currentColor; }
+      50%      { opacity: 1; box-shadow: 0 0 11px 2px currentColor; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mv-lock-dot { animation: none; }
     }
 
     .mv-days-badge {
@@ -267,6 +339,10 @@
       line-height: 1.42;
       box-shadow: 0 6px 16px -8px rgba(165, 0, 100, 0.18);
       margin-bottom: 6px;
+      padding-right: 88px;
+    }
+    @media (max-width: 360px) {
+      .mv-speech { padding-right: 82px; font-size: 12px; }
     }
     .mv-speech::after {
       content: "";
@@ -283,11 +359,13 @@
 
     .mv-scene {
       position: relative;
-      height: 158px;
+      height: 174px;
+      min-height: 174px;
+      overflow: visible;
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      gap: 6px;
+      gap: 2px;
       padding-bottom: 4px;
     }
     .mv-floor-glow {
@@ -305,12 +383,15 @@
     .mv-safe-wrap {
       position: relative;
       z-index: 2;
-      width: 132px;
-      height: 132px;
+      width: 128px;
+      height: 128px;
+      flex: 0 0 128px;
+      box-sizing: border-box;
       display: flex;
       align-items: flex-end;
       justify-content: center;
       cursor: pointer;
+      touch-action: manipulation;
       transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     .mv-safe-wrap:active { transform: scale(0.94); }
@@ -320,17 +401,44 @@
       display: block;
       overflow: visible;
     }
+    /* Đồng xu nhún bồng bềnh + LED két nhấp nháy */
+    .mv-safe-coin {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: mvCoinFloat 2.6s ease-in-out infinite;
+    }
+    @keyframes mvCoinFloat {
+      0%, 100% { transform: translateY(0) rotate(-4deg); }
+      50%      { transform: translateY(-4px) rotate(4deg); }
+    }
+    .mv-safe-led {
+      animation: mvSafeBlink 1.8s ease-in-out infinite;
+    }
+    @keyframes mvSafeBlink {
+      0%, 100% { opacity: 1; }
+      50%      { opacity: 0.45; }
+    }
+    .mv-spark-ray {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mv-safe-coin, .mv-safe-led { animation: none; }
+    }
 
     .mv-char-wrap {
       position: relative;
       z-index: 3;
       width: 156px;
       height: 156px;
-      margin-left: -14px;
+      flex: 0 0 156px;
+      box-sizing: border-box;
+      margin-left: -8px;
       display: flex;
       align-items: flex-end;
       justify-content: center;
       cursor: pointer;
+      touch-action: manipulation;
     }
     .mv-char-wrap svg {
       width: 100%;
@@ -456,50 +564,82 @@
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
+      flex: 0 0 auto;
+    }
+    .mv-trust-badge.sulking {
+      white-space: normal;
+      text-align: center;
+      line-height: 1.25;
+      max-width: 60%;
     }
 
     .mv-week {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
+      align-items: start;
       gap: 6px;
+      align-content: start;
     }
-    .mv-day {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
+    /* Chống .today{padding:15px} của app.css làm lệch ô "Nay" */
+    .mv-day,
+    #s-vault.mv-pro .mv-day {
+      display: grid;
+      grid-template-rows: 30px 14px;
+      place-items: start center;
+      column-gap: 0;
+      row-gap: 4px;
+      min-width: 0;
+      height: 48px;
+      padding: 0 !important;
+      margin: 0;
+      box-sizing: border-box;
     }
+    /* Ô chấm cố định 30x30 cho MỌI trạng thái — T2..CN thẳng tắp */
     .mv-day-dot {
-      width: 28px;
-      height: 28px;
+      grid-row: 1;
+      width: 30px;
+      height: 30px;
+      min-width: 30px;
+      min-height: 30px;
+      flex: 0 0 30px;
+      box-sizing: border-box;
       border-radius: 50%;
       background: #F1F5F9;
       color: #94A3B8;
       display: flex;
       align-items: center;
       justify-content: center;
+      line-height: 1;
       font-size: 10px;
       font-weight: 800;
+      border: 2px solid transparent;
+      padding: 0;
+      margin: 0;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
     }
     .mv-day.done .mv-day-dot {
       background: linear-gradient(135deg, #10B981, #059669);
       color: #FFFFFF;
+      border-color: transparent;
       box-shadow: 0 4px 10px -2px rgba(16, 185, 129, 0.45);
     }
     .mv-day.today .mv-day-dot {
       background: #FDF2F8;
-      border: 2px solid #D82D8B;
+      border-color: #D82D8B;
       color: #A50064;
     }
     .mv-day.broken .mv-day-dot {
       background: #FFE4E6;
-      border: 2px solid #F43F5E;
+      border-color: #F43F5E;
       color: #BE123C;
     }
     .mv-day span {
+      display: block;
+      line-height: 1.3;
       font-size: 10px;
       font-weight: 700;
       color: #64748B;
+      text-align: center;
     }
   `;
 
@@ -549,7 +689,16 @@
         <rect x="26" y="50" width="9" height="18" rx="4" fill="#F472B6"/>
         <rect x="26" y="92" width="9" height="18" rx="4" fill="#F472B6"/>
         <!-- Status LED -->
-        <circle cx="80" cy="49" r="4.5" fill="${statusColor}" stroke="#FFFFFF" stroke-width="1.6"/>
+        <circle class="mv-safe-led" cx="80" cy="49" r="4.5" fill="${statusColor}" stroke="#FFFFFF" stroke-width="1.6"/>
+        <!-- 6 tia vàng bắn ra khi chạm -->
+        <g class="mv-safe-sparks" fill="#FACC15" opacity="0" pointer-events="none">
+          <path class="mv-spark-ray" d="M80 8 L84 18 L76 18 Z"/>
+          <path class="mv-spark-ray" d="M80 158 L76 148 L84 148 Z"/>
+          <path class="mv-spark-ray" d="M8 83 L18 79 L18 87 Z"/>
+          <path class="mv-spark-ray" d="M152 83 L142 79 L142 87 Z"/>
+          <path class="mv-spark-ray" d="M29 32 L39 36 L33 42 Z"/>
+          <path class="mv-spark-ray" d="M131 134 L121 130 L127 124 Z"/>
+        </g>
         <!-- Rotating Combination Dial -->
         <g class="mv-safe-dial">
           <circle cx="80" cy="83" r="24" fill="#3B0764" stroke="#FBCFE8" stroke-width="2.4"/>
@@ -579,6 +728,10 @@
       this.lastCharId = null;
       this.quoteIdx = 0;
       this.el = {};
+      this.entered = false;
+      this.lastVaultValue = null;
+      this.drag = null;
+      this.ledgerGuard = null;
     }
 
     init() {
@@ -607,13 +760,10 @@
         <header class="mv-hdr">
           <button type="button" class="mv-back" id="mv-btn-back" aria-label="Quay lại">${ICONS.back}</button>
           <div class="mv-hdr-mid">
-            <h2 id="vt-name">Két sắt bảo vệ</h2>
+            <h2 id="vt-name">Két sắt • Momon</h2>
             <small id="mv-role-sub">Quỹ dự phòng được khóa an toàn</small>
           </div>
-          <div style="display:flex;align-items:center;gap:6px">
-            <button type="button" class="mv-dir-pill" id="mv-btn-swap" aria-label="Đổi người giữ két">${ICONS.spark}<span>Đổi vai</span></button>
-            <button type="button" class="mv-dir-pill" id="mv-btn-director" aria-label="Kịch bản">${ICONS.spark}<span>Kịch bản</span></button>
-          </div>
+          <button type="button" class="mv-dir-pill" id="mv-btn-director" aria-label="Kịch bản">${ICONS.spark}<span>Kịch bản</span></button>
         </header>
 
         <div class="mv-scroll">
@@ -641,6 +791,7 @@
 
           <!-- 2. Cohesive 2D Vector Vault + 60fps Character Stage -->
           <section class="mv-stage-card">
+            <button type="button" class="mv-dir-pill mv-swap-corner" id="mv-btn-swap" aria-label="Đổi người giữ két">${ICONS.spark}<span>Đổi vai</span></button>
             <div class="mv-speech" id="vt-quote">Tiền vẫn nằm im trong két, cứ thế phát huy nhé!</div>
             <div class="mv-scene">
               <div class="mv-floor-glow"></div>
@@ -743,6 +894,18 @@
       };
 
       this.el.actTopup.onclick = () => {
+        const daysLeft = (typeof window.getSulkingDaysLeft === "function") ? window.getSulkingDaysLeft() : 0;
+        if (daysLeft > 0) {
+          if (typeof window.toast === "function") window.toast("Nạp tiền vào két thất bại!");
+          if (typeof window.renderChat === "function" && typeof window.sulkingDialogue === "function") {
+            try {
+              if (typeof S !== "undefined" && S) { S.chat = S.chat || []; S.chat.push({ from: "ai", kind: "text", text: window.sulkingDialogue(), ts: new Date().toISOString() }); window.renderChat(); if (window.persistLedger) window.persistLedger(); } 
+            } catch (_) {}
+          }
+          try { window.parent.postMessage({ type: "MOMON_VAULT_SULKING", daysLeft: daysLeft }, "*"); } catch (_) {}
+          this.render();
+          return;
+        }
         if (typeof window.openMoneySheet === "function") window.openMoneySheet("nap");
         else if (window.VaultMateApp && window.VaultMateApp.openMoneySheet) window.VaultMateApp.openMoneySheet("nap");
       };
@@ -753,19 +916,164 @@
 
       this.el.actBreak.onclick = () => this._handleBreakOrRelock();
 
-      // Interactive safe dial spin + character poke
+      // Chạm két: squash & stretch + núm quay -35° → +220° + 6 tia vàng + sfx
       this.el.safeSlot.onclick = () => {
-        const dial = this.el.safeSlot.querySelector(".mv-safe-dial");
-        if (dial && window.gsap) {
-          gsap.fromTo(dial, { rotation: 0, svgOrigin: "80 83" }, { rotation: 180, svgOrigin: "80 83", duration: 0.65, ease: "back.out(1.6)" });
+        if (this._swallowDragClick()) return;
+        const wrap = this.el.safeSlot;
+        const dial = wrap.querySelector(".mv-safe-dial");
+        const sparks = wrap.querySelector(".mv-safe-sparks");
+        const g = window.gsap;
+        if (g) {
+          g.killTweensOf([wrap, dial, sparks]);
+          g.timeline()
+            .to(wrap, { scaleX: 1.07, scaleY: 0.92, duration: 0.09, ease: "power2.out" })
+            .to(wrap, { scaleX: 0.96, scaleY: 1.05, duration: 0.12, ease: "power2.out" })
+            .to(wrap, { scaleX: 1, scaleY: 1, duration: 0.25, ease: "elastic.out(1, 0.45)" });
+          if (dial) {
+            g.fromTo(dial,
+              { rotation: -35, svgOrigin: "80 83" },
+              { rotation: 220, svgOrigin: "80 83", duration: 0.72, ease: "back.out(1.6)" });
+          }
+          if (sparks) {
+            g.set(sparks, { opacity: 1 });
+            g.fromTo(sparks.querySelectorAll(".mv-spark-ray"),
+              { scale: 0.5, opacity: 0, transformOrigin: "50% 50%" },
+              { scale: 1, opacity: 1, duration: 0.22, stagger: 0.025, ease: "back.out(2)" });
+            g.to(sparks, { opacity: 0, duration: 0.32, delay: 0.24, ease: "power1.in" });
+          }
         }
+        try { window.MomonRealism?.sfx?.tap?.(); } catch (_) {}
         this._cycleQuote();
       };
 
       this.el.charSlot.onclick = () => {
+        if (this._swallowDragClick()) return;
+        const g = window.gsap;
+        if (g) {
+          g.fromTo(this.el.charSlot,
+            { scale: 0.94, y: 3 },
+            { scale: 1, y: 0, duration: 0.34, ease: "back.out(2)" });
+        }
         if (this.rig && typeof this.rig.tapReaction === "function") this.rig.tapReaction();
+        try { window.MomonRealism?.sfx?.tap?.(); } catch (_) {}
         this._cycleQuote();
       };
+
+      this._setupScroll(screen);
+    }
+
+    /* Vuốt chạm + drag bằng chuột trên desktop; ngưỡng 6px, không cản click nút */
+    _setupScroll(screen) {
+      const sc = screen.querySelector(".mv-scroll");
+      const hdr = screen.querySelector(".mv-hdr");
+      if (!sc) return;
+      this.el.scroll = sc;
+      this.el.hdr = hdr;
+
+      const onScroll = () => {
+        if (hdr) hdr.classList.toggle("is-scrolled", sc.scrollTop > 8);
+      };
+      sc.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+
+      // Chỉ drag bằng chuột trái (pointerType === "mouse"); touch để native pan-y xử lý.
+      sc.addEventListener("pointerdown", (ev) => {
+        if (ev.pointerType !== "mouse" || ev.button !== 0) return;
+        if (ev.target.closest("button, a, input, select, textarea")) return;
+        if (sc.scrollHeight <= sc.clientHeight + 1) return;
+        this.drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, top: sc.scrollTop, active: false };
+      });
+
+      sc.addEventListener("pointermove", (ev) => {
+        const d = this.drag;
+        if (!d || d.id !== ev.pointerId) return;
+        const dx = ev.clientX - d.x;
+        const dy = ev.clientY - d.y;
+        if (!d.active) {
+          if (Math.abs(dy) < 6 || Math.abs(dy) <= Math.abs(dx)) return;
+          d.active = true;
+          sc.classList.add("is-dragging");
+          try { sc.setPointerCapture(ev.pointerId); } catch (_) {}
+        }
+        ev.preventDefault();
+        sc.scrollTop = d.top - dy;
+      });
+
+      const endDrag = (ev) => {
+        const d = this.drag;
+        if (!d || d.id !== ev.pointerId) return;
+        this.drag = null;
+        sc.classList.remove("is-dragging");
+        try { sc.releasePointerCapture(ev.pointerId); } catch (_) {}
+        if (d.active) {
+          // Vừa kéo thật -> chặn cú click phát sinh ngay sau pointerup
+          this.justDragged = true;
+          setTimeout(() => { this.justDragged = false; }, 90);
+        }
+      };
+      sc.addEventListener("pointerup", endDrag);
+      sc.addEventListener("pointercancel", endDrag);
+    }
+
+    /* true nếu pointerup vừa kết thúc một cú kéo — dùng để nuốt click giả */
+    _swallowDragClick() {
+      if (!this.justDragged) return false;
+      this.justDragged = false;
+      return true;
+    }
+
+    /* Số dư count-up 0.65s + thanh tiến trình trượt 0 → % thực */
+    _animateBalance(el, value) {
+      if (!el) return;
+      const target = Math.max(0, Math.round(Number(value) || 0));
+      const g = window.gsap;
+      if (!g || this.lastVaultValue === target) { el.textContent = fmtVND(target); return; }
+      const isFirst = this.lastVaultValue == null;
+      this.lastVaultValue = target;
+      const proxy = { v: isFirst ? 0 : target };
+      el.textContent = fmtVND(proxy.v);
+      g.to(proxy, {
+        v: target,
+        duration: 0.65,
+        ease: "power3.out",
+        onUpdate: () => { el.textContent = fmtVND(proxy.v); },
+        onComplete: () => { el.textContent = fmtVND(target); }
+      });
+    }
+
+    _animateProgress(el, pct) {
+      if (!el) return;
+      const g = window.gsap;
+      if (!g) { el.style.width = pct + "%"; return; }
+      g.fromTo(el, { width: "0%" }, {
+        width: Math.max(0, Math.min(100, pct)) + "%",
+        duration: 0.65,
+        ease: "power3.out",
+        overwrite: true
+      });
+    }
+
+    /* Entrance stagger khi vào màn Két sắt + 7 chấm nảy up */
+    playEntrance() {
+      if (this.entered) return;
+      this.entered = true;
+      const g = window.gsap;
+      if (!g) return;
+      const screen = document.getElementById("s-vault");
+      if (!screen) return;
+      const blocks = [".mv-hero", ".mv-stage-card", ".mv-actions", ".mv-metrics", ".mv-streak"]
+        .map((sel) => screen.querySelector(sel))
+        .filter(Boolean);
+      g.killTweensOf(blocks);
+      g.fromTo(blocks,
+        { y: 16, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.44, stagger: 0.07, ease: "power3.out", clearProps: "transform,opacity" });
+      const dots = screen.querySelectorAll(".mv-day-dot");
+      if (dots.length) {
+        g.fromTo(dots,
+          { scale: 0.7, transformOrigin: "50% 50%" },
+          { scale: 1, duration: 0.28, stagger: 0.035, ease: "back.out(1.8)", clearProps: "transform", delay: 0.2 });
+      }
     }
 
     _getActiveCharId() {
@@ -804,6 +1112,22 @@
 
       if (vaultBal > 0) {
         if (typeof window.openBreakVaultSheet === "function") window.openBreakVaultSheet();
+        return;
+      }
+
+      // Đang dỗi sau phá két → không cho khóa két lại, giữ nguyên số dư.
+      const sulkDays = (typeof window.getSulkingDaysLeft === "function") ? window.getSulkingDaysLeft() : 0;
+      if (sulkDays > 0) {
+        if (typeof window.toast === "function") window.toast("Nạp tiền vào két thất bại!");
+        try {
+          if (typeof window.sulkingDialogue === "function" && typeof S !== "undefined" && S) {
+            S.chat = S.chat || []; S.chat.push({ from: "ai", kind: "text", text: window.sulkingDialogue(), ts: new Date().toISOString() });
+            if (typeof window.renderChat === "function") window.renderChat();
+            if (typeof window.persistLedger === "function") window.persistLedger();
+          }
+        } catch (_) {}
+        try { window.parent.postMessage({ type: "MOMON_VAULT_SULKING", daysLeft: sulkDays }, "*"); } catch (_) {}
+        this.render();
         return;
       }
 
@@ -855,14 +1179,18 @@
       const daysLeft = Number(s.days_left) > 0 ? Number(s.days_left) : Math.max(1, lastDay - now.getDate() + 1);
       const pct = total > 0 ? Math.round((vault / total) * 100) : 0;
 
-      // 1. Header & Hero Card
-      this.el.name.textContent = "Két do " + keeperName + " giữ";
+      // 1. Header & Hero Card — tiêu đề "Két sắt" + tên nhân vật, 1 dòng
+      this.el.name.innerHTML =
+        '<span class="mv-hdr-title">Két sắt</span>'
+        + '<span class="mv-hdr-sep"> • </span>'
+        + '<span class="mv-hdr-keeper"></span>';
+      this.el.name.querySelector(".mv-hdr-keeper").textContent = keeperName;
       this.el.roleSub.textContent = (meta && meta.role) ? meta.role : "Quỹ dự phòng được khóa an toàn";
       this.el.lockPill.classList.toggle("unlocked", !locked);
       this.el.lockText.textContent = locked ? "Đang khóa bảo vệ" : (vault > 0 ? "Vừa mở khẩn cấp" : "Két đang trống");
       this.el.days.textContent = "Còn " + daysLeft + " ngày";
-      this.el.left.textContent = fmtVND(vault);
-      this.el.progFill.style.width = pct + "%";
+      this._animateBalance(this.el.left, vault);
+      this._animateProgress(this.el.progFill, pct);
       this.el.progPct.textContent = pct + "% tổng quỹ đang nằm trong két";
       this.el.totalRef.textContent = "Tổng: " + fmtVND(total);
 
@@ -908,8 +1236,24 @@
 
       // 5. 7-Day Discipline Streak & Trust Score
       const em = window.MomonEmotion && window.MomonEmotion.getState ? window.MomonEmotion.getState() : null;
-      const trust = Math.round((em && em.trustScore != null) ? em.trustScore : 70);
-      this.el.trustBadge.textContent = "Tin cậy " + trust + "%";
+      const sulkDays = (typeof window.getSulkingDaysLeft === "function") ? window.getSulkingDaysLeft() : 0;
+      const trust = sulkDays > 0 ? 0 : Math.round((em && em.trustScore != null) ? em.trustScore : 70);
+      if (sulkDays > 0) {
+        this.el.trustBadge.textContent = "Uy tín 0% • Đang dỗi (còn " + sulkDays + " ngày)";
+        this.el.trustBadge.classList.add("sulking");
+        this.el.trustBadge.style.background = "linear-gradient(135deg,#FEE2E2,#FECACA)";
+        this.el.trustBadge.style.color = "#B91C1C";
+        this.el.trustBadge.style.borderColor = "rgba(185,28,28,.35)";
+        this.el.days.textContent = "Đang dỗi (còn " + sulkDays + " ngày)";
+        this.el.lockText.textContent = "Từ chối giữ két";
+        this.el.quote.textContent = (typeof window.sulkingDialogue === "function") ? window.sulkingDialogue() : "Đang dỗi, không giữ két nữa!";
+      } else {
+        this.el.trustBadge.textContent = "Tin cậy " + trust + "%";
+        this.el.trustBadge.classList.remove("sulking");
+        this.el.trustBadge.style.background = "";
+        this.el.trustBadge.style.color = "";
+        this.el.trustBadge.style.borderColor = "";
+      }
 
       const streakDays = Math.max(0, Number(em && em.disciplineStreak) || 0);
       if (s.__vaultBroken || streakDays === 0) {
@@ -945,18 +1289,31 @@
           try { origRenderVault.apply(this, arguments); } catch (_) {}
         }
         self.render();
+        self._purgeDuplicateVaultButtons();
       };
 
       const origShow = window.show;
       if (typeof origShow === "function" && !origShow.__mvWrapped) {
         const wrapped = function (id) {
           const r = origShow.apply(this, arguments);
-          if (id === "s-vault") self.render();
+          if (id === "s-vault") { self.render(); self.playEntrance(); self._purgeDuplicateVaultButtons(); }
           return r;
         };
         wrapped.__mvWrapped = true;
         window.show = wrapped;
       }
+    }
+
+    /* Gỡ sạch nút đỏ trùng do app.html (#vt-emergency) và renderVault (#vt-brk-btn, #vt-relock) chèn */
+    _purgeDuplicateVaultButtons() {
+      const screen = document.getElementById("s-vault");
+      if (!screen) return;
+      ["#vt-emergency", "#vt-brk-btn", "#vt-relock"].forEach((sel) => {
+        screen.querySelectorAll(sel).forEach((n) => n.remove());
+      });
+      screen.querySelectorAll(".vault-emergency, .btn.danger-brk").forEach((n) => {
+        if (!n.closest(".mv-actions")) n.remove();
+      });
     }
   }
 
