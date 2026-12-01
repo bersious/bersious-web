@@ -484,8 +484,25 @@
     }
 
     /* Hiệu ứng tia sáng quét ngang khi hover */
-    .btn-primary::before {
-      content: '';
+    /* Nút phải overflow:visible để lớp tuyết nhô lên trên viền.
+       Vì vậy shimmer được bọc trong .btn-shimmer-clip để tự cắt theo pill. */
+    .btn-primary {
+      overflow: visible;
+    }
+    .btn-shimmer-clip {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+    /* Chữ và lớp tuyết phải nổi trên shimmer */
+    .btn-primary > span:not(.btn-shimmer-clip):not(.btn-snowcap) {
+      position: relative;
+      z-index: 1;
+    }
+    .btn-shimmer {
       position: absolute;
       top: 0;
       left: -120%;
@@ -494,7 +511,7 @@
       background: linear-gradient(
         90deg,
         transparent,
-        rgba(255, 255, 255, 0.45),
+        rgba(255, 255, 255, 0.4),
         transparent
       );
       transform: skewX(-22deg);
@@ -509,7 +526,7 @@
       border-color: rgba(255, 255, 255, 0.6);
     }
 
-    .btn-primary:hover::before {
+    .btn-primary:hover .btn-shimmer {
       left: 140%;
     }
 
@@ -1215,16 +1232,6 @@
       filter: drop-shadow(0 1px 1px rgba(11, 13, 18, 0.5));
       opacity: 0.9;
     }
-    /* Nút cần chừa chỗ cho lớp tuyết không bị overflow:hidden cắt mất */
-    .btn-primary {
-      overflow: visible;
-    }
-    .btn-primary::before {
-      /* shimmer vẫn phải bị cắt trong viền pill */
-      border-radius: inherit;
-      clip-path: inset(0 round 9999px);
-    }
-
     /* ---------- 2.3 Cụm cây thông & hộp quà trên viền footer ---------- */
     .footer-xmas {
       position: relative;
@@ -1504,7 +1511,7 @@
         </button><span data-i18n="hero-dot">.</span>
       </h1>
       <div class="cta-group">
-        <a href="#projects" class="btn btn-primary"><span data-i18n="cta-work">View my work →</span><span class="btn-snowcap" aria-hidden="true"><svg viewBox="0 0 200 20" preserveAspectRatio="none"><defs><linearGradient id="snowGrad1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#f8fafc"/><stop offset="1" stop-color="#e0f2fe"/></linearGradient></defs><path d="M0 6 Q 12 1 24 5.5 Q 32 9 43 5 Q 54 1 65 5.5 Q 74 9.5 85 5.2 Q 96 1 108 5.6 Q 118 9.6 130 5.4 Q 141 1.2 152 5.6 Q 162 9.4 173 5.2 Q 184 1.4 194 5.4 L 200 6.2 L 200 9 Q 194 5.4 184 9.4 Q 173 13.4 162 9.4 Q 152 5.6 141 9.4 Q 130 13.6 118 9.6 Q 108 5.6 96 9.6 Q 85 13.4 74 9.5 Q 65 5.6 54 9.4 Q 43 13.4 32 9.4 Q 24 5.6 12 9.4 L 0 9.2 Z" fill="url(#snowGrad1)"/><circle cx="43" cy="12.5" r="2.4" fill="#f8fafc"/><circle cx="130" cy="12.5" r="2.1" fill="#ffffff"/><circle cx="173" cy="12" r="1.7" fill="#e0f2fe"/></svg></span></a>
+        <a href="#projects" class="btn btn-primary"><span class="btn-shimmer-clip" aria-hidden="true"><span class="btn-shimmer"></span></span><span data-i18n="cta-work">View my work →</span><span class="btn-snowcap" aria-hidden="true"><svg viewBox="0 0 200 20" preserveAspectRatio="none"><defs><linearGradient id="snowGrad1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#f8fafc"/><stop offset="1" stop-color="#e0f2fe"/></linearGradient></defs><path d="M0 6 Q 12 1 24 5.5 Q 32 9 43 5 Q 54 1 65 5.5 Q 74 9.5 85 5.2 Q 96 1 108 5.6 Q 118 9.6 130 5.4 Q 141 1.2 152 5.6 Q 162 9.4 173 5.2 Q 184 1.4 194 5.4 L 200 6.2 L 200 9 Q 194 5.4 184 9.4 Q 173 13.4 162 9.4 Q 152 5.6 141 9.4 Q 130 13.6 118 9.6 Q 108 5.6 96 9.6 Q 85 13.4 74 9.5 Q 65 5.6 54 9.4 Q 43 13.4 32 9.4 Q 24 5.6 12 9.4 L 0 9.2 Z" fill="url(#snowGrad1)"/><circle cx="43" cy="12.5" r="2.4" fill="#f8fafc"/><circle cx="130" cy="12.5" r="2.1" fill="#ffffff"/><circle cx="173" cy="12" r="1.7" fill="#e0f2fe"/></svg></span></a>
         <a href="#connect" class="btn btn-ghost"><span data-i18n="cta-contact">Get in touch</span><span class="btn-snowcap" aria-hidden="true"><svg viewBox="0 0 200 20" preserveAspectRatio="none"><defs><linearGradient id="snowGrad2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#f8fafc"/><stop offset="1" stop-color="#e0f2fe"/></linearGradient></defs><path d="M0 6 Q 12 1 24 5.5 Q 32 9 43 5 Q 54 1 65 5.5 Q 74 9.5 85 5.2 Q 96 1 108 5.6 Q 118 9.6 130 5.4 Q 141 1.2 152 5.6 Q 162 9.4 173 5.2 Q 184 1.4 194 5.4 L 200 6.2 L 200 9 Q 194 5.4 184 9.4 Q 173 13.4 162 9.4 Q 152 5.6 141 9.4 Q 130 13.6 118 9.6 Q 108 5.6 96 9.6 Q 85 13.4 74 9.5 Q 65 5.6 54 9.4 Q 43 13.4 32 9.4 Q 24 5.6 12 9.4 L 0 9.2 Z" fill="url(#snowGrad2)"/><circle cx="54" cy="12.5" r="2.3" fill="#f8fafc"/><circle cx="152" cy="12.5" r="2" fill="#ffffff"/><circle cx="85" cy="12" r="1.6" fill="#e0f2fe"/></svg></span></a>
       </div>
     </header>
