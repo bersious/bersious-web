@@ -1134,15 +1134,298 @@
         transition-duration: 0.01ms !important;
       }
     }
+
+    /* ============================================================
+       CHRISTMAS LAYER — Winter Cyber / Frosted Dark (bersious)
+       Chỉ trang trí, không đổi bố cục gốc. Tôn trọng reduced-motion.
+       ============================================================ */
+    :root {
+      --xmas-ice-1: #f8fafc;
+      --xmas-ice-2: #e0f2fe;
+      --xmas-ice-blue: #7dd3fc;
+      --xmas-pine: #10b981;
+      --xmas-gold: #fbbf24;
+      --xmas-rose: #f43f5e;
+    }
+
+    /* ---------- 2.1 Tuyết rơi nền ---------- */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Container phải nổi trên canvas tuyết */
+    .container, nav, footer, section {
+      position: relative;
+    }
+    .container {
+      z-index: 2;
+    }
+
+    /* ---------- 2.2 Mũ Noel trên logo ---------- */
+    .logo {
+      position: relative;
+    }
+    .logo .logo-word {
+      position: relative;
+      display: inline-flex;
+      align-items: baseline;
+    }
+    .logo-santa {
+      position: absolute;
+      top: -12px;
+      left: 1px;
+      width: 18px;
+      height: 18px;
+      transform: rotate(-14deg);
+      transform-origin: 70% 90%;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+      animation: santaBob 4.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes santaBob {
+      0%, 100% { transform: rotate(-14deg) translateY(0); }
+      50% { transform: rotate(-8deg) translateY(-1px); }
+    }
+
+    /* ---------- 2.2 Tuyết phủ trên 2 nút CTA Hero ---------- */
+    .btn-snowcap {
+      position: absolute;
+      top: -6px;
+      left: 0;
+      width: 100%;
+      height: 20px;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 3;
+      opacity: 0.95;
+    }
+    .btn-snowcap svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 1px 1.5px rgba(11, 13, 18, 0.35)) drop-shadow(0 2px 8px rgba(224, 242, 254, 0.25));
+    }
+    /* Nút cần chừa chỗ cho lớp tuyết không bị overflow:hidden cắt mất */
+    .btn-primary {
+      overflow: visible;
+    }
+    .btn-primary::before {
+      /* shimmer vẫn phải bị cắt trong viền pill */
+      border-radius: inherit;
+      clip-path: inset(0 round 9999px);
+    }
+
+    /* ---------- 2.3 Cụm cây thông & hộp quà trên viền footer ---------- */
+    .footer-xmas {
+      position: relative;
+    }
+    .xmas-corner {
+      position: absolute;
+      right: 0;
+      bottom: calc(100% - 1px); /* ngồi đúng trên đường viền 1px của footer */
+      width: 96px;
+      height: 88px;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .xmas-corner .xmas-hit {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .xmas-tree-ground {
+      opacity: 0;
+    }
+    .xmas-light {
+      animation: xmasBlink 3.2s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .xmas-light:nth-of-type(1) { animation-delay: 0s; }
+    .xmas-light:nth-of-type(2) { animation-delay: 0.4s; }
+    .xmas-light:nth-of-type(3) { animation-delay: 0.8s; }
+    .xmas-light:nth-of-type(4) { animation-delay: 1.2s; }
+    .xmas-light:nth-of-type(5) { animation-delay: 1.6s; }
+    .xmas-light:nth-of-type(6) { animation-delay: 2.0s; }
+    @keyframes xmasBlink {
+      0%, 100% { opacity: 0.25; }
+      50% { opacity: 1; }
+    }
+    .xmas-star {
+      animation: xmasStarTwinkle 4s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    @keyframes xmasStarTwinkle {
+      0%, 100% { opacity: 0.75; transform: scale(0.94); }
+      50% { opacity: 1; transform: scale(1.08); }
+    }
+    .xmas-gifts {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+    }
+    .xmas-gifts.shaking {
+      animation: giftShake 0.62s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+    /* Hạt lấp lánh khi bấm vào hộp quà */
+    .xmas-spark {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      pointer-events: none;
+      background: var(--xmas-gold);
+      box-shadow: 0 0 6px currentColor;
+      animation: xmasSparkFall 1.1s ease-out forwards;
+    }
+    @keyframes xmasSparkFall {
+      0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+      15% { opacity: 1; transform: translate(var(--dx, 0), -6px) scale(1); }
+      100% { opacity: 0; transform: translate(calc(var(--dx, 0) * 2), 34px) scale(0.3); }
+    }
+
+    /* ---------- 2.4 Floating Music Box ---------- */
+    .xmas-box {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 50;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: rgba(20, 24, 33, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      user-select: none;
+    }
+    .xmas-box:hover {
+      color: var(--text-main);
+      border-color: rgba(125, 211, 252, 0.45);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(96, 165, 250, 0.16);
+    }
+    .xmas-box .xmas-box-icon {
+      display: inline-flex;
+      width: 15px;
+      height: 15px;
+      flex: 0 0 15px;
+      color: currentColor;
+    }
+    .xmas-box .xmas-box-icon svg {
+      width: 100%;
+      height: 100%;
+    }
+    .xmas-box .xmas-box-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-sub);
+      opacity: 0.55;
+      flex: 0 0 6px;
+      transition: all 0.28s ease;
+    }
+    .xmas-box.is-on {
+      color: var(--xmas-ice-2);
+      border-color: rgba(96, 165, 250, 0.6);
+      box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.18), 0 6px 22px rgba(96, 165, 250, 0.22);
+    }
+    .xmas-box.is-on .xmas-box-dot {
+      background: var(--blue);
+      opacity: 1;
+      box-shadow: 0 0 8px var(--blue);
+      animation: xmasBoxDot 1.8s ease-in-out infinite;
+    }
+    @keyframes xmasBoxDot {
+      0%, 100% { transform: scale(0.85); opacity: 0.7; }
+      50% { transform: scale(1.25); opacity: 1; }
+    }
+    /* Sóng âm nhẹ khi đang phát */
+    .xmas-box .xmas-wave {
+      display: none;
+      align-items: flex-end;
+      gap: 2px;
+      height: 11px;
+      width: 13px;
+      flex: 0 0 13px;
+    }
+    .xmas-box.is-on .xmas-wave {
+      display: inline-flex;
+    }
+    .xmas-box.is-on .xmas-box-icon {
+      display: none;
+    }
+    .xmas-wave span {
+      display: block;
+      width: 2px;
+      border-radius: 1px;
+      background: var(--blue);
+      animation: xmasWave 1.05s ease-in-out infinite;
+    }
+    .xmas-wave span:nth-child(1) { height: 40%; animation-delay: 0s; }
+    .xmas-wave span:nth-child(2) { height: 85%; animation-delay: 0.18s; }
+    .xmas-wave span:nth-child(3) { height: 55%; animation-delay: 0.36s; }
+    @keyframes xmasWave {
+      0%, 100% { transform: scaleY(0.45); }
+      50% { transform: scaleY(1); }
+    }
+
+    @media (max-width: 600px) {
+      .xmas-box {
+        bottom: 16px;
+        right: 16px;
+        padding: 8px 13px;
+        font-size: 0.7rem;
+      }
+      .xmas-corner {
+        width: 72px;
+        height: 70px;
+      }
+      .logo-santa {
+        width: 14px;
+        height: 14px;
+        top: -9px;
+        left: -7px;
+      }
+    }
+
+    /* ---------- Tôn trọng prefers-reduced-motion: reduce ---------- */
+    @media (prefers-reduced-motion: reduce) {
+      #snow-canvas { display: none !important; }
+      .logo-santa,
+      .xmas-light,
+      .xmas-star,
+      .xmas-box .xmas-box-dot,
+      .xmas-wave span {
+        animation: none !important;
+      }
+      .xmas-light { opacity: 0.85 !important; }
+      .xmas-gifts.shaking { animation: none !important; }
+      .xmas-spark { display: none !important; }
+    }
   </style>
   <!-- Vercel Web Analytics -->
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
   <div class="container">
     <!-- Navigation -->
     <nav>
-      <a href="#" class="logo">bersious<span class="logo-dot"></span></a>
+      <a href="#" class="logo"><span class="logo-word">bersious<svg class="logo-santa" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17.2 C 5 9.4 8.6 4.8 13 4.2 C 16.2 3.8 18.3 5.2 18.8 7.8 C 15.6 7.2 13.4 9.2 13.4 12.2 C 13.4 14.6 14.4 16.2 15.4 17.2 Z" fill="#f43f5e"/><path d="M5.6 9.6 C 8 7.2 11 6.6 13.2 7.6" stroke="#be123c" stroke-width="0.7" fill="none" opacity="0.55" stroke-linecap="round"/><rect x="3.4" y="16" width="14.2" height="4.6" rx="2.3" fill="#f8fafc"/><circle cx="20.3" cy="7.1" r="2.5" fill="#f8fafc"/></svg></span><span class="logo-dot"></span></a>
       <div class="nav-right">
         <div class="nav-links">
           <a href="#about" data-i18n="nav-about">About</a>
@@ -1182,8 +1465,8 @@
         </button><span data-i18n="hero-dot">.</span>
       </h1>
       <div class="cta-group">
-        <a href="#projects" class="btn btn-primary" data-i18n="cta-work">View my work →</a>
-        <a href="#connect" class="btn btn-ghost" data-i18n="cta-contact">Get in touch</a>
+        <a href="#projects" class="btn btn-primary"><span data-i18n="cta-work">View my work →</span><span class="btn-snowcap" aria-hidden="true"><svg viewBox="0 0 200 20" preserveAspectRatio="none"><defs><linearGradient id="snowGrad1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#f8fafc"/><stop offset="1" stop-color="#e0f2fe"/></linearGradient></defs><path d="M0 6 Q 12 1 24 5.5 Q 32 9 43 5 Q 54 1 65 5.5 Q 74 9.5 85 5.2 Q 96 1 108 5.6 Q 118 9.6 130 5.4 Q 141 1.2 152 5.6 Q 162 9.4 173 5.2 Q 184 1.4 194 5.4 L 200 6.2 L 200 9 Q 194 5.4 184 9.4 Q 173 13.4 162 9.4 Q 152 5.6 141 9.4 Q 130 13.6 118 9.6 Q 108 5.6 96 9.6 Q 85 13.4 74 9.5 Q 65 5.6 54 9.4 Q 43 13.4 32 9.4 Q 24 5.6 12 9.4 L 0 9.2 Z" fill="url(#snowGrad1)"/><circle cx="43" cy="12.5" r="2.4" fill="#f8fafc"/><circle cx="130" cy="12.5" r="2.1" fill="#ffffff"/><circle cx="173" cy="12" r="1.7" fill="#e0f2fe"/></svg></span></a>
+        <a href="#connect" class="btn btn-ghost"><span data-i18n="cta-contact">Get in touch</span><span class="btn-snowcap" aria-hidden="true"><svg viewBox="0 0 200 20" preserveAspectRatio="none"><defs><linearGradient id="snowGrad2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#f8fafc"/><stop offset="1" stop-color="#e0f2fe"/></linearGradient></defs><path d="M0 6 Q 12 1 24 5.5 Q 32 9 43 5 Q 54 1 65 5.5 Q 74 9.5 85 5.2 Q 96 1 108 5.6 Q 118 9.6 130 5.4 Q 141 1.2 152 5.6 Q 162 9.4 173 5.2 Q 184 1.4 194 5.4 L 200 6.2 L 200 9 Q 194 5.4 184 9.4 Q 173 13.4 162 9.4 Q 152 5.6 141 9.4 Q 130 13.6 118 9.6 Q 108 5.6 96 9.6 Q 85 13.4 74 9.5 Q 65 5.6 54 9.4 Q 43 13.4 32 9.4 Q 24 5.6 12 9.4 L 0 9.2 Z" fill="url(#snowGrad2)"/><circle cx="54" cy="12.5" r="2.3" fill="#f8fafc"/><circle cx="152" cy="12.5" r="2" fill="#ffffff"/><circle cx="85" cy="12" r="1.6" fill="#e0f2fe"/></svg></span></a>
       </div>
     </header>
 
@@ -1386,7 +1669,45 @@
     </section>
 
     <!-- Footer -->
-    <footer>
+    <footer class="footer-xmas">
+      <!-- 2.3 Cụm cây thông & hộp quà ngồi trên viền footer -->
+      <svg class="xmas-corner" viewBox="0 0 96 88" aria-hidden="true">
+        <defs>
+          <linearGradient id="treeFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="rgba(16,185,129,0.28)"/>
+            <stop offset="1" stop-color="rgba(16,185,129,0.10)"/>
+          </linearGradient>
+        </defs>
+        <!-- Đất tuyết -->
+        <path class="xmas-tree-ground" d="M2 85 Q 30 80 60 84 T 94 84 L 94 88 L 2 88 Z" fill="#e0f2fe" opacity="0.5"/>
+        <!-- Cây thông 3 tầng -->
+        <g stroke-linejoin="round">
+          <path d="M48 30 L 66 56 L 30 56 Z" fill="url(#treeFill)" stroke="#10b981" stroke-width="1.2"/>
+          <path d="M48 18 L 62 42 L 34 42 Z" fill="url(#treeFill)" stroke="#10b981" stroke-width="1.2"/>
+          <path d="M48 8 L 58 28 L 38 28 Z" fill="url(#treeFill)" stroke="#10b981" stroke-width="1.2"/>
+          <rect x="45" y="56" width="6" height="7" rx="1" fill="#7f5539" stroke="#5a3a22" stroke-width="0.8"/>
+        </g>
+        <!-- Ngôi sao đỉnh -->
+        <path class="xmas-star" d="M48 2 l1.6 3.4 3.7.4-2.8 2.5.8 3.6L48 10.1 44.7 12l.8-3.6-2.8-2.5 3.7-.4Z" fill="#fbbf24"/>
+        <!-- Đèn trang trí -->
+        <circle class="xmas-light" cx="40" cy="36" r="2" fill="#fbbf24"/>
+        <circle class="xmas-light" cx="56" cy="46" r="2.2" fill="#60a5fa"/>
+        <circle class="xmas-light" cx="43" cy="50" r="1.8" fill="#ec4899"/>
+        <circle class="xmas-light" cx="52" cy="24" r="1.8" fill="#fbbf24"/>
+        <circle class="xmas-light" cx="36" cy="52" r="1.8" fill="#60a5fa"/>
+        <circle class="xmas-light" cx="50" cy="54" r="1.8" fill="#ec4899"/>
+        <!-- Hộp quà dưới gốc cây -->
+        <g class="xmas-gifts xmas-hit" role="button" tabindex="0" aria-label="Mở quà Giáng sinh">
+          <rect x="14" y="64" width="20" height="18" rx="2" fill="#60a5fa" stroke="#1e3a8a" stroke-width="1"/>
+          <rect x="22" y="64" width="4" height="18" fill="#fbbf24"/>
+          <rect x="14" y="70" width="20" height="3.5" fill="#fbbf24"/>
+          <path d="M24 64 q-6 -5 -9 -1 q2 4 9 1 q7 -5 9 -1 q-2 4 -9 1" fill="#f8fafc"/>
+          <rect x="60" y="68" width="17" height="14" rx="2" fill="#f43f5e" stroke="#7f1d1d" stroke-width="1"/>
+          <rect x="66.5" y="68" width="3.5" height="14" fill="#f8fafc"/>
+          <rect x="60" y="73" width="17" height="3" fill="#f8fafc"/>
+          <path d="M68 68 q-5 -4 -7.5 -1 q1.5 3.5 7.5 1 q5 -4 7.5 -1 q-1.5 3.5 -7.5 1" fill="#fbbf24"/>
+        </g>
+      </svg>
       <div class="footer-left">
         <span>© 2026 bersious</span>
         <span style="opacity: 0.4;">•</span>
@@ -1395,6 +1716,20 @@
       <a href="#" class="back-to-top">Back to top ↑</a>
     </footer>
   </div>
+
+  <!-- 2.4 Floating Music Box Giáng sinh -->
+  <button class="xmas-box" id="xmasBox" type="button" aria-pressed="false" aria-label="Bật/tắt nhạc hộp Giáng sinh">
+    <span class="xmas-box-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 18V5l12-2v13"></path>
+        <circle cx="6" cy="18" r="3"></circle>
+        <circle cx="18" cy="16" r="3"></circle>
+      </svg>
+    </span>
+    <span class="xmas-wave" aria-hidden="true"><span></span><span></span><span></span></span>
+    <span class="xmas-box-label">Xmas Box · OFF</span>
+    <span class="xmas-box-dot" aria-hidden="true"></span>
+  </button>
 
   <script>
     const translations = {
@@ -1630,6 +1965,258 @@
     });
 
     initLanguage();
+
+    /* ============================================================
+       CHRISTMAS LAYER — JS (snowfall, gift easter egg, music box)
+       Tôn trọng prefers-reduced-motion; không autoplay âm thanh.
+       ============================================================ */
+    (function () {
+      var reduceMotion = window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /* ---------- 2.1 Subtle Snowfall ---------- */
+      var canvas = document.getElementById('snow-canvas');
+      if (canvas && !reduceMotion) {
+        var ctx = canvas.getContext('2d');
+        var flakes = [];
+        var rafId = null;
+        var running = false;
+
+        function flakeCount() {
+          return window.innerWidth < 600 ? 18 : 40;
+        }
+        function makeFlake() {
+          return {
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: 1.5 + Math.random() * 2,            // 1.5 – 3.5px
+            o: 0.25 + Math.random() * 0.35,        // 0.25 – 0.6
+            vy: 0.4 + Math.random() * 0.7,         // 0.4 – 1.1 px/frame
+            sway: 0.4 + Math.random() * 0.8,
+            phase: Math.random() * Math.PI * 2,
+            drift: 0
+          };
+        }
+        function sizeCanvas() {
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.floor(window.innerWidth * dpr);
+          canvas.height = Math.floor(window.innerHeight * dpr);
+          canvas.style.width = window.innerWidth + 'px';
+          canvas.style.height = window.innerHeight + 'px';
+          if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          // quy về toạ độ CSS pixel
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+          if (ctx) ctx.setTransform(1, 0, 0, 1, 0, 0);
+          var n = flakeCount();
+          flakes = [];
+          for (var i = 0; i < n; i++) flakes.push(makeFlake());
+        }
+        function draw() {
+          if (!ctx) return;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (var i = 0; i < flakes.length; i++) {
+            var f = flakes[i];
+            f.phase += 0.01;
+            f.drift = Math.sin(f.phase) * f.sway;
+            f.x += f.drift * 0.3;
+            f.y += f.vy;
+            if (f.y - f.r > canvas.height) { f.y = -f.r; f.x = Math.random() * canvas.width; }
+            if (f.x < -5) f.x = canvas.width + 5;
+            if (f.x > canvas.width + 5) f.x = -5;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(248, 250, 252, ' + f.o + ')';
+            ctx.fill();
+          }
+          rafId = window.requestAnimationFrame(draw);
+        }
+        function start() {
+          if (running || reduceMotion) return;
+          running = true;
+          rafId = window.requestAnimationFrame(draw);
+        }
+        function stop() {
+          running = false;
+          if (rafId) window.cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        sizeCanvas();
+        start();
+        var resizeTO;
+        window.addEventListener('resize', function () {
+          clearTimeout(resizeTO);
+          resizeTO = setTimeout(sizeCanvas, 150);
+        });
+        // Dừng khi tab bị ẩn
+        document.addEventListener('visibilitychange', function () {
+          if (document.hidden) stop(); else start();
+        });
+      }
+
+      /* ---------- 2.3 Gift easter egg (giftShake + sparkles) ---------- */
+      var gifts = document.querySelector('.xmas-gifts');
+      var corner = document.querySelector('.xmas-corner');
+      if (gifts && corner) {
+        function burst() {
+          if (reduceMotion) return;
+          gifts.classList.remove('shaking');
+          void gifts.getBoundingClientRect();
+          gifts.classList.add('shaking');
+          var colors = ['#fbbf24', '#60a5fa', '#ec4899', '#f8fafc'];
+          for (var i = 0; i < 9; i++) {
+            var s = document.createElement('span');
+            s.className = 'xmas-spark';
+            s.style.left = (40 + Math.random() * 20) + 'px';
+            s.style.top = (60 + Math.random() * 8) + 'px';
+            s.style.setProperty('--dx', (Math.random() * 20 - 10).toFixed(1) + 'px');
+            s.style.background = colors[i % colors.length];
+            s.style.color = colors[i % colors.length];
+            corner.appendChild(s);
+            (function (el) { setTimeout(function () { el.remove(); }, 1150); })(s);
+          }
+        }
+        gifts.addEventListener('click', burst);
+        gifts.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); burst(); }
+        });
+      }
+
+      /* ---------- 2.4 Music Box (Web Audio API tổng hợp) ---------- */
+      var box = document.getElementById('xmasBox');
+      if (box) {
+        var label = box.querySelector('.xmas-box-label');
+        var audioCtx = null;
+        var masterGain = null;
+        var isOn = false;
+        var schedulerId = null;
+        var nextNoteTime = 0;
+        var noteIndex = 0;
+
+        // Silent Night — giai điệu êm dịu (mã hoá nốt: [tần số Hz, số phách])
+        var N = {
+          G4: 392.00, A4: 440.00, B4: 493.88, C5: 523.25, D5: 587.33,
+          E5: 659.25, F5: 698.46, G5: 783.99, REST: 0
+        };
+        // Silent Night (phong cách hộp nhạc, nhịp chậm)
+        var MELODY = [
+          [N.G5,1],[N.E5,3],[N.G5,1],[N.E5,3],           // Si-lent night
+          [N.D5,2],[N.D5,2],[N.B4,4],                    // ho-ly night
+          [N.C5,2],[N.C5,2],[N.G4,4],                    // All is calm
+          [N.A4,2],[N.A4,2],[N.C5,1],[N.B4,1],[N.A4,2],  // all is bright
+          [N.G5,1],[N.E5,3],[N.G5,1],[N.E5,3],           // Round yon virgin
+          [N.D5,2],[N.D5,2],[N.F5,1],[N.D5,1],[N.B4,2],[N.C5,2],[N.E5,4], // mother and child
+          [N.C5,1],[N.E5,1],[N.G5,2],[N.E5,1],[N.C5,1],  // Holy infant so
+          [N.D5,2],[N.F5,2],[N.B4,1],[N.D5,1],[N.C5,4],  // tender and mild
+          [N.E5,2],[N.G5,2],[N.E5,2],[N.C5,2],           // sleep in heav-enly
+          [N.G5,2],[N.E5,2],[N.D5,2],[N.C5,4],           // peace
+          [N.REST,4]
+        ];
+        var BEAT = 0.62; // giây / phách — chậm rãi
+
+        function ensureCtx() {
+          if (audioCtx) return true;
+          try {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return false;
+            audioCtx = new AC();
+            masterGain = audioCtx.createGain();
+            masterGain.gain.value = 0.0001;
+            masterGain.connect(audioCtx.destination);
+            return true;
+          } catch (e) { return false; }
+        }
+
+        // Gõ một nốt chuông hộp nhạc: sine + triangle, envelope gõ ngắn
+        function strike(freq, t) {
+          if (!freq) return;
+          var g = audioCtx.createGain();
+          g.connect(masterGain);
+          // envelope: attack 0.01s, decay ~0.85s
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.9, t + 0.01);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.85);
+
+          var o1 = audioCtx.createOscillator();
+          o1.type = 'sine';
+          o1.frequency.value = freq;
+          o1.connect(g);
+          o1.start(t); o1.stop(t + 0.9);
+
+          var g2 = audioCtx.createGain();
+          g2.gain.setValueAtTime(0.0001, t);
+          g2.gain.exponentialRampToValueAtTime(0.35, t + 0.01);
+          g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+          g2.connect(masterGain);
+          var o2 = audioCtx.createOscillator();
+          o2.type = 'triangle';
+          o2.frequency.value = freq * 2;
+          o2.connect(g2);
+          o2.start(t); o2.stop(t + 0.55);
+        }
+
+        function scheduleNote() {
+          while (nextNoteTime < audioCtx.currentTime + 0.3) {
+            var note = MELODY[noteIndex % MELODY.length];
+            strike(note[0], nextNoteTime);
+            nextNoteTime += note[1] * BEAT;
+            noteIndex++;
+          }
+        }
+
+        function loop() {
+          if (!isOn) return;
+          scheduleNote();
+          schedulerId = setTimeout(loop, 120);
+        }
+
+        function fadeIn() {
+          var now = audioCtx.currentTime;
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setValueAtTime(Math.max(masterGain.gain.value, 0.0001), now);
+          masterGain.gain.exponentialRampToValueAtTime(0.08, now + 0.35);
+        }
+        function fadeOut() {
+          var now = audioCtx.currentTime;
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setValueAtTime(Math.max(masterGain.gain.value, 0.0001), now);
+          masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
+        }
+
+        function startMusic() {
+          if (!ensureCtx()) { // không hỗ trợ Web Audio
+            label.textContent = 'Xmas Box · N/A';
+            box.disabled = true;
+            return;
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          isOn = true;
+          nextNoteTime = audioCtx.currentTime + 0.1;
+          noteIndex = 0;
+          fadeIn();
+          loop();
+        }
+        function stopMusic() {
+          isOn = false;
+          if (schedulerId) { clearTimeout(schedulerId); schedulerId = null; }
+          if (audioCtx) fadeOut();
+        }
+
+        box.addEventListener('click', function () {
+          if (isOn) {
+            stopMusic();
+            box.classList.remove('is-on');
+            box.setAttribute('aria-pressed', 'false');
+            label.textContent = 'Xmas Box · OFF';
+          } else {
+            startMusic();
+            box.classList.add('is-on');
+            box.setAttribute('aria-pressed', 'true');
+            label.textContent = 'Xmas Box · ON';
+          }
+        });
+      }
+    })();
 
     // Service Worker: chỉ đăng ký trong phạm vi /tmn/ để không nuốt cache của toàn bộ website
     if ('serviceWorker' in navigator) {
