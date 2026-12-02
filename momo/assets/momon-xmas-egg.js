@@ -636,7 +636,7 @@
           z-index: 0;
           pointer-events: none;
           overflow: hidden;
-          background: linear-gradient(172deg, #071426 0%, #132B4D 52%, #2B1848 100%);
+          background: radial-gradient(ellipse at 50% 100%, #364b65 0%, transparent 55%), linear-gradient(172deg, #0b1426 0%, #172940 60%, #26394e 100%);
           transition: opacity 0.6s ease;
         }
         .mxe-ios-sky svg {
@@ -650,10 +650,8 @@
           position: absolute;
           inset: -20%;
           background:
-            radial-gradient(ellipse 72% 36% at 24% 22%, rgba(52, 211, 153, 0.36) 0%, transparent 72%),
-            radial-gradient(ellipse 68% 34% at 78% 32%, rgba(167, 139, 250, 0.34) 0%, transparent 70%),
-            radial-gradient(ellipse 60% 30% at 50% 14%, rgba(56, 189, 248, 0.26) 0%, transparent 68%),
-            radial-gradient(ellipse 52% 26% at 62% 52%, rgba(244, 114, 182, 0.16) 0%, transparent 70%);
+            radial-gradient(ellipse 72% 40% at 24% 24%, rgba(86, 160, 150, 0.16) 0%, transparent 72%),
+            radial-gradient(ellipse 70% 36% at 78% 32%, rgba(118, 153, 204, 0.15) 0%, transparent 70%);
           animation: mxeAuroraWave 11s ease-in-out infinite alternate;
         }
         @keyframes mxeAuroraWave {
@@ -682,8 +680,8 @@
         }
         .mxe-ios-tree {
           position: absolute;
-          bottom: 102px;
-          width: clamp(54px, 17%, 74px);
+          bottom: 108px;
+          width: clamp(40px, 13%, 58px);
           aspect-ratio: 84 / 124;
           z-index: 14;
           pointer-events: none;
@@ -1323,7 +1321,7 @@
 
         function initFlakes() {
           flakes = [];
-          for (let i = 0; i < 45; i++) {
+          for (let i = 0; i < 26; i++) {
             const depth = Math.random();
             flakes.push({
               x: Math.random() * (w || 390),
