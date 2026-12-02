@@ -9,8 +9,11 @@
 #msgr-pop[data-mood=warning]{--mc-rgb:181,115,37;--mc-ink:#87520f;--mc-soft:#fff5e4}
 #msgr-pop[data-mood=angry]{--mc-rgb:192,60,89;--mc-ink:#a22b47;--mc-soft:#fff0f3}
 #msgr-pop[data-mood=crying]{--mc-rgb:85,110,170;--mc-ink:#465f9b;--mc-soft:#edf2ff}
-#msgr-pop .chat-head{padding:16px 14px 12px;gap:9px;background:linear-gradient(120deg,rgba(var(--mc-rgb),.12),#ffffffc9);border-bottom:1px solid rgba(var(--mc-rgb),.1);min-height:72px;flex:0 0 auto}
-#msgr-pop .chat-head .back{width:36px;height:36px;min-width:36px;background:#ffffffb3;border-radius:12px;color:var(--mc-ink)}
+#msgr-pop .chat-head{padding:12px 12px 10px;gap:7px;background:linear-gradient(120deg,rgba(var(--mc-rgb),.12),#ffffffc9);border-bottom:1px solid rgba(var(--mc-rgb),.1);min-height:64px;flex:0 0 auto;flex-wrap:wrap;align-items:center}
+#msgr-pop .chat-head .back{width:34px;height:34px;min-width:34px;background:#ffffffb3;border-radius:11px;color:var(--mc-ink)}
+#msgr-pop .chat-head .who{order:1;flex:1 1 120px;min-width:90px}
+#msgr-pop .chat-head .mc-provider{order:2}
+#msgr-pop .chat-head .mc-export,#msgr-pop .chat-head .mc-clear{order:3}
 #msgr-pop .av-wrap{width:58px;height:58px;flex:0 0 58px}
 #msgr-pop #mp-emoji{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;background:#fceafa;transform-origin:50% 85%;animation:mc-avatar-happy 3.5s ease-in-out infinite}
 #msgr-pop #mp-emoji svg{display:block;width:100%;height:100%}

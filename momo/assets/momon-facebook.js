@@ -22,7 +22,11 @@
   .fb-story-ring .fb-story-face{width:100%;height:100%;border-radius:50%;border:2px solid #fff;background:#1877F2;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;overflow:hidden;box-sizing:border-box}
   .fb-story-face img{width:100%;height:100%;object-fit:cover;display:block}
   .fb-story-create .fb-story-face{font-size:30px;line-height:1}
-  .fb-post{background:#fff;margin-bottom:9px;padding:12px 14px}
+  .fb-post{background:#fff;margin-bottom:9px;padding:12px 14px;min-width:0;box-sizing:border-box;overflow-wrap:break-word}
+  .fb-post .fb-auth{min-width:0}
+  .fb-post .fb-auth>div{min-width:0;flex:1}
+  .fb-post .fb-auth b{display:block;white-space:normal;overflow-wrap:break-word}
+  .fb-post .fb-auth small{display:block;white-space:normal}
   .fb-auth{display:flex;gap:9px;align-items:center}
   .fb-av{width:40px;height:40px;border-radius:50%;background:#1D4ED8;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex:0 0 40px;overflow:hidden}
   .fb-av.fake{background:#64748B}

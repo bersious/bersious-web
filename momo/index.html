@@ -2619,6 +2619,28 @@
           applyDeduction(event.data);
           return;
         }
+        // Màn xác thực nạp quỹ dùng chung: shell bấm "Chuyển vào Két" →
+        // mở verify trong iframe app; DONE → shell trừ bank 1 lần.
+        if (event.data && event.data.type === "MOMON_VERIFY_DEPOSIT_REQ") {
+          const mf = el.momonIframe;
+          if (mf && mf.contentWindow) {
+            try { mf.contentWindow.postMessage({ type: "MOMON_START_VERIFIED_DEPOSIT",
+              source: event.data.source || "sacombank", amount: event.data.amount,
+              bankTx: event.data.bankTx || null }, location.origin); } catch (_) {}
+          }
+          return;
+        }
+        if (event.data && event.data.type === "MOMON_BANK_TRANSFER_COMMIT") {
+          // Bank đã bị trừ trong verify (applyDeduction). Chỉ arm banner/badge
+          // + báo app commit Két; KHÔNG trừ/ghi sổ Sacombank thêm lần nữa.
+          if (typeof window.armVaultTransferBanner === "function") {
+            window.armVaultTransferBanner(Number(event.data.amount) || 0, event.data.txId);
+          }
+          // Refresh Sacombank UI sau khi verify trừ tiền (đã có listener storage,
+          // nhưng message có thể đến trước khi storage event kịp chạy).
+          syncSacombankState(loadSacombankState(), false);
+          return;
+        }
         if (event.origin !== location.origin || event.source !== el.momonIframe.contentWindow) return;
         if (event.data && event.data.type === "MOMON_EXIT_APP" && State.activeApp === "momon") {
           hideHomeButton();
@@ -2715,40 +2737,42 @@
             return;
           }
 
-          const sb = loadSacombankState();
-          sb.balance = Math.max(0, sb.balance - amt);
-          const timeStr = new Date().toTimeString().slice(0, 5);
-          sb.history.unshift({
-            title: "Chuyển vào Két sắt Momon",
-            sub: `Đưa vợ giữ hộ • Hôm nay ${timeStr}`,
-            amount: amt,
-            type: "out"
-          });
-          saveSacombankState(sb);
-          syncSacombankState(sb, false);
-
-          // Phát tín hiệu sang Momon (localStorage + postMessage). txId là khoá
-          // duy nhất: app.js commit đúng 1 lần dù message lặp/reload.
+          // XÁC THỰC TRƯỚC KHI TRỪ: mở màn xác thực Sacombank dùng chung trong
+          // app Momon. Chỉ khi iframe bắn DONE thì mới trừ bank + commit Két
+          // (applyBankTransfer, dedupe theo txId). Bấm BACK -> không trừ gì.
           const txId = "sbxfer-" + Date.now() + "-" + Math.random().toString(36).slice(2, 9);
-          const transferPayload = {
+          const bankTx = {
             type: "MOMON_BANK_TRANSFER",
             bank: "Sacombank",
             amount: amt,
             note: "Chuyển từ Sacombank vào Két Momon",
             txId,
-            newBalance: sb.balance,
             ts: Date.now()
           };
-          try {
-            localStorage.setItem("momon_pending_bank_transfer", JSON.stringify(transferPayload));
-          } catch (_) {}
-          try {
-            if (el.momonIframe.contentWindow) {
-              el.momonIframe.contentWindow.postMessage(transferPayload, location.origin);
-            }
-          } catch (_) {}
+          openApp("momon");
+          const w = el.momonIframe.contentWindow;
+          const ask = () => {
+            try {
+              if (State.momonLoaded) {
+                w.postMessage({ type: "MOMON_START_VERIFIED_DEPOSIT",
+                  source: "sacombank", amount: amt, bankTx }, location.origin);
+              } else {
+                // iframe chưa nạp: app.html chuyển tiếp yêu cầu vào #momon-iframe.
+                window.postMessage({ type: "MOMON_VERIFY_DEPOSIT_REQ",
+                  source: "sacombank", amount: amt, bankTx }, location.origin);
+              }
+            } catch (_) {}
+          };
+          if (State.momonLoaded) setTimeout(ask, 260);
+          else el.momonIframe.addEventListener("load", () => setTimeout(ask, 400), { once: true });
+          pulseIsland("Sacombank", "Xác thực nạp Két");
+        });
 
-          // Dynamic Island + iOS Push Notification Banner — banner thật chỉ hiện
+        /* Màn xác thực (iframe momon-sacombank-deposit.html) đã trừ tiền
+           Sacombank thật và broadcast MOMON_SACOMBANK_DEDUCTED để đồng bộ số dư.
+           Ở đây chỉ ARM banner + badge; banner thật hiện khi app.js xác nhận Két.
+           KHÔNG trừ/ghi sổ Sacombank lần nữa (tránh trừ 2 lần). */
+        function armVaultTransferBanner(amt, txId) {
           // SAU KHI app.js xác nhận đã cộng vào Két (xem applyDeposit confirmed).
           pulseIsland("Đã gửi Két Momon", `+${fmtDots(amt)}đ`);
           el.momonBadge.textContent = "1";
@@ -2766,8 +2790,8 @@
             );
           }
           onVaultTransferConfirmed = vaultTransferBanner;
-          // Shell đã trừ bank ngay lúc bấm nút: XOÁ snapshot Widget cũ trước khi
-          // app.js commit, để mọi nạp/rút đi qua một nguồn thật duy nhất.
+          // XOÁ snapshot Widget cũ trước khi app.js commit, để mọi nạp/rút đi
+          // qua một nguồn thật duy nhất.
           try { localStorage.removeItem("momon_widget_snapshot"); } catch (_) {}
           if (!State.momonLoaded) openApp("momon");
           // Dự phòng DUY NHẤT: chỉ khi app KHÔNG phản hồi trong 6s (chưa onboard).
@@ -2782,7 +2806,9 @@
                 "Sacombank Pay • Mở Momon để hoàn tất nhận tiền", () => openApp("momon"));
             }
           }, 6000);
-        });
+        }
+        // Expose cho message listener ở ngoài bindSacombank().
+        window.armVaultTransferBanner = armVaultTransferBanner;
       }
 
       /* ---------------- 6. IOS SETTINGS CONTROLLER ---------------- */

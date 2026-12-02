@@ -833,22 +833,115 @@ function show(id) {
    Iframe có thể chưa load xong → gửi qua query params trong src. */
 let depositInit = null;
 let depositDoneHandled = false;
+/* Mọi luồng nạp tiền (onboarding, nạp Ví, nạp Két, chuyển từ Sacombank) dùng
+   CHUNG màn xác thực Sacombank (#s-deposit) thay cho các sheet cũ:
+     { source: "onboarding"|"topup-wallet"|"topup-vault"|"sacombank",
+       mode: "onboard"|"wallet"|"vault"|"bank",
+       returnScreen, amount, dailyCap, bankTx }
+   DONE mới cộng tiền; BACK không đổi sổ cái. */
 function sendDepositInit() {
   const frame = $("#deposit-frame");
   if (!frame || !depositInit) return;
+  const payload = { type: "MOMON_DEPOSIT_INIT", amount: depositInit.amount,
+    dailyCap: depositInit.dailyCap, userName: depositInit.userName,
+    source: depositInit.source || "onboarding" };
+  try { frame.contentWindow?.postMessage(payload, "*"); } catch (_) {}
+  // Alias cũ: vài bản iframe chỉ nghe MOMON_SACOMBANK_INIT.
   try {
-    frame.contentWindow?.postMessage(
-      { type: "MOMON_DEPOSIT_INIT", amount: depositInit.amount,
-        dailyCap: depositInit.dailyCap, userName: depositInit.userName }, "*");
+    frame.contentWindow?.postMessage({ ...payload, type: "MOMON_SACOMBANK_INIT" }, "*");
   } catch (_) {}
+}
+
+/* Nạp tiền -> màn xác thực Sacombank dùng chung, rồi cộng đúng ngăn theo source. */
+function startVerifiedDeposit(opts) {
+  const o = opts || {};
+  const src = o.source || "topup-wallet";
+  const amount = Math.max(0, Math.round(Number(o.amount) || 0));
+  if (!amount) { toast("Số tiền không hợp lệ"); return false; }
+  const st = ensureState();
+  const dailyCap = Math.max(0, Math.round(Number(o.dailyCap) || 0));
+  depositInit = {
+    source: src,
+    mode: src === "onboarding" ? "onboard" : src === "topup-vault" ? "vault" : src === "sacombank" ? "bank" : "wallet",
+    amount,
+    dailyCap,
+    userName: (o.userName || (st.user && st.user.name) || st.user_name || "").trim() || "Thiện Nhân",
+    returnScreen: o.returnScreen || (src === "topup-vault" ? "s-vault" : "s-home"),
+    bankTx: o.bankTx || null,
+  };
+  depositDoneHandled = false;
+  const frame = $("#deposit-frame");
+  if (frame) {
+    // Query params: iframe có thể chưa sẵn sàng cho postMessage ở lần mở đầu.
+    const srcUrl = `/momo/momon-sacombank-deposit.html?embed=1&amount=${encodeURIComponent(amount)}`
+      + `&daily=${encodeURIComponent(dailyCap)}&source=${encodeURIComponent(src)}`
+      + `&name=${encodeURIComponent(depositInit.userName)}`;
+    frame.addEventListener("load", sendDepositInit, { once: true });
+    frame.src = srcUrl;
+  }
+  show("s-deposit");
+  return true;
+}
+window.startVerifiedDeposit = startVerifiedDeposit;
+
+/* Cộng tiền theo ngăn khi iframe xác thực xong. dedupe txId ở commitLedgerChange. */
+function applyVerifiedDepositDone(d) {
+  const init = depositInit || {};
+  const source = d.source || init.source || "onboarding";
+  const amount = Math.max(0, Math.round(Number(d.amount) || init.amount || 0));
+  if (!amount) return;
+  const txId = d.txId || ("vdep-" + Date.now());
+  // Chuyển từ app Sacombank: GIỮ nguyên luồng commit cũ (đã test), chỉ gọi nó
+  // SAU khi xác thực xong. applyBankTransfer tự dedupe theo txId.
+  if (source === "sacombank") {
+    const bt = init.bankTx || {};
+    const payload = Object.assign({}, bt, { txId: bt.txId || txId, amount: bt.amount || amount });
+    // Báo shell trừ bank 1 lần (applyDeduction đồng bộ số dư, dedupe txId).
+    try { window.parent.postMessage({ type: "MOMON_BANK_TRANSFER_COMMIT",
+      bank: payload.bank || "Sacombank", amount: payload.amount, note: payload.note,
+      txId: payload.txId, ts: payload.ts || Date.now() }, "*"); } catch (_) {}
+    // Giữ nguyên luồng commitLedgerChange cũ: pending + message vào chính app.
+    applyBankTransfer(payload);
+    show(init.returnScreen || "s-home");
+    return;
+  }
+  const mode = source === "topup-vault" ? "vault" : source === "topup-wallet" ? "wallet" : "onboard";
+  if (mode === "onboard") return; // onboarding tự dựng S ở listener bên dưới
+  // Nạp vào Két khi đang dỗi 30 ngày: vẫn khoá (không cộng Két).
+  if (mode === "vault" && getSulkingDaysLeft() > 0) {
+    show(init.returnScreen || "s-vault");
+    toast("Nạp tiền vào két thất bại!");
+    if (S) {
+      S.chat = S.chat || [];
+      S.chat.push({ from: "ai", kind: "text", text: sulkingDialogue(), ts: new Date().toISOString() });
+      renderChat(); persistLedger();
+    }
+    try { window.parent.postMessage({ type: "MOMON_VAULT_SULKING", daysLeft: getSulkingDaysLeft() }, "*"); } catch (_) {}
+    return;
+  }
+  const entry = commitLedgerChange({ amount, mode: "external", bucket: mode === "vault" ? "vault" : "wallet",
+    dir: "in", payee: mode === "vault" ? "Nạp vào két từ Sacombank •••• 9920" : "Nạp vào ví từ Sacombank •••• 9920",
+    category: "topup", txId, status: "done" });
+  // Ví: nạp vượt hạn mức ngày thì nới hạn mức theo số dư ví mới (như sheet cũ).
+  if (entry && mode === "wallet" && S && Number(S.daily_cap) > 0
+      && Number(S.wallet_allowance) > Number(S.daily_cap)) {
+    S.daily_cap = S.wallet_allowance;
+    persistLedger();
+  }
+  if (S) S.txId = txId;
+  persistLedger();
+  renderHome();
+  renderAllCharacterAvatars();
+  show(init.returnScreen || (mode === "vault" ? "s-vault" : "s-home"));
+  if (entry) toast(`+${fmt(amount)} vào ${mode === "vault" ? "Két sắt" : "Ví chi tiêu"}`);
 }
 $("#ob-go").onclick = () => {
   try { localStorage.removeItem("momon_coach_done"); } catch (_) {}
   const amount = moneyVal("#ob-fund", 1700000);
   const dailyCap = Math.min(amount, moneyVal("#ob-cap", 200000));
   depositInit = {
-    amount,
-    dailyCap,
+    source: "onboarding", mode: "onboard",
+    amount, dailyCap,
     userName: ($("#ob-name")?.value || "").trim() || "Thiện Nhân"
   };
   depositDoneHandled = false;
@@ -857,9 +950,8 @@ $("#ob-go").onclick = () => {
     const src = `/momo/momon-sacombank-deposit.html?embed=1&amount=${encodeURIComponent(amount)}`
       + `&daily=${encodeURIComponent(dailyCap)}&name=${encodeURIComponent(depositInit.userName)}`;
     // Nạp lại iframe mỗi lần onboard (tránh state cũ của lần trước).
+    frame.addEventListener("load", sendDepositInit, { once: true });
     frame.src = src;
-    if (frame.readyState === "complete") frame.addEventListener("load", sendDepositInit, { once: true });
-    else frame.addEventListener("load", sendDepositInit, { once: true });
   }
   show("s-deposit");
 };
@@ -871,10 +963,26 @@ $("#ob-go").onclick = () => {
 window.addEventListener("message", (e) => {
   const d = e.data;
   if (!d || typeof d !== "object") return;
+  // iOS shell (index.html) yêu cầu mở màn xác thực TRƯỚC khi trừ tiền Sacombank.
+  if (d.type === "MOMON_START_VERIFIED_DEPOSIT" && e.source === window.parent) {
+    try {
+      startVerifiedDeposit({ source: d.source || "sacombank", amount: d.amount,
+        returnScreen: "s-home", bankTx: d.bankTx || null });
+    } catch (_) {}
+    return;
+  }
   const frame = $("#deposit-frame");
   if (!frame || e.source !== frame.contentWindow) return;
   if (d.type === "MOMON_DEPOSIT_BACK") {
-    show("s-onboard");
+    // BACK: chỉ đổi màn, KHÔNG đổi tiền. Onboarding quay lại form, các luồng
+    // nạp trong app quay về màn đã mở màn xác thực; luồng Sacombank thoát app
+    // Momon để shell hiện lại màn hình Sacombank.
+    if (depositInit && depositInit.source === "sacombank") {
+      show(depositInit.returnScreen || "s-home");
+      try { window.parent.postMessage({ type: "MOMON_EXIT_APP" }, "*"); } catch (_) {}
+      return;
+    }
+    show((depositInit && depositInit.returnScreen) || "s-onboard");
     return;
   }
   if (d.type === "MOMON_SACOMBANK_DEDUCTED") {
@@ -883,6 +991,10 @@ window.addEventListener("message", (e) => {
   }
   if (d.type !== "MOMON_SACOMBANK_DEPOSIT_DONE" || depositDoneHandled) return;
   depositDoneHandled = true;
+  const src = d.source || (depositInit && depositInit.source) || "onboarding";
+  // Nạp Ví / nạp Két / từ app Sacombank: cộng vào ngăn hiện có, KHÔNG dựng lại
+  // state onboarding (giữ persona, hạn mức, lịch sử đang có).
+  if (src !== "onboarding") { applyVerifiedDepositDone(Object.assign({}, d, { source: src })); return; }
   const amount = Math.max(0, Math.round(Number(d.amount) || depositInit?.amount || 0));
   const dailyCap = Math.max(0, Math.round(Number(d.dailyCap) || depositInit?.dailyCap || 0));
   const locked = Math.max(0, Math.round(Number(d.vaultLocked) || (amount - dailyCap)));
@@ -1056,7 +1168,8 @@ function renderQuickActions() {
   if (!wrap) return;
   const acts = [
     ["chuyen", "Chuyển tiền", openTransfer],
-    ["nap", "Nạp tiền", () => openMoneySheet("nap")],
+    ["nap", "Nạp tiền", () => startVerifiedDeposit({ source: "topup-wallet",
+      amount: 50000, dailyCap: ensureState().daily_cap || 200000, returnScreen: "s-home" })],
     ["qr", "Quét QR", () => openQR("scan")],
     ["history", "Lịch sử", HR_MORE],
   ];
@@ -1483,7 +1596,10 @@ function renderIcons() {
       if (k === "off") return toggleMode();
       if (k === "chuyen") return openTransfer();
       if (k === "data") return openPhone("data");
-      if (k === "nap" || k === "rut" || k === "save") return openMoneySheet(k);
+      // invisible overlay, capture-phase vẫn nhận click trước khi handler khác kịp mở sheet.
+      if (k === "nap") return startVerifiedDeposit({ source: "topup-wallet",
+        amount: 50000, dailyCap: ensureState().daily_cap || 200000, returnScreen: "s-home" });
+      if (k === "rut" || k === "save") return openMoneySheet(k);
       openSheet(k);
     };
   });
@@ -3746,6 +3862,18 @@ $("#ph-history").onclick = () => { show("s-history"); renderHistory(); setT2("tx
 
 /* ---------- G) nap / rut / save sheets ---------- */
 function openMoneySheet(kind) {
+  // Nạp Ví / nạp Két: luôn đi qua màn xác thực Sacombank dùng chung (mọi lối
+  // gọi — arc menu home-engine, momon-vault-ui, quick action — đều hội tụ đây).
+  if (kind === "nap" || kind === "vault") {
+    // Số tiền lấy từ sheet cũ đang mở (#ms-amt) nếu có, để nút "Nạp tiền" trong
+    // sheet không bị reset về mức mặc định.
+    const sheetAmt = parseAmount(($("#ms-amt") && $("#ms-amt").value) || "");
+    closeSheet();
+    return startVerifiedDeposit(kind === "vault"
+      ? { source: "topup-vault", amount: sheetAmt || 100000, returnScreen: "s-vault" }
+      : { source: "topup-wallet", amount: sheetAmt || 50000,
+          dailyCap: ensureState().daily_cap || 200000, returnScreen: "s-home" });
+  }
   const dst = ensureState();
   const pn = dst.persona_name || "người giữ két";
   const isVault = kind === "vault"; // nút "Nạp vào két" trên #s-vault
@@ -4005,7 +4133,8 @@ api("/api/session", {}).catch(() => null).then((s) => {
 /* ---------- New home: arc menu + bottom nav5 + eye + chat pill ---------- */
 (function homeChrome(){
   const ARC_ITEMS = [
-    ["Nạp tiền", "plus", () => openMoneySheet("nap")],
+    ["Nạp tiền", "plus", () => startVerifiedDeposit({ source: "topup-wallet",
+      amount: 50000, dailyCap: ensureState().daily_cap || 200000, returnScreen: "s-home" })],
     ["Rút tiền", "arrow-down", () => openMoneySheet("rut")],
     ["Chuyển tiền", "send", () => openTransfer()],
     ["Gửi tiết kiệm", "star", () => openMoneySheet("save")],
@@ -4238,7 +4367,8 @@ window.addEventListener("message", (e) => {
       "toi": () => { show("s-profile"); openProfileHub(); },
       "ket-sat": () => show("s-vault"),
       "gui-tiet-kiem": () => show("s-vault"),
-      "nap-tien": () => openMoneySheet("nap"),
+      "nap-tien": () => startVerifiedDeposit({ source: "topup-wallet",
+        amount: 50000, dailyCap: ensureState().daily_cap || 200000, returnScreen: "s-home" }),
       "rut-tien": () => openMoneySheet("rut"),
       "nap-data": () => openPhone("data"),
       "xin-tien": () => openChat(),
@@ -4694,7 +4824,8 @@ document.addEventListener("click", function (ev) {
   ev.stopPropagation();
   if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
   closeSheet();
-  if (t.id === "mv-act-topup") openMoneySheet("vault");
+  if (t.id === "mv-act-topup") startVerifiedDeposit({ source: "topup-vault",
+    amount: 100000, returnScreen: "s-vault" });
   else if (t.id === "mv-act-ask") openChat();
   else openBreakVaultSheet();
 }, true);
