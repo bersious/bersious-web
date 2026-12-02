@@ -96,9 +96,36 @@
       z-index: -1;
     }
 
+    /* Nền ngoài khung điện thoại: ảnh cinematic làm mờ, chỉ để tập trung vào máy.
+       Chỉ áp dụng khi màn đủ rộng (khung máy còn thấy viền); trên mobile thật
+       máy full-bleed nên giữ nền đen. */
+    @media (min-width: 541px) {
+      html, body { background: #F8FAFC; }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: -24px;
+        z-index: 0;
+        background: url("/momo/assets/ios-products/momon-outer-bg.png") center / cover no-repeat;
+        filter: blur(14px) saturate(0.9);
+        opacity: 0.28;
+        pointer-events: none;
+      }
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        background: linear-gradient(180deg, rgba(255,255,255,.72), rgba(248,250,252,.82));
+        pointer-events: none;
+      }
+      .ios-stage { z-index: 1; }
+    }
+
     /* Full-bleed edge-to-edge on real Mobile Portrait */
     @media (max-width: 540px) and (orientation: portrait) {
       html, body { background: #000; }
+      body::before, body::after { display: none; }
       .desktop-hint { display: none !important; }
       .iphone {
         width: 100vw !important;
@@ -1257,21 +1284,28 @@
       justify-content: center;
       touch-action: none;
       cursor: grab;
-      animation: shellChatBreathe 3.8s ease-in-out infinite;
+      transition: transform 0.28s cubic-bezier(0.22, 1.25, 0.36, 1), opacity 0.22s ease;
+      animation: shellChatIn 0.42s cubic-bezier(0.22, 1.25, 0.36, 1), shellChatBreathe 3.8s ease-in-out 0.5s infinite;
     }
-    .shell-chat:active { cursor: grabbing; }
+    .shell-chat:active { cursor: grabbing; transform: scale(0.92); }
+    @keyframes shellChatIn {
+      0%   { opacity: 0; transform: scale(0.45) translateY(16px); }
+      65%  { opacity: 1; transform: scale(1.06) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
     /* Khi sheet/modal/gợi ý đang mở, nhấc bong bóng khỏi CTA/chip nhưng vẫn
        giữ nguyên toạ độ kéo đã lưu để đóng overlay là trở lại đúng chỗ. */
     .shell-chat.shell-chat-dodge { transform: translate3d(-76px, -88px, 0); animation: none; }
     .shell-chat-preview[hidden]{display:none}
-    .shell-chat-preview{position:absolute;box-sizing:border-box;background:#fff;border:1px solid #eee6f2;border-radius:16px;padding:12px 14px;color:#3f354b;font-size:12px;font-weight:500;line-height:1.4;text-align:left;box-shadow:0 8px 24px #1c0c2a29;pointer-events:none;animation:shellPreviewIn .25s ease-out}
-    .shell-chat-preview.left{right:calc(100% + 12px)}
-    .shell-chat-preview.right{left:calc(100% + 12px)}
+    .shell-chat-preview{position:absolute;box-sizing:border-box;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #eee6f2;border-radius:16px;padding:11px 14px;color:#3f354b;font-size:12px;font-weight:500;line-height:1.4;text-align:left;box-shadow:0 12px 28px rgba(28,12,42,.16);pointer-events:none}
+    .shell-chat-preview.left{right:calc(100% + 12px);transform-origin:right center;animation:shellPreviewLeft .34s cubic-bezier(0.22,1.22,0.36,1)}
+    .shell-chat-preview.right{left:calc(100% + 12px);transform-origin:left center;animation:shellPreviewRight .34s cubic-bezier(0.22,1.22,0.36,1)}
     .shell-chat-preview span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
     .shell-chat-preview::after{content:"";position:absolute;top:var(--tail-y,50%);width:10px;height:10px;background:#fff;transform:translateY(-50%) rotate(45deg)}
     .shell-chat-preview.left::after{right:-6px;border-top:1px solid #eee6f2;border-right:1px solid #eee6f2}
     .shell-chat-preview.right::after{left:-6px;border-bottom:1px solid #eee6f2;border-left:1px solid #eee6f2}
-    @keyframes shellPreviewIn{from{opacity:0;scale:.95}to{opacity:1;scale:1}}
+    @keyframes shellPreviewLeft{0%{opacity:0;transform:translateX(10px) scale(.86)}100%{opacity:1;transform:translateX(0) scale(1)}}
+    @keyframes shellPreviewRight{0%{opacity:0;transform:translateX(-10px) scale(.86)}100%{opacity:1;transform:translateX(0) scale(1)}}
     @media(prefers-reduced-motion:reduce){.shell-chat,.shell-chat-preview{animation:none}}
 
     .shell-chat-dot[hidden] { display: none; }
@@ -1366,7 +1400,8 @@
       right: 0;
       bottom: 0;
       height: 26px;
-      z-index: 2147483000;
+      z-index: 2147483647;
+      isolation: isolate;
       display: flex;
       align-items: flex-end;
       justify-content: center;
@@ -2362,7 +2397,13 @@
 
       // ---- Tên người dùng: sửa 1 lần, đồng bộ ra mọi app con ----
       function momonUserName() {
-        try { return localStorage.getItem("momon_user_name") || "Thiện Nhân"; } catch (_) { return "Thiện Nhân"; }
+        try {
+          const direct = localStorage.getItem("momon_user_name");
+          if (direct && direct.trim()) return direct.trim();
+          const st = JSON.parse(localStorage.getItem("momon_app_state") || "null");
+          if (st && st.user && st.user.name && String(st.user.name).trim()) return String(st.user.name).trim();
+        } catch (_) {}
+        return "Thiện Nhân";
       }
       function momonUserInitials(name) {
         const parts = String(name).trim().split(/\s+/).filter(Boolean);
@@ -2828,6 +2869,10 @@
           // Refresh Sacombank UI sau khi verify trừ tiền (đã có listener storage,
           // nhưng message có thể đến trước khi storage event kịp chạy).
           syncSacombankState(loadSacombankState(), false);
+          return;
+        }
+        if (event.data && event.data.type === "MOMON_USER_NAME_UPDATED") {
+          syncUserNameEverywhere();
           return;
         }
         if (event.data && event.data.type === "IOS_OPEN_APP" && event.data.app) {
