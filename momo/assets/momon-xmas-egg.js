@@ -664,9 +664,9 @@
           88%     { transform: translate(-170px, 110px) scale(1); opacity: 0; }
           100%    { opacity: 0; }
         }
-        .mxe-shooting-star {
-          transform-origin: center;
-          animation: mxeShoot 7.5s ease-out infinite;
+        .mxe-shooting-star { display: none; }
+        @media (prefers-reduced-motion: reduce) {
+          .mxe-ios-aurora, .mxe-ios-sky circle, .mxe-ios-tree * { animation: none !important; }
         }
         .mxe-ios-snow-canvas {
           position: absolute;
@@ -1350,16 +1350,17 @@
         function tickSnow(now) {
           if (!c2d) return;
           rafId = requestAnimationFrame(tickSnow);
-          if (document.hidden || (now && now - lastSnowMs < 32)) return;
-          if (containerEl.querySelector(".app-window.open, .fb-win.open, .zl-win.open, .iap-win.open")) return;
-          lastSnowMs = now || performance.now();
+          const elapsed = now - lastSnowMs;
+          lastSnowMs = now;
+          if (document.hidden || containerEl.querySelector(".app-window.open, .fb-win.open, .zl-win.open, .iap-win.open")) return;
+          const step = Math.min(32, Math.max(0, elapsed)) / 16.67;
           c2d.clearRect(0, 0, w, h);
           c2d.fillStyle = "#FFFFFF";
           for (let i = 0; i < flakes.length; i++) {
             const f = flakes[i];
-            f.phase += 0.032;
-            f.y += f.speedY * 1.8;
-            f.x += Math.sin(f.phase) * f.driftAmp * 1.6;
+            f.phase += 0.016 * step;
+            f.y += f.speedY * 0.8 * step;
+            f.x += Math.sin(f.phase) * f.driftAmp * 0.65 * step;
             if (f.y > h + 8) { f.y = -8; f.x = Math.random() * w; }
             if (f.x > w + 8) f.x = -8;
             if (f.x < -8) f.x = w + 8;
@@ -1396,7 +1397,7 @@
           mutePill.classList.toggle("is-muted", muted);
           mutePill.textContent = muted ? "🔇 Bật nhạc" : "🔊 Tắt nhạc";
 
-          if (active) startSnow();
+          if (active && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) startSnow();
           else stopSnow();
         }
 
