@@ -628,6 +628,52 @@
               </ul>
             `;
           }
+        },
+        {
+          id: "note_momon_v26_features",
+          pinned: true,
+          folder: "Sổ tay Momon",
+          dateShort: "Hôm nay",
+          dateFull: "2 tháng 12, 2026 lúc 05:30",
+          title: "Momon 2.6 — Cật kịch bản, AI & Động cơ Giáng Sinh",
+          preview: "Tin nhắn thật theo thời gian, Xác nhận an toàn, Két ↔ Ngân hàng, Bedrock Cloud, Trứng Noel, widget & thanh tháng.",
+          badge: "Mới",
+          badgeColor: "bg-pink-100 text-pink-700",
+          renderBody() {
+            return `
+              <h1 class="text-[22px] font-black text-[#1C1C1E] leading-tight mb-2">Momon 2.6 — Cật kịch bản, AI &amp; Động cơ Giáng Sinh</h1>
+              <p class="text-[13px] text-[#3A3A3C] leading-relaxed mb-3">Bản cập nhật lớn nhất từ trước tới nay. Mọi thứ diễn ra như đang dùng một chiếc điện thoại thật, không còn chữ "Kịch bản" lộ ra ở đâu cả.</p>
+
+              <div class="rounded-2xl bg-pink-50 border border-pink-200 p-3.5 mb-3 space-y-2.5">
+                <div class="text-[13px] font-black text-pink-800">1. Hội thoại &amp; thông báo như thật</div>
+                <p class="text-[12.5px] text-pink-950 leading-snug">Zalo có sẵn lịch sử nhóm K19, Mẹ, Ba, tin nhắn mới tự rơi đúng vào từng cuộc hội thoại. Các sự kiện cách nhau khoảng 7–8 phút, chỉ bắt đầu SAU khi chọn nhân vật xong — mới vào không bị dồn. Banner trượt ngang để đóng, có nút ✕ riêng.</p>
+              </div>
+
+              <div class="rounded-2xl bg-indigo-50 border border-indigo-200 p-3.5 mb-3 space-y-2">
+                <div class="text-[13px] font-black text-indigo-800">2. Chốt chặn "Xác nhận an toàn"</div>
+                <p class="text-[12.5px] text-indigo-950 leading-snug">Giao dịch rủi ro cao phải GÕ LẠI nguyên câu cam kết (có chữ hoa CẢNH BÁO / MẤT TOÀN BỘ SỐ TIỀN). Gõ sai nút không bật; có nút Hủy, tổng đài và về Home. Log 20 lần để tra soát.</p>
+              </div>
+
+              <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-3.5 mb-3 space-y-2">
+                <div class="text-[13px] font-black text-emerald-800">3. Tiền &amp; ngân sách</div>
+                <p class="text-[12.5px] text-emerald-950 leading-snug">Nạp Sacombank → Két cập nhật đúng Két, rút Ví ↔ Két có màu tím + icon khoá. Thanh ngân sách THÁNG bấm vào hiện từng danh mục: đã chi bao nhiêu / hạn mức bao nhiêu, như thanh ngày. Biên lai QR dùng chung một lịch sử.</p>
+              </div>
+
+              <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3.5 mb-3 space-y-2">
+                <div class="text-[13px] font-black text-amber-800">4. Trí tuệ nhân tạo</div>
+                <p class="text-[12.5px] text-amber-950 leading-snug">Chat biết tán gẫu theo đúng vai (em/anh, quạc/tớ, tôi/bạn), hiểu "Có" là xác nhận rồi chốt luôn thẻ đề xuất, không lặp "Tôi ghi nhận". Hỏi xác minh lừa đảo được +2% Tin cậy. Trong Hồ sơ "Tôi" có thể chuyển sang AWS Bedrock Cloud (Amazon Nova / Claude) qua Lambda URL — mặc định vẫn là Momon Core tức thì, mất mạng tự fallback.</p>
+              </div>
+
+              <div class="rounded-2xl bg-violet-50 border border-violet-200 p-3.5 mb-3 space-y-2">
+                <div class="text-[13px] font-black text-violet-800">5. Trứng Giáng Sinh 🎄</div>
+                <p class="text-[12.5px] text-violet-950 leading-snug">Wikipedia → cuối bài đập 3 nhịp: nhạc phát từ cao trào 1:00 rồi chuyển sang hộp nhạc. Bật tuyết rơi, nền Nhà Giáng Sinh và mũ cho nhân vật. Nút Tắt/Mở nhạc nằm ngay trong thẻ trứng; Cài đặt có mục Reset ẩn hoàn toàn khi chưa mở.</p>
+              </div>
+
+              <div class="rounded-xl bg-white border border-slate-200 p-3 text-[12px] text-slate-600 font-semibold leading-snug">
+                📱 Mẹo: Bấm vào nhân vật trên Home để mở menu nhanh; vuốt banner thông báo sang ngang để cho qua; widget 4×2 chỉ hiện sau khi hoàn tất chọn người giữ két.
+              </div>
+            `;
+          }
         }
       ];
 
