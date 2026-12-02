@@ -212,6 +212,26 @@
     .hairline-dark-t { border-top: 0.5px solid rgba(255, 255, 255, 0.14); }
     .hairline-dark-b { border-bottom: 0.5px solid rgba(255, 255, 255, 0.14); }
   </style>
+  <style>
+    /* Lia máy trái ↔ phải cho cảnh rượt đuổi trong kính ngắm Camera.
+       Lớp .mch-fill phủ kín chiều cao, ngang 16:9 nên luôn rộng hơn khung dọc. */
+    @keyframes camPanChase {
+      0%, 8%     { transform: translateX(0%); }
+      46%, 54%   { transform: translateX(-48%); }
+      92%, 100%  { transform: translateX(0%); }
+    }
+    #cam-chase-pan .mch-fill {
+      animation: camPanChase 16s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+      will-change: transform;
+    }
+    #cam-chase-pan .mch-stage,
+    #cam-chase-pan .mch-stage > svg { width: 100%; height: 100%; display: block; }
+    @media (prefers-reduced-motion: reduce) {
+      #cam-chase-pan .mch-fill { animation: none; }
+      #cam-chase-pan .mch-stage * { animation: none !important; }
+    }
+  </style>
+  <script src="/momo/assets/momon-chase-animated.js?v=20261203chase"></script>
 </head>
 <body>
 
@@ -825,6 +845,7 @@
        * ====================================================================== */
       function renderCamera(root) {
         const SCENES = [
+          { id: "chase", name: "Cuộc rượt đuổi", chase: true, bg: "linear-gradient(180deg,#4A1E70 0%,#B63C82 46%,#FDB876 100%)", art: `` },
           { id: "cafe", name: "Quán Cà Phê", bg: "linear-gradient(160deg,#291810 0%,#78350F 52%,#D97706 100%)", art: `<circle cx="50" cy="48" r="22" fill="#FEF3C7" opacity=".18"/><rect x="34" y="42" width="32" height="30" rx="6" fill="#FFFBEB" opacity=".9"/><path d="M66 48 h6 a6 6 0 0 1 0 12 h-6" fill="none" stroke="#FFFBEB" stroke-width="3"/>` },
           { id: "q1",   name: "Phố Đêm Q1", bg: "linear-gradient(180deg,#090D1F 0%,#1E1B4B 55%,#7C2D12 100%)", art: `<rect x="14" y="34" width="20" height="66" fill="#0F172A"/><rect x="40" y="22" width="22" height="78" fill="#1E293B"/><rect x="68" y="40" width="18" height="60" fill="#0F172A"/><circle cx="26" cy="54" r="3" fill="#FDE047"/><circle cx="52" cy="42" r="3" fill="#F472B6"/><circle cx="76" cy="60" r="3" fill="#38BDF8"/>` },
           { id: "desk", name: "Góc Bàn Học", bg: "linear-gradient(160deg,#18181B 0%,#312E81 100%)", art: `<rect x="18" y="28" width="64" height="40" rx="5" fill="#0F172A" stroke="#A78BFA" stroke-width="2"/><line x1="26" y1="42" x2="64" y2="42" stroke="#34D399" stroke-width="2.5"/><line x1="26" y1="52" x2="54" y2="52" stroke="#60A5FA" stroke-width="2"/>` },
@@ -868,7 +889,7 @@
               <!-- Viewfinder -->
               <div id="cam-vf" class="relative flex-1 min-h-0 mx-1 rounded-[22px] overflow-hidden bg-zinc-950 cursor-crosshair">
                 <div id="cam-sim-layer" class="absolute inset-0 transition-transform duration-300" style="transform:scale(${zoom === 0.5 ? 0.92 : zoom}); background:${sc.bg}; display:${useRealCam ? "none" : "block"}">
-                  <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" class="w-full h-full block">${sc.art}</svg>
+                  ${sc.chase && window.MomonChaseAnimated ? `<div id="cam-chase-pan" class="absolute inset-0 overflow-hidden"><div class="mch-fill" style="height:100%;width:auto;aspect-ratio:16/9;min-width:195%;position:relative;left:50%;margin-left:-97.5%">${window.MomonChaseAnimated.getHTML()}</div></div>` : `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" class="w-full h-full block">${sc.art}</svg>`}
                 </div>
                 <video id="cam-video" autoplay playsinline muted class="absolute inset-0 w-full h-full object-cover transition-transform duration-300" style="transform:scale(${zoom === 0.5 ? 1 : zoom}); display:${useRealCam ? "block" : "none"}"></video>
 
@@ -997,10 +1018,11 @@
               title: `Ảnh chụp • ${curSc.name}`,
               date: `02 Thg 12, ${timeStr}`,
               loc: "TP. Hồ Chí Minh",
-              cat: curSc.id === "qr" ? "receipt" : "all",
+              cat: curSc.chase ? "all" : curSc.id === "qr" ? "receipt" : "all",
               fav: false,
               bg: curSc.bg,
-              art: curSc.art
+              art: curSc.art,
+              ...(curSc.chase ? { img: "/momo/assets/ios-products/momon-chase-bg.png" } : {})
             });
             savePhotos(photos);
             logStudio(`Camera: Đã lưu ảnh mới vào ios_photos_gallery (${curSc.name})`);
