@@ -17,32 +17,33 @@
 
   /* ==================== 1. SCOPED FINTECH STYLESHEET ==================== */
   const REALISM_CSS = `
-    /* --- iOS Bank Push Notification Banner --- */
+    /* --- iOS Bank Push Notification Banner (đồng bộ chuẩn spring iOS 18 với shell) --- */
     .mr-push-banner {
       position: absolute;
-      left: 12px;
-      right: 12px;
-      top: 56px;
+      left: 10px;
+      right: 10px;
+      top: 52px;
       z-index: 96;
       background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.95);
-      border-radius: 20px;
-      padding: 11px 13px;
-      box-shadow: 0 18px 40px -10px rgba(15, 23, 42, 0.28), 0 0 0 1px rgba(15, 23, 42, 0.05);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      border-radius: 22px;
+      padding: 11px 12px;
+      box-shadow: 0 18px 42px -12px rgba(15, 23, 42, 0.30), 0 0 0 1px rgba(15, 23, 42, 0.05);
       display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      transform: translateY(-130%);
+      align-items: center;
+      gap: 11px;
+      transform: translate3d(0, -135%, 0) scale(0.94);
       opacity: 0;
       pointer-events: none;
-      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+      transition: transform 0.46s cubic-bezier(0.22, 1.12, 0.36, 1), opacity 0.24s ease;
       font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
       cursor: pointer;
+      will-change: transform, opacity;
     }
     .mr-push-banner.show {
-      transform: translateY(0);
+      transform: translate3d(0, 0, 0) scale(1);
       opacity: 1;
       pointer-events: auto;
     }

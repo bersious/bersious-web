@@ -123,31 +123,71 @@
     return false;
   }
 
-  /* Flash Sale / Gợi ý — chỉ xuất hiện từ lượt truy cập 3 (stage >= 3). */
+  /* Danh mục sản phẩm thật cho tab Mua hàng của Shopee & TikTok Shop. */
   const SUGGESTIONS = {
     shopee: [
-      { id: "sp_sug_1", shopName: "Baseus Official Store", shopBadge: "Mall",
-        productName: "Sạc nhanh Baseus 65W GaN 2C+1A cho iPhone 16", variant: "Đen • Bảo hành 12T",
-        price: 329000, originalPrice: 599000, stock: 7, sold: 412,
-        thumbImg: "/momo/assets/social/post-sale.jpg",
+      { id: "sp_sug_1", shopName: "Baseus Official Store", shopBadge: "Mall", category: "tech",
+        productName: "Sạc nhanh Baseus 65W GaN 2C+1A kèm cáp Type-C 100W", variant: "Đen • Bảo hành 12T",
+        price: 329000, originalPrice: 599000, rating: "4.9", sold: "4,2k", freeship: true,
+        thumbImg: "/momo/assets/ios-products/prod_charger.jpg",
         thumbBg: "#FFF7ED", thumbColor: "#EA580C", thumbIcon: "charger" },
-      { id: "sp_sug_2", shopName: "LocknLock Official Store", shopBadge: "Mall",
-        productName: "Bình giữ nhiệt LocknLock Metro 750ml", variant: "Xanh Navy • Kèm quai",
-        price: 189000, originalPrice: 320000, stock: 12, sold: 1208,
+      { id: "sp_sug_2", shopName: "Akko Official Store", shopBadge: "Mall", category: "tech",
+        productName: "Bàn phím cơ không dây 75% Akko 3075B Plus 3 Mode", variant: "Cream Coral • Linear",
+        price: 890000, originalPrice: 1390000, rating: "4.9", sold: "1,8k", freeship: true,
+        thumbImg: "/momo/assets/ios-products/prod_keyboard.jpg",
+        thumbBg: "#FFF1F2", thumbColor: "#EE4D2D", thumbIcon: "keyboard" },
+      { id: "sp_sug_3", shopName: "Bange Flagship VN", shopBadge: "Yêu thích", category: "fashion",
+        productName: "Balo Laptop Chống Nước Tối Giản Ngăn 15.6 inch Siêu Nhẹ", variant: "Đen Nhám • 22L",
+        price: 259000, originalPrice: 420000, rating: "4.8", sold: "3,1k", freeship: true,
+        thumbImg: "/momo/assets/ios-products/prod_backpack.jpg",
+        thumbBg: "#F1F5F9", thumbColor: "#0F172A", thumbIcon: "bag" },
+      { id: "sp_sug_4", shopName: "Baseus Official Store", shopBadge: "Mall", category: "tech",
+        productName: "Tai nghe Bluetooth Baseus Bowie E16 Chống ồn ENC Pin 30H", variant: "Trắng Kem • Bảo hành 12T",
+        price: 189000, originalPrice: 299000, rating: "4.9", sold: "6,5k", freeship: true,
+        thumbImg: "/momo/assets/ios-products/ord_sp_1.png",
+        thumbBg: "#FFF1F2", thumbColor: "#EE4D2D", thumbIcon: "headphones" },
+      { id: "sp_sug_5", shopName: "Coolmate Official", shopBadge: "Mall", category: "fashion",
+        productName: "Combo 3 Áo Thun Nam Coolmate Cotton Compact Thoáng Mát", variant: "Size L • Đen / Xám / Trắng",
+        price: 319000, originalPrice: 447000, rating: "4.9", sold: "9,8k", freeship: true,
+        thumbImg: "/momo/assets/ios-products/ord_sp_2.png",
+        thumbBg: "#EFF6FF", thumbColor: "#2563EB", thumbIcon: "shirt" },
+      { id: "sp_sug_6", shopName: "LocknLock Official Store", shopBadge: "Mall", category: "life",
+        productName: "Bình giữ nhiệt Inox 316 LocknLock Metro Two-Way 750ml", variant: "Xanh Navy • Kèm quai",
+        price: 189000, originalPrice: 320000, rating: "5.0", sold: "5,4k", freeship: true,
         thumbImg: "/momo/assets/ios-products/ord_sp_3.png",
         thumbBg: "#ECFDF5", thumbColor: "#059669", thumbIcon: "bottle" }
     ],
     tiktok: [
-      { id: "tt_sug_1", shopName: "DirtyCoins Studio VN", shopBadge: "Mall",
-        productName: "Áo Khoác Bomber Dù 2 Lớp Form Boxy Unisex", variant: "Đen Tuyền, L",
-        price: 269000, originalPrice: 450000, stock: 5, sold: 823,
+      { id: "tt_sug_1", shopName: "DirtyCoins Studio VN", shopBadge: "Mall", category: "fashion",
+        productName: "Áo Khoác Bomber Dù 2 Lớp Form Boxy Unisex Chống Gió", variant: "Đen Tuyền, L",
+        price: 269000, originalPrice: 450000, rating: "4.9", sold: "2,9k", freeship: true,
         thumbImg: "/momo/assets/ios-products/ord_tt_1.png",
         thumbBg: "#F1F5F9", thumbColor: "#0F172A", thumbIcon: "jacket" },
-      { id: "tt_sug_2", shopName: "Cocoon Vietnam Official", shopBadge: "Mall",
-        productName: "Serum Cocoon Nghệ Đen Tinh chất 30ml", variant: "30ml • Da dầu",
-        price: 219000, originalPrice: 350000, stock: 9, sold: 2410,
+      { id: "tt_sug_2", shopName: "Anessa Official VN", shopBadge: "Mall", category: "beauty",
+        productName: "Kem Chống Nắng Anessa Perfect UV Skincare Milk SPF50+ 60ml", variant: "Bản Vàng • Kiềm dầu",
+        price: 385000, originalPrice: 580000, rating: "4.9", sold: "7,1k", freeship: true,
+        thumbImg: "/momo/assets/ios-products/prod_sunscreen.jpg",
+        thumbBg: "#FEFCE8", thumbColor: "#CA8A04", thumbIcon: "cosmetic" },
+      { id: "tt_sug_3", shopName: "Biti's Hunter Official", shopBadge: "Mall", category: "fashion",
+        productName: "Giày Sneaker Thể Thao Chạy Bộ Đế Êm Ultralight Nam Nữ", variant: "Trắng Xám • Size 41",
+        price: 349000, originalPrice: 620000, rating: "4.8", sold: "4,4k", freeship: true,
+        thumbImg: "/momo/assets/social/post-sneaker.jpg",
+        thumbBg: "#F8FAFC", thumbColor: "#0F172A", thumbIcon: "shoe" },
+      { id: "tt_sug_4", shopName: "Cocoon Vietnam Official", shopBadge: "Mall", category: "beauty",
+        productName: "Tinh Chất Nghệ Hưng Yên Cocoon Sáng Da Mờ Thâm 30ml", variant: "30ml • Thuần chay",
+        price: 219000, originalPrice: 350000, rating: "4.9", sold: "5,6k", freeship: true,
         thumbImg: "/momo/assets/ios-products/ord_tt_2.png",
-        thumbBg: "#EFF6FF", thumbColor: "#2563EB", thumbIcon: "bottle" }
+        thumbBg: "#FEFCE8", thumbColor: "#CA8A04", thumbIcon: "bottle" },
+      { id: "tt_sug_5", shopName: "Anker Flagship VN", shopBadge: "Mall", category: "tech",
+        productName: "Cáp sạc nhanh Anker PowerLine III USB-C to C 60W 1.8m", variant: "Đen • Siêu bền",
+        price: 119000, originalPrice: 180000, rating: "4.9", sold: "3,8k", freeship: true,
+        thumbImg: "/momo/assets/ios-products/ord_tt_3.png",
+        thumbBg: "#F8FAFC", thumbColor: "#334155", thumbIcon: "cable" },
+      { id: "tt_sug_6", shopName: "Akko Flagship Store", shopBadge: "Flash Sale", category: "tech",
+        productName: "Bàn phím cơ Mini 75% Keycap Cream Coral Hot-swap RGB", variant: "Không dây 3 Mode",
+        price: 790000, originalPrice: 1250000, rating: "4.9", sold: "1,4k", freeship: true,
+        thumbImg: "/momo/assets/ios-products/prod_keyboard.jpg",
+        thumbBg: "#FFF1F2", thumbColor: "#FE2C55", thumbIcon: "keyboard" }
     ]
   };
 
@@ -705,18 +745,19 @@
     .sp-tabs {
       flex: 0 0 auto;
       display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       overflow-x: visible;
       scrollbar-width: none;
       background: #FFFFFF;
       border-bottom: 1px solid #ECECEC;
-      padding: 0 2px;
+      padding: 0 4px;
     }
+    .sp-tabs[hidden] { display: none; }
     .sp-tabs::-webkit-scrollbar { display: none; }
     .sp-tab {
       min-width: 0;
-      padding: 10px 0;
-      font-size: 9.5px;
+      padding: 10px 2px;
+      font-size: 10.5px;
       font-weight: 600;
       color: #64748B;
       position: relative;
@@ -730,8 +771,8 @@
     .sp-tab.on::after {
       content: "";
       position: absolute;
-      left: 10px;
-      right: 10px;
+      left: 8px;
+      right: 8px;
       bottom: 0;
       height: 2.5px;
       border-radius: 99px;
@@ -1023,6 +1064,197 @@
     }
     .iap-profile-row { display: flex; align-items: center; gap: 12px; }
     .iap-empty { text-align: center; color: #94A3B8; font-size: 12.5px; padding: 30px 12px; }
+    .iap-shop-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+    .iap-shop-search {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      height: 36px;
+      padding: 0 10px;
+      color: #94A3B8;
+    }
+    #app-shopee .iap-shop-search { border-color: rgba(238, 77, 45, .35); }
+    .iap-shop-search input {
+      border: 0;
+      outline: none;
+      background: transparent;
+      width: 100%;
+      font-family: inherit;
+      font-size: 12px;
+      color: #0F172A;
+    }
+    .iap-cats {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 0;
+    }
+    .iap-cats::-webkit-scrollbar { display: none; }
+    .iap-cat {
+      flex: 0 0 auto;
+      padding: 6px 11px;
+      border-radius: 99px;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      font-size: 11px;
+      font-weight: 600;
+      color: #475569;
+    }
+    .iap-cat.on {
+      background: #FFF1EE;
+      border-color: #EE4D2D;
+      color: #EE4D2D;
+      font-weight: 800;
+    }
+    #app-tiktok .iap-cat.on {
+      background: #FFF0F3;
+      border-color: #FE2C55;
+      color: #FE2C55;
+    }
+    .iap-flash-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .iap-flash-clock {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+    .iap-flash-clock span {
+      background: rgba(15, 23, 42, .85);
+      color: #FFFFFF;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .iap-shop-card {
+      background: #FFFFFF;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 1px 6px rgba(15, 23, 42, .06);
+      display: flex;
+      flex-direction: column;
+    }
+    .iap-shop-thumb {
+      width: 100%;
+      height: 132px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      background: #F8FAFC;
+    }
+    .iap-shop-tag-l {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      z-index: 2;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: #D0011B;
+      color: #FFFFFF;
+      letter-spacing: .01em;
+    }
+    .iap-shop-tag-l.fav { background: #EE4D2D; }
+    #app-tiktok .iap-shop-tag-l { background: #161823; color: #FDE68A; }
+    #app-tiktok .iap-shop-tag-l.flash { background: #FE2C55; color: #FFFFFF; }
+    .iap-shop-tag-r {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      z-index: 2;
+      font-size: 9.5px;
+      font-weight: 900;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: #FFE97A;
+      color: #EE4D2D;
+    }
+    #app-tiktok .iap-shop-tag-r {
+      background: rgba(254, 44, 85, .92);
+      color: #FFFFFF;
+    }
+    .iap-shop-body {
+      padding: 8px 8px 9px;
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+    }
+    .iap-shop-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #0F172A;
+      line-height: 1.32;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 30px;
+    }
+    .iap-shop-free {
+      display: inline-block;
+      align-self: flex-start;
+      margin-top: 5px;
+      font-size: 8.5px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 3px;
+      border: 1px solid #00BFA5;
+      color: #00897B;
+      background: #F0FDFA;
+    }
+    .iap-shop-price {
+      font-size: 14px;
+      font-weight: 900;
+      color: #EE4D2D;
+      margin-top: 5px;
+    }
+    #app-tiktok .iap-shop-price { color: #FE2C55; }
+    .iap-shop-old {
+      font-size: 10px;
+      color: #94A3B8;
+      text-decoration: line-through;
+      margin-left: 4px;
+      font-weight: 500;
+    }
+    .iap-shop-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 9.5px;
+      color: #64748B;
+      margin-top: 4px;
+    }
+    .iap-shop-star { color: #F59E0B; font-weight: 800; }
+    .iap-shop-buy {
+      margin-top: auto;
+      padding-top: 7px;
+    }
+    .iap-shop-buy button {
+      width: 100%;
+      padding: 7px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #FFFFFF;
+      background: #EE4D2D;
+    }
+    #app-tiktok .iap-shop-buy button { background: #FE2C55; border-radius: 8px; }
 
     /* ==================== 2. TIKTOK SHOP APP ==================== */
     #app-tiktok { background: #F4F5F7; }
@@ -1043,13 +1275,16 @@
     .tt-tabs {
       flex: 0 0 auto;
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       background: #FFFFFF;
       border-bottom: 1px solid #ECEEF2;
+      padding: 0 4px;
     }
+    .tt-tabs[hidden] { display: none; }
     .tt-tab {
-      padding: 10px 1px;
-      font-size: 10.5px;
+      min-width: 0;
+      padding: 10px 2px;
+      font-size: 11px;
       font-weight: 600;
       color: #64748B;
       position: relative;
@@ -1379,6 +1614,7 @@
   /* Icon thanh dưới: stroke mảnh, cùng phong cách Shopee / TikTok Shop. */
   const NAV_ICONS = {
     home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-7h6v7"/></svg>',
+    orders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>',
     discover: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8z"/></svg>',
     cart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h2.2l2.3 11.2a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 2-1.6L20 7H5.5"/><circle cx="9" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg>',
     bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>',
@@ -1416,6 +1652,11 @@
       this.tiktokTab = "all";
       this.shopeeNav = "home";
       this.tiktokNav = "home";
+      this.shopeeCat = "all";
+      this.tiktokCat = "all";
+      this.shopeeQuery = "";
+      this.tiktokQuery = "";
+      this.flashSec = 5820;
       this.smsQuery = "";
       this.smsThreads = JSON.parse(JSON.stringify(DEFAULT_SMS_THREADS));
       this.activeThreadId = null;
@@ -1443,8 +1684,6 @@
       this._buildWindows();
       this._autoHookLauncherIcons();
       this._hookHomeExit();
-      this._renderSuggestions("shopee");
-      this._renderSuggestions("tiktok");
       this.renderShopee();
       this.renderTikTok();
       this.renderSMSInbox();
@@ -1479,6 +1718,15 @@
         }
       });
       this.receiveEvents();
+      setInterval(() => {
+        this.flashSec = this.flashSec > 0 ? this.flashSec - 1 : 5820;
+        const h = String(Math.floor(this.flashSec / 3600)).padStart(2, "0");
+        const m = String(Math.floor((this.flashSec % 3600) / 60)).padStart(2, "0");
+        const s = String(this.flashSec % 60).padStart(2, "0");
+        document.querySelectorAll(".iap-flash-clock").forEach((el) => {
+          el.innerHTML = `<span>${h}</span>:<span>${m}</span>:<span>${s}</span>`;
+        });
+      }, 1000);
     }
 
     getOrders() { return loadOrders(); }
@@ -1539,7 +1787,7 @@
         <header class="sp-hdr">
           <div class="sp-hdr-l">
             <span class="sp-brand-dot">S</span>
-            <h1>Đơn mua</h1>
+            <h1 id="sp-hdr-title">Đơn mua</h1>
           </div>
           <div class="sp-hdr-r">
             ${ICONS.search}
@@ -1548,13 +1796,11 @@
         </header>
         <nav class="sp-tabs" id="sp-tabs">
           <button type="button" class="sp-tab on" data-tab="all">Tất cả</button>
-          <button type="button" class="sp-tab" data-tab="suggest">Gợi ý</button>
-          <button type="button" class="sp-tab" data-tab="pickup">Chờ lấy hàng</button>
+          <button type="button" class="sp-tab" data-tab="pickup">Chờ lấy</button>
           <button type="button" class="sp-tab" data-tab="shipping">Đang giao</button>
           <button type="button" class="sp-tab" data-tab="delivered">Đã giao</button>
           <button type="button" class="sp-tab" data-tab="cancelled">Đã hủy</button>
         </nav>
-        <div id="sp-suggest" class="iap-sug" hidden></div>
         <div class="iap-scroll" id="sp-scroll">
           <div id="sp-home"><div class="sp-list" id="sp-list"></div></div>
           <div id="sp-discover" hidden></div>
@@ -1563,8 +1809,8 @@
           <div id="sp-me" hidden></div>
         </div>
         <footer class="iap-bnav" id="sp-bnav">
-          <button type="button" class="iap-bnav-it on" data-nav="home"><span class="iap-bnav-ico">${NAV_ICONS.home}</span><span>Trang chủ</span></button>
-          <button type="button" class="iap-bnav-it" data-nav="discover"><span class="iap-bnav-ico">${NAV_ICONS.discover}</span><span>Gợi ý</span></button>
+          <button type="button" class="iap-bnav-it" data-nav="discover"><span class="iap-bnav-ico">${NAV_ICONS.home}</span><span>Mua hàng</span></button>
+          <button type="button" class="iap-bnav-it on" data-nav="home"><span class="iap-bnav-ico">${NAV_ICONS.orders}</span><span>Đơn hàng</span></button>
           <button type="button" class="iap-bnav-it" data-nav="cart"><span class="iap-bnav-ico">${NAV_ICONS.cart}<span class="iap-bnav-dot" id="sp-cart-badge" hidden>0</span></span><span>Giỏ hàng</span></button>
           <button type="button" class="iap-bnav-it" data-nav="notif"><span class="iap-bnav-ico">${NAV_ICONS.bell}<span class="iap-bnav-dot" id="sp-notif-badge" hidden>0</span></span><span>Thông báo</span></button>
           <button type="button" class="iap-bnav-it" data-nav="me"><span class="iap-bnav-ico">${NAV_ICONS.user}</span><span>Tôi</span></button>
@@ -1579,17 +1825,15 @@
       tt.setAttribute("aria-label", "TikTok Shop");
       tt.innerHTML = `
         <header class="tt-hdr">
-          <h1>Đơn hàng của bạn</h1>
-          <div style="display:flex;gap:14px;color:#161823">${ICONS.search}${ICONS.cart}</div>
+          <h1 id="tt-hdr-title">Đơn hàng của bạn</h1>
+          <div style="display:flex;gap:14px;color:#161823">${ICONS.search}<span data-go-cart style="cursor:pointer;display:inline-flex">${ICONS.cart}</span></div>
         </header>
         <nav class="tt-tabs" id="tt-tabs">
           <button type="button" class="tt-tab on" data-tab="all">Tất cả</button>
-          <button type="button" class="tt-tab" data-tab="suggest">Gợi ý</button>
           <button type="button" class="tt-tab" data-tab="pickup">Chờ giao</button>
           <button type="button" class="tt-tab" data-tab="shipping">Đang giao</button>
           <button type="button" class="tt-tab" data-tab="delivered">Đã nhận</button>
         </nav>
-        <div id="tt-suggest" class="iap-sug" hidden></div>
         <div class="iap-scroll" id="tt-scroll">
           <div id="tt-home"><div class="sp-list" id="tt-list"></div></div>
           <div id="tt-discover" hidden></div>
@@ -1598,8 +1842,8 @@
           <div id="tt-me" hidden></div>
         </div>
         <footer class="iap-bnav" id="tt-bnav">
-          <button type="button" class="iap-bnav-it on" data-nav="home"><span class="iap-bnav-ico">${NAV_ICONS.home}</span><span>Trang chủ</span></button>
-          <button type="button" class="iap-bnav-it" data-nav="discover"><span class="iap-bnav-ico">${NAV_ICONS.discover}</span><span>Khám phá</span></button>
+          <button type="button" class="iap-bnav-it" data-nav="discover"><span class="iap-bnav-ico">${NAV_ICONS.home}</span><span>Mua hàng</span></button>
+          <button type="button" class="iap-bnav-it on" data-nav="home"><span class="iap-bnav-ico">${NAV_ICONS.orders}</span><span>Đơn hàng</span></button>
           <button type="button" class="iap-bnav-it" data-nav="cart"><span class="iap-bnav-ico">${NAV_ICONS.cart}<span class="iap-bnav-dot" id="tt-cart-badge" hidden>0</span></span><span>Giỏ hàng</span></button>
           <button type="button" class="iap-bnav-it" data-nav="notif"><span class="iap-bnav-ico">${NAV_ICONS.bell}<span class="iap-bnav-dot" id="tt-notif-badge" hidden>0</span></span><span>Thông báo</span></button>
           <button type="button" class="iap-bnav-it" data-nav="me"><span class="iap-bnav-ico">${NAV_ICONS.user}</span><span>Tôi</span></button>
@@ -1935,6 +2179,7 @@
         shipperName: "Đang sắp xếp tài xế",
         shipperPhone: "",
         eta: "Dự kiến giao trong 2 - 3 ngày",
+        thumbImg: p.thumbImg || "",
         thumbBg: p.thumbBg,
         thumbColor: p.thumbColor,
         thumbIcon: p.thumbIcon,
@@ -1947,6 +2192,12 @@
       orders.unshift(order);
       try { localStorage.setItem(ORDERS_KEY, JSON.stringify(orders)); } catch (_) {}
       this._toast("Đặt hàng thành công • " + code);
+      if (isTT) this.tiktokTab = "all"; else this.shopeeTab = "all";
+      const tabsEl = this.win[platform]?.querySelector(isTT ? "#tt-tabs" : "#sp-tabs");
+      if (tabsEl) {
+        tabsEl.querySelectorAll("[data-tab]").forEach((x) => x.classList.toggle("on", x.dataset.tab === "all"));
+      }
+      this._setBottomNav(platform, "home");
       this.renderShopee();
       this.renderTikTok();
       // Báo shipper ngay khi bấm COD (đơn mới được tạo trong momon_real_orders).
@@ -1995,23 +2246,15 @@
     refresh() {
       // Không tự phát lại MOMON_VISIT_STAGE: listener của chính pack này gọi
       // refresh() khi nhận message đó, phát lại sẽ tạo vòng lặp vô hạn.
-      this._renderSuggestions("shopee");
-      this._renderSuggestions("tiktok");
       this.renderShopee();
       this.renderTikTok();
+      this._renderNavPanes("shopee");
+      this._renderNavPanes("tiktok");
     }
 
     renderShopee() {
       const all = loadOrders().filter((o) => o.platform === "shopee");
       const box = this.win.shopee.querySelector("#sp-list");
-      const sug = this.win.shopee.querySelector("#sp-suggest");
-      if (sug) sug.hidden = getVisitStage() < 3;
-      // Tab "Gợi ý": chỉ hiện dải Flash Sale, ẩn danh sách đơn.
-      if (this.shopeeTab === "suggest") {
-        this._renderSuggestions("shopee");
-        box.innerHTML = "";
-        return;
-      }
       const list = this.shopeeTab === "all" ? all
         : this.shopeeTab === "pickup" ? all.filter((o) => o.status === "pickup" || o.status === "confirm")
         : all.filter((o) => o.status === this.shopeeTab);
@@ -2023,13 +2266,6 @@
     renderTikTok() {
       const all = loadOrders().filter((o) => o.platform === "tiktok");
       const box = this.win.tiktok.querySelector("#tt-list");
-      const sug = this.win.tiktok.querySelector("#tt-suggest");
-      if (sug) sug.hidden = getVisitStage() < 3;
-      if (this.tiktokTab === "suggest") {
-        this._renderSuggestions("tiktok");
-        box.innerHTML = "";
-        return;
-      }
       const list = this.tiktokTab === "all" ? all
         : this.tiktokTab === "pickup" ? all.filter((o) => o.status === "pickup" || o.status === "confirm")
         : all.filter((o) => o.status === this.tiktokTab);
@@ -2058,21 +2294,63 @@
       const items = SUGGESTIONS[platform] || [];
       const orders = loadOrders().filter((o) => o.platform === platform);
 
+      const stage = getVisitStage();
+      const cat = isTT ? this.tiktokCat : this.shopeeCat;
+      const q = (isTT ? this.tiktokQuery : this.shopeeQuery).trim().toLowerCase();
+      const cats = isTT
+        ? [["all", "Tất cả"], ["fashion", "Thời trang"], ["beauty", "Làm đẹp"], ["tech", "Công nghệ"]]
+        : [["all", "Tất cả"], ["tech", "Công nghệ"], ["fashion", "Thời trang"], ["life", "Đời sống"]];
+      const filtered = items.filter((p) => {
+        if (cat !== "all" && p.category !== cat) return false;
+        if (q && !(p.productName + " " + p.shopName).toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const h = String(Math.floor(this.flashSec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((this.flashSec % 3600) / 60)).padStart(2, "0");
+      const s = String(this.flashSec % 60).padStart(2, "0");
       const discover = root.querySelector("#" + (isTT ? "tt" : "sp") + "-discover");
       if (discover) discover.innerHTML = `
         <div class="iap-pane">
-          <div class="iap-pane-hd">${isTT ? "Khám phá" : "Gợi ý cho bạn"}</div>
-          <div class="iap-pane-sub">${isTT ? "Xu hướng hôm nay • Flash Sale" : "Hàng hot theo lượt truy cập của bạn"}</div>
-          ${items.map((p) => `
-            <div class="iap-pane-card">
-              <div class="iap-cart-row">
-                ${this._navThumb(p)}
-                <div style="flex:1;min-width:0"><b>${esc(p.productName)}</b>
-                  <small>${fmtVND(p.price)}</small>
-                  <button type="button" class="ord-btn ${isTT ? "tt" : "sp"}" style="margin-top:6px;padding:5px 10px" data-buy="${esc(p.id)}">Mua ngay</button>
+          <div class="iap-shop-search">
+            ${ICONS.search}
+            <input type="text" data-shop-search="${platform}" value="${esc(isTT ? this.tiktokQuery : this.shopeeQuery)}" placeholder="${isTT ? "Tìm kiếm trên TikTok Shop..." : "Tìm deal hot, Freeship Xtra..."}" autocomplete="off" />
+          </div>
+          <div class="iap-pane-hero">
+            <div class="iap-flash-hd">
+              <b>${isTT ? "⚡ TikTok LIVE Deal" : "⚡ F⚡ASH SALE"}</b>
+              <div class="iap-flash-clock"><span>${h}</span>:<span>${m}</span>:<span>${s}</span></div>
+            </div>
+            <small>${stage >= 3 ? `Lượt ${stage}/10 • Giảm đến 55% • Freeship 0đ` : "Săn deal chính hãng • Thanh toán Ví Momon hoặc COD"}</small>
+          </div>
+          <div class="iap-cats">
+            ${cats.map(([id, label]) => `<button type="button" class="iap-cat ${cat === id ? "on" : ""}" data-shop-cat="${id}">${label}</button>`).join("")}
+          </div>
+          <div class="iap-shop-grid">
+            ${filtered.length ? filtered.map((p) => {
+              const disc = p.originalPrice > p.price ? Math.round((1 - p.price / p.originalPrice) * 100) : 0;
+              const badgeCls = p.shopBadge === "Yêu thích" ? "fav" : p.shopBadge === "Flash Sale" ? "flash" : "";
+              return `
+              <article class="iap-shop-card" data-sug-id="${esc(p.id)}">
+                <div class="iap-shop-thumb" style="background:${p.thumbBg}">
+                  <span class="iap-shop-tag-l ${badgeCls}">${esc(p.shopBadge || "Mall")}</span>
+                  ${disc ? `<span class="iap-shop-tag-r">-${disc}%</span>` : ""}
+                  ${this._thumbHTML(p)}
                 </div>
-              </div>
-            </div>`).join("")}
+                <div class="iap-shop-body">
+                  <div class="iap-shop-title">${esc(p.productName)}</div>
+                  ${p.freeship ? `<span class="iap-shop-free">${isTT ? "Freeship" : "Freeship Xtra"}</span>` : ""}
+                  <div class="iap-shop-price iap-num">${fmtVND(p.price)}${p.originalPrice ? `<span class="iap-shop-old">${fmtVND(p.originalPrice)}</span>` : ""}</div>
+                  <div class="iap-shop-meta">
+                    <span class="iap-shop-star">★ ${esc(p.rating || "4.9")}</span>
+                    <span>Đã bán ${esc(p.sold || "1,2k")}</span>
+                  </div>
+                  <div class="iap-shop-buy">
+                    <button type="button" data-buy="${esc(p.id)}">Mua ngay</button>
+                  </div>
+                </div>
+              </article>`;
+            }).join("") : '<div class="iap-empty" style="grid-column:1/-1">Không tìm thấy sản phẩm phù hợp</div>'}
+          </div>
         </div>`;
 
       const cart = root.querySelector("#" + (isTT ? "tt" : "sp") + "-cart");
@@ -2117,13 +2395,30 @@
           <div class="iap-pane-card">Ví Momon, COD và mã vận đơn đều được lưu trong ứng dụng • Nhấn vào đơn để xem hành trình giao hàng.</div>
         </div>`;
 
-      // Nút "Mua ngay" trong các pane mới vẫn đi chung luồng COD/Ví.
+      // Nút "Mua ngay", lọc danh mục & tìm kiếm sản phẩm trong tab Mua hàng.
       const scroller = root.querySelector("#" + (isTT ? "tt" : "sp") + "-scroll");
       if (scroller && !scroller.dataset.buyBound) {
         scroller.dataset.buyBound = "1";
         scroller.addEventListener("click", (e) => {
           const b = e.target.closest("[data-buy]");
-          if (b) this._openPaySheet(platform, b.dataset.buy);
+          if (b) { this._openPaySheet(platform, b.dataset.buy); return; }
+          const c = e.target.closest("[data-shop-cat]");
+          if (c) {
+            if (isTT) this.tiktokCat = c.dataset.shopCat; else this.shopeeCat = c.dataset.shopCat;
+            this._renderNavPanes(platform);
+          }
+        });
+        scroller.addEventListener("input", (e) => {
+          const inp = e.target.closest("[data-shop-search]");
+          if (!inp) return;
+          if (isTT) this.tiktokQuery = inp.value; else this.shopeeQuery = inp.value;
+          const pos = inp.selectionStart;
+          this._renderNavPanes(platform);
+          const nextInp = root.querySelector("[data-shop-search]");
+          if (nextInp) {
+            nextInp.focus();
+            try { nextInp.setSelectionRange(pos, pos); } catch (_) {}
+          }
         });
       }
     }
@@ -2139,13 +2434,23 @@
         const pane = root.querySelector("#" + pre + "-" + k);
         if (pane) pane.hidden = k !== key;
       });
-      // Khi quay lại Trang chủ, render lại đúng tab đang chọn (kể cả "Gợi ý")
-      // để nội dung home không bị rỗng sau khi đã mở Giỏ hàng/Thông báo/Tôi.
+      // Chỉ hiện thanh lọc trạng thái đơn hàng khi đang ở tab "Đơn hàng" (home).
+      const tabs = root.querySelector("#" + pre + "-tabs");
+      if (tabs) tabs.hidden = key !== "home";
+      const titleEl = root.querySelector("#" + pre + "-hdr-title");
+      if (titleEl) {
+        const titles = {
+          home: isTT ? "Đơn hàng của bạn" : "Đơn mua",
+          discover: isTT ? "TikTok Shop" : "Mua sắm",
+          cart: "Giỏ hàng",
+          notif: "Thông báo",
+          me: "Tài khoản"
+        };
+        titleEl.textContent = titles[key] || titles.home;
+      }
       if (key === "home") {
         if (isTT) this.renderTikTok(); else this.renderShopee();
       } else this._renderNavPanes(platform);
-      const sug = root.querySelector("#" + pre + "-suggest");
-      if (sug) sug.hidden = key !== "home" || getVisitStage() < 3;
       const badge = root.querySelector("#" + pre + "-notif-badge");
       if (badge) {
         const n = this._inboxEvents(platform).length;
@@ -2202,6 +2507,9 @@
         const b = e.target.closest("[data-nav]");
         if (b) this._setBottomNav("tiktok", b.dataset.nav);
       });
+
+      const goCart = tt.querySelector("[data-go-cart]");
+      if (goCart) goCart.addEventListener("click", () => this._setBottomNav("tiktok", "cart"));
 
       tt.querySelector("#tt-list").addEventListener("click", (e) => {
         const cp = e.target.closest("[data-copy-code]");
@@ -2346,12 +2654,10 @@
       if (hb) hb.classList.add("dark");
 
       if (appId === "shopee") {
-        this._renderSuggestions("shopee");
         this.renderShopee();
         this._setBottomNav("shopee", this.shopeeNav || "home");
       }
       if (appId === "tiktok") {
-        this._renderSuggestions("tiktok");
         this.renderTikTok();
         this._setBottomNav("tiktok", this.tiktokNav || "home");
       }
