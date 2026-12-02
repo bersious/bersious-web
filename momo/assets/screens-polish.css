@@ -137,53 +137,66 @@
 .msg-box{min-height:48px}
 .msg-count{margin-top:6px}
 
-/* ---- 5. P2P: receiver card, amount, chips ---- */
-.p2p-card{border-left-width:4px}
-/* full-perimeter verification ring: 2px green (#10B981) */
-.p2p-card{box-shadow:0 0 0 2px rgba(16,185,129,.55),var(--sh-1)}
-.p2p-card .pc-top{gap:12px}
-.p2p-card .pc-av{width:50px;height:50px;flex:0 0 50px}
-.p2p-card .pc-id b{font-size:15.5px;line-height:1.3;letter-spacing:-.2px}
-.p2p-card .pc-id small{font-size:12px;letter-spacing:.3px;font-variant-numeric:tabular-nums}
-.p2p-card .pc-nick{margin-top:3px}
-.p2p-card .pc-div{margin:13px 0 11px;background:#EEF0F3}
-.p2p-card .pc-safe{font-size:12px;line-height:1.3;display:flex;align-items:center;
-  gap:6px;flex-wrap:wrap;min-height:40px}
-.p2p-card .pc-safe .pc-badge{margin-left:auto}
-.p2p-card.warn .pc-safe .pc-badge{margin-left:auto}
-.p2p-card .pc-badge{
-  background:var(--grad);font-size:10px;padding:5px 11px;letter-spacing:.1px;
-  display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;
+/* ---- 5. P2P: quiet transfer review hierarchy ---- */
+#s-p2p .scroll{padding-top:16px}
+#s-p2p .p2p-card{
+  border:1px solid #E8ECF1;border-left:1px solid #E8ECF1;border-radius:16px;
+  box-shadow:none;background:#fff;padding:15px 16px;
 }
-.p2p-card .pc-safe-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.p2p-amount{margin:20px 0 8px}
-.p2p-amount span{font-size:42px;letter-spacing:-1.2px;line-height:1.05}
-.p2p-amount i{width:86px;height:3.5px;margin-top:8px}
+#s-p2p .p2p-card .pc-top{gap:12px}
+#s-p2p .p2p-card .pc-av{
+  width:46px;height:46px;flex:0 0 46px;background:#F2F5F8;color:#344054;
+}
+#s-p2p .p2p-card .pc-id b{font-size:16px;line-height:1.25;letter-spacing:-.25px;color:#182230}
+#s-p2p .p2p-card .pc-id small{font-size:12px;letter-spacing:.2px;font-variant-numeric:tabular-nums}
+#s-p2p .p2p-card .pc-nick{margin-top:2px;color:#667085}
+#s-p2p .p2p-card .pc-div{margin:13px 0 10px;background:#EEF1F4}
+#s-p2p .p2p-card .pc-safe{
+  min-height:0;gap:6px;color:#16794A;font-size:11.5px;line-height:1.35;font-weight:700;
+}
+#s-p2p .p2p-card .pc-badge{
+  margin-left:auto;background:#EEF7F1;color:#16794A;border:1px solid #D6EBDD;
+  border-radius:999px;font-size:10px;padding:4px 8px;letter-spacing:0;box-shadow:none;
+}
+#s-p2p .p2p-card .pc-safe-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#s-p2p .p2p-amount{margin:22px 0 16px;text-align:left;padding:0 4px}
+#s-p2p .p2p-amount::before{
+  content:"Số tiền chuyển";display:block;margin-bottom:5px;color:#667085;
+  font-size:12px;font-weight:700;
+}
+#s-p2p .p2p-amount span{font-size:38px;letter-spacing:-1.4px;line-height:1.05;color:#101828}
+#s-p2p .p2p-amount i{width:42px;height:3px;margin:9px 0 0;background:#98A2B3}
+#s-p2p .p2p-section{margin:15px 2px 2px}
+#s-p2p .p2p-section>.muted{color:#475467;font-size:12px;font-weight:700}
+#s-p2p .p2p-section .chips{margin-top:7px;gap:7px}
+#s-p2p .p2p-section .chips button{background:#F7F8FA;color:#475467;border:1px solid #EAECF0}
+#s-p2p .p2p-section .chips button.on{background:#EEF4FF;color:#175CD3;border-color:#B2CCFF}
+#s-p2p .p2p-note{
+  margin-top:16px;padding:11px 12px;border:1px solid #EAECF0;border-radius:12px;
+  background:#F8FAFC;box-shadow:none;
+}
+#s-p2p .p2p-note span{color:#475467}
+#s-p2p .p2p-note p{font-size:11.5px;line-height:1.45;color:#667085}
+#s-p2p .sticky-cta{border-top:1px solid #EAECF0;background:rgba(255,255,255,.97);box-shadow:none}
+#s-p2p #p2p-next.disabled{background:#E4E7EC;color:#98A2B3;opacity:1;box-shadow:none}
 
-/* SCAM state: tinted body + stronger red hierarchy */
-.p2p-card.warn{
-  border-left-color:var(--neg);
-  box-shadow:0 0 0 2px rgba(239,68,68,.55),0 2px 6px rgba(239,68,68,.08),0 14px 34px rgba(239,68,68,.10);
-  background:linear-gradient(180deg,#FEF2F2 0%,#FFF8F7 60%,#fff 100%);
+/* Warn only where the risk exists: concise, visible, and not promotional. */
+#s-p2p .p2p-card.warn{border-color:#F4C7C3;border-left:3px solid #D92D20;background:#FFFDFC}
+#s-p2p .p2p-card.warn .pc-av{background:#FEF3F2;color:#B42318}
+#s-p2p .p2p-card.warn .pc-id b{color:#B42318}
+#s-p2p .p2p-card.warn .pc-safe.bad{color:#B42318;font-weight:800}
+#s-p2p .p2p-card.warn .pc-badge{background:#FEF3F2;color:#B42318;border-color:#FECDCA}
+#s-p2p .p2p-card.warn .pc-reasons{
+  margin:10px 0 0;padding:8px 0 0 18px;background:transparent;border-radius:0;
+  border-top:1px solid #FEE4E2;color:#B42318;font-size:11.5px;font-weight:600;line-height:1.4;
 }
-.p2p-card.warn .pc-id b{color:#B42318}
-.p2p-card.warn .pc-safe.bad{color:#B42318;font-weight:800}
-.p2p-card.warn .pc-reasons{
-  background:#FEF2F2;border-radius:12px;padding:10px 14px 10px 30px;
-  margin-top:10px;color:#B42318;font-weight:600;font-size:11.5px;
-}
-.p2p-card.warn .pc-reasons li{margin-bottom:3px}
-.p2p-card.warn .pc-reasons li:last-child{margin-bottom:0}
-/* scam badge reads as severity, not a feature */
-.p2p-card.warn .pc-badge{background:#EF4444;box-shadow:0 4px 12px rgba(239,68,68,.28)}
-.subhead .sb-pill.danger{background:rgba(239,68,68,.24);color:#fff}
-.subhead .sb-pill.danger .ic{color:#fff}
-/* scam amount emphasise the danger, keep tabular */
-.p2p-card.warn ~ .p2p-amount span{color:#B42318}
-.p2p-card.warn ~ .p2p-amount i{background:#EF4444}
-/* scam CTA: block-styled, not a normal commit */
-.p2p-card.warn ~ .sticky-cta #p2p-next,
-#p2p-card.warn ~ .sticky-cta #p2p-next{border-radius:14px}
+#s-p2p .p2p-card.warn .pc-reasons li{margin-bottom:2px}
+#s-p2p .p2p-card.warn .pc-reasons li:last-child{margin-bottom:0}
+#s-p2p .p2p-card.warn ~ .p2p-amount span{color:#B42318}
+#s-p2p .p2p-card.warn ~ .p2p-amount i{background:#D92D20}
+#s-p2p .p2p-card.warn ~ .p2p-note{background:#FFFBFA;border-color:#FEE4E2}
+#s-p2p .p2p-card.warn ~ .sticky-cta #p2p-next,
+#s-p2p #p2p-card.warn ~ .sticky-cta #p2p-next{border-radius:14px}
 
 /* ---- 6. RECEIPT: watermark, rows, footer ---- */
 /* ---- 6. RECEIPT: guilloche data-URI watermark, dotted rows, footer ---- */
