@@ -37,7 +37,7 @@
   .fb-post{background:#fff;margin-bottom:6px;padding:12px 0 6px;min-width:0;box-sizing:border-box;overflow-wrap:break-word}
   .fb-post-hd{padding:0 14px}
   .fb-post .fb-auth{min-width:0}
-  .fb-post .fb-auth>div{min-width:0;flex:1}
+  .fb-post .fb-auth>div:last-child{min-width:0;flex:1}
   .fb-post .fb-auth b{display:flex;align-items:center;gap:4px;white-space:normal;overflow-wrap:break-word;font-size:13.5px;font-weight:700;color:#050505}
   .fb-post .fb-auth small{display:block;white-space:normal;font-size:11.5px;color:#65676B;margin-top:1px}
   .fb-auth{display:flex;gap:9px;align-items:center}
@@ -70,9 +70,24 @@
   .fb-bot .on::before{content:"";position:absolute;top:-6px;left:16%;right:16%;height:2.5px;border-radius:99px;background:#1877F2}
   .fb-bot .fb-notif-dot{position:absolute;top:0;left:calc(50% + 5px);min-width:15px;height:15px;line-height:15px;border-radius:8px;background:#E41E3F;color:#fff;font-size:9px;font-weight:800;text-align:center;border:1.5px solid #fff;padding:0 3px}`;
 
+  function readMomonUserName(){
+    try{
+      const direct=localStorage.getItem("momon_user_name");
+      if(direct&&direct.trim())return direct.trim();
+      const st=JSON.parse(localStorage.getItem("momon_app_state")||"null");
+      if(st&&st.user&&st.user.name&&String(st.user.name).trim())return String(st.user.name).trim();
+    }catch(_){}
+    return "Thiện Nhân";
+  }
+  function calcInitials(name){
+    const parts=String(name||"").trim().split(/\s+/).filter(Boolean);
+    if(!parts.length)return "TN";
+    return (parts[0][0]+(parts.length>1?parts[parts.length-1][0]:"")).toUpperCase();
+  }
+  const INIT_NAME=readMomonUserName();
   // Thứ tự: bài bạn bè → bài báo → quảng cáo → bài trang (lặp lại).
   const POSTS=[
-   {id:"f1",kind:"friend",name:"Nhân",time:"14 phút trước",avatar:"av-user.jpg",initials:"N",img:"post-cafe.jpg",
+   {id:"f1",kind:"friend",isSelf:true,name:INIT_NAME,time:"14 phút trước",avatar:"",initials:calcInitials(INIT_NAME),img:"post-cafe.jpg",
     text:"Vừa được Momon nhắc: đúng là đơn Shopee đang giao thật, shipper chỉ cần COD khi nhận hàng. Không cần chuyển khoản trước. Giữ tiền trong két yên tâm hơn.",likes:"36"},
    {id:"n1",kind:"news",source:"Công an TP. Hồ Chí Minh · 2026",name:"Báo Lao Động",avatar:"av-laodong.jpg",initials:"LĐ",img:"news-laodong.jpg",time:"1 giờ trước",
     text:"Người dân suýt mất tiền vì kẻ giả shipper biết rõ đơn hàng. Công an khuyến cáo chỉ kiểm tra đơn trong app chính thức, không bấm link lạ, không cung cấp OTP.",likes:"12.4K",
@@ -104,12 +119,12 @@
   ];
   const STORIES=[
     {name:"Tạo tin",img:"",initials:"+",create:true},
-    {name:"Nhân",img:"av-user.jpg",initials:"N"},
-    {name:"Tuấn Anh",img:"av-tuananh.jpg",initials:"TA"},
-    {name:"Linh",img:"av-linh.jpg",initials:"L"},
-    {name:"Hà My",img:"av-hamy.jpg",initials:"HM"},
-    {name:"Minh Khôi",img:"av-minhkhoi.jpg",initials:"MK"},
-    {name:"Công an",img:"av-uit.jpg",initials:"CA"}
+    {name:INIT_NAME,img:"",initials:calcInitials(INIT_NAME),isSelf:true},
+    {name:"Tuấn Anh",img:"av-tuananh.jpg",initials:"TA",bg:"post-sale.jpg"},
+    {name:"Linh",img:"av-linh.jpg",initials:"L",bg:"post-uit.jpg"},
+    {name:"Hà My",img:"av-hamy.jpg",initials:"HM",bg:"post-buffet.jpg"},
+    {name:"Minh Khôi",img:"av-minhkhoi.jpg",initials:"MK",bg:"post-sneaker.jpg"},
+    {name:"Công an",img:"av-uit.jpg",initials:"CA",bg:"news-congan.jpg"}
   ];
   const ico=(d)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const TABS=[
@@ -151,12 +166,12 @@
         <label class="fb-search" id="fb-search-bar">${ico('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>')}<input id="fb-q" placeholder="Tìm kiếm trên Facebook" aria-label="Tìm kiếm Facebook"></label>
       </header>
       <div class="fb-scroll">
-        <div class="fb-composer">${avatar("av-user.jpg","N")}<div class="fb-ph">Bạn đang nghĩ gì?</div></div>
-        <div class="fb-story">${STORIES.map((s,i)=>{
+        <div class="fb-composer" id="fb-composer">${avatar("",calcInitials(readMomonUserName()))}<div class="fb-ph">Bạn đang nghĩ gì?</div></div>
+        <div class="fb-story" id="fb-story">${STORIES.map((s,i)=>{
           const bgImg=s.img?`<img class="fb-story-bg" src="${SOCIAL+s.img}" alt="" loading="lazy" onerror="this.style.display='none'">`:"";
-          if(s.create)return `<button type="button" class="fb-story-card fb-story-create"><div class="fb-story-top"><img class="fb-story-bg" src="${SOCIAL}av-user.jpg" alt="" loading="lazy" onerror="this.style.display='none'"></div><span class="fb-story-plus">+</span><span class="fb-story-name">Tạo tin</span></button>`;
-          const cardBg=POSTS[i%POSTS.length]?.img||s.img;
-          return `<button type="button" class="fb-story-card"><img class="fb-story-bg" src="${SOCIAL+cardBg}" alt="" loading="lazy" onerror="this.style.display='none'"><span class="fb-story-grad"></span><span class="fb-story-av">${bgImg?`<img src="${SOCIAL+s.img}" alt="" loading="lazy" onerror="this.style.display='none'">`:esc(s.initials)}</span><span class="fb-story-name">${s.name}</span></button>`;
+          if(s.create)return `<button type="button" class="fb-story-card fb-story-create"><div class="fb-story-top" style="background:linear-gradient(135deg,#E2E8F0,#F8FAFC);display:flex;align-items:center;justify-content:center;color:#475569;font-size:26px;font-weight:800">${esc(calcInitials(readMomonUserName()))}</div><span class="fb-story-plus">+</span><span class="fb-story-name">Tạo tin</span></button>`;
+          const cardBg=s.isSelf?"":(s.bg||POSTS[i%POSTS.length]?.img||s.img);
+          return `<button type="button" class="fb-story-card">${cardBg?`<img class="fb-story-bg" src="${SOCIAL+cardBg}" alt="" loading="lazy" onerror="this.style.display='none'">`:""}<span class="fb-story-grad"></span><span class="fb-story-av">${bgImg?`<img src="${SOCIAL+s.img}" alt="" loading="lazy" onerror="this.style.display='none'">`:esc(s.initials)}</span><span class="fb-story-name">${esc(s.name)}</span></button>`;
         }).join("")}</div>
         <div id="fb-posts"></div></div>
       <nav class="fb-bot">${TABS.map(t=>`<span class="${t.on?'on':''}" data-tab="${t.t}">${ico(t.d)}${t.t}${t.t==="Menu"?'<i class="fb-notif-dot">3</i>':''}</span>`).join("")}</nav>`;
@@ -229,13 +244,27 @@
       ,250);
    }
    setUserName(name){
-     this.userName=name;
+     const clean=String(name||"").trim()||"Thiện Nhân";
+     this.userName=clean;
+     const ini=calcInitials(clean);
      const me=POSTS.find(x=>x.id==="f1");
-     if(me){me.name=name;me.initials=name.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();}
-     const s=STORIES.find(x=>x.name==="Nhân");if(s)s.name=name;
+     if(me){me.name=clean;me.initials=ini;me.avatar="";}
+     const s=STORIES.find(x=>x.isSelf);if(s){s.name=clean;s.initials=ini;s.img="";}
+     if(this.win){
+       const compAv=this.win.querySelector("#fb-composer .fb-av");
+       if(compAv)compAv.textContent=ini;
+       const createTop=this.win.querySelector(".fb-story-create .fb-story-top");
+       if(createTop)createTop.textContent=ini;
+       const selfStName=this.win.querySelectorAll("#fb-story .fb-story-card:not(.fb-story-create)")[0];
+       if(selfStName){
+         const av=selfStName.querySelector(".fb-story-av");if(av)av.textContent=ini;
+         const nm=selfStName.querySelector(".fb-story-name");if(nm)nm.textContent=clean;
+       }
+     }
      this.render();
    }
    open(){
+     this.setUserName(readMomonUserName());
      this.win.classList.add("open");
      const hs=document.getElementById("homescreen")||document.querySelector(".homescreen");
      const wp=document.getElementById("wallpaper")||document.querySelector(".wallpaper");
