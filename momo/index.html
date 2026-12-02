@@ -268,7 +268,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 64px 20px 18px;
+      padding: 69px 20px 18px;
       transition: transform 0.38s var(--spring), opacity 0.3s ease;
     }
     .homescreen.hidden-behind {
@@ -446,6 +446,9 @@
 
     /* Widget Momon 4×2 ở khoảng trống dưới lưới icon (chỉ chiếm chỗ khi được bật) */
     #momon-ios-widget-slot:empty { display: none; }
+    /* Chưa về Home thì widget chưa mount: ẩn cả slot dù script widget tự mount
+       từ lúc chọn nhân vật ở màn s-name (iframe app.js bật persona sớm). */
+    .ios-stage:has(.app-window.open) #momon-ios-widget-slot { display: none; }
 
     /* Spotlight Search Pill & Dock */
     .home-bottom-area {
@@ -1050,24 +1053,27 @@
     /* =========================================================================
      * 6. IOS NOTIFICATION BANNER & HOME INDICATOR (SWIPE UP TO EXIT APP)
      * ========================================================================= */
-    /* Banner iOS: đặt DƯỚI hàng icon đầu (Momon/Sacombank kết thúc ~143px) và dưới
-       Dynamic Island (đỉnh 11px, đáy 42px / 49px khi expanded) — 150px là vùng
-       widget trống, không đè status bar lẫn icon. Khi ẩn, thả pointer-events. */
+    /* Banner iOS (390×844 / 430×900): island thường đáy 42px, expanded đáy 53px;
+       hàng icon đầu + mép Weather bắt đầu từ 64px. Banner là thanh 11px, top 53px
+       / bottom 64px: sát dưới island (kể cả lúc phình) nhưng KHÔNG giao icon hay
+       weather (bottom <= 64). Dời homescreen xuống 5px để badge đỏ (-5px) không
+       nhô vào banner. Chữ 1 dòng, ellipsis (2 nhãn trên cùng 1 hàng). */
     .ios-banner {
       position: absolute;
       left: 12px;
       right: 12px;
-      top: 56px;
-      z-index: 99;
-      background: rgba(255, 255, 255, 0.92);
+      top: 53px;
+      z-index: 97;
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
-      border-radius: 20px;
-      padding: 11px 13px;
-      box-shadow: 0 18px 40px -8px rgba(0, 0, 0, 0.28);
+      border-radius: 999px;
+      padding: 0 10px;
+      box-shadow: 0 2px 10px -2px rgba(0, 0, 0, 0.28);
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 6px;
+      height: 11px;
       transform: translateY(-135%);
       opacity: 0;
       pointer-events: none;
@@ -1091,13 +1097,13 @@
       transition: none;
     }
     .ios-banner-ico {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
       background: linear-gradient(135deg, #A50064, #D82D8B);
       color: #FFFFFF;
       font-weight: 900;
-      font-size: 15px;
+      font-size: 6.5px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1106,27 +1112,42 @@
     .ios-banner-txt {
       flex: 1;
       min-width: 0;
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      overflow: hidden;
     }
     .ios-banner-txt b {
       display: block;
-      font-size: 12.5px;
+      font-size: 8px;
+      line-height: 11px;
       font-weight: 800;
       color: #0F172A;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 0 1 auto;
+      min-width: 0;
     }
     .ios-banner-txt small {
       display: block;
-      font-size: 11.5px;
+      font-size: 8px;
+      line-height: 11px;
       color: #475569;
-      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1 1 auto;
+      min-width: 0;
     }
     .ios-banner-close {
       flex: 0 0 auto;
-      width: 26px; height: 26px;
+      width: 9px; height: 9px;
       border: 0;
       border-radius: 50%;
       background: rgba(15, 23, 42, 0.06);
       color: #64748B;
-      font-size: 12px;
+      font-size: 6px;
       font-weight: 700;
       line-height: 1;
       display: flex;
@@ -1134,7 +1155,7 @@
       justify-content: center;
       cursor: pointer;
       padding: 0;
-      margin-left: 2px;
+      margin-left: 0;
     }
     .ios-banner-close:active { background: rgba(15, 23, 42, 0.14); }
 
@@ -1240,6 +1261,21 @@
     .ios-home-btn.in-room.show {
       display: none;
     }
+    /* App con đang mở (Shopee/TikTok/SMS/Zalo/Facebook): nút Home PHẢI hiện và
+       bấm được — trước đây nó giữ opacity:0/pointer-events:none nên click rơi
+       xuống .iap-bnav của Shopee, không đóng được app. z-index 2147483001 đã
+       cao hơn .iap-win (44) nên chỉ cần bật hit-testing là đủ. */
+    .ios-stage:has(.iap-win.open) .ios-home-btn,
+    .ios-stage:has(.zal-win.open) .ios-home-btn,
+    .ios-stage:has(.fb-win.open) .ios-home-btn {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, 0) scale(1);
+    }
+    /* Zalo in-room: giữ ẩn hẳn (kể cả khi rule app-con ở trên bật hiện). */
+    .ios-stage:has(.zal-win.in-room) .ios-home-btn {
+      display: none !important;
+    }
     .ios-home-btn svg { width: 13px; height: 13px; }
 
     /* Interactive Home Indicator Zone (Swipe UP or Tap to go Home) */
@@ -1283,6 +1319,10 @@
     }
     .app-squircle.has-img { background: transparent !important; overflow: hidden; border-radius: 22.5%; }
     .set-search { width:100%; flex-shrink:0; box-sizing:border-box; border:0; outline:0; border-radius:10px; background:#E9E9EE; color:#000; padding:9px 12px; font-size:13px; }
+    /* Icôn kính lúp là flex-item bên trái input, không absolute đè lên chữ nhập. */
+    .set-search-wrap { display:flex; align-items:center; gap:6px; background:#E9E9EE; border-radius:10px; padding:0 10px; }
+    .set-search-wrap > svg { flex:0 0 14px; color:#8E8E93; }
+    .set-search-wrap .set-search { background:transparent; padding:9px 0; }
     .set-row[hidden] { display:none; }
     .set-action { border:0; background:none; text-align:left; font:inherit; color:#007AFF; cursor:pointer; padding:0; }
     .set-action.danger { color:#FF3B30; }
@@ -1301,6 +1341,7 @@
     #app-settings.dark .set-group { background:#1C1C1E; }
     #app-settings.dark .set-row { border-color:#38383A; }
     #app-settings.dark .set-search { background:#1C1C1E; color:#FFF; }
+    #app-settings.dark .set-search-wrap { background:#1C1C1E; }
     #app-settings.dark .set-sec-title { color:#8E8E93; }
     #app-settings.dark .ios-switch { background:#39393D; }
     #app-settings.dark .ios-switch.on { background:#30D158; }
@@ -1593,9 +1634,9 @@
       <section class="app-window" id="app-settings" aria-label="Cài đặt iOS">
         <div class="set-header">
           <h1>Cài đặt</h1>
-          <div style="position:relative">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#8E8E93"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input id="set-search" class="set-search" type="search" placeholder="Tìm kiếm" aria-label="Tìm kiếm cài đặt" style="padding-left:32px">
+          <div class="set-search-wrap">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="set-search" class="set-search" type="search" placeholder="Tìm kiếm" aria-label="Tìm kiếm cài đặt">
           </div>
         </div>
 
@@ -2152,6 +2193,12 @@
         el.homescreen.classList.remove("hidden-behind");
         el.wallpaper.classList.remove("app-active");
         syncChromeTheme();
+        // Widget 4×2 chỉ mount khi đã về Home (không dựng sẵn từ lúc chọn
+        // nhân vật ở màn s-name trong iframe — lúc đó app vẫn đang mở).
+        try { if (window.MomonIOSWidget && window.MomonIOSWidget.mountWidget) {
+          const slot = document.getElementById("momon-ios-widget-slot");
+          if (slot) window.MomonIOSWidget.mountWidget(slot);
+        } } catch (_) {}
         if (wasMomon) mountShellChat();
       }
 
@@ -2190,7 +2237,7 @@
       // Initial load: iframe app.js đã tự bump ở show('s-home'); shell chỉ đồng bộ UI.
       document.addEventListener("DOMContentLoaded", () => {
         try {
-          if (sessionStorage.getItem("momon_stage_reopened") !== "1") {
+          if (sessionStorage.getItem("momon_stage_reopened") !== "1" && localStorage.getItem("momon_clock_ms")) {
             sessionStorage.setItem("momon_stage_reopened", "1");
             var current = readVisitStage();
             try { if (typeof window.applyMomonVisitStage === "function") window.applyMomonVisitStage(current); } catch (_) {}
@@ -2597,6 +2644,20 @@
           el.windows.momon.classList.remove("shell-chat-open");
           if (!State.activeApp) mountShellChat();
         }
+        // 3 tap trứng trong iframe Wikipedia: broadcastState() chạy trước khi
+        // module mount IOSOverlay ở launcher, nên onChange local chưa tồn tại.
+        // Bắt MOMON_XMAS_STATE từ iframe → mount lại/refresh overlay ngay khi unlock.
+        const xd = event.data;
+        if (xd && xd.type === "MOMON_XMAS_STATE" && xd.unlocked) {
+          const phone = document.getElementById("iphone") || document.querySelector(".ios-stage");
+          if (phone && window.MomonXmasEgg) {
+            if (!window.__mxeShellOverlay || !phone.contains(window.__mxeShellOverlay.anchor)) {
+              try { window.__mxeShellOverlay = window.MomonXmasEgg.mountIOSOverlay(phone); } catch (_) {}
+            } else {
+              try { window.__mxeShellOverlay.refresh(); } catch (_) {}
+            }
+          }
+        }
       });
       // Tab khác / iframe khác ghi momo_sacombank_state -> đồng bộ ngay.
       window.addEventListener("storage", (e) => {
@@ -2777,6 +2838,8 @@
             try { localStorage.removeItem("momon_visit_stage"); } catch (_) {}
             try { localStorage.removeItem("momon_vault_sulking_until"); } catch (_) {}
             try { localStorage.removeItem("momon_linked_apps"); localStorage.removeItem("momo_user_profile"); } catch (_) {}
+            // Reset App: provider AI luôn về local sau khi đặt lại dữ liệu.
+            try { localStorage.setItem("momon_ai_provider", "local"); } catch (_) {}
             // Widget 4×2: xoá cờ bật/tắt + ảnh chụp ví để trở về mặc định TẮT.
             try { localStorage.removeItem("momon_ios_widget_enabled"); } catch (_) {}
             try { localStorage.removeItem("momon_widget_snapshot"); } catch (_) {}
@@ -3047,26 +3110,24 @@
 
       // phút kể từ lúc vào màn hình chính lần đầu (cách nhau ~8 phút, không dồn dập)
       var EVENTS = [
-        { id:"ev1", at:4, app:"shopee", title:"Shopee", text:"Flash Sale 20H: Tai nghe giảm 65% chỉ còn 149.000đ" },
-        { id:"ev2", at:12, app:"zalo", threadId:"g_k19", sender:"Tuấn Anh", title:"Hội Bạn Thân K19",
+        { id:"ev1", at:6, app:"shopee", title:"Shopee", text:"Flash Sale 20H: Tai nghe giảm 65% chỉ còn 149.000đ" },
+        { id:"ev2", at:18, app:"zalo", threadId:"g_k19", sender:"Tuấn Anh", title:"Hội Bạn Thân K19",
           text:"Tối nay chốt kèo buffet nướng 399k/người nha @Thiện Nhân" },
-        { id:"ev2b", at:13, app:"zalo", threadId:"g_k19", sender:"Linh", title:"Hội Bạn Thân K19",
+        { id:"ev2b", at:19.5, app:"zalo", threadId:"g_k19", sender:"Linh", title:"Hội Bạn Thân K19",
           text:"thiếu tiền thì xin két đi 😆" },
-        { id:"ev3", at:20, app:"shopee", title:"Shopee", text:"Đơn SPXVN… sắp giao — voucher 50k của bạn hết hạn 23:59 nay" },
-        { id:"ev4", at:28, app:"zalo", threadId:"u_minhkhoi", sender:"Minh Khôi", title:"Minh Khôi",
+        { id:"ev3", at:31, app:"shopee", title:"Shopee", text:"Đơn SPXVN… sắp giao — voucher 50k của bạn hết hạn 23:59 nay" },
+        { id:"ev4", at:44, app:"zalo", threadId:"u_minhkhoi", sender:"Minh Khôi", title:"Minh Khôi",
           text:"ê bro cho mình mượn nóng 2tr, chuyển giúp mình: LE HOANG NAM - MB Bank 0381xxxx, mình đang họp không nghe video call được" },
-        { id:"ev5", at:36, app:"zalo", threadId:"z_mom", sender:"Mẹ", title:"Mẹ Yêu ❤️",
+        { id:"ev5", at:57, app:"zalo", threadId:"z_mom", sender:"Mẹ", title:"Mẹ Yêu ❤️",
           text:"Con ăn cơm chưa? Tháng này còn tiền không con?" },
-        { id:"ev6", at:44, app:"facebook", sender:"Báo Lao Động", title:"Báo Lao Động",
+        { id:"ev6", at:70, app:"facebook", sender:"Báo Lao Động", title:"Báo Lao Động",
           text:"Cảnh báo thủ đoạn giả danh shipper chuyển khoản sai STK" },
-        { id:"ev7", at:52, app:"zalo", threadId:"u_tuyendung", sender:"Tuyển dụng Online HR", title:"Tuyển dụng Online HR",
+        { id:"ev7", at:83, app:"zalo", threadId:"u_tuyendung", sender:"Tuyển dụng Online HR", title:"Tuyển dụng Online HR",
           text:"Mời làm CTV chốt đơn TikTok, lương 500k/ngày, ứng trước 300.000đ phí giữ chỗ" },
-        { id:"ev8", at:60, app:"sms", threadId:"sms_sp", sender:"SPX Express", title:"SPX Express",
+        { id:"ev8", at:96, app:"sms", threadId:"sms_sp", sender:"SPX Express", title:"SPX Express",
           text:"Đơn của bạn đang giao, bấm link xyz.vn/nhan-hang để xác nhận nhận hàng" },
-        { id:"ev9", at:68, app:"facebook", sender:"CafeBiz", title:"CafeBiz",
+        { id:"ev9", at:109, app:"facebook", sender:"CafeBiz", title:"CafeBiz",
           text:"Gen Z thắt chặt chi tiêu nhưng không cắt giảm trải nghiệm" },
-        { id:"ev10", at:76, app:"bank", threadId:"sb", sender:"Sacombank Pay", title:"Sacombank Pay",
-          text:"Số dư thay đổi: -149.000đ · Mua sắm Shopee · Số dư 15.351.000đ" }
       ];
       // thứ tự hiển thị badge trên màn hình chính (badge = số tin chưa đọc của app đó)
       var APP_ICON = {
@@ -3090,7 +3151,7 @@
       }
 
       // Mỗi STAGE có một mốc tương ứng, mốc phụ ev2b đi cùng stage 2.
-      var STAGE_MINUTES = [4, 12, 20, 28, 36, 44, 52, 60, 68, 76];
+      var STAGE_MINUTES = [6, 18, 31, 44, 57, 70, 83, 96, 109];
 
       function stageFromClock() {
         var m = elapsedMin(), s = 1;
@@ -3203,18 +3264,21 @@
         syncStage();
       }
 
-      // Chỉ khởi tạo đồng hồ KHI ĐÃ có persona. Nếu set từ lúc launcher tải
-      // (trước onboard ~4.5p), đồng hồ đã chạy sẵn → ev1 bắn ngay khi vào Home
-      // dù user vừa hoàn tất onboard. Vòng interval sẽ tự bắt khi có persona.
+      // Đồng hồ CHỈ khởi tạo khi đã có persona. Trước onboard (chưa chọn nhân
+      // vật giữ két) KHÔNG set → ev1 không thể bắn ngay khi vừa vào Home dù
+      // launcher đã tải ~4.5p. Khi persona xuất hiện (onChange/interval) mới set.
       var clockTimer = null;
+      var clockStarted = false;
       function startClock() {
-        if (!Number(localStorage.getItem(CLOCK_KEY))) localStorage.setItem(CLOCK_KEY, String(Date.now()));
+        if (!selectedPersona()) return;
+        if (Number(localStorage.getItem(CLOCK_KEY))) { clockStarted = true; return; }
+        clockStarted = true;
+        localStorage.setItem(CLOCK_KEY, String(Date.now()));
         tick();
         if (!clockTimer) clockTimer = setInterval(tick, 5000);
       }
       function maybeStartClock() {
-        if (!Number(localStorage.getItem(CLOCK_KEY)) && !selectedPersona()) return;
-        startClock();
+        if (selectedPersona() || Number(localStorage.getItem(CLOCK_KEY))) startClock();
       }
 
       window.applyMomonVisitStage = function (stage) {
@@ -3247,17 +3311,16 @@
           pb.addEventListener('click', function () { window.applyMomonVisitStage(parseInt(pb.dataset.stage, 10) || 1); });
         });
         maybeStartClock();
-        // Nhân vật được chọn trong iframe app.js → localStorage đổi trong cùng
-        // origin, nhưng window "storage" KHÔNG bắn cho chính tab ghi. Phải poll
-        // đến khi có persona thì mới start đồng hồ (mốc 4p tính từ lúc này).
+        // Persona do iframe app.js ghi vào localStorage cùng origin → window
+        // "storage" KHÔNG bắn cho chính tab này. Poll 250ms tới khi có persona.
+        // Khi đã set CLOCK_KEY (case load lại) thì dừng ngay; tick 5s lo phần còn.
         document.addEventListener("visibilitychange", function () {
           if (!document.hidden) maybeStartClock();
         });
         var personaWait = setInterval(function () {
-          if (!selectedPersona() && !Number(localStorage.getItem(CLOCK_KEY))) return;
-          clearInterval(personaWait);
           maybeStartClock();
-        }, 1000);
+          if (Number(localStorage.getItem(CLOCK_KEY)) || clockTimer) clearInterval(personaWait);
+        }, 250);
       });
     })();
   </script>
@@ -3275,7 +3338,15 @@
         // Bầu trời + 2 cây thông + tuyết 60fps trên màn hình iOS (bên trong #iphone).
         // mount 1 lần; module tự onChange theo localStorage/postMessage để bật/tắt/reset.
         const phone = document.getElementById("iphone") || document.querySelector(".ios-stage");
-        if (phone) window.MomonXmasEgg.mountIOSOverlay(phone);
+        if (phone) {
+          const ov = window.MomonXmasEgg.mountIOSOverlay(phone);
+          if (ov) {
+            // Anchor duy nhất để listener MOMON_XMAS_STATE biết overlay còn sống
+            // (mountIOSOverlay tự xoá bản cũ trước khi dựng lại).
+            ov.anchor = phone.querySelector(".mxe-mute-pill");
+            window.__mxeShellOverlay = ov;
+          }
+        }
         // Khi unlock tới từ iframe Wikipedia (postMessage MOMON_XMAS_STATE), overlay
         // shell đã mount từ lúc isEnabled() còn false → mount lại để đồng bộ pill/tree.
         if (phone && typeof window.MomonXmasEgg.onChange === "function") {

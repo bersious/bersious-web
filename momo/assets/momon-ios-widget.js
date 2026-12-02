@@ -16,7 +16,7 @@
       "use strict";
       if (window.MomonIOSWidget) return;
 
-      const ENABLED_KEY = "momon_ios_widget_enabled"; // "0" = OFF (user tắt), unset/"1" = ON (mặc định BẬT)
+      const ENABLED_KEY = "momon_ios_widget_enabled"; // "1" = ON (user chủ động bật), unset/"0" = OFF (mặc định TẮT)
       const CHATHEAD_KEY = "momon_chathead_enabled";  // "0" = OFF, default ON ("1")
       const MOTION_KEY = "momon_widget_motion";       // "0" = tắt hiệu ứng động (nhẹ hơn)
       const SNAPSHOT_KEY = "momon_widget_snapshot";
@@ -581,11 +581,12 @@
        * 2. SHARED STATE & CROSS-FRAME SYNC
        * ====================================================================== */
       function isEnabled() {
-        // Chưa chọn nhân vật giữ két (chưa onboard xong) → widget TẮT hoàn toàn.
+        // Mặc định TẮT: chỉ hiện sau khi người dùng chủ động bật công tắc (giá trị "1").
+        // Chưa chọn nhân vật giữ két cũng TẮT.
         var persona = null;
         try { persona = JSON.parse(localStorage.getItem("vaultmate_selected_character") || "null"); } catch (_) {}
         if (!persona) return false;
-        try { return localStorage.getItem(ENABLED_KEY) !== "0"; } catch (_) { return true; }
+        try { return localStorage.getItem(ENABLED_KEY) === "1"; } catch (_) { return false; }
       }
 
       function isChatheadOn() {
