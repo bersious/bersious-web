@@ -142,6 +142,9 @@
       background: transparent;
     }
 
+    /* Cảnh Noel phải nằm trên cảnh Nhà thường, nhưng dưới toàn bộ nội dung Home. */
+    #momon-xmas-home-backdrop { z-index: 6; }
+
     /* 1. TOP "HÔM NAY" CARD */
     .today-card {
       position: relative;
@@ -1821,7 +1824,8 @@
         const hit = el.charHit;
         const svg = hit && hit.querySelector("svg");
         const backdrop = document.getElementById("momon-scene-backdrop");
-        const bg = backdrop && backdrop.querySelector(".mhs-layer.is-active svg");
+        const noel = window.MomonXmasEgg?.isEnabled() && document.querySelector("#momon-xmas-home-backdrop svg");
+        const bg = noel || (backdrop && backdrop.querySelector(".mhs-layer.is-active svg"));
         if (!hit || !svg || !bg || !svg.getScreenCTM || !bg.getScreenCTM) return;
 
         // Measure from the unbiased CSS baseline, then move by the delta.
@@ -1836,7 +1840,7 @@
         };
         const feet = toScreen(svg, 110, 196.5);   // sole centre in the 220×220 rig
         // Every scene draws its rug at cy=638 in the shared 393×852 viewBox.
-        const rug  = toScreen(bg, 196.5, 638);    // rug centre in the scene viewBox
+        const rug = noel ? toScreen(bg, 195, 650) : toScreen(bg, 196.5, 638);
 
         hit.style.setProperty("--feet-dx", (rug.x - feet.x).toFixed(2) + "px");
         hit.style.setProperty("--feet-dy", (rug.y - feet.y).toFixed(2) + "px");
@@ -2388,7 +2392,12 @@
       function mountXmasHome() {
         if (!window.MomonXmasEgg) return;
         var host = document.getElementById("home-shell");
-        if (host) window.MomonXmasEgg.mountHomeScene(host);
+        if (host) {
+          window.MomonXmasEgg.mountHomeScene(host);
+          const realign = () => document.dispatchEvent(new Event("momon:scenechange"));
+          window.MomonXmasEgg.onChange(realign);
+          realign();
+        }
       }
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountXmasHome);
       else mountXmasHome();
