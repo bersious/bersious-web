@@ -135,7 +135,7 @@
 /* Bong bóng chat nằm ở góc trên trái nên trên các màn con có nút Quay lại
    (mọi màn .subpage) nó đè lên nút back 40px tại (14,14). Ở các màn đó cho
    bong bóng chui xuống dưới lớp nội dung: vẫn thấy, không chặn thao tác. */
-body:has(.screen.subpage:not(.hide)) #chathead{z-index:5;pointer-events:none}
+body:has(.screen.subpage:not(.hide)) #chathead{z-index:5;pointer-events:auto}
 #msgr-pop .mc-unlocked{animation:mc-unlock .55s ease}
 @keyframes mc-breathe{50%{box-shadow:0 0 0 5px #b779ce18,0 10px 26px #702a7826}}
 @keyframes mc-enter{0%{opacity:0;transform:translate3d(0,12px,0) scale(.94)}65%{opacity:1;transform:translate3d(0,-1px,0) scale(1.01)}100%{opacity:1;transform:translate3d(0,0,0) scale(1)}}
