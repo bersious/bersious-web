@@ -365,7 +365,7 @@
           </button>
 
           <div class="flex-1 px-2 text-center">
-            <span class="text-[13.5px] font-extrabold text-momo-dark">Xác thực nạp quỹ</span>
+            <span class="text-[13.5px] font-extrabold text-momo-dark" id="rev-title">Xác thực nạp quỹ</span>
           </div>
 
           <div class="w-9 h-9 rounded-full bg-blue-50 border border-blue-100 text-[#0054A6] flex items-center justify-center shrink-0" title="Kết nối Napas 247">
@@ -410,13 +410,13 @@
               <div class="w-13 h-13 rounded-2xl bg-gradient-to-br from-[#A50064] to-[#D82D8B] text-white border-2 border-white/80 shadow-lg flex items-center justify-center font-black text-[21px]">
                 M
               </div>
-              <span class="text-[10.5px] font-bold text-pink-200">Két Momon</span>
+              <span class="text-[10.5px] font-bold text-pink-200" id="rev-dest-label">Két Momon</span>
             </div>
           </div>
 
           <!-- Exact Amount Read from Step 1 -->
           <div class="relative z-10 text-center mt-3 pt-3 border-t border-white/15">
-            <div class="text-[11px] font-semibold text-blue-100">Tổng quỹ tháng sẽ nạp vào Két Momon</div>
+            <div class="text-[11px] font-semibold text-blue-100" id="rev-hero-label">Tổng quỹ tháng sẽ nạp vào Két Momon</div>
             <div id="rev-amount" class="text-[28px] font-black tracking-tight tabular leading-tight mt-0.5">1.700.000 VND</div>
           </div>
         </div>
@@ -460,7 +460,7 @@
 
         <!-- 3. Automatic 2-Wallet Split Breakdown -->
         <div class="bg-white rounded-[20px] p-3.5 border border-slate-200/80 shadow-2xs space-y-2 text-[12px]">
-          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Phân bổ tự động sau khi nạp</div>
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1" id="rev-split-title">Phân bổ tự động sau khi nạp</div>
           <div class="flex items-center justify-between">
             <span class="font-semibold text-slate-600 flex items-center gap-1.5">
               <span class="w-2.5 h-2.5 rounded-full bg-momo"></span>
@@ -578,7 +578,7 @@
         </div>
 
         <div class="mt-3 rounded-xl bg-white/12 border border-white/15 px-3.5 py-2 flex items-center justify-between text-[12px]">
-          <span class="text-blue-100 font-medium">Nạp vào Két sắt Momon</span>
+          <span id="msign-dest" class="text-blue-100 font-medium">Nạp vào Két sắt Momon</span>
           <span id="msign-amt" class="font-black text-[#FBB03B] text-[14.5px] tabular">1.700.000 VND</span>
         </div>
       </div>
@@ -679,6 +679,7 @@
         amount: 1700000,
         dailyCap: 200000,
         userName: "Thiện Nhân",
+        source: "onboarding",
         otpCode: "482910",
         enteredOtp: "",
         txId: "",
@@ -773,8 +774,32 @@
         State.pushTimer = setTimeout(() => el.classList.remove("show"), duration);
       }
 
+      /* ---------------- CONTEXT LABELS (source-aware) ----------------
+         Cùng một màn xác thực dùng cho onboarding, nạp Ví, nạp Két trong app
+         và chuyển từ app Sacombank. Chỉ đổi chữ cho đúng ngữ cảnh, giữ nguyên
+         luồng FaceID/mSign. */
+      function applySourceLabels() {
+        const src = State.source || "onboarding";
+        const toVault = src === "topup-vault" || src === "sacombank";
+        const title = src === "topup-wallet" ? "Xác thực nạp vào Ví"
+          : toVault ? "Xác thực nạp vào Két" : "Xác thực nạp quỹ";
+        const hero = src === "topup-wallet" ? "Số tiền sẽ nạp vào Ví chi tiêu"
+          : toVault ? "Số tiền sẽ nạp vào Két sắt Momon" : "Tổng quỹ tháng sẽ nạp vào Két Momon";
+        const dest = src === "topup-wallet" ? "Ví Momon" : "Két Momon";
+        const t = $("#rev-title"), h = $("#rev-hero-label"), d = $("#rev-dest-label");
+        if (t) t.textContent = title;
+        if (h) h.textContent = hero;
+        if (d) d.textContent = dest;
+        const msignDest = $("#msign-dest");
+        if (msignDest) msignDest.textContent = src === "topup-wallet" ? "Nạp vào Ví Momon" : "Nạp vào Két sắt Momon";
+        const split = $("#rev-split-title");
+        if (split) split.textContent = src === "topup-wallet"
+          ? "Số dư ví sau khi nạp" : "Phân bổ tự động sau khi nạp";
+      }
+
       /* ---------------- RENDER STEP 1 (REVIEW) ---------------- */
       function renderReview() {
+        applySourceLabels();
         const sb = loadSacombankState();
         const amount = Math.max(50000, Math.round(Number(State.amount) || 1700000));
         const daily = Math.min(amount, Math.max(0, Math.round(Number(State.dailyCap) || 200000)));
@@ -971,7 +996,8 @@
           dailyCap: daily,
           vaultLocked: vault,
           newSacombankBalance: sb.balance,
-          txId: State.txId
+          txId: State.txId,
+          source: State.source || "onboarding"
         };
         try { window.parent.postMessage(donePayload, "*"); } catch (_) {}
 
@@ -1000,6 +1026,10 @@
         if (params.get("amount")) State.amount = Number(params.get("amount")) || 1700000;
         if (params.get("daily")) State.dailyCap = Number(params.get("daily")) || 200000;
         if (params.get("name")) State.userName = params.get("name");
+        if (params.get("source")) State.source = params.get("source");
+        // Momon_DEPOSIT_INIT (dùng cho cả onboarding lẫn nạp trong app) cũng
+        // mang source: cập nhật tiêu đề ngữ cảnh trước khi render.
+        if (params.get("src")) State.source = params.get("src");
 
         const clk = $("#demo-clock");
         if (clk) clk.textContent = new Date().toTimeString().slice(0, 5);
@@ -1010,7 +1040,8 @@
         window.addEventListener("message", (e) => {
           const d = e.data;
           if (!d || typeof d !== "object") return;
-          if (d.type === "MOMON_DEPOSIT_INIT") {
+          if (d.type === "MOMON_DEPOSIT_INIT" || d.type === "MOMON_SACOMBANK_INIT") {
+            if (d.source) State.source = d.source;
             if (d.amount) State.amount = Number(d.amount) || 1700000;
             if (d.dailyCap) State.dailyCap = Number(d.dailyCap) || 200000;
             if (d.userName) State.userName = d.userName;
