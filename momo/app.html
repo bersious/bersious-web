@@ -385,7 +385,13 @@ html.shell-chat-mode #msgr-popover .msgr-pop-scrim{background:rgba(15,23,42,.35)
    (.screenIn / vmScreenIn) đè transform translateY(100%) lúc vừa mở. */
 #s-all-services{animation:none!important}
 #s-all-services.open{transform:translateY(0)!important}
+/* dAIary dùng fixed (không absolute) để phủ trọn viewport kể cả khi .phone bị scale trên desktop. */
+#s-daiary{background:#FBF8F4;animation:none!important}
+#s-daiary.open{transform:translateY(0)!important}
 </style>
+
+    <!-- dAIary: overlay nhật ký & bộ nhớ Agent, trượt lên full khung điện thoại. -->
+    <section class="screen hide" id="s-daiary" style="position:fixed;inset:0;z-index:94;transform:translateY(100%);transition:transform .38s cubic-bezier(.22,1,.36,1)"><iframe id="daiary-frame" src="/momo/momon-agent-daiary.html?embed=1" style="width:100%;height:100%;border:0;display:block"></iframe></section>
 
     <!-- VAULT -->
     <div class="screen hide" id="s-vault">
@@ -858,6 +864,28 @@ document.addEventListener('DOMContentLoaded',function(){
       }
     } catch (_) {}
   }, true);
+})();
+</script>
+<script>
+/* Nút dAIary góc trên #s-vault — momon-vault-ui.js thay innerHTML #s-vault nên
+   nút được gắn lại sau mỗi lần render (clone an toàn, không phụ thuộc thứ tự script). */
+(function(){
+  function mount(){
+    var screen=document.getElementById('s-vault');
+    if(!screen||screen.querySelector('#mv-btn-daiary'))return;
+    var hdr=screen.querySelector('.mv-hdr')||screen;
+    var b=document.createElement('button');
+    b.type='button';b.id='mv-btn-daiary';b.className='mv-dir-pill';b.setAttribute('aria-label','Mở nhật ký dAIary');
+    b.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>dAIary</span>';
+    b.onclick=function(){ window.postMessage({type:'MOMON_OPEN_DAIARY'},'*'); };
+    if(hdr!==screen)hdr.appendChild(b);else screen.appendChild(b);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+  window.addEventListener('message',function(e){
+    var d=e&&e.data;
+    if(!d||typeof d!=='object')return;
+    if(d.type==='MOMON_VAULT_UI_RENDERED')mount();
+  });
 })();
 </script>
 </body>

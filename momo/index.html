@@ -545,46 +545,109 @@
       background: #F4F5F8;
     }
     #app-momon:not(.ready) .momon-iframe { visibility: hidden; }
-    /* Splash khởi động Momon: logo lớn, nền hồng-tím dịu, có chữ phụ */
-    #app-momon::before {
-      content: "";
+    /* Splash khởi động Momon: logo lớn ở giữa + "The Brightest Gem" */
+    .momon-splash {
       position: absolute;
       inset: 0;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 24px 56px;
       background:
-        radial-gradient(circle at 22% 18%, rgba(216, 45, 139, 0.20) 0%, transparent 52%),
-        radial-gradient(circle at 80% 84%, rgba(124, 58, 237, 0.20) 0%, transparent 54%),
-        linear-gradient(168deg, #FFF7FB 0%, #FDF2F8 46%, #F5F0FF 100%);
-      background-image:
-        radial-gradient(circle at 22% 18%, rgba(216, 45, 139, 0.20) 0%, transparent 52%),
-        radial-gradient(circle at 80% 84%, rgba(124, 58, 237, 0.20) 0%, transparent 54%),
-        linear-gradient(168deg, #FFF7FB 0%, #FDF2F8 46%, #F5F0FF 100%),
-        url('/momo/assets/momon-logo.png');
-      background-repeat: no-repeat;
-      background-position: center, center, center, center 42%;
-      background-size: cover, cover, cover, 132px 132px;
+        radial-gradient(circle at 50% 40%, rgba(236, 72, 153, 0.22) 0%, transparent 48%),
+        radial-gradient(circle at 20% 18%, rgba(244, 114, 182, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 82% 82%, rgba(124, 58, 237, 0.18) 0%, transparent 50%),
+        linear-gradient(168deg, #FFF8FC 0%, #FDF2F8 46%, #F4EEFF 100%);
       pointer-events: none;
+      transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.36s ease;
     }
-    /* Chữ phụ dưới logo */
-    #app-momon::after {
-      content: "Đang mở ví Momon…";
+    #app-momon.ready .momon-splash {
+      opacity: 0;
+      visibility: hidden;
+    }
+    .momon-splash-stage {
+      position: relative;
+      width: 176px;
+      height: 176px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 22px;
+    }
+    .momon-splash-halo {
       position: absolute;
-      left: 0;
-      right: 0;
-      top: calc(42% + 78px);
+      inset: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.28) 0%, rgba(168, 85, 247, 0.14) 48%, transparent 72%);
+      animation: momonGemPulse 2.8s ease-in-out infinite;
+    }
+    .momon-splash-ring {
+      position: absolute;
+      inset: 12px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(216, 45, 139, 0.25);
+      animation: momonGemSpin 18s linear infinite;
+    }
+    .momon-splash-logo {
+      position: relative;
+      z-index: 1;
+      width: 120px;
+      height: 120px;
+      border-radius: 30px;
+      object-fit: contain;
+      filter: drop-shadow(0 16px 28px rgba(165, 0, 100, 0.26));
+      animation: momonGemFloat 3s ease-in-out infinite;
+    }
+    .momon-splash-tagline {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
       text-align: center;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #A50064;
-      letter-spacing: 0.01em;
-      pointer-events: none;
-      animation: momonSplashPulse 1.4s ease-in-out infinite;
+      background: linear-gradient(110deg, #831843 0%, #D82D8B 38%, #7C3AED 72%, #D82D8B 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: momonGemShimmer 3.2s linear infinite;
     }
-    @keyframes momonSplashPulse {
-      0%, 100% { opacity: 0.55; }
-      50%      { opacity: 1; }
+    .momon-splash-bar {
+      margin-top: 16px;
+      width: 56px;
+      height: 3.5px;
+      border-radius: 999px;
+      background: rgba(216, 45, 139, 0.14);
+      overflow: hidden;
+      position: relative;
     }
-    #app-momon.ready::before,
-    #app-momon.ready::after { display: none; }
+    .momon-splash-bar::after {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 45%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #EC4899, #9333EA);
+      animation: momonGemBar 1.25s ease-in-out infinite;
+    }
+    @keyframes momonGemPulse {
+      0%, 100% { transform: scale(0.95); opacity: 0.78; }
+      50%      { transform: scale(1.06); opacity: 1; }
+    }
+    @keyframes momonGemSpin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes momonGemFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50%      { transform: translateY(-5px) scale(1.025); }
+    }
+    @keyframes momonGemShimmer {
+      to { background-position: 200% center; }
+    }
+    @keyframes momonGemBar {
+      0%   { transform: translateX(-110%); }
+      100% { transform: translateX(240%); }
+    }
     .momon-iframe {
       width: 100%;
       height: 100%;
@@ -1546,6 +1609,15 @@
            APP 1: MOMON (IFRAME LINKED TO /momo/index.html)
            =================================================================== -->
       <section class="app-window" id="app-momon" aria-label="Ứng dụng Momon">
+        <div class="momon-splash" aria-hidden="true">
+          <div class="momon-splash-stage">
+            <div class="momon-splash-halo"></div>
+            <div class="momon-splash-ring"></div>
+            <img class="momon-splash-logo" src="/momo/assets/momon-logo.png" alt="Momon">
+          </div>
+          <p class="momon-splash-tagline">The Brightest Gem</p>
+          <div class="momon-splash-bar"></div>
+        </div>
         <iframe id="momon-iframe" class="momon-iframe" src="about:blank" allow="clipboard-write"></iframe>
       </section>
 
@@ -1658,6 +1730,7 @@
             <div class="set-row"><span>Đặt lại toàn bộ dữ liệu Momon</span><button type="button" class="set-action danger" id="set-reset-momon">Đặt lại</button></div>
             <div class="set-row"><span>Bong bóng trợ lý trên màn hình</span><button type="button" class="ios-switch on" id="sw-chat" aria-label="Bong bóng trợ lý"></button></div>
             <div class="set-row"><span>Widget Momon màn hình chính</span><button type="button" class="ios-switch" id="sw-ios-widget" aria-label="Widget Momon màn hình chính"></button></div>
+            <div id="ios-daiary-settings-slot" style="margin-top:10px"></div>
             <div id="ios-xmas-settings-slot" style="display:none"></div>
             <div class="set-row"><span>Hiệu ứng động cho widget</span><button type="button" class="ios-switch on" id="sw-widget-motion" aria-label="Hiệu ứng động cho widget"></button></div>
             <div class="set-row" id="set-fullscreen-row" hidden><span style="display:flex;align-items:center;gap:9px"><svg class="set-fs-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 16px;color:#007AFF"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>Toàn màn hình</span><button type="button" class="set-action" id="set-fullscreen" aria-label="Bật toàn màn hình">Bật</button></div>
@@ -2869,6 +2942,13 @@
             // Widget 4×2: xoá cờ bật/tắt + ảnh chụp ví để trở về mặc định TẮT.
             try { localStorage.removeItem("momon_ios_widget_enabled"); } catch (_) {}
             try { localStorage.removeItem("momon_widget_snapshot"); } catch (_) {}
+            // dAIary: xoá nhật ký tự sinh, ghi chú lề, mốc cron đã chạy + cờ telemetry.
+            try {
+              ["momon_agent_telemetry_enabled", "momon_daiary_synthesized_entries",
+               "momon_daiary_margin_notes", "momon_daiary_last_auto_date",
+               "momon_daiary_trust_override"].forEach(k => localStorage.removeItem(k));
+            } catch (_) {}
+            try { window.dispatchEvent(new CustomEvent("momon-daiary-settings-reset")); } catch (_) {}
             Object.keys(sessionStorage).filter(k => /momon|vaultmate/i.test(k)).forEach(k => sessionStorage.removeItem(k));
           } catch (_) {}
           // Reset Sacombank về số dư gốc (bị xoá bởi vòng lặp /momon|vaultmate/ ở trên).
@@ -3648,6 +3728,32 @@
         } catch (_) {}
       }
     });
+  </script>
+  <script src="/momo/assets/momon-daiary-core.js?v=20261202daiary2"></script>
+  <script>
+    /* dAIary: gắn thẻ Cài đặt Agent Cron + banner khi nhân vật tự viết xong nhật ký. */
+    (function () {
+      function mountDaiarySettings() {
+        try {
+          const slot = document.getElementById("ios-daiary-settings-slot");
+          if (slot && window.MomonDaiary && typeof window.MomonDaiary.mountSettingsCard === "function") {
+            window.MomonDaiary.mountSettingsCard(slot);
+          }
+        } catch (_) {}
+      }
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountDaiarySettings);
+      else mountDaiarySettings();
+
+      window.addEventListener("momon-daiary-updated", function (e) {
+        const detail = e && e.detail;
+        if (!detail || detail.trigger !== "scheduled_cron") return;
+        try {
+          if (typeof window.showBanner === "function") {
+            window.showBanner("Nhật ký hôm nay đã sẵn sàng", "Nhân vật vừa tự viết xong nhật ký hôm nay", function () {});
+          }
+        } catch (_) {}
+      });
+    })();
   </script>
 </body>
 </html>
