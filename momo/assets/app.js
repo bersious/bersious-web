@@ -809,6 +809,7 @@ function setChatHeadVisible(visible) {
 }
 
 function show(id) {
+  window.__vmScreen = id;
   $$(".screen").forEach((s) => s.classList.add("hide"));
   const el = $("#" + id);
   if (!el) return;
@@ -821,7 +822,7 @@ function show(id) {
   }
   el.classList.remove("hide");
   el.style.animation = "none"; void el.offsetWidth; el.style.animation = "";
-  if (id === "s-home") { syncHomeFrame(); scheduleLinkNudge(); try { enterHomeVisit(); } catch (_) {} }
+  if (id === "s-home") { syncHomeFrame("s-home"); scheduleLinkNudge(); try { enterHomeVisit(); } catch (_) {} }
   // Mọi lối vào s-qr (show trực tiếp, quick action, nav5, deep-link) đều vẽ
   // lại danh sách từ knownMerchants mới nhất — badge/icon không bị cũ.
   if (id === "s-qr") { try { knownMerchants = loadKnownMerchants(); renderQRMerchants(); } catch (_) {} }
@@ -1405,13 +1406,15 @@ function todayCategoryTotals() {
   todayOutTx().forEach((t) => { const k = t.category || "other"; out[k] = (out[k] || 0) + Math.abs(Number(t.amount) || 0); });
   return out;
 }
-function syncHomeFrame() {
+function syncHomeFrame(activeNav) {
   const f = $("#home-frame");
+  const nav = activeNav || window.__vmScreen || "s-home";
   // A fresh shell (pre-onboarding) has zeroed totals: never let it overwrite
   // the iframe's 200.000 VND demo default with 0/undefined -> "200 VND".
   const fresh = !S || S._fresh;
   if (f && f.contentWindow && (S || fresh)) f.contentWindow.postMessage({
     type: "VM_SYNC_STATE",
+    activeNav: nav === "s-home" ? "home" : nav === "s-history" ? ((S && S._t2) === "tx" ? "lich-su" : "chi-tieu") : nav === "s-qr" ? "quet-qr" : nav === "s-profile" ? "toi" : "home",
     state: fresh ? {
       daily_cap: 200000, spent_today: 0, wallet_allowance: 200000,
       vault_locked: 1500000, total_balance: 1700000,
@@ -4465,11 +4468,11 @@ window.addEventListener("message", (e) => {
     ({
       "thoat-app": () => { if (new URLSearchParams(location.search).get("ios_shell") === "1" && window.parent !== window) window.parent.postMessage({type: "MOMON_EXIT_APP"}, location.origin); },
       "chuyen-tien": () => openTransfer(),
-      "quet-qr": () => show("s-qr"),
-      "chi-tieu": () => { show("s-history"); setT2("sp"); },
+      "quet-qr": () => { show("s-qr"); setQRTab("scan"); syncHomeFrame("s-qr"); },
+      "chi-tieu": () => { show("s-history"); setT2("sp"); syncHomeFrame("s-history"); },
       // Phải render + chốt tab "Tất cả", nếu không lần đầu bấm sẽ thấy danh sách trống.
-      "lich-su": () => { show("s-history"); renderHistory(); setT2("tx"); },
-      "toi": () => { show("s-profile"); openProfileHub(); },
+      "lich-su": () => { show("s-history"); renderHistory(); setT2("tx"); syncHomeFrame("s-history"); },
+      "toi": () => { show("s-profile"); openProfileHub(); syncHomeFrame("s-profile"); },
       "ket-sat": () => show("s-vault"),
       "gui-tiet-kiem": () => show("s-vault"),
       "nap-tien": () => openMoneySheet("nap"),
@@ -4652,6 +4655,7 @@ window.addEventListener("message", (e) => {
   const f = $("#profile-frame");
   if (!f || e.source !== f.contentWindow) return;
   const d = e.data || {};
+  if (d.type === "MOMON_PROFILE_BACK") { show("s-home"); syncHomeFrame("s-home"); return; }
   // Hồ sơ cá nhân vừa sửa trong hub -> đồng bộ vào state + localStorage.
   if (d.type === "MOMON_PROFILE_UPDATED" && d.profile) {
     const p = d.profile;
@@ -4688,7 +4692,7 @@ window.addEventListener("message", (e) => {
   // Hub xin mở màn chọn nhân vật (nút "Đổi người giữ két").
   if (d.type === "MOMON_OPEN_CHARACTER_PICKER") { personaReturnScreen = "s-profile"; show("s-persona"); return; }
   // Nút back của hub -> về Home.
-  if (d.type === "MOMON_PROFILE_BACK") { show("s-home"); return; }
+  if (d.type === "MOMON_PROFILE_BACK" && (!pf || e.source === pf.contentWindow)) { show("s-home"); syncHomeFrame("s-home"); return; }
   // Quyền liên kết app vừa đổi -> lưu bền + tắt gợi ý mũi tên.
   if (d.type === "MOMON_PERMISSIONS_UPDATED") {
     const perms = (d.permissions && typeof d.permissions === "object") ? d.permissions : null;

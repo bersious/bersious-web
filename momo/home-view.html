@@ -2224,6 +2224,10 @@
 
         if (d.type === "VM_SYNC_STATE" && d.state) {
           const s = d.state;
+          if (d.activeNav) {
+            document.querySelectorAll(".nav-tab, .nav-qr-btn").forEach((t) =>
+              t.classList.toggle("active", t.getAttribute("data-nav") === d.activeNav));
+          }
           const prevCharId = State.charId;
           const prevMood = State.mood;
 
@@ -2341,8 +2345,8 @@
             // Đổi active ngay trong iframe: parent chỉ đổi màn, không đẩy trạng thái
             // active ngược lại, nếu không nav sẽ kẹt ở "Trang chủ" sau mỗi lần chạm.
             const key = btn.getAttribute("data-nav");
-            if (btn.classList.contains("nav-tab")) {
-              document.querySelectorAll(".nav-tab").forEach((t) => t.classList.toggle("active", t === btn));
+            if (btn.classList.contains("nav-tab") || btn.classList.contains("nav-qr-btn")) {
+              document.querySelectorAll(".nav-tab, .nav-qr-btn").forEach((t) => t.classList.toggle("active", t === btn));
             }
             postParent("VM_NAVIGATE", { target: key });
           });
