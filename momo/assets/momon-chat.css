@@ -113,17 +113,35 @@
 /* Tooltip/bubble teaser + modal/sheet góc dưới phải: khi lớp khác mở ở góc
    đó, #chathead né sang trái bằng translate3d thay vì chồng lên nội dung. */
 #chathead.mc-avoid-br{z-index:60}
+/* Perf: the breathing ring lives on a composite-only pseudo wrapper (opacity
+   + translate3d/scale). The old box-shadow keyframe below stays defined for
+   compatibility, but #chathead no longer repaints a shadow every frame. */
+#chathead::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+  box-shadow:0 0 0 5px #b779ce18,0 10px 26px #702a7826;
+  opacity:.25;transform:translate3d(0,0,0) scale(.96);
+  backface-visibility:hidden;will-change:opacity,transform;
+  animation:mc-breathe-soft 3.8s ease-in-out infinite}
+#chathead.dragging::before,#chathead.jiggle::before,#chathead.merchant-ping::before{animation:none;opacity:0}
+@keyframes mc-breathe-soft{50%{opacity:1;transform:translate3d(0,0,0) scale(1.05)}}
+/* Contain layout/style without paint containment: badge and teaser deliberately
+   overflow the bubble, so contain:paint here would clip them. */
+#chathead{contain:layout style}
+#chathead #ch-emoji{contain:paint;backface-visibility:hidden;transform:translate3d(0,0,0)}
+#ch-badge{contain:layout paint style;will-change:transform}
+#ch-teaser{contain:layout style}
+#msgr-popover{contain:layout style}
+#msgr-pop{will-change:transform;backface-visibility:hidden}
+#msgr-popover.open .msgr-pop-scrim{will-change:opacity}
 /* Bong bóng chat nằm ở góc trên trái nên trên các màn con có nút Quay lại
    (mọi màn .subpage) nó đè lên nút back 40px tại (14,14). Ở các màn đó cho
    bong bóng chui xuống dưới lớp nội dung: vẫn thấy, không chặn thao tác. */
 body:has(.screen.subpage:not(.hide)) #chathead{z-index:5;pointer-events:none}
 #msgr-pop .mc-unlocked{animation:mc-unlock .55s ease}
-#chathead:not(.dragging):not(.jiggle){animation:mc-breathe 3.8s ease-in-out infinite}
 @keyframes mc-breathe{50%{box-shadow:0 0 0 5px #b779ce18,0 10px 26px #702a7826}}
 @keyframes mc-enter{0%{opacity:0;transform:translate3d(0,12px,0) scale(.94)}65%{opacity:1;transform:translate3d(0,-1px,0) scale(1.01)}100%{opacity:1;transform:translate3d(0,0,0) scale(1)}}
 @keyframes mc-think{50%{opacity:.4}}
 @keyframes mc-unlock{50%{box-shadow:0 0 0 5px #a1d9b64d}}
-@media(prefers-reduced-motion:reduce){#msgr-pop,#msgr-pop *,#chathead{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){#msgr-pop,#msgr-pop *,#chathead,#chathead::before,#ch-teaser,#ch-badge{animation:none!important;transition:none!important}}
 
 .mc-transport-error{padding:12px;margin:10px 0;border:1px solid #efb3c8;border-radius:14px;background:#fff1f5;color:#812447;font-size:12px;line-height:1.5}.mc-transport-error p{margin:0 0 8px}.mc-transport-error button{border:0;border-radius:9px;padding:8px 12px;background:#a50064;color:white;font:inherit;cursor:pointer}
 

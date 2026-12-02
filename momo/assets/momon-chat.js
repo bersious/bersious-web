@@ -550,7 +550,14 @@
     const head=document.getElementById('chathead');
     if(head) {
       head.classList.toggle('merchant-ping', !!s.pendingMerchantInquiry && !isOpen);
-      if (s.pendingMerchantInquiry && !isOpen) { head.classList.remove('jiggle'); void head.offsetWidth; head.classList.add('jiggle'); }
+  /* Perf: restart the jiggle by flushing *style* only. `void offsetWidth`
+     forces a full synchronous layout; reading animation-name re-resolves
+     style without layout, which is all a CSS animation restart needs. */
+      if (s.pendingMerchantInquiry && !isOpen) {
+        head.classList.remove('jiggle');
+        void getComputedStyle(head).animationName;
+        head.classList.add('jiggle');
+      }
     }
     const panel = document.getElementById('msgr-pop'); if (!panel) return;
     syncPendingHold(s);
