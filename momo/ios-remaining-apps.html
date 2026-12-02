@@ -1385,12 +1385,12 @@
        * ====================================================================== */
       function renderMaps(root) {
         const PLACES = [
-          { id: "m1", name: "Katinat Đồng Khởi", cat: "Cà phê", x: 185, y: 245, rating: "4.8 ★", addr: "91 Đồng Khởi, Quận 1", dist: "1,4 km", eta: "6 phút", color: "#D97706" },
-          { id: "m2", name: "Cơm Tấm Sà Bì Chưởng", cat: "Ăn uống", x: 140, y: 280, rating: "4.7 ★", addr: "179 Trần Bình Trọng, Q.5", dist: "2,6 km", eta: "11 phút", color: "#EA580C" },
-          { id: "m3", name: "Circle K Quận 1", cat: "Siêu thị", x: 210, y: 210, rating: "4.5 ★", addr: "42 Lý Tự Trọng, Quận 1", dist: "0,9 km", eta: "4 phút", color: "#EF4444" },
-          { id: "m4", name: "Landmark 81", cat: "Cà phê", x: 280, y: 155, rating: "4.9 ★", addr: "720A Điện Biên Phủ, Bình Thạnh", dist: "3,8 km", eta: "14 phút", color: "#2563EB" },
-          { id: "m5", name: "Sacombank ATM Hội Sở", cat: "ATM", x: 162, y: 215, rating: "4.6 ★", addr: "266 Nam Kỳ Khởi Nghĩa, Q.3", dist: "1,2 km", eta: "5 phút", color: "#0066CC" },
-          { id: "m6", name: "KTX Khu B ĐHQG", cat: "Siêu thị", x: 328, y: 90, rating: "4.8 ★", addr: "Đông Hòa, TP. Thủ Đức", dist: "14,2 km", eta: "32 phút", color: "#7C3AED" }
+          { id: "m1", name: "Katinat Đồng Khởi", cat: "Cà phê", x: 166, y: 268, rating: "4,8", addr: "91 Đồng Khởi, Quận 1", dist: "1,4 km", eta: "6 phút", icon: "cafe" },
+          { id: "m2", name: "Cơm Tấm Sà Bì Chưởng", cat: "Ăn uống", x: 86, y: 334, rating: "4,7", addr: "179 Trần Bình Trọng, Q.5", dist: "2,6 km", eta: "11 phút", icon: "food" },
+          { id: "m3", name: "Circle K Quận 1", cat: "Siêu thị", x: 246, y: 244, rating: "4,5", addr: "42 Lý Tự Trọng, Quận 1", dist: "0,9 km", eta: "4 phút", icon: "store" },
+          { id: "m4", name: "Landmark 81", cat: "Cà phê", x: 304, y: 150, rating: "4,9", addr: "720A Điện Biên Phủ, Bình Thạnh", dist: "3,8 km", eta: "14 phút", icon: "tower" },
+          { id: "m5", name: "Sacombank ATM Hội Sở", cat: "ATM", x: 117, y: 220, rating: "4,6", addr: "266 Nam Kỳ Khởi Nghĩa, Q.3", dist: "1,2 km", eta: "5 phút", icon: "atm" },
+          { id: "m6", name: "KTX Khu B ĐHQG", cat: "Siêu thị", x: 332, y: 84, rating: "4,8", addr: "Đông Hòa, TP. Thủ Đức", dist: "14,2 km", eta: "32 phút", icon: "store" }
         ];
 
         const USER_POS = { x: 196, y: 230 };
@@ -1398,98 +1398,83 @@
         let showRoute = false;
         let filterCat = "";
         let scale = 1;
+        let sheetOpen = true;
+        const pinIcon = (kind) => ({
+          cafe: '<path d="M7 9h9v5a3 3 0 0 1-3 3h-3a3 3 0 0 1-3-3V9Z"/><path d="M16 11h1.2a1.8 1.8 0 0 1 0 3.6H16M8 6.5h7"/>',
+          food: '<path d="M7 5v6M9.5 5v6M7 8h2.5M14 5v14M14 12h3a2 2 0 0 0 2-2V5"/>',
+          atm: '<rect x="6" y="5" width="12" height="14" rx="2"/><path d="M9 9h6M10 14h4"/>',
+          store: '<path d="M5 10h14v9H5zM4 10l1.5-5h13l1.5 5M8 14h3v5"/>',
+          tower: '<path d="M12 3 8 19h8L12 3ZM9.5 14h5M10.5 10h3"/>'
+        })[kind] || '';
 
         function draw() {
           const visible = filterCat ? PLACES.filter((p) => p.cat === filterCat) : PLACES;
 
           root.innerHTML = `
-            <div class="flex-1 min-h-0 relative bg-[#EAE8E1] overflow-hidden flex flex-col">
-              <!-- Interactive SVG Vector Map of HCMC -->
+            <div class="flex-1 min-h-0 relative bg-[#F5F7F9] overflow-hidden flex flex-col text-[#172033]">
               <div class="absolute inset-0 overflow-hidden">
-                <svg viewBox="0 0 390 480" class="w-full h-full transition-transform duration-300" style="transform:scale(${scale}); transform-origin: 50% 45%;">
-                  <!-- Land & Parks -->
-                  <rect width="390" height="480" fill="#ECEAE3"/>
-                  <path d="M120 190 Q160 175 180 205 Q150 230 115 215 Z" fill="#C9E7C4"/>
-                  <path d="M250 110 Q310 100 325 145 Q280 165 245 140 Z" fill="#C9E7C4"/>
-                  <!-- Winding Saigon River -->
-                  <path d="M 380 -10 C 310 60 320 120 265 170 C 220 210 245 270 215 330 C 190 385 240 430 270 490"
-                        fill="none" stroke="#9CCBF8" stroke-width="34" stroke-linecap="round"/>
-                  <!-- Major Arteries -->
-                  <g stroke="#FFFFFF" stroke-width="4" stroke-linecap="round">
-                    <line x1="20" y1="220" x2="360" y2="210"/>
-                    <line x1="150" y1="20" x2="210" y2="440"/>
-                    <line x1="60" y1="330" x2="340" y2="120"/>
-                    <line x1="80" y1="120" x2="290" y2="350"/>
-                  </g>
-                  <!-- District Labels -->
-                  <g fill="#78716C" font-size="9" font-weight="700" letter-spacing="0.08em">
-                    <text x="155" y="260">QUẬN 1</text>
-                    <text x="255" y="135">BÌNH THẠNH</text>
-                    <text x="295" y="74">THỦ ĐỨC</text>
-                  </g>
+                <svg viewBox="0 0 390 560" class="w-full h-full transition-transform duration-300" style="transform:scale(${scale}); transform-origin:50% 42%;">
+                  <defs><linearGradient id="river" x1="0" x2="1"><stop stop-color="#BEE4F7"/><stop offset="1" stop-color="#A7D5EF"/></linearGradient><filter id="pin-shadow"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity=".25"/></filter></defs>
+                  <rect width="390" height="560" fill="#F5F7F9"/>
+                  <g fill="#E9EEF1" stroke="#DFE6EA" stroke-width=".7"><path d="M18 82h68v62H18zM96 46h72v76H96zM28 160h77v67H28zM126 148h72v61h-72zM38 257h64v64H38zM120 250h83v70h-83zM18 353h94v81H18zM132 351h72v78h-72zM215 64h57v66h-57zM223 231h68v70h-68z"/></g>
+                  <path d="M390-12C339 42 351 89 309 137c-34 39-34 75-11 110 27 42 1 83-19 121-18 34 2 91 39 192" fill="none" stroke="url(#river)" stroke-width="22" stroke-linecap="round"/>
+                  <g fill="#D9EEDB" stroke="#C3E0C6"><path d="M43 121c29-20 64-6 62 22-15 24-47 29-68 10Z"/><path d="M215 155c19-21 62-13 66 19-19 20-53 23-73 4Z"/></g>
+                  <g fill="none" stroke="#D6DDE2" stroke-width="5.4" stroke-linecap="round"><path d="M-10 289 120 278 238 263 400 247"/><path d="M72-10 101 133 138 272 151 431 158 575"/><path d="M-5 398 96 335 205 220 307 107"/><path d="M10 110 104 173 222 200 380 195"/></g>
+                  <g fill="none" stroke="#FFF" stroke-width="3.6" stroke-linecap="round"><path d="M-10 289 120 278 238 263 400 247"/><path d="M72-10 101 133 138 272 151 431 158 575"/><path d="M-5 398 96 335 205 220 307 107"/><path d="M10 110 104 173 222 200 380 195"/></g>
+                  <g fill="none" stroke="#FFF" stroke-width="1.2" stroke-linecap="round" opacity=".95"><path d="M26 66 185 66M28 145 202 145M24 229 207 229M28 337 202 337M218 47 305 47M224 320 317 320M51 26 51 425M114 30 114 440M195 35 195 380M245 58 245 220"/></g>
+                  <g fill="#77828C" font-size="10.5" font-weight="700" letter-spacing="1.2"><text x="137" y="237">QUẬN 1</text><text x="225" y="136">BÌNH THẠNH</text><text x="283" y="70">THỦ ĐỨC</text><text x="45" y="356">QUẬN 3</text></g>
 
                   <!-- Animated Route Line -->
                   ${showRoute && selected ? `
-                    <path d="M ${USER_POS.x} ${USER_POS.y} Q ${(USER_POS.x + selected.x) / 2 + 18} ${(USER_POS.y + selected.y) / 2 - 14} ${selected.x} ${selected.y}"
-                          fill="none" stroke="#007AFF" stroke-width="4.5" stroke-linecap="round" class="route-animated"/>
+                    <path d="M ${USER_POS.x} ${USER_POS.y} Q ${(USER_POS.x + selected.x) / 2 + 18} ${(USER_POS.y + selected.y) / 2 - 14} ${selected.x} ${selected.y}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M ${USER_POS.x} ${USER_POS.y} Q ${(USER_POS.x + selected.x) / 2 + 18} ${(USER_POS.y + selected.y) / 2 - 14} ${selected.x} ${selected.y}" fill="none" stroke="#0A84FF" stroke-width="4" stroke-linecap="round" class="route-animated"/>
                   ` : ""}
 
                   <!-- User Pulsing Blue GPS Dot -->
                   <g transform="translate(${USER_POS.x}, ${USER_POS.y})">
-                    <circle r="11" fill="#007AFF" class="gps-pulse"/>
-                    <circle r="6" fill="#007AFF" stroke="#FFFFFF" stroke-width="2.2"/>
+                    <circle r="14" fill="#0A84FF" opacity=".18" class="gps-pulse"/><circle r="7" fill="#0A84FF" stroke="#FFFFFF" stroke-width="3"/>
                   </g>
 
                   <!-- Map Pins -->
                   ${visible.map((p) => `
                     <g data-mpin="${p.id}" class="cursor-pointer" transform="translate(${p.x}, ${p.y})">
-                      <circle r="${selected && selected.id === p.id ? 11 : 8}" fill="${p.color}" stroke="#FFFFFF" stroke-width="2"/>
-                      <text y="20" text-anchor="middle" fill="#18181B" font-size="8.5" font-weight="700">${p.name}</text>
+                      ${selected && selected.id === p.id ? '<circle r="17" fill="#fff" filter="url(#pin-shadow)"/>' : ''}<circle r="${selected && selected.id === p.id ? 13 : 11}" fill="${selected && selected.id === p.id ? '#D82D8B' : '#fff'}" stroke="${selected && selected.id === p.id ? '#D82D8B' : '#CBD5DC'}" stroke-width="1.5" filter="url(#pin-shadow)"/><g fill="none" stroke="${selected && selected.id === p.id ? '#fff' : '#2C3A45'}" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" transform="translate(-12,-12)">${pinIcon(p.icon)}</g>${(selected.id === p.id || p.id === 'm5') ? `<g transform="translate(15,-18)"><rect width="${p.name.length * 5.7 + 16}" height="24" rx="12" fill="#fff" filter="url(#pin-shadow)"/><text x="8" y="16" fill="#26313B" font-size="10" font-weight="700">${p.name}</text></g>` : ''}
                     </g>
                   `).join("")}
                 </svg>
               </div>
 
-              <!-- Floating Zoom & GPS Buttons -->
-              <div class="absolute right-3 top-4 z-20 flex flex-col gap-2">
-                <div class="bg-white/90 backdrop-blur-md rounded-xl shadow-md overflow-hidden flex flex-col divide-y divide-zinc-200 text-zinc-800">
-                  <button id="map-zin" type="button" class="w-9 h-9 font-bold text-[17px]">+</button>
-                  <button id="map-zout" type="button" class="w-9 h-9 font-bold text-[17px]">−</button>
+              <div class="z-20 px-3 pt-3 flex items-center gap-2" style="position:fixed;top:0;left:0;right:0;">
+                <button id="map-back" aria-label="Quay lại" type="button" class="w-10 h-10 rounded-full bg-white/96 shadow-[0_2px_10px_rgba(30,48,65,.16)] flex items-center justify-center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m14 6-6 6 6 6"/></svg></button><button id="map-search" type="button" class="h-10 flex-1 rounded-full bg-white/96 shadow-[0_2px_10px_rgba(30,48,65,.16)] px-4 text-left text-[13px] text-[#66737D] flex items-center gap-2"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>Tìm trên bản đồ</button><button id="map-layers" aria-label="Lớp bản đồ" type="button" class="w-10 h-10 rounded-full bg-white/96 shadow-[0_2px_10px_rgba(30,48,65,.16)] flex items-center justify-center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m12 4 8 4-8 4-8-4 8-4Z"/><path d="m4 12 8 4 8-4M4 16l8 4 8-4"/></svg></button>
+              </div>
+              <div class="z-20 flex flex-col gap-2" style="position:fixed;right:12px;top:72px;">
+                <div class="bg-white/96 rounded-2xl shadow-[0_3px_12px_rgba(30,48,65,.16)] overflow-hidden flex flex-col divide-y divide-[#E5E9EC] text-[#273641]">
+                  <button id="map-zin" aria-label="Phóng to" type="button" class="w-11 h-11 font-medium text-[22px]">+</button><button id="map-zout" aria-label="Thu nhỏ" type="button" class="w-11 h-11 font-medium text-[22px]">−</button>
                 </div>
-                <button id="map-gps" type="button" class="w-9 h-9 rounded-xl bg-white/90 backdrop-blur-md shadow-md flex items-center justify-center text-[#007AFF]">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                <button id="map-gps" aria-label="Vị trí của tôi" type="button" class="w-11 h-11 rounded-2xl bg-white/96 shadow-[0_3px_12px_rgba(30,48,65,.16)] flex items-center justify-center text-[#0A84FF]"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>
                 </button>
               </div>
 
               <!-- Frosted-Glass Bottom Sheet -->
-              <div class="mt-auto z-20 bg-white/92 backdrop-blur-xl rounded-t-[24px] p-4 shadow-[0_-12px_30px_rgba(0,0,0,0.12)] space-y-3 text-zinc-900">
+              ${sheetOpen ? `<div id="map-sheet" class="mt-auto z-20 bg-white/[.96] backdrop-blur-2xl rounded-t-[24px] px-4 pt-2.5 pb-4 shadow-[0_-12px_30px_rgba(26,44,62,.14)] space-y-3 text-zinc-900">
                 <div class="w-9 h-1 rounded-full bg-zinc-300 mx-auto"></div>
 
                 <!-- Filter Pills -->
                 <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
                   ${["Cà phê", "Ăn uống", "Siêu thị", "ATM"].map((c) => `
-                    <button type="button" data-mcat="${c}" class="px-3 py-1 rounded-full text-[11.5px] font-semibold whitespace-nowrap border ${
-                      filterCat === c ? "bg-[#007AFF] text-white border-[#007AFF]" : "bg-zinc-100 text-zinc-700 border-transparent"
+                    <button type="button" data-mcat="${c}" class="px-3 py-1.5 rounded-full text-[11.5px] font-semibold whitespace-nowrap border ${
+                      filterCat === c ? "bg-[#D82D8B] text-white border-[#D82D8B]" : "bg-[#F2F5F7] text-[#495966] border-transparent"
                     }">${c}</button>
                   `).join("")}
                 </div>
 
                 <!-- Selected Place Card -->
                 ${selected ? `
-                  <div class="bg-white rounded-2xl p-3 border border-zinc-200/80 space-y-2">
-                    <div class="flex items-start justify-between gap-2">
-                      <div>
-                        <div class="text-[15px] font-bold">${selected.name}</div>
-                        <div class="text-[12px] text-zinc-500">${selected.addr}</div>
-                        <div class="text-[11.5px] font-semibold text-emerald-600 mt-0.5">${selected.rating} • Mở cửa • ${selected.dist} (${selected.eta})</div>
-                      </div>
-                      <button id="map-route-btn" type="button" class="px-3.5 py-2 rounded-xl bg-[#007AFF] text-white text-[12px] font-bold shrink-0 active:scale-95">
-                        ${showRoute ? "Đang dẫn" : "Chỉ đường"}
-                      </button>
+                  <div class="bg-white rounded-2xl p-2.5 border border-[#E6EAED] shadow-[0_2px_10px_rgba(28,47,61,.06)]">
+                    <div class="flex items-center gap-3"><div class="w-14 h-14 rounded-2xl shrink-0 flex items-center justify-center bg-gradient-to-br from-[#FCE7F4] to-[#E9E4FF] text-[#D82D8B]"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${pinIcon(selected.icon)}</svg></div><div class="min-w-0 flex-1"><div class="text-[14px] font-bold truncate">${selected.name}</div><div class="text-[11.5px] text-[#66737D] truncate">${selected.addr}</div><div class="text-[11px] font-semibold text-[#26734D] mt-1">${selected.rating} ★ · Mở cửa · ${selected.dist} · ${selected.eta}</div></div></div><button id="map-route-btn" type="button" class="w-full mt-2.5 h-11 rounded-xl bg-gradient-to-r from-[#0A84FF] to-[#297CFF] shadow-[0_5px_12px_rgba(10,132,255,.25)] text-white text-[13px] font-bold active:scale-[.98] flex items-center justify-center gap-2"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 19 14-14M9 5h10v10"/></svg>${showRoute ? "Đang hiển thị lộ trình" : "Chỉ đường"}</button>
                     </div>
                   </div>
                 ` : ""}
-              </div>
+              </div>` : `<button id="map-sheet-open" type="button" class="mt-auto z-20 mx-auto mb-3 h-9 px-4 rounded-full bg-white shadow-lg text-[12px] font-semibold">Mở địa điểm</button>`}
             </div>
           `;
 
@@ -1502,8 +1487,12 @@
           root.querySelector("#map-zin").onclick = () => { scale = Math.min(1.6, scale + 0.2); draw(); };
           root.querySelector("#map-zout").onclick = () => { scale = Math.max(0.8, scale - 0.2); draw(); };
           root.querySelector("#map-gps").onclick = () => { scale = 1; showGlobalToast("Đã định vị tại Quận 1, TP.HCM"); draw(); };
+          root.querySelector("#map-back").onclick = () => { sheetOpen = false; draw(); };
+          root.querySelector("#map-search").onclick = () => showGlobalToast("Tìm kiếm địa điểm quanh bạn");
+          root.querySelector("#map-layers").onclick = () => showGlobalToast("Bản đồ tiêu chuẩn");
+          const openSheet = root.querySelector("#map-sheet-open"); if (openSheet) openSheet.onclick = () => { sheetOpen = true; draw(); };
           const rBtn = root.querySelector("#map-route-btn");
-          if (rBtn) rBtn.onclick = () => { showRoute = !showRoute; draw(); };
+          if (rBtn) rBtn.onclick = () => { showRoute = !showRoute; showGlobalToast(showRoute ? `Lộ trình đến ${selected.name}` : "Đã ẩn lộ trình"); draw(); };
         }
         draw();
       }
