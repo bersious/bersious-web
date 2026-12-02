@@ -900,14 +900,8 @@
                   <div class="border-r border-white/40"></div><div class="border-r border-white/40"></div><div></div>
                 </div>
 
-                <!-- Scene Switcher Pill (when simulated) -->
-                ${!useRealCam ? `
-                  <div class="absolute top-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1 bg-black/55 backdrop-blur-md p-1 rounded-full border border-white/15">
-                    ${SCENES.map((s, i) => `
-                      <button type="button" data-cscene="${i}" class="px-2 py-0.5 rounded-full text-[10px] font-semibold transition-colors ${i === sceneIdx ? "bg-[#FFD60A] text-black" : "text-zinc-300"}">${s.name}</button>
-                    `).join("")}
-                  </div>
-                ` : ""}
+                <!-- Đã gỡ thanh chọn cảnh: luôn dùng cảnh mặc định "Cuộc rượt đuổi".
+                     Nút đổi cảnh (#cam-flip) vẫn đổi được nếu cần trong tương lai. -->
 
                 <!-- Zoom Pill -->
                 <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 bg-black/55 backdrop-blur-md px-2 py-1 rounded-full">
