@@ -148,7 +148,8 @@ test('all 20 persona aliases normalize to canonical ids', () => {
   for (const [alias, canonical] of ALIASES) {
     assert.equal(normalizePersona(alias), canonical, alias);
   }
-  assert.equal(Object.keys(PERSONA_ALIASES).length, 20);
+  assert.equal(normalizePersona('co_van_tai_chinh'), 'ai_advisor');
+  assert.equal(Object.keys(PERSONA_ALIASES).length, 21);
 });
 
 test('alias casing and whitespace are tolerated', () => {
