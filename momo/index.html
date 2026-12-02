@@ -295,8 +295,8 @@
       border-radius: 24px;
       padding: 14px 14px 12px;
       background: linear-gradient(160deg, rgba(56, 189, 248, 0.42) 0%, rgba(30, 58, 138, 0.62) 100%);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(255, 255, 255, 0.28);
       color: #FFFFFF;
       display: flex;
@@ -465,8 +465,8 @@
       padding: 6px 14px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.22);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       color: #FFFFFF;
       font-size: 11.5px;
       font-weight: 600;
@@ -478,8 +478,8 @@
       padding: 12px 14px;
       border-radius: 30px;
       background: rgba(255, 255, 255, 0.24);
-      backdrop-filter: blur(26px);
-      -webkit-backdrop-filter: blur(26px);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(255, 255, 255, 0.24);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -1142,8 +1142,8 @@
       top: 52px;
       z-index: 97;
       background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      backdrop-filter: blur(14px) saturate(160%);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
       border: 1px solid rgba(255, 255, 255, 0.92);
       border-radius: 22px;
       padding: 11px 12px;
@@ -2762,6 +2762,7 @@
       // Mirror the same live state (including persona/badge) even during proactive messages.
       let lastBubble = false;
       function mirrorChatFrame() {
+        if (document.hidden) return;
         installShellChatOverlayObserver();
         // Bong bóng phải còn khi đang ở app khác (Wikipedia, Ghi chú, Shopee, Zalo...);
         // chỉ ẩn khi chính Momon đang mở hoặc khi chat đang bung toàn màn.
@@ -2781,9 +2782,9 @@
           const b = document.getElementById("shell-chat"); if (b) b.hidden = true;
           lastBubble = false;
         }
-        requestAnimationFrame(mirrorChatFrame);
       }
-      requestAnimationFrame(mirrorChatFrame);
+      mirrorChatFrame();
+      setInterval(mirrorChatFrame, 350);
 
       window.addEventListener("message", (event) => {
         // P2: khi bấm bong bóng trong lúc app con mở, gửi gợi ý ngữ cảnh vào iframe

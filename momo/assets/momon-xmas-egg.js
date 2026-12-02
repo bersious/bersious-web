@@ -650,14 +650,25 @@
           position: absolute;
           inset: -20%;
           background:
-            radial-gradient(ellipse 68% 34% at 28% 24%, rgba(52, 211, 153, 0.24) 0%, transparent 72%),
-            radial-gradient(ellipse 64% 32% at 76% 36%, rgba(167, 139, 250, 0.26) 0%, transparent 70%),
-            radial-gradient(ellipse 56% 28% at 52% 16%, rgba(56, 189, 248, 0.18) 0%, transparent 68%);
-          animation: mxeAuroraWave 12s ease-in-out infinite alternate;
+            radial-gradient(ellipse 72% 36% at 24% 22%, rgba(52, 211, 153, 0.36) 0%, transparent 72%),
+            radial-gradient(ellipse 68% 34% at 78% 32%, rgba(167, 139, 250, 0.34) 0%, transparent 70%),
+            radial-gradient(ellipse 60% 30% at 50% 14%, rgba(56, 189, 248, 0.26) 0%, transparent 68%),
+            radial-gradient(ellipse 52% 26% at 62% 52%, rgba(244, 114, 182, 0.16) 0%, transparent 70%);
+          animation: mxeAuroraWave 11s ease-in-out infinite alternate;
         }
         @keyframes mxeAuroraWave {
           0%   { transform: translate(-3%, -2%) scale(1); }
           100% { transform: translate(4%, 3%) scale(1.08); }
+        }
+        @keyframes mxeShoot {
+          0%, 72% { transform: translate(0, 0) scale(0.6); opacity: 0; }
+          76%     { opacity: 1; }
+          88%     { transform: translate(-170px, 110px) scale(1); opacity: 0; }
+          100%    { opacity: 0; }
+        }
+        .mxe-shooting-star {
+          transform-origin: center;
+          animation: mxeShoot 7.5s ease-out infinite;
         }
         .mxe-ios-snow-canvas {
           position: absolute;
@@ -735,14 +746,33 @@
           33%      { transform: scaleY(1.09) scaleX(0.95) skewX(2.2deg); opacity: 1; }
           66%      { transform: scaleY(0.93) scaleX(1.04) skewX(-2deg); opacity: 0.88; }
         }
-        @keyframes mxeTwinkleA { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
-        @keyframes mxeTwinkleB { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-        @keyframes mxeGlowBreath { 0%, 100% { opacity: 0.62; } 50% { opacity: 0.88; } }
+        @keyframes mxeTwinkleA { 0%, 100% { opacity: 0.35; transform: scale(0.88); } 50% { opacity: 1; transform: scale(1.14); } }
+        @keyframes mxeTwinkleB { 0%, 100% { opacity: 1; transform: scale(1.1); } 50% { opacity: 0.3; transform: scale(0.86); } }
+        @keyframes mxeTwinkleC { 0%, 100% { opacity: 0.65; } 35% { opacity: 0.22; } 70% { opacity: 1; } }
+        @keyframes mxeGlowBreath { 0%, 100% { opacity: 0.58; } 50% { opacity: 0.92; } }
+        @keyframes mxeWinSnow {
+          0%   { transform: translateY(-18px) translateX(0); opacity: 0; }
+          15%  { opacity: 0.9; }
+          85%  { opacity: 0.85; }
+          100% { transform: translateY(180px) translateX(-10px); opacity: 0; }
+        }
+        @keyframes mxeFloatEmber {
+          0%   { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+          20%  { opacity: 0.85; }
+          80%  { opacity: 0.6; }
+          100% { transform: translateY(-95px) translateX(12px) scale(0.35); opacity: 0; }
+        }
         .mxe-flame-main { transform-origin: 54px 548px; animation: mxeFlameFlicker 1.35s ease-in-out infinite; }
         .mxe-flame-core { transform-origin: 54px 552px; animation: mxeFlameFlicker 0.95s ease-in-out infinite reverse; }
-        .mxe-twinkle-a  { animation: mxeTwinkleA 1.9s ease-in-out infinite; }
-        .mxe-twinkle-b  { animation: mxeTwinkleB 2.3s ease-in-out infinite; }
+        .mxe-twinkle-a  { transform-box: fill-box; transform-origin: center; animation: mxeTwinkleA 1.8s ease-in-out infinite; }
+        .mxe-twinkle-b  { transform-box: fill-box; transform-origin: center; animation: mxeTwinkleB 2.2s ease-in-out infinite; }
+        .mxe-twinkle-c  { transform-box: fill-box; transform-origin: center; animation: mxeTwinkleC 2.6s ease-in-out infinite; }
         .mxe-hearth-glow { animation: mxeGlowBreath 2.4s ease-in-out infinite; }
+        .mxe-win-snow-1 { animation: mxeWinSnow 5.5s linear infinite; }
+        .mxe-win-snow-2 { animation: mxeWinSnow 7.2s linear -2.8s infinite; }
+        .mxe-ember-1    { animation: mxeFloatEmber 3.4s ease-out infinite; }
+        .mxe-ember-2    { animation: mxeFloatEmber 4.1s ease-out -1.5s infinite; }
+        .mxe-ember-3    { animation: mxeFloatEmber 3.8s ease-out -2.6s infinite; }
 
         /* --- Rig-Safe Santa Hat --- */
         @keyframes mxePomSway { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
@@ -974,28 +1004,39 @@
               <line x1="0" y1="416" x2="390" y2="416"/><line x1="0" y1="468" x2="390" y2="468"/>
             </g>
 
-            <!-- Ceiling Fairy Lights (Safe Center Zone) -->
+            <!-- Ceiling Pine Garland & Multi-Color Fairy Lights -->
+            <path d="M -8 194 Q 68 232 136 198 Q 204 236 276 198 Q 338 230 398 194" fill="none" stroke="#14532D" stroke-width="11" stroke-linecap="round" opacity="0.92"/>
+            <path d="M -8 194 Q 68 232 136 198 Q 204 236 276 198 Q 338 230 398 194" fill="none" stroke="#166534" stroke-width="6" stroke-dasharray="10 6"/>
             <path d="M -8 202 Q 68 242 136 208 Q 204 246 276 208 Q 338 240 398 202" fill="none" stroke="#361A10" stroke-width="1.6"/>
             <g>
-              <circle class="mxe-twinkle-a" cx="38" cy="218" r="3" fill="#FFFBEB"/>
-              <circle class="mxe-twinkle-b" cx="84" cy="224" r="3" fill="#FEF08A"/>
-              <circle class="mxe-twinkle-a" cx="170" cy="222" r="3" fill="#FFFBEB"/>
-              <circle class="mxe-twinkle-b" cx="222" cy="226" r="3" fill="#FEF08A"/>
-              <circle class="mxe-twinkle-a" cx="310" cy="220" r="3" fill="#FFFBEB"/>
-              <circle class="mxe-twinkle-b" cx="356" cy="218" r="3" fill="#FEF08A"/>
+              <circle class="mxe-twinkle-a" cx="38" cy="218" r="7" fill="#FDE047" opacity="0.22"/><circle class="mxe-twinkle-a" cx="38" cy="218" r="3.4" fill="#FFFBEB"/>
+              <circle class="mxe-twinkle-b" cx="84" cy="224" r="7" fill="#FB7185" opacity="0.22"/><circle class="mxe-twinkle-b" cx="84" cy="224" r="3.4" fill="#FB7185"/>
+              <circle class="mxe-twinkle-c" cx="128" cy="210" r="7" fill="#34D399" opacity="0.22"/><circle class="mxe-twinkle-c" cx="128" cy="210" r="3.2" fill="#6EE7B7"/>
+              <circle class="mxe-twinkle-a" cx="170" cy="222" r="7" fill="#FDE047" opacity="0.22"/><circle class="mxe-twinkle-a" cx="170" cy="222" r="3.4" fill="#FEF08A"/>
+              <circle class="mxe-twinkle-b" cx="222" cy="226" r="7" fill="#38BDF8" opacity="0.22"/><circle class="mxe-twinkle-b" cx="222" cy="226" r="3.4" fill="#7DD3FC"/>
+              <circle class="mxe-twinkle-c" cx="268" cy="210" r="7" fill="#FB7185" opacity="0.22"/><circle class="mxe-twinkle-c" cx="268" cy="210" r="3.2" fill="#FDA4AF"/>
+              <circle class="mxe-twinkle-a" cx="310" cy="220" r="7" fill="#FDE047" opacity="0.22"/><circle class="mxe-twinkle-a" cx="310" cy="220" r="3.4" fill="#FFFBEB"/>
+              <circle class="mxe-twinkle-b" cx="356" cy="218" r="7" fill="#34D399" opacity="0.22"/><circle class="mxe-twinkle-b" cx="356" cy="218" r="3.4" fill="#6EE7B7"/>
             </g>
 
-            <!-- Arched Window -->
+            <!-- Arched Window with Aurora & Falling Snow -->
             <path d="M 110 294 C 110 206 280 206 280 294 V 462 H 110 Z" fill="#4B2518"/>
             <g clip-path="url(#${id}-winclip)">
               <rect x="116" y="210" width="160" height="248" fill="url(#${id}-night)"/>
-              <circle cx="232" cy="274" r="26" fill="#FEF08A" opacity="0.18"/>
+              <ellipse cx="188" cy="274" rx="74" ry="26" fill="#34D399" opacity="0.16"/>
+              <ellipse cx="222" cy="296" rx="64" ry="22" fill="#A78BFA" opacity="0.14"/>
+              <circle cx="232" cy="274" r="28" fill="#FEF08A" opacity="0.22"/>
               <path d="M 230 260 A 13 13 0 1 0 245 278 A 10 10 0 1 1 230 260 Z" fill="#FFFBEB"/>
-              <path d="M 116 416 Q 170 384 224 408 Q 254 392 276 412 V 456 H 116 Z" fill="#E0F2FE" opacity="0.82"/>
+              <path d="M 116 416 Q 170 384 224 408 Q 254 392 276 412 V 456 H 116 Z" fill="#E0F2FE" opacity="0.86"/>
               <path d="M 142 374 L 126 420 H 158 Z" fill="#173854"/>
               <path d="M 244 368 L 226 422 H 262 Z" fill="#12304A"/>
-              <g fill="#FFFFFF" opacity="0.82">
-                <circle cx="148" cy="286" r="2.2"/><circle cx="182" cy="306" r="1.8"/><circle cx="212" cy="326" r="2.4"/>
+              <g class="mxe-win-snow-1" fill="#FFFFFF">
+                <circle cx="136" cy="242" r="2.2"/><circle cx="164" cy="264" r="1.8"/><circle cx="204" cy="248" r="2.4"/>
+                <circle cx="242" cy="284" r="1.9"/><circle cx="152" cy="318" r="2.1"/><circle cx="220" cy="336" r="2.0"/>
+              </g>
+              <g class="mxe-win-snow-2" fill="#E0F2FE">
+                <circle cx="148" cy="228" r="1.7"/><circle cx="186" cy="276" r="2.3"/><circle cx="256" cy="256" r="1.8"/>
+                <circle cx="172" cy="340" r="2.2"/><circle cx="234" cy="312" r="1.6"/>
               </g>
             </g>
             <path d="M 118 296 C 118 216 272 216 272 296 V 454 H 118 Z" fill="none" stroke="#6E3925" stroke-width="6"/>
@@ -1036,6 +1077,9 @@
               <path d="M 14 598 V 534 C 14 504 86 504 86 534 V 598 Z" fill="#1F0D09"/>
               <path class="mxe-flame-main" d="M 50 520 C 64 538 72 554 68 574 C 64 584 36 584 32 574 C 28 554 36 538 50 520 Z" fill="#F97316"/>
               <path class="mxe-flame-core" d="M 50 536 C 59 548 63 560 60 574 C 57 581 43 581 40 574 C 37 560 41 548 50 536 Z" fill="#FDE047"/>
+              <circle class="mxe-ember-1" cx="42" cy="542" r="2.2" fill="#FDE047"/>
+              <circle class="mxe-ember-2" cx="58" cy="548" r="1.8" fill="#FB923C"/>
+              <circle class="mxe-ember-3" cx="50" cy="536" r="2.0" fill="#FEF08A"/>
               <rect x="-10" y="594" width="126" height="12" rx="5" fill="#A89082"/>
             </g>
 
@@ -1046,12 +1090,19 @@
               <path d="M 66 98 L 4 244 Q 66 260 128 244 Z" fill="url(#${id}-tree)"/>
               <path d="M 66 56 L 16 184 Q 66 198 116 184 Z" fill="url(#${id}-tree)"/>
               <path d="M 66 20 L 28 124 Q 66 135 104 124 Z" fill="url(#${id}-tree)"/>
+              <circle class="mxe-twinkle-a" cx="66" cy="18" r="20" fill="#FDE047" opacity="0.24"/>
               <path d="M 66 4 L 70 13.5 L 80 14.5 L 72.5 21 L 74.5 31 L 66 25.8 L 57.5 31 L 59.5 21 L 52 14.5 L 62 13.5 Z" fill="#FDE047"/>
+              <path d="M 38 110 Q 66 128 96 108" fill="none" stroke="#FDE68A" stroke-width="2" opacity="0.72"/>
+              <path d="M 24 166 Q 66 190 108 164" fill="none" stroke="#FDE68A" stroke-width="2.2" opacity="0.72"/>
+              <path d="M 12 224 Q 66 252 120 222" fill="none" stroke="#FDE68A" stroke-width="2.4" opacity="0.72"/>
               <circle cx="52" cy="86" r="5" fill="#EF4444"/><circle cx="78" cy="96" r="4.5" fill="#FBBF24"/>
               <circle cx="44" cy="144" r="5.5" fill="#FDE047"/><circle cx="92" cy="164" r="5" fill="#EF4444"/>
-              <circle class="mxe-twinkle-a" cx="62" cy="64" r="3.2" fill="#FFFBEB"/>
-              <circle class="mxe-twinkle-b" cx="84" cy="126" r="3.2" fill="#FEF08A"/>
-              <circle class="mxe-twinkle-a" cx="46" cy="176" r="3.4" fill="#FFFBEB"/>
+              <circle cx="34" cy="206" r="5" fill="#38BDF8"/><circle cx="82" cy="212" r="5.2" fill="#F472B6"/>
+              <circle class="mxe-twinkle-a" cx="62" cy="64" r="3.4" fill="#FFFBEB"/>
+              <circle class="mxe-twinkle-b" cx="84" cy="126" r="3.4" fill="#FEF08A"/>
+              <circle class="mxe-twinkle-c" cx="46" cy="176" r="3.6" fill="#7DD3FC"/>
+              <circle class="mxe-twinkle-b" cx="68" cy="196" r="3.4" fill="#FDA4AF"/>
+              <circle class="mxe-twinkle-a" cx="98" cy="218" r="3.4" fill="#FEF08A"/>
               <g transform="translate(8, 240)">
                 <rect x="0" y="6" width="36" height="28" rx="5" fill="#F472B6"/>
                 <rect x="15" y="6" width="6" height="28" fill="#FEF08A"/>
@@ -1226,10 +1277,18 @@
         const starCoords = [
           [42, 86, 1.8], [116, 134, 1.4], [288, 96, 2.0], [344, 162, 1.5],
           [78, 240, 1.6], [218, 198, 1.7], [312, 278, 1.4], [156, 310, 1.3],
-          [52, 392, 1.5], [336, 412, 1.8], [194, 108, 1.4], [262, 348, 1.5]
+          [52, 392, 1.5], [336, 412, 1.8], [194, 108, 1.4], [262, 348, 1.5],
+          [92, 178, 1.7], [326, 212, 1.6]
         ];
-        starsSvg.innerHTML = starCoords.map((p, idx) =>
-          `<circle class="${idx % 2 === 0 ? "mxe-twinkle-a" : "mxe-twinkle-b"}" cx="${p[0]}" cy="${p[1]}" r="${p[2]}" fill="#FFFFFF" opacity="0.78"/>`
+        const sparkleStars = [
+          `<circle cx="318" cy="128" r="32" fill="#FEF08A" opacity="0.14"/>`,
+          `<path d="M 316 112 A 15 15 0 1 0 333 132 A 11.5 11.5 0 1 1 316 112 Z" fill="#FEF9C3" opacity="0.92"/>`,
+          `<g class="mxe-shooting-star"><line x1="330" y1="84" x2="365" y2="62" stroke="#FEF08A" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/><circle cx="330" cy="84" r="2.4" fill="#FFFFFF"/></g>`,
+          `<path class="mxe-twinkle-a" d="M 64 116 L 66 122 L 72 124 L 66 126 L 64 132 L 62 126 L 56 124 L 62 122 Z" fill="#FEF08A"/>`,
+          `<path class="mxe-twinkle-b" d="M 248 152 L 250 157 L 255 159 L 250 161 L 248 166 L 246 161 L 241 159 L 246 157 Z" fill="#E0F2FE"/>`
+        ].join("");
+        starsSvg.innerHTML = sparkleStars + starCoords.map((p, idx) =>
+          `<circle class="${idx % 3 === 0 ? "mxe-twinkle-a" : idx % 3 === 1 ? "mxe-twinkle-b" : "mxe-twinkle-c"}" cx="${p[0]}" cy="${p[1]}" r="${p[2]}" fill="#FFFFFF" opacity="0.82"/>`
         ).join("");
         sky.appendChild(starsSvg);
 
@@ -1280,7 +1339,7 @@
 
         function resizeCanvas() {
           const rect = containerEl.getBoundingClientRect();
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
           w = Math.max(1, Math.round(rect.width || 390));
           h = Math.max(1, Math.round(rect.height || 844));
           canvas.width = Math.round(w * dpr);
@@ -1289,27 +1348,30 @@
           if (!flakes.length) initFlakes();
         }
 
-        function tickSnow() {
+        let lastSnowMs = 0;
+        function tickSnow(now) {
           if (!c2d) return;
+          rafId = requestAnimationFrame(tickSnow);
+          if (document.hidden || (now && now - lastSnowMs < 32)) return;
+          if (containerEl.querySelector(".app-window.open, .fb-win.open, .zl-win.open, .iap-win.open")) return;
+          lastSnowMs = now || performance.now();
           c2d.clearRect(0, 0, w, h);
+          c2d.fillStyle = "#FFFFFF";
           for (let i = 0; i < flakes.length; i++) {
             const f = flakes[i];
-            f.phase += 0.016;
-            f.y += f.speedY;
-            f.x += Math.sin(f.phase) * f.driftAmp;
+            f.phase += 0.032;
+            f.y += f.speedY * 1.8;
+            f.x += Math.sin(f.phase) * f.driftAmp * 1.6;
             if (f.y > h + 8) { f.y = -8; f.x = Math.random() * w; }
             if (f.x > w + 8) f.x = -8;
             if (f.x < -8) f.x = w + 8;
 
-            const grad = c2d.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 1.45);
-            grad.addColorStop(0, `rgba(255, 255, 255, ${f.alpha.toFixed(2)})`);
-            grad.addColorStop(1, "rgba(255, 255, 255, 0)");
-            c2d.fillStyle = grad;
+            c2d.globalAlpha = f.alpha;
             c2d.beginPath();
-            c2d.arc(f.x, f.y, f.r * 1.45, 0, Math.PI * 2);
+            c2d.arc(f.x, f.y, f.r, 0, Math.PI * 2);
             c2d.fill();
           }
-          rafId = requestAnimationFrame(tickSnow);
+          c2d.globalAlpha = 1;
         }
 
         function startSnow() { resizeCanvas(); if (!rafId) rafId = requestAnimationFrame(tickSnow); }

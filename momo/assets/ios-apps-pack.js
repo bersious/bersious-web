@@ -1720,6 +1720,7 @@
       this.receiveEvents();
       setInterval(() => {
         this.flashSec = this.flashSec > 0 ? this.flashSec - 1 : 5820;
+        if (this.activeId !== "shopee" && this.activeId !== "tiktok") return;
         const h = String(Math.floor(this.flashSec / 3600)).padStart(2, "0");
         const m = String(Math.floor((this.flashSec % 3600) / 60)).padStart(2, "0");
         const s = String(this.flashSec % 60).padStart(2, "0");
