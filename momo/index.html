@@ -2019,7 +2019,7 @@
       const State = {
         activeApp: null, // null | 'momon' | 'sacombank' | 'settings'
         momonLoaded: false,
-        wallpaper: "aurora",
+        wallpaper: (() => { try { return localStorage.getItem("momon_wallpaper") || "aurora"; } catch (_) { return "aurora"; } })(),
         airplane: false,
         wifi: true,
         cell5g: true,
@@ -3114,22 +3114,35 @@
             document.querySelectorAll("#wp-grid .wp-swatch").forEach((x) => x.classList.remove("on"));
             sw.classList.add("on");
             State.wallpaper = sw.dataset.pick;
+            try { localStorage.setItem("momon_wallpaper", State.wallpaper); } catch (_) {}
             el.wallpaper.setAttribute("data-wp", State.wallpaper);
             $("#wp-name").textContent = sw.dataset.name;
             syncChromeTheme();
           });
         });
 
-        const sheet = $("#reset-sheet");
+        syncChromeTheme();
+      (function restoreWallpaperUI() {
+        const pick = State.wallpaper || "aurora";
+        const sw = document.querySelector(`#wp-grid .wp-swatch[data-pick="${pick}"]`);
+        if (!sw) return;
+        document.querySelectorAll("#wp-grid .wp-swatch").forEach(x => x.classList.remove("on"));
+        sw.classList.add("on");
+        const label = document.getElementById("wp-name");
+        if (label) label.textContent = sw.dataset.name;
+      })();
+
+      const sheet = $("#reset-sheet");
         $("#set-reset-momon").addEventListener("click", () => sheet.classList.add("show"));
         $("#reset-cancel").addEventListener("click", () => sheet.classList.remove("show"));
         $("#reset-confirm").addEventListener("click", () => {
           try {
-            Object.keys(localStorage).filter(k => /momon|vaultmate/i.test(k)).forEach(k => localStorage.removeItem(k));
+            const resetKeys = /^(momon_|vaultmate_|vm_|ios_photos_|ios_calendar_)/i;
+            Object.keys(localStorage).filter(k => resetKeys.test(k)).forEach(k => localStorage.removeItem(k));
             try { localStorage.removeItem("momon_intro_done"); } catch (_) {}
             try { localStorage.removeItem("momon_visit_stage"); } catch (_) {}
             try { localStorage.removeItem("momon_vault_sulking_until"); } catch (_) {}
-            try { localStorage.removeItem("momon_linked_apps"); localStorage.removeItem("momo_user_profile"); } catch (_) {}
+            try { localStorage.removeItem("momon_linked_apps"); localStorage.removeItem("momon_user_profile"); localStorage.removeItem("momon_profile_hub_v1"); } catch (_) {}
             // Reset App: provider AI luôn về local sau khi đặt lại dữ liệu.
             try { localStorage.setItem("momon_ai_provider", "local"); } catch (_) {}
             // Widget 4×2: xoá cờ bật/tắt + ảnh chụp ví để trở về mặc định TẮT.
@@ -3142,7 +3155,7 @@
                "momon_daiary_trust_override"].forEach(k => localStorage.removeItem(k));
             } catch (_) {}
             try { window.dispatchEvent(new CustomEvent("momon-daiary-settings-reset")); } catch (_) {}
-            Object.keys(sessionStorage).filter(k => /momon|vaultmate/i.test(k)).forEach(k => sessionStorage.removeItem(k));
+            Object.keys(sessionStorage).filter(k => /^(momon_|vaultmate_|vm_)/i.test(k)).forEach(k => sessionStorage.removeItem(k));
           } catch (_) {}
           // Reset Sacombank về số dư gốc (bị xoá bởi vòng lặp /momon|vaultmate/ ở trên).
           saveSacombankState(defaultSacombankState());

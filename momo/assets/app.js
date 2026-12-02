@@ -483,6 +483,12 @@ function normalizeLedger(state) {
 function persistLedger() {
   if (!S || S._fresh) return;
   normalizeLedger(S);
+  // Chỉ giữ lịch sử gần đây: S.chat được append ở nhiều chỗ, không giới hạn sẽ
+  // đẩy localStorage tới hạn mức rồi mọi lần lưu sau im lặng thất bại (mất giao dịch).
+  const capChat = Number(S.chat_cap) > 0 ? Number(S.chat_cap) : 240;
+  const capHistory = Number(S.history_cap) > 0 ? Number(S.history_cap) : 500;
+  if (Array.isArray(S.chat) && S.chat.length > capChat) S.chat = S.chat.slice(-capChat);
+  if (Array.isArray(S.history) && S.history.length > capHistory) S.history = S.history.slice(0, capHistory);
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch (_) {}
   // Mọi thay đổi sổ cái đều có MỘT đường commit: S -> localStorage -> widget.
   // Không gọi syncWidgetState ở từng handler riêng lẻ nữa (tránh snapshot cũ).
@@ -3536,7 +3542,11 @@ function paintBankHero() {
   top.innerHTML = `<span class="bklogo">${logoImg(b.file, b.name, "", b.color)}</span>
     <b id="bk-name">${b.name}</b>
     <button id="bk-change">Đổi ngân hàng ›</button>`;
-  $("#bk-change").onclick = () => { navStack.push("s-bank"); show("s-transfer"); renderTransfer(); };
+  $("#bk-change").onclick = () => {
+    if (navStack[navStack.length - 1] === "s-transfer") navStack.pop();
+    show("s-transfer");
+    renderTransfer();
+  };
 }
 function openBankFromQR(q) {
   openBank(bankById(q.bank), q.stk);
@@ -3551,7 +3561,6 @@ function openBankFromQR(q) {
   $("#bk-bank-sub").textContent = bkState.bank.name;
   validateBank();
 }
-$("#bk-change").onclick = () => { navStack.push("s-bank"); show("s-transfer"); renderTransfer(); };
 $("#bk-pick").onclick = () => {
   openSheetHTML(`<h3 style="margin:0 0 4px;font-size:16px">Chọn số tài khoản</h3>
     <p class="muted" style="margin:0 0 12px">Danh bạ đã lưu trên ${bkState.bank.name}.</p>
@@ -4648,11 +4657,16 @@ window.addEventListener("message", (e) => {
     const p = d.profile;
     if (S) {
       S.user = S.user || {};
-      if (p.name) { S.user.name = p.name; S.user_name = p.name; }
+      if (p.name) {
+        S.user.name = p.name; S.user_name = p.name;
+        try { localStorage.setItem("momon_user_name", p.name); } catch (_) {}
+        try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: "MOMON_USER_NAME_UPDATED", name: p.name }, "*"); } catch (_) {}
+      }
       if (p.phone) S.user.phone = p.phone;
       if (p.job) S.user.job = p.job;
-      // keeperRole chỉ là nhãn vai trò; persona_name là tên nhân vật user đặt.
-      if (p.keeperRole) S.persona_name = p.keeperRole;
+      // keeperNickname là biệt danh user đặt; fallback keeperRole.
+      const nick = String(p.keeperNickname || p.keeperRole || "").trim();
+      if (nick) S.persona_name = nick;
       persistLedger();
       renderHome();
       renderChat();
@@ -4672,7 +4686,7 @@ window.addEventListener("message", (e) => {
     return;
   }
   // Hub xin mở màn chọn nhân vật (nút "Đổi người giữ két").
-  if (d.type === "MOMON_OPEN_CHARACTER_PICKER") { show("s-persona"); return; }
+  if (d.type === "MOMON_OPEN_CHARACTER_PICKER") { personaReturnScreen = "s-profile"; show("s-persona"); return; }
   // Nút back của hub -> về Home.
   if (d.type === "MOMON_PROFILE_BACK") { show("s-home"); return; }
   // Quyền liên kết app vừa đổi -> lưu bền + tắt gợi ý mũi tên.
@@ -4731,6 +4745,7 @@ document.addEventListener("visibilitychange", () => {
 });
 
 /* ---- character picker iframe bridge (10 linh vật) ---- */
+let personaReturnScreen = null;
 const PICKER_MAP = { ban_gai:"girlfriend", vo:"wife", me:"mom", chong:"husband", ban_trai:"boyfriend", thu_ky:"secretary", con_vit:"duck", ba:"ba", co_van:"co_van", meo_than_tai:"meo_than_tai" };
 window.addEventListener("message", (e) => {
   const f = document.querySelector("#picker-frame");
@@ -4741,9 +4756,36 @@ window.addEventListener("message", (e) => {
     try { localStorage.setItem("vaultmate_selected_character", JSON.stringify(vc)); } catch (err) {}
     // applyPersonaChange: giữ history, reset trust 70, vẽ lại avatar/home/widget.
     applyPersonaChange(vc, vc.name);
+    if (personaReturnScreen === "s-profile") {
+      personaReturnScreen = null;
+      try {
+        const prof = JSON.parse(localStorage.getItem("momon_user_profile") || "{}") || {};
+        prof.keeperId = cid;
+        prof.keeperRole = vc.name;
+        prof.keeperNickname = vc.name;
+        const savedProfile = JSON.stringify(prof);
+        localStorage.setItem("momon_user_profile", savedProfile);
+        localStorage.setItem("momon_profile_hub_v1", savedProfile);
+      } catch (_) {}
+      show("s-profile");
+      openProfileHub();
+      const hub = profileFrame();
+      if (hub) hub.setAttribute("src", "/momo/momon-profile-hub.html?embed=1");
+      syncHomeFrame();
+      toast("Đã đổi người giữ két: " + vc.name);
+      return;
+    }
     show("s-name");
   }
-  if (e.data?.type === "VM_PICKER_BACK") show("s-onboard");
+  if (e.data?.type === "VM_PICKER_BACK") {
+    if (personaReturnScreen === "s-profile") {
+      personaReturnScreen = null;
+      show("s-profile");
+      openProfileHub();
+      return;
+    }
+    show("s-onboard");
+  }
 });
 /* restore đã chọn từ phiên trước */
 try {
