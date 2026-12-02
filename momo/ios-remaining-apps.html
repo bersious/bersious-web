@@ -483,8 +483,28 @@
       /* ======================================================================
        * 4. SHARED PHOTO GALLERY DATA (SHARED BETWEEN PHOTOS & CAMERA)
        * ====================================================================== */
-      const PHOTOS_KEY = "ios_photos_gallery";
+      const PHOTOS_KEY = "ios_photos_gallery_v2";
       const DEFAULT_PHOTOS = [
+        { id: "momon-01", filename: "momon-01.png", title: "Xin chào! Mình là Momon", date: "02 Thg 12, 09:00", loc: "Momon Studio • Poster", cat: "mascot", fav: true, img: "/momo/assets/album/momon-01.png", bg: "linear-gradient(160deg,#FDF2F8 0%,#FBCFE8 100%)" },
+        { id: "momon-02", filename: "momon-02.png", title: "Ôm chặt Két Sắt An Toàn", date: "02 Thg 12, 09:15", loc: "Két Sắt Momon", cat: "mascot", fav: true, img: "/momo/assets/album/momon-02.png", bg: "linear-gradient(160deg,#FDF2F8 0%,#FBCFE8 100%)" },
+        { id: "momon-03", filename: "momon-03.png", title: "Ví Hôm Nay 200.000đ", date: "02 Thg 12, 09:30", loc: "Cơ chế 2 Ví", cat: "mascot", fav: true, img: "/momo/assets/album/momon-03.png", bg: "linear-gradient(160deg,#FDF2F8 0%,#FBCFE8 100%)" },
+        { id: "momon-04", filename: "momon-04.png", title: "Lá Chắn AI Chống Lừa Đảo", date: "01 Thg 12, 19:25", loc: "Momon AI Shield", cat: "mascot", fav: true, img: "/momo/assets/album/momon-04.png", bg: "linear-gradient(160deg,#FDF2F8 0%,#FBCFE8 100%)" },
+        { id: "momon-05", filename: "momon-05.png", title: "Thám Tử Soi VietQR", date: "01 Thg 12, 16:40", loc: "Tự Học Phân Loại", cat: "mascot", fav: false, img: "/momo/assets/album/momon-05.png", bg: "linear-gradient(160deg,#FDF2F8 0%,#FBCFE8 100%)" },
+        { id: "momon-06", filename: "momon-06.png", title: "Đêm Giáng Sinh Ấm Áp", date: "02 Thg 12, 21:00", loc: "Nhà Giáng Sinh Momon", cat: "mascot", fav: true, img: "/momo/assets/album/momon-06.png", bg: "linear-gradient(160deg,#FDF2F8 0%,#FBCFE8 100%)" },
+        { id: "momon-07", filename: "momon-07.png", title: "Viết Nhật Ký dAIary", date: "02 Thg 12, 22:00", loc: "Momon dAIary", cat: "mascot", fav: false, img: "/momo/assets/album/momon-07.png", bg: "linear-gradient(160deg,#FDF2F8 0%,#FBCFE8 100%)" },
+        { id: "momon-08", filename: "momon-08.png", title: "Cửa Sổ Đêm Sao — Widget 4×2", date: "02 Thg 12, 22:45", loc: "Momon iOS Widget", cat: "mascot", fav: true, img: "/momo/assets/album/momon-08.png", bg: "linear-gradient(160deg,#FDF2F8 0%,#FBCFE8 100%)" },
+        { id: "momon-09", filename: "momon-09.png", title: "Ngủ Ngon Vì Két An Toàn", date: "01 Thg 12, 23:30", loc: "Thiên Đường Mây Trắng", cat: "mascot", fav: false, img: "/momo/assets/album/momon-09.png", bg: "linear-gradient(160deg,#FDF2F8 0%,#FBCFE8 100%)" },
+        { id: "momon-10", filename: "momon-10.png", title: "Cúp Vàng Kỷ Luật 30 Ngày", date: "02 Thg 12, 10:00", loc: "Chuỗi Ngày Xanh 100%", cat: "mascot", fav: true, img: "/momo/assets/album/momon-10.png", bg: "linear-gradient(160deg,#FDF2F8 0%,#FBCFE8 100%)" },
+        { id: "momon-11", filename: "momon-11.png", title: "Hội Chị Em Giữ Két", date: "01 Thg 12, 14:20", loc: "Bạn Gái & Vợ", cat: "mascot", fav: true, img: "/momo/assets/album/momon-11.png", bg: "linear-gradient(160deg,#FDF2F8 0%,#FBCFE8 100%)" },
+        { id: "momon-12", filename: "momon-12.png", title: "Hai Thế Hệ Quản Lý Chi Tiêu", date: "30 Thg 11, 18:10", loc: "Vợ & Mẹ", cat: "mascot", fav: false, img: "/momo/assets/album/momon-12.png", bg: "linear-gradient(160deg,#FDF2F8 0%,#FBCFE8 100%)" },
+        { id: "momon-13", filename: "momon-13.png", title: "Bắt Tay Công Nghệ AI", date: "02 Thg 12, 11:20", loc: "Momon × Cố Vấn AI", cat: "mascot", fav: true, img: "/momo/assets/album/momon-13.png", bg: "linear-gradient(160deg,#FDF2F8 0%,#FBCFE8 100%)" },
+        { id: "momon-14", filename: "momon-14.png", title: "Vịt Vàng & Ly Trà Sữa", date: "01 Thg 12, 15:40", loc: "Con Vịt Giữ Ví", cat: "mascot", fav: true, img: "/momo/assets/album/momon-14.png", bg: "linear-gradient(160deg,#FDF2F8 0%,#FBCFE8 100%)" },
+        { id: "momon-15", filename: "momon-15.png", title: "Mèo Thần Tài Gọi Lộc", date: "02 Thg 12, 08:00", loc: "Nhà Thần Tài Momon", cat: "mascot", fav: true, img: "/momo/assets/album/momon-15.png", bg: "linear-gradient(160deg,#FDF2F8 0%,#FBCFE8 100%)" },
+        { id: "momon-16", filename: "momon-16.png", title: "Bình Tĩnh Trước Bão Sale", date: "01 Thg 12, 20:00", loc: "Flash Sale 12.12", cat: "mascot", fav: false, img: "/momo/assets/album/momon-16.png", bg: "linear-gradient(160deg,#FDF2F8 0%,#FBCFE8 100%)" },
+        { id: "momon-17", filename: "momon-17.png", title: "Quỹ Hẹn Hò Đà Lạt 100%", date: "30 Thg 11, 16:00", loc: "Bạn Gái & Bạn Trai", cat: "mascot", fav: false, img: "/momo/assets/album/momon-17.png", bg: "linear-gradient(160deg,#FDF2F8 0%,#FBCFE8 100%)" },
+        { id: "momon-18", filename: "momon-18.png", title: "Ba Mẹ Luôn Bên Con", date: "29 Thg 11, 19:00", loc: "Gia Đình Yêu Thương", cat: "mascot", fav: true, img: "/momo/assets/album/momon-18.png", bg: "linear-gradient(160deg,#FDF2F8 0%,#FBCFE8 100%)" },
+        { id: "momon-19", filename: "momon-19.png", title: "Thư Ký & Biểu Đồ Xanh", date: "01 Thg 12, 10:15", loc: "Báo Cáo Tài Chính", cat: "mascot", fav: false, img: "/momo/assets/album/momon-19.png", bg: "linear-gradient(160deg,#FDF2F8 0%,#FBCFE8 100%)" },
+        { id: "momon-20", filename: "momon-20.png", title: "Đại Gia Đình Momon (Poster Chính)", date: "02 Thg 12, 12:00", loc: "Momon All-Stars • 2026", cat: "mascot", fav: true, img: "/momo/assets/album/momon-20.png", bg: "linear-gradient(160deg,#FDF2F8 0%,#FBCFE8 100%)" },
         { id: "p1", title: "Hoàng hôn Cầu Ba Son", date: "02 Thg 12, 17:42", loc: "Quận 1, TP.HCM", cat: "all", fav: true, bg: "linear-gradient(160deg,#1E1B4B 0%,#BE185D 48%,#F59E0B 100%)", art: `<path d="M0 78 Q50 58 100 72 L100 100 L0 100 Z" fill="#0F172A" opacity=".8"/><path d="M22 76 L50 28 L78 76" stroke="#FDE68A" stroke-width="2.2" fill="none"/><line x1="50" y1="28" x2="50" y2="76" stroke="#FDE68A" stroke-width="1.6"/><circle cx="72" cy="34" r="10" fill="#FEF08A" opacity=".85"/>` },
         { id: "p2", title: "Đà Lạt sương sớm", date: "01 Thg 12, 06:15", loc: "Đà Lạt, Lâm Đồng", cat: "all", fav: true, bg: "linear-gradient(180deg,#64748B 0%,#CBD5E1 52%,#1E3A2F 100%)", art: `<path d="M0 68 Q32 42 66 60 T100 54 L100 100 L0 100 Z" fill="#14532D" opacity=".75"/><path d="M0 80 Q40 62 100 78 L100 100 L0 100 Z" fill="#052E16"/><circle cx="28" cy="28" r="9" fill="#FFFBEB" opacity=".75"/>` },
         { id: "p3", title: "Biên lai Katinat -65.000đ", date: "29 Thg 11, 16:08", loc: "Katinat Đồng Khởi", cat: "receipt", fav: false, bg: "linear-gradient(160deg,#F8FAFC 0%,#E2E8F0 100%)", art: `<rect x="18" y="14" width="64" height="72" rx="4" fill="#FFFFFF" stroke="#CBD5E1"/><line x1="26" y1="28" x2="74" y2="28" stroke="#0F172A" stroke-width="2.5"/><line x1="26" y1="40" x2="62" y2="40" stroke="#94A3B8" stroke-width="2"/><line x1="26" y1="50" x2="56" y2="50" stroke="#94A3B8" stroke-width="2"/><text x="50" y="72" text-anchor="middle" fill="#BE123C" font-size="10" font-weight="800">-65.000đ</text>` },
@@ -673,13 +693,13 @@
        * ====================================================================== */
       function renderPhotos(root) {
         let photos = getPhotos();
-        let filter = "all"; // all | receipt | fav
+        let filter = "all"; // all | mascot | receipt | fav
         let viewerId = null;
         let showInfo = false;
 
         function draw() {
           const list = photos.filter((p) =>
-            filter === "all" ? true : filter === "receipt" ? p.cat === "receipt" : p.fav
+            filter === "all" ? true : filter === "mascot" ? p.cat === "mascot" : filter === "receipt" ? p.cat === "receipt" : p.fav
           );
           const activePhoto = viewerId ? photos.find((p) => p.id === viewerId) : null;
 
@@ -695,9 +715,10 @@
 
               <!-- Segment Filter -->
               <div class="px-4 pb-2.5">
-                <div class="grid grid-cols-3 p-0.5 rounded-lg bg-zinc-100 text-[12px] font-semibold">
+                <div class="grid grid-cols-4 p-0.5 rounded-lg bg-zinc-100 text-[12px] font-semibold">
                   ${[
                     { id: "all", lbl: "Tất cả" },
+                    { id: "mascot", lbl: "Mascot" },
                     { id: "receipt", lbl: "Biên lai" },
                     { id: "fav", lbl: "Yêu thích" }
                   ].map((t) => `
@@ -713,7 +734,7 @@
                 <div class="grid grid-cols-3 gap-[2px]" id="photos-grid">
                   ${list.map((p) => `
                     <button type="button" data-pid="${p.id}" class="relative aspect-square overflow-hidden active:opacity-80" style="background:${p.bg}">
-                      <svg viewBox="0 0 100 100" class="w-full h-full block">${p.art}</svg>
+                      ${p.img ? `<img src="${p.img}" alt="${p.title}" class="w-full h-full object-cover block" loading="lazy" />` : `<svg viewBox="0 0 100 100" class="w-full h-full block">${p.art}</svg>`}
                       ${p.fav ? `<span class="absolute bottom-1.5 right-1.5 text-white drop-shadow">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-4.4-9.3-8.4C.9 9.5 2.4 5.5 6.2 4.6c2.1-.5 4.2.3 5.8 2 1.6-1.7 3.7-2.5 5.8-2 3.8.9 5.3 4.9 3.5 8C19 16.6 12 21 12 21z"/></svg>
                       </span>` : ""}
@@ -740,8 +761,12 @@
 
                   <div class="flex-1 min-h-0 flex items-center justify-center p-4">
                     <div class="w-full aspect-square rounded-xl overflow-hidden shadow-2xl" style="background:${activePhoto.bg}">
-                      <svg viewBox="0 0 100 100" class="w-full h-full block">${activePhoto.art}</svg>
+                      ${activePhoto.img ? `<img src="${activePhoto.img}" alt="${activePhoto.title}" class="w-full h-full object-cover block" />` : `<svg viewBox="0 0 100 100" class="w-full h-full block">${activePhoto.art}</svg>`}
                     </div>
+                    ${activePhoto.img ? `<a href="${activePhoto.img}" download="${activePhoto.filename}" class="mt-3 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-white/10 text-[#0A84FF] text-[13px] font-semibold">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                      Tải PNG
+                    </a>` : ""}
                   </div>
 
                   ${showInfo ? `
@@ -1961,15 +1986,15 @@
        * ====================================================================== */
       function renderSpotify(root) {
         const TRACKS = [
-          { id: 0, title: "Hòa Nhịp Giáng Sinh", artist: "MIN", bg: "linear-gradient(135deg,#991B1B,#F59E0B)", lyric: "Đêm Giáng sinh lung linh ánh đèn, hòa nhịp tim cùng phố phường..." },
-          { id: 1, title: "Có Lẽ Anh Không Yêu Tôi", artist: "Phùng Khánh Linh", bg: "linear-gradient(135deg,#4C1D95,#EC4899)", lyric: "Những cơn gió tháng mười hai khẽ lướt qua khung cửa..." },
-          { id: 2, title: "Bước Qua Mùa Cô Đơn", artist: "Vũ.", bg: "linear-gradient(135deg,#0F172A,#3B82F6)", lyric: "Mùa thu đi qua phố vắng, để lại từng chiếc lá rơi..." },
-          { id: 3, title: "Ta Đã Vất Vả Rồi Mà", artist: "14 Casper", bg: "linear-gradient(135deg,#064E3B,#10B981)", lyric: "Hôm nay ta đã cố gắng thật nhiều rồi, nghỉ ngơi thôi..." },
-          { id: 4, title: "Dự Báo Thời Tiết Hôm Nay Mưa", artist: "GREY D", bg: "linear-gradient(135deg,#1E293B,#6366F1)", lyric: "Dự báo thời tiết hôm nay mưa, lòng người cũng dịu lại..." },
-          { id: 5, title: "Lofi Rain in Saigon", artist: "Saigon Beats", bg: "linear-gradient(135deg,#18181B,#0EA5E9)", lyric: "Nhịp mưa đêm Sài Gòn êm dịu cho những giờ học tập trung." }
+          { id: 0, title: "Chúng Ta Của Hiện Tại", artist: "Sơn Tùng M-TP", bg: "linear-gradient(135deg,#991B1B,#F59E0B)", lyric: "Bài hát nổi bật của Sơn Tùng M-TP trong danh sách thử nghiệm." },
+          { id: 1, title: "Có Chắc Yêu Là Đây", artist: "Sơn Tùng M-TP", bg: "linear-gradient(135deg,#4C1D95,#EC4899)", lyric: "Giai điệu pop sôi động từ Sơn Tùng M-TP." },
+          { id: 2, title: "Lạc Trôi", artist: "Sơn Tùng M-TP", bg: "linear-gradient(135deg,#0F172A,#3B82F6)", lyric: "Ca khúc mang màu sắc dân gian đương đại của Sơn Tùng M-TP." },
+          { id: 3, title: "Nơi Này Có Anh", artist: "Sơn Tùng M-TP", bg: "linear-gradient(135deg,#064E3B,#10B981)", lyric: "Ca khúc tình cảm nhẹ nhàng của Sơn Tùng M-TP." },
+          { id: 4, title: "Muộn Rồi Mà Sao Còn", artist: "Sơn Tùng M-TP", bg: "linear-gradient(135deg,#1E293B,#6366F1)", lyric: "Bản hit nhiều cảm xúc của Sơn Tùng M-TP." },
+          { id: 5, title: "Em Của Ngày Hôm Qua", artist: "Sơn Tùng M-TP", bg: "linear-gradient(135deg,#18181B,#0EA5E9)", lyric: "Ca khúc đầu tay đáng nhớ của Sơn Tùng M-TP." }
         ];
 
-        const QUICK = ["Noel Ấm Áp", "Indie Việt Chill", "Code & Study Lofi", "Bài hát đã thích", "Top 50 Việt Nam", "Đêm Sài Gòn"];
+        const QUICK = ["Sơn Tùng M-TP", "Pop Việt Hay Nhất", "Code & Study Lofi", "Bài hát đã thích", "Top 50 Việt Nam", "Đêm Sài Gòn"];
 
         let curIdx = 0;
         let isPlaying = false;
