@@ -125,7 +125,7 @@
 @keyframes mc-breathe-soft{50%{opacity:1;transform:translate3d(0,0,0) scale(1.05)}}
 /* Contain layout/style without paint containment: badge and teaser deliberately
    overflow the bubble, so contain:paint here would clip them. */
-#chathead{contain:layout style}
+#chathead{contain:none}
 #chathead #ch-emoji{contain:paint;backface-visibility:hidden;transform:translate3d(0,0,0)}
 #ch-badge{contain:layout paint style;will-change:transform}
 #ch-teaser{contain:layout style}
@@ -141,7 +141,7 @@ body:has(.screen.subpage:not(.hide)) #chathead{z-index:5;pointer-events:none}
 @keyframes mc-enter{0%{opacity:0;transform:translate3d(0,12px,0) scale(.94)}65%{opacity:1;transform:translate3d(0,-1px,0) scale(1.01)}100%{opacity:1;transform:translate3d(0,0,0) scale(1)}}
 @keyframes mc-think{50%{opacity:.4}}
 @keyframes mc-unlock{50%{box-shadow:0 0 0 5px #a1d9b64d}}
-@media(prefers-reduced-motion:reduce){#msgr-pop,#msgr-pop *,#chathead,#chathead::before,#ch-teaser,#ch-badge{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){#msgr-pop,#msgr-pop *,#chathead,#chathead::before,#chathead .dot::after,#ch-teaser,#ch-badge{animation:none!important;transition:none!important}}
 
 .mc-transport-error{padding:12px;margin:10px 0;border:1px solid #efb3c8;border-radius:14px;background:#fff1f5;color:#812447;font-size:12px;line-height:1.5}.mc-transport-error p{margin:0 0 8px}.mc-transport-error button{border:0;border-radius:9px;padding:8px 12px;background:#a50064;color:white;font:inherit;cursor:pointer}
 
