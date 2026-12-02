@@ -4601,16 +4601,28 @@ try {
    ============================================================ */
 (function () {
   const NICKNAMES = {
-    ban_gai:      ["Bé Yêu", "Công Chúa", "Nóc Nhà"],
-    con_vit:      ["Vịt Vàng", "Quạc Quạc", "Tổng Tài Vịt"],
-    thu_ky:       ["Trợ Lý Minh", "Thư Ký Riêng"],
-    vo:           ["Vợ Yêu", "Bà Xã", "Nội Trợ"],
-    me:           ["Mẹ Yêu", "Mẹ Hiền"],
-    chong:        ["Chồng Yêu"],
-    ban_trai:     ["Người Yêu"],
-    ba:           ["Ba", "Gia Trưởng"],
-    co_van:       ["Cố Vấn"],
-    meo_than_tai: ["Mèo Vàng"]
+    ban_gai:      ["Nóc Nhà", "Bé Yêu", "Công Chúa", "Cục Cưng", "Thủ Quỹ Xinh", "Chủ Tịch Nhỏ"],
+    con_vit:      ["Vịt Đại Ca", "Quạc Boss", "Vịt Két Sắt", "Vịt Vàng", "Tổng Tài Vịt", "Trùm Quạc"],
+    thu_ky:       ["Thư Ký Riêng", "Trợ Lý VIP", "Cô Thư Ký", "Trợ Lý Minh", "Thủ Quỹ Số", "Tổng Quản"],
+    vo:           ["Bà Xã", "Nóc Nhà Quyền Lực", "Vợ Yêu", "Thủ Quỹ Gia Đình", "Sếp Tổng", "Nội Tướng"],
+    me:           ["Mẹ Yêu", "Mẫu Hậu", "Thủ Quỹ Tối Cao", "Mẹ Hiền", "Sếp Mẹ", "Bà Nội Trợ"],
+    chong:        ["Chồng Yêu", "Ông Xã", "Trụ Cột", "Anh Nhà", "Sếp Chồng", "Bảo Kê"],
+    ban_trai:     ["Anh Yêu", "Người Thương", "Vệ Sĩ Két", "Chàng Trai", "Soái Ca", "Quản Gia"],
+    ba:           ["Ba Kính Yêu", "Lão Đại", "Ba Nghiêm Khắc", "Gia Trưởng", "Thầy Ba", "Cố Vấn Ba"],
+    co_van:       ["Jarvis Tài Chính", "Cố Vấn Số", "Alpha Két", "AI Thủ Quỹ", "Chuyên Gia", "Két Master"],
+    meo_than_tai: ["Mèo Thần Tài", "Boss Mèo", "Mèo Chiêu Lộc", "Hoàng Thượng", "Mèo Vàng", "Đại Gia Mèo"]
+  };
+  const ROLE_BADGES = {
+    ban_gai:      "Bạn Gái • Ngọt ngào & tinh tế",
+    con_vit:      "Con Vịt • Hài hước & giữ từng đồng",
+    thu_ky:       "Thư Ký • Chính xác & kỷ luật",
+    vo:           "Vợ • Quản gia chặt chẽ",
+    me:           "Mẹ • Nghiêm khắc & thương con",
+    chong:        "Chồng • Thực tế & vững vàng",
+    ban_trai:     "Bạn Trai • Tâm lý & cân bằng",
+    ba:           "Ba • Điềm tĩnh & sắc bén",
+    co_van:       "Cố Vấn AI • Phân tích số liệu",
+    meo_than_tai: "Mèo Thần Tài • Giữ lộc từng xu"
   };
   // 10 vai: mỗi vai một câu khi đã gõ tên. {name} = tên người dùng gõ.
   const ROLE_LINES = {
@@ -4652,24 +4664,49 @@ try {
     else box.innerHTML = '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="#FCE7F3"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.8" stroke="#7C3AED" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17" r="1.4" fill="#7C3AED"/></svg>';
   }
 
+  function syncChipActive() {
+    const box = chipBox();
+    const input = inp();
+    if (!box || !input) return;
+    const val = input.value.trim().toLowerCase();
+    box.querySelectorAll(".nm-chip").forEach((c) => {
+      const nick = (c.getAttribute("data-nickname") || "").trim().toLowerCase();
+      c.classList.toggle("on", Boolean(val) && nick === val);
+    });
+  }
+
+  function renderRoleBadge() {
+    const pill = $nm("#nm-role-pill");
+    if (!pill) return;
+    const role = currentRole();
+    pill.textContent = ROLE_BADGES[role] || ROLE_BADGES.ban_gai;
+  }
+
   function renderChips() {
     const box = chipBox();
     if (!box) return;
     const role = currentRole();
     const list = NICKNAMES[role] || NICKNAMES.ban_gai;
     box.innerHTML = list.map((n) => `<button type="button" class="nm-chip" data-nickname="${n.replace(/"/g, "")}">${n}</button>`).join("");
+    syncChipActive();
   }
 
   function updateBubble() {
     const b = bubble();
     if (!b) return;
     const name = (inp() && inp().value.trim()) || "";
-    if (!name) { b.textContent = EMPTY_LINE; return; }
+    if (!name) {
+      b.textContent = EMPTY_LINE;
+      if (clearBtn()) clearBtn().classList.add("hide");
+      syncChipActive();
+      return;
+    }
     const role = name;
     const user = ($nm("#ob-name") && $nm("#ob-name").value.trim()) || "bạn";
     const fn = ROLE_LINES[currentRole()] || FALLBACK;
     b.textContent = fn(user, role);
     if (clearBtn()) clearBtn().classList.toggle("hide", false);
+    syncChipActive();
   }
 
   function nudgeAvatar() {
@@ -4696,15 +4733,26 @@ try {
       nudgeAvatar();
       input.focus();
     };
+    const shuffle = $nm("#nm-shuffle");
+    if (shuffle) shuffle.onclick = () => {
+      const role = currentRole();
+      const list = NICKNAMES[role] || NICKNAMES.ban_gai;
+      const cur = input.value.trim().toLowerCase();
+      const pool = list.filter((n) => n.toLowerCase() !== cur);
+      const pick = (pool.length ? pool : list)[Math.floor(Math.random() * (pool.length ? pool.length : list.length))];
+      input.value = pick;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      nudgeAvatar();
+    };
     if (chipBox()) chipBox().onclick = (e) => {
       const btn = e.target.closest("[data-nickname]");
       if (!btn) return;
       input.value = btn.getAttribute("data-nickname");
       input.dispatchEvent(new Event("input", { bubbles: true }));
-      chipBox().querySelectorAll(".nm-chip").forEach((c) => c.classList.toggle("on", c === btn));
       nudgeAvatar();
     };
     mountAvatar();
+    renderRoleBadge();
     renderChips();
     updateBubble();
     if (clearBtn()) clearBtn().classList.toggle("hide", !input.value);
@@ -4713,7 +4761,7 @@ try {
   function refreshNameStage() {
     const screen = document.getElementById("s-name");
     if (!screen || screen.classList.contains("hide")) return;
-    bindNameStage(); mountAvatar(); renderChips(); updateBubble();
+    bindNameStage(); mountAvatar(); renderRoleBadge(); renderChips(); updateBubble();
   }
   const nameScreen = document.getElementById("s-name");
   if (nameScreen) new MutationObserver(refreshNameStage).observe(nameScreen, {attributes:true, attributeFilter:["class"]});

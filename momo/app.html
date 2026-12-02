@@ -295,11 +295,22 @@ html.shell-chat-mode #msgr-popover .msgr-pop-scrim{background:rgba(15,23,42,.35)
         <div class="nm-stage">
           <div class="nm-orbit"><div class="nm-halo" aria-hidden="true"></div>
           <div class="nm-av" id="nm-avatar" aria-hidden="true"></div></div>
+          <div class="nm-role-pill" id="nm-role-pill">Người giữ két</div>
           <div class="nm-bubble" id="nm-bubble">Bạn muốn gọi mình là gì nào?</div>
         </div>
         <div class="nm-form">
+          <div class="nm-form-head">
+            <span class="nm-form-lbl">Biệt danh người giữ két</span>
+            <button type="button" class="nm-shuffle" id="nm-shuffle" aria-label="Đổi gợi ý khác">
+              <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg>
+              <span>Gợi ý khác</span>
+            </button>
+          </div>
           <div class="nm-inp-wrap">
-            <input id="ps-name" class="nm-inp" autocomplete="off" spellcheck="false" placeholder="Nhập biệt danh…" aria-label="Tên gọi cho người giữ két">
+            <span class="nm-inp-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="17" height="17"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 20h9M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </span>
+            <input id="ps-name" class="nm-inp" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Nhập biệt danh…" aria-label="Tên gọi cho người giữ két">
             <button type="button" class="nm-clear hide" id="nm-clear" aria-label="Xóa tên">
               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 6L6 18M6 6l12 12"/></svg>
             </button>

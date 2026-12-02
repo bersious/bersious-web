@@ -2362,6 +2362,21 @@
     })();
   </script>
   <script src="/momo/assets/momon-home-scenes.js?v=20261201bg"></script>
+  <script>
+    /* Mount nền Momon (mặc định cảnh Nhà Ấm Cúng) — trước đây chưa được gọi
+     * nên #momon-scene-backdrop rỗng, background không hiện. */
+    (function () {
+      function boot() {
+        if (!window.MomonHomeScenes) return;
+        const host = document.getElementById("home-shell") || document.body;
+        if (!document.getElementById("momon-scene-backdrop")) {
+          window.MomonHomeScenes.mountBackground(host);
+        }
+      }
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+      else boot();
+    })();
+  </script>
   <script src="/momo/assets/momon-xmas-egg.js?v=20261202xmas2"></script>
   <script>
     /* Gắn Easter Egg Giáng Sinh cho Home (nền Nhà Giáng Sinh full-bleed khi mở trứng).
