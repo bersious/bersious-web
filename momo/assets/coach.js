@@ -41,21 +41,39 @@
   function st() { return window.AppState || null; }
   function userS() { try { return (typeof S !== "undefined" && S) || null; } catch (e) { return null; } }
   function money(n) { n = Number(n) || 0; return n.toLocaleString("vi-VN") + " VND"; }
-  function keeperName() {
+  var PERSONAS = {
+    ban_gai: { name: "Bạn Gái", i: "em", you: "anh" }, me: { name: "Mẹ", i: "mẹ", you: "con" },
+    ba: { name: "Ba", i: "ba", you: "con" }, vo: { name: "Vợ", i: "vợ", you: "chồng" },
+    chong: { name: "Chồng", i: "anh", you: "em" }, con_vit: { name: "Con Vịt", i: "tớ", you: "bạn", head: "Quạc quạc! " },
+    co_van: { name: "Cố vấn AI", i: "tôi", you: "bạn" }, thu_ky: { name: "Thư Ký", i: "tôi", you: "bạn" },
+    ban_trai: { name: "Bạn Trai", i: "anh", you: "em" }, meo_than_tai: { name: "Mèo Thần Tài", i: "tớ", you: "bạn", head: "Meo meo! " }
+  };
+  var PERSONA_ALIASES = { girlfriend: "ban_gai", mom: "me", dad: "ba", wife: "vo", husband: "chong", duck: "con_vit", vit: "con_vit", ai_advisor: "co_van", advisor: "co_van", secretary: "thu_ky", boyfriend: "ban_trai", lucky_cat: "meo_than_tai", meo: "meo_than_tai" };
+  function selectedCharacter() {
     var vc = window.__vmCharacter;
-    if (vc && vc.name) return vc.name;
+    if (vc && (vc.characterId || vc.id || vc.name)) return vc;
+    try { var saved = JSON.parse(localStorage.getItem("vaultmate_selected_character") || "null"); if (saved) return saved; } catch (e) {}
     var s = userS();
-    return (s && s.persona_name) || "?";
+    return s && s.persona ? { characterId: s.persona, name: s.persona_name } : {};
   }
+  function personaProfile() {
+    var vc = selectedCharacter();
+    var raw = String(vc.characterId || vc.id || (userS() && userS().persona) || "ban_gai").toLowerCase();
+    var id = PERSONA_ALIASES[raw] || raw;
+    var base = PERSONAS[id] || PERSONAS.ban_gai;
+    return { id: id, name: vc.name || base.name, i: base.i, you: base.you, head: base.head || "" };
+  }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function keeperName() { return personaProfile().name; }
   function userName() {
     var s = userS();
     return (s && s.user && s.user.name) || (typeof localStorage !== "undefined" && localStorage.getItem("vm_display_name")) || "bạn";
   }
   function avatarSVG() {
     try {
-      var vc = window.__vmCharacter;
-      if (vc && vc.characterId && typeof window.getCharacterAvatarSVG === "function") {
-        var svg = window.getCharacterAvatarSVG(vc.characterId);
+      var p = personaProfile();
+      if (p.id && typeof window.getCharacterAvatarSVG === "function") {
+        var svg = window.getCharacterAvatarSVG(p.id);
         if (svg) return svg;
       }
     } catch (e) {}
@@ -131,7 +149,7 @@
             '<div class="gc-head-top">' +
               '<button type="button" class="gc-back" aria-label="Quay lại">' + ico("arrow-left") + '</button>' +
               '<span class="av-wrap"><span id="greet-emoji-coach"></span></span>' +
-              '<div class="gc-who"><b id="greet-name-coach">?</b><small>Đang hướng dẫn bạn</small></div>' +
+              '<div class="gc-who"><b id="greet-name-coach">?</b><small id="greet-role-coach">Đang hướng dẫn bạn</small></div>' +
               '<div class="gc-head-icons"><span>' + ico("phone") + '</span><span>' + ico("video") + '</span></div>' +
             '</div>' +
             '<div class="gc-steps">' +
@@ -212,10 +230,12 @@
     clearTimers();
     var box = $("#gc-p1-chat");
     if (!box) return;
-    var keeper = esc(keeperName());
+    var p = personaProfile();
+    var fund = money((userS() && userS().month_fund) || 1700000);
+    var daily = money((userS() && userS().daily_cap) || 200000);
     var lines = [
-      'Chào ' + esc(userName()) + ', từ hôm nay mình sẽ giữ chặt <b>' + money((userS() && userS().month_fund) || 1700000) + '</b> trong két sắt giúp bạn!',
-      'Mỗi ngày bạn có <b>' + money((userS() && userS().daily_cap) || 200000) + '</b> để chi tiêu thoải mái. Nếu vượt hạn mức hoặc gặp giao dịch lạ, mình sẽ đứng ra ngăn lại ngay.'
+      p.head + 'Chào ' + esc(userName()) + ', từ hôm nay ' + p.i + ' sẽ giữ chặt <b>' + fund + '</b> trong Két giúp ' + p.you + ' nhé.',
+      'Mỗi ngày ' + p.you + ' có <b>' + daily + '</b> để chi tiêu. Nếu vượt hạn mức hoặc gặp giao dịch lạ, ' + p.i + ' sẽ cùng ' + p.you + ' xem lại ngay.'
     ];
     box.innerHTML = typingRow();
     lines.forEach(function (line, i) {
@@ -226,9 +246,10 @@
         if (i < lines.length - 1) box.insertAdjacentHTML("beforeend", typingRow());
       }, 650 + i * 1350));
     });
-    var p2 = $("#gc-p2-chat"), p3 = $("#gc-p3-chat");
-    if (p2 && !p2.innerHTML) p2.innerHTML = msgRow('Bạn thường hay tiêu tiền vào những khoản nào nhất? Chọn, thêm hoặc xóa danh mục để mình theo dõi và tô màu thanh hạn mức giúp bạn nhé!', false);
-    if (p3 && !p3.innerHTML) p3.innerHTML = msgRow('Bấm thử một câu bên dưới để xem mình phản hồi thế nào trước khi vào app nhé!', false);
+    var p2 = $("#gc-p2-chat"), p3 = $("#gc-p3-chat"), p2Title = $("#gc-p2 .gc-kicker");
+    if (p2Title) p2Title.innerHTML = ico("grid") + 'Danh mục chi tiêu của ' + p.you;
+    if (p2) p2.innerHTML = msgRow(p.head + cap(p.you) + ' thường chi tiền vào những khoản nào nhất? Chọn, thêm hoặc xóa danh mục để ' + p.i + ' theo dõi và tô màu thanh hạn mức cho ' + p.you + ' nhé!', false);
+    if (p3) p3.innerHTML = msgRow(p.head + 'Bấm thử một câu bên dưới để xem ' + p.i + ' phản hồi thế nào trước khi vào app nhé, ' + p.you + '.', false);
   }
 
   /* ---- stepper -------------------------------------------------------- */
@@ -355,16 +376,16 @@
   ];
   function replyFor(q) {
     var s = userS() || {};
+    var p = personaProfile();
     var cap = Number(s.daily_cap) || 200000;
     var spent = Number(s.spent_today) || 0;
     var wallet = Number(s.wallet_allowance);
     if (!isFinite(wallet)) wallet = cap;
     var left = Math.max(0, wallet);
     var leftDaily = Math.max(0, cap - spent);
-    var keeper = esc(keeperName());
-    if (/ví|bao nhiêu|số dư/i.test(q)) return keeper + ' giữ <b>' + money(left) + '</b> ví cho bạn hôm nay. Cứ thoải mái tiêu trong hạn mức nhé!';
-    if (/xin thêm|100k|tăng|thương lượng/i.test(q)) return keeper + ' giữ <b>' + money(left) + '</b> dự phòng. Bạn muốn chi thêm <b>100.000 VND</b> cho khoản nào?';
-    return 'Hạn mức hôm nay là <b>' + money(cap) + '</b>, bạn đã dùng <b>' + money(spent) + '</b>. Còn <b>' + money(leftDaily) + '</b> để tiêu tiếp!';
+    if (/ví|bao nhiêu|số dư/i.test(q)) return p.head + cap(p.i) + ' đang giữ <b>' + money(left) + '</b> trong ví cho ' + p.you + ' hôm nay. ' + p.you + ' cứ chi trong hạn mức nhé!';
+    if (/xin thêm|100k|tăng|thương lượng/i.test(q)) return p.head + cap(p.i) + ' đang giữ <b>' + money(left) + '</b> dự phòng. ' + cap(p.you) + ' muốn chi thêm <b>100.000 VND</b> cho khoản nào?';
+    return p.head + 'Hạn mức hôm nay là <b>' + money(cap) + '</b>, ' + p.you + ' đã dùng <b>' + money(spent) + '</b>. Còn <b>' + money(leftDaily) + '</b> để chi tiếp!';
   }
   function renderQuick() {
     var box = $("#gc-quick3");
@@ -443,19 +464,21 @@
   /* Move chathead to the header gutter (top ~4px) while this screen is active,
      so it never covers the quick-reply chips nor the 3-step stepper row. */
 
+  function refreshHeader() {
+    var p = personaProfile();
+    var av = $("#greet-emoji-coach");
+    if (av) av.innerHTML = avatarSVG();
+    var nm = $("#greet-name-coach");
+    if (nm) { nm.textContent = p.name; nm.classList.remove("hint"); }
+    var role = $("#greet-role-coach");
+    if (role) role.textContent = p.i + " đang hướng dẫn " + p.you;
+  }
+
   /* Boot: if coach already completed, leave the original greet untouched. */
   function boot() {
     if (readFlag()) return;
     ensureRoot();
-    /* Header/bubbles must use the selected character's vector avatar. */
-    var av = $("#greet-emoji-coach");
-    if (av) av.innerHTML = avatarSVG();
-    var nm = $("#greet-name-coach");
-    if (nm) {
-      var keeper = keeperName();
-      nm.textContent = keeper;
-      nm.classList.toggle("hint", keeper === "?");
-    }
+    refreshHeader();
     renderCreator();
     syncCategoriesToApp(activeCats());
     goStep(1);
@@ -474,10 +497,7 @@
             var screen = $("#s-greet");
             screen.classList.add("gc-on");
             $(".gc-root", screen).style.display = "flex";
-            var av = $("#greet-emoji-coach");
-            if (av) av.innerHTML = avatarSVG();
-            var nm = $("#greet-name-coach");
-            if (nm) { var k = keeperName(); nm.textContent = k; nm.classList.toggle("hint", k === "?"); }
+            refreshHeader();
             goStep(1);
           }
         }
