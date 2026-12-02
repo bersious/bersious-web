@@ -113,10 +113,14 @@
 /* Tooltip/bubble teaser + modal/sheet góc dưới phải: khi lớp khác mở ở góc
    đó, #chathead né sang trái bằng translate3d thay vì chồng lên nội dung. */
 #chathead.mc-avoid-br{z-index:60}
+/* Bong bóng chat nằm ở góc trên trái nên trên các màn con có nút Quay lại
+   (mọi màn .subpage) nó đè lên nút back 40px tại (14,14). Ở các màn đó cho
+   bong bóng chui xuống dưới lớp nội dung: vẫn thấy, không chặn thao tác. */
+body:has(.screen.subpage:not(.hide)) #chathead{z-index:5;pointer-events:none}
 #msgr-pop .mc-unlocked{animation:mc-unlock .55s ease}
 #chathead:not(.dragging):not(.jiggle){animation:mc-breathe 3.8s ease-in-out infinite}
 @keyframes mc-breathe{50%{box-shadow:0 0 0 5px #b779ce18,0 10px 26px #702a7826}}
-@keyframes mc-enter{from{opacity:0;translate:0 9px;scale:.98}to{opacity:1;translate:0 0;scale:1}}
+@keyframes mc-enter{0%{opacity:0;transform:translate3d(0,12px,0) scale(.94)}65%{opacity:1;transform:translate3d(0,-1px,0) scale(1.01)}100%{opacity:1;transform:translate3d(0,0,0) scale(1)}}
 @keyframes mc-think{50%{opacity:.4}}
 @keyframes mc-unlock{50%{box-shadow:0 0 0 5px #a1d9b64d}}
 @media(prefers-reduced-motion:reduce){#msgr-pop,#msgr-pop *,#chathead{animation:none!important;transition:none!important}}

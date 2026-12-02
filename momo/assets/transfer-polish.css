@@ -1,0 +1,383 @@
+/* ============================================================
+   TRANSFER-POLISH.CSS — additive polish for the 3 transfer screens
+   (#s-transfer, #s-bank, #s-p2p) only.
+
+   Load LAST, after app.css / subpages.css / screens-polish.css,
+   e.g.  <link rel="stylesheet" href="/momo/assets/transfer-polish.css">
+   so these rules win on equal specificity. Every selector is
+   scoped under one of those three screen ids; nothing else in the
+   app is touched. Pure CSS: no !important, no display:none on
+   functional controls, DOM order and text unchanged.
+   Palette: accent #A50064 / #D82D8B, ink #0F172A, muted #667085,
+   border rgba(15,23,42,.07), warn #B42318 / #D92D20, radius 14-18px.
+   ============================================================ */
+
+/* ---------- shared: sticky footer keeps safe-area ---------- */
+#s-bank .sticky-cta,
+#s-p2p .sticky-cta{
+  padding:10px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+}
+/* the footer button is the only dominant pink element on the screen */
+#s-bank .sticky-cta .btn,
+#s-p2p .sticky-cta .btn{
+  min-height:48px;
+  border-radius:16px;
+  font-size:15px;
+  font-weight:800;
+}
+#s-bank .sticky-cta .btn.primary,
+#s-p2p .sticky-cta .btn.primary{
+  background:linear-gradient(135deg,#A50064 0%,#D82D8B 100%);
+  box-shadow:0 10px 24px rgba(165,0,100,.28);
+}
+#s-bank .sticky-cta .btn.primary.disabled,
+#s-p2p .sticky-cta .btn.primary.disabled{
+  background:#E4E7EC;
+  box-shadow:none;
+}
+
+/* ============================================================
+   1. #s-transfer — even vertical rhythm, calmer bank labels
+   ============================================================ */
+#s-transfer .scroll{padding-top:10px;padding-bottom:36px}
+
+#s-transfer .tf-search{
+  padding:9px 12px;
+  margin-bottom:8px;
+  border-radius:16px;
+}
+#s-transfer .tf-search input{font-size:13.5px;line-height:1.3;min-height:24px}
+#s-transfer .tf-search button{min-height:40px;padding:0 12px;border-radius:12px;font-size:12px}
+
+#s-transfer .sec-head{margin:18px 2px 10px;gap:8px}
+#s-transfer .sec-head h4{font-size:14px;line-height:1.25;letter-spacing:-.2px}
+#s-transfer .sec-head small{font-size:11px;line-height:1.3;color:#667085}
+
+#s-transfer .bank-grid{gap:16px 8px}
+#s-transfer .bank-grid .bk{gap:8px;padding:2px 0;min-width:0}
+#s-transfer .bank-grid .bk>span:last-child{
+  font-size:11px;line-height:1.35;
+  white-space:normal;overflow-wrap:break-word;
+  word-break:normal;text-overflow:clip;
+}
+#s-transfer .bank-grid .bk:hover .lg,
+#s-transfer .bank-grid .bk:hover .bkimg{box-shadow:0 6px 16px rgba(15,23,42,.10)}
+
+#s-transfer .hcards{gap:10px;padding:2px 2px 10px}
+#s-transfer #tf-templates .hc{padding:12px 12px 13px;border-radius:16px}
+#s-transfer #tf-templates .hc small{line-height:1.4}
+#s-transfer #tf-templates .hc .hc-amt{margin-top:4px}
+
+#s-transfer .pills{margin:14px 0 10px;gap:10px}
+#s-transfer #tf-recent .rc-row{padding:12px 0}
+#s-transfer #tf-recent .rc-row .m b{line-height:1.35}
+#s-transfer #tf-recent .rc-row .m small{line-height:1.45;margin-top:2px}
+
+/* ============================================================
+   2. #s-bank
+   ============================================================ */
+#s-bank .scroll{padding-top:10px;padding-bottom:104px}
+
+/* --- 2a. hero: one compact brand row + the account input --- */
+#s-bank .bank-hero{margin-bottom:10px;border-radius:18px;overflow:hidden}
+#s-bank #bk-top{
+  gap:10px;
+  padding:8px 12px;
+  min-height:52px;
+  align-items:center;
+}
+#s-bank #bk-top .bklogo{width:30px;height:30px;padding:3px;border-radius:9px}
+#s-bank #bk-top b{
+  flex:1 1 auto;
+  min-width:0;
+  font-size:14px;font-weight:800;line-height:1.25;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+/* change-bank: a quiet outline/text button, never a second CTA */
+#s-bank #bk-change{
+  flex:0 0 auto;
+  min-height:32px;
+  padding:0 10px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.45);
+  background:rgba(255,255,255,.12);
+  color:#fff;
+  font-size:11.5px;font-weight:700;
+  box-shadow:none;
+}
+#s-bank #bk-change .ic{width:12px;height:12px}
+#s-bank #bk-change:hover{background:rgba(255,255,255,.22)}
+#s-bank #bk-change:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+#s-bank .bk-bottom{gap:10px;padding:12px}
+#s-bank .bk-stk-label{flex:1 1 auto;min-width:0;font-size:11.5px;line-height:1.3}
+#s-bank .bk-stk-label input{margin-top:5px;padding:10px 12px;min-height:44px;font-size:15px}
+#s-bank .bk-pick{
+  flex:0 0 auto;
+  min-height:44px;padding:0 14px;border-radius:14px;
+  background:linear-gradient(135deg,#A50064,#D82D8B);
+}
+
+/* --- 2b. resolved account: a confirmation strip, not a card --- */
+#s-bank .bk-account{
+  gap:9px;
+  padding:8px 12px;
+  margin:0 0 10px;
+  border:0;
+  border-radius:14px;
+  background:#EEF9F3;
+  box-shadow:none;
+}
+#s-bank .bk-account .ok-dot{
+  width:20px;height:20px;flex:0 0 20px;
+  background:#DCF3E6;color:#0E8A55;
+}
+#s-bank .bk-account .ok-dot .ic{width:12px;height:12px}
+#s-bank .bk-account b{
+  flex:1 1 auto;min-width:0;
+  font-size:12.5px;font-weight:700;letter-spacing:.4px;line-height:1.35;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#s-bank .bk-account small{
+  flex:0 0 auto;
+  font-size:10.5px;font-weight:600;color:#667085;
+  white-space:nowrap;
+}
+#s-bank .bk-lookup{
+  padding:9px 12px;margin-bottom:10px;border-radius:14px;font-size:12px;
+}
+
+/* --- 2c. amount card: number + unit on one baseline --- */
+#s-bank .amt-card{position:relative;padding:14px 16px 16px;border-radius:18px}
+#s-bank .amt-card>.muted{font-size:12px;font-weight:700;color:#667085}
+
+#s-bank .amt-big{
+  flex-wrap:nowrap;
+  align-items:baseline;
+  gap:6px;
+  margin:4px 0 10px;
+  padding:0 0 6px;
+  border-bottom:1.5px solid #EEF0F3;
+}
+#s-bank .amt-big input{
+  flex:0 1 auto;
+  width:auto;
+  min-width:0;
+  max-width:100%;
+  font-size:30px;font-weight:800;letter-spacing:-.6px;line-height:1.15;
+  border-radius:6px;
+}
+#s-bank .amt-big span{
+  flex:0 0 auto;
+  margin-left:0;
+  font-size:13px;font-weight:700;color:#667085;letter-spacing:0;
+}
+#s-bank .amt-big:focus-within{border-bottom-color:#D82D8B}
+#s-bank .amt-big input:focus-visible{
+  outline:2px solid #F5C6DE;
+  outline-offset:3px;
+  border-radius:6px;
+}
+#s-bank .amt-big input::placeholder{color:#C4CAD4}
+
+/* --- 2d. chips: a real 4-up row, no orphan wrap --- */
+#s-bank #bk-chips{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;
+  margin:0 0 12px;
+}
+#s-bank #bk-chips button{
+  width:100%;min-width:0;
+  min-height:40px;
+  padding:0 4px;
+  border-radius:12px;
+  border:1px solid #F5DCE7;
+  background:#FDF0F6;
+  color:#A50064;
+  font-size:12px;font-weight:800;
+  line-height:1;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+#s-bank #bk-chips button:hover{
+  background:#FCE3F0;
+  border-color:#D82D8B;
+  box-shadow:0 4px 10px rgba(216,45,139,.16);
+}
+#s-bank #bk-chips button:focus-visible{
+  outline:2px solid #D82D8B;
+  outline-offset:2px;
+  background:#FCE3F0;
+}
+#s-bank #bk-chips button:active{transform:translateY(1px)}
+
+/* --- 2e. over-limit hint becomes a warning banner --- */
+#s-bank .amt-hint{
+  font-size:11.5px;line-height:1.4;font-weight:600;
+  color:#667085;
+}
+#s-bank .amt-hint.over{
+  display:flex;align-items:flex-start;gap:7px;
+  padding:8px 10px;
+  border-radius:12px;
+  border-left:3px solid #D92D20;
+  background:#FEF3F2;
+  color:#B42318;
+  font-weight:600;
+}
+#s-bank .amt-hint.over::before{
+  content:"!";
+  flex:0 0 auto;
+  width:15px;height:15px;
+  margin-top:1px;
+  border-radius:50%;
+  background:#D92D20;color:#fff;
+  font-size:10px;font-weight:800;line-height:15px;text-align:center;
+}
+
+/* --- 2f. message card: counter pinned up beside the label --- */
+#s-bank .scroll>.card:has(.msg-label){
+  position:relative;
+  padding-bottom:14px;
+  border-radius:18px;
+}
+#s-bank .msg-label{font-size:12px;font-weight:700;line-height:1.3}
+#s-bank .msg-box{min-height:44px;padding:10px 12px;font-size:13.5px}
+#s-bank .msg-count{
+  position:absolute;
+  top:16px;right:16px;
+  margin:0;
+  font-size:10.5px;font-weight:600;color:#98A2B3;
+}
+
+/* --- 2g. footnote: one tidy line above the footer --- */
+#s-bank .note-line{
+  margin:2px 0 0;
+  padding:2px 12px 6px;
+  font-size:10.5px;line-height:1.45;color:#98A2B3;
+  text-align:center;
+  white-space:normal;
+  overflow-wrap:break-word;
+  text-wrap:balance;
+}
+
+/* ============================================================
+   3. #s-p2p
+   ============================================================ */
+#s-p2p .scroll{padding-top:14px;padding-bottom:104px}
+
+/* --- 3a. recipient card --- */
+#s-p2p .p2p-card{padding:14px 16px;border-radius:18px}
+#s-p2p .p2p-card .pc-top{gap:10px;align-items:center}
+#s-p2p .p2p-card .pc-av{width:42px;height:42px;flex:0 0 42px;font-size:19px}
+#s-p2p .p2p-card .pc-id{min-width:0}
+#s-p2p .p2p-card .pc-id b{font-size:15px;line-height:1.3;letter-spacing:-.2px}
+#s-p2p .p2p-card .pc-id small{font-size:11.5px;line-height:1.4;color:#667085}
+#s-p2p .p2p-card .pc-nick{font-size:11px;line-height:1.35;margin-top:1px;color:#667085}
+#s-p2p .p2p-card .pc-div{height:1px;margin:10px 0;background:#EEF1F4}
+
+/* safety status row */
+#s-p2p .p2p-card .pc-safe{
+  gap:6px;
+  font-size:11.5px;font-weight:700;line-height:1.4;
+  color:#0E8A55;
+  flex-wrap:wrap;
+}
+#s-p2p .p2p-card .pc-safe .ic{width:13px;height:13px}
+#s-p2p .p2p-card .pc-badge{
+  margin-left:auto;
+  padding:3px 8px;
+  border-radius:999px;
+  border:1px solid #D6EBDD;
+  background:#EEF7F1;
+  color:#0E8A55;
+  font-size:10px;font-weight:700;line-height:1.4;
+  white-space:nowrap;
+}
+#s-p2p .p2p-card .pc-badge .ic{width:11px;height:11px}
+
+#s-p2p .p2p-card.warn .pc-safe.bad{color:#B42318}
+#s-p2p .p2p-card.warn .pc-reasons{
+  margin:8px 0 0;
+  padding:8px 0 0 18px;
+  font-size:11.5px;font-weight:600;line-height:1.55;
+  color:#B42318;
+}
+#s-p2p .p2p-card.warn .pc-reasons li{margin-bottom:3px}
+#s-p2p .p2p-card.warn .pc-reasons li:last-child{margin-bottom:0}
+
+/* --- 3b. amount summary --- */
+#s-p2p .p2p-amount{margin:18px 0 14px;padding:0 4px}
+#s-p2p .p2p-amount span{
+  font-size:36px;font-weight:800;letter-spacing:-1.2px;line-height:1.1;
+  color:#0F172A;font-variant-numeric:tabular-nums;
+}
+#s-p2p .p2p-amount i{width:40px;height:3px;margin:8px 0 0;border-radius:2px;background:#D82D8B}
+
+/* --- 3c. chips: equal, wrap-free, 40px targets --- */
+#s-p2p .p2p-section{margin:16px 2px 4px}
+#s-p2p .p2p-section>.muted{font-size:11.5px;font-weight:700;color:#667085}
+#s-p2p #p2p-msg-chips,
+#s-p2p #p2p-amt-chips{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;
+  margin-top:8px;
+}
+#s-p2p #p2p-msg-chips button,
+#s-p2p #p2p-amt-chips button{
+  width:100%;min-width:0;
+  min-height:40px;
+  padding:0 4px;
+  border-radius:12px;
+  border:1px solid #EAECF0;
+  background:#F7F8FA;
+  color:#475467;
+  font-size:12px;font-weight:700;line-height:1.15;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+#s-p2p #p2p-msg-chips button:hover,
+#s-p2p #p2p-amt-chips button:hover{
+  background:#FCE3F0;border-color:#F5C6DE;color:#A50064;
+}
+#s-p2p #p2p-msg-chips button:focus-visible,
+#s-p2p #p2p-amt-chips button:focus-visible{
+  outline:2px solid #D82D8B;outline-offset:2px;
+}
+#s-p2p #p2p-amt-chips button.on{
+  background:#A50064;border-color:#A50064;color:#fff;
+  box-shadow:0 4px 10px rgba(165,0,100,.22);
+}
+
+/* --- 3d. footnote card --- */
+#s-p2p .p2p-note{
+  margin-top:16px;padding:11px 12px;
+  border-radius:14px;
+  border:1px solid #EAECF0;
+  background:#F8FAFC;
+  box-shadow:none;
+}
+#s-p2p .p2p-note p{font-size:11.5px;line-height:1.5;color:#667085}
+
+/* ============================================================
+   4. narrow screens + motion preferences
+   ============================================================ */
+@media (max-width:350px){
+  #s-bank #bk-top{gap:8px;padding:8px 10px}
+  #s-bank #bk-change{padding:0 8px;font-size:11px}
+  #s-bank #bk-chips button,
+  #s-p2p #p2p-msg-chips button,
+  #s-p2p #p2p-amt-chips button{font-size:11.5px;padding:0 2px}
+  #s-bank .note-line{font-size:10px;padding:2px 8px 6px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  #s-bank #bk-chips button:active,
+  #s-p2p #p2p-msg-chips button:active,
+  #s-p2p #p2p-amt-chips button:active{transform:none}
+  #s-bank #bk-change,
+  #s-bank #bk-chips button,
+  #s-p2p #p2p-msg-chips button,
+  #s-p2p #p2p-amt-chips button{transition:none}
+}
