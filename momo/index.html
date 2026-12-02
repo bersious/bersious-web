@@ -120,6 +120,10 @@
         pointer-events: none;
       }
       .ios-stage { z-index: 1; }
+      /* Người dùng tắt "Hình nền ngoài khung máy" trong Cài đặt. */
+      body.no-outer-bg::before,
+      body.no-outer-bg::after { display: none; }
+      body.no-outer-bg { background: #F8FAFC; }
     }
 
     /* Full-bleed edge-to-edge on real Mobile Portrait */
@@ -1799,6 +1803,7 @@
             <div class="set-row"><span>Wi-Fi</span><button type="button" class="ios-switch on" id="sw-wifi" aria-label="Wi-Fi"></button></div>
             <div class="set-row"><span>Dữ liệu di động 5G</span><button type="button" class="ios-switch on" id="sw-5g" aria-label="Dữ liệu di động 5G"></button></div>
             <div class="set-row"><span>Chế độ Tối</span><button type="button" class="ios-switch" id="sw-dark" aria-label="Chế độ Tối"></button></div>
+            <div class="set-row"><span>Hình nền ngoài khung máy</span><button type="button" class="ios-switch on" id="sw-outer-bg" aria-label="Hình nền ngoài khung máy"></button></div>
           </div>
 
           <div class="set-sec-title">Diễn biến theo thời gian</div>
@@ -2021,6 +2026,7 @@
         sbBalance: CONFIG.defaultSacombankBalance,
         sbHide: false,
         shellChat: true,
+        outerBg: localStorage.getItem("momon_outer_bg") !== "0",
         haptics: true,
         dark: false,
         shellChatX: null,
@@ -3080,6 +3086,12 @@
         bindSwitch("#sw-5g", "cell5g");
         bindSwitch("#sw-chat", "shellChat", () => { const b=$("#shell-chat"); if(b) b.hidden=!State.shellChat; });
         bindSwitch("#sw-haptics", "haptics", (v) => { if(v && navigator.vibrate) navigator.vibrate(12); });
+        bindSwitch("#sw-outer-bg", "outerBg", (v) => {
+          try { localStorage.setItem("momon_outer_bg", v ? "1" : "0"); } catch (_) {}
+          document.body.classList.toggle("no-outer-bg", !v);
+        });
+        document.body.classList.toggle("no-outer-bg", !State.outerBg);
+        $("#sw-outer-bg").classList.toggle("on", State.outerBg);
         bindSwitch("#sw-dark", "dark", (v) => {
           $(".ios-stage").classList.toggle("dark", v);
           $("#app-settings").classList.toggle("dark", v);
