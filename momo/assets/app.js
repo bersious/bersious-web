@@ -4590,9 +4590,13 @@ window.addEventListener("message", (e) => {
   const d = e && e.data;
   if (!d || typeof d !== "object") return;
   const pf = $("#profile-frame");
-  // Widget toggle bật/tắt từ hồ sơ Tôi -> relay lên launcher cha.
-  if (d.type === "MOMON_IOS_WIDGET_TOGGLE" && pf && e.source === pf.contentWindow) {
-    try { if (window.parent && window.parent !== window) window.parent.postMessage(d, "*"); } catch (_) {}
+  // Widget toggle bật/tắt 2 chiều giữa #profile-frame và launcher cha.
+  if (d.type === "MOMON_IOS_WIDGET_TOGGLE") {
+    if (pf && e.source === pf.contentWindow) {
+      try { if (window.parent && window.parent !== window) window.parent.postMessage(d, "*"); } catch (_) {}
+    } else if (pf && pf.contentWindow) {
+      try { pf.contentWindow.postMessage(d, "*"); } catch (_) {}
+    }
     return;
   }
   if (d.type === "MOMON_WIDGET_DEEPLINK") { momonHandleDeepLink(d.target); return; }

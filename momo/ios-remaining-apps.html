@@ -1,0 +1,2229 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>iOS 18 — Bộ 10 Ứng Dụng Còn Lại (Momon Ecosystem)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior: none;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 85% 82%, rgba(236, 72, 153, 0.14) 0%, transparent 45%),
+        #0B0F19;
+      color: #F8FAFC;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; width: 0; height: 0; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* ==================== STANDALONE STUDIO SHELL ==================== */
+    .studio-wrap {
+      width: 100%;
+      max-width: 1060px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+    }
+
+    @media (min-width: 1024px) {
+      .studio-wrap {
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 36px;
+      }
+    }
+
+    /* Realistic iPhone 15 Pro Frame */
+    .iphone-chassis {
+      position: relative;
+      width: 390px;
+      height: min(844px, 92dvh);
+      border-radius: 50px;
+      background: #000000;
+      border: 9px solid #1C1C1E;
+      box-shadow:
+        0 40px 90px -20px rgba(0, 0, 0, 0.72),
+        0 0 0 1.5px rgba(255, 255, 255, 0.14),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 440px) {
+      body:not(.is-embedded) .studio-wrap { padding: 8px; }
+      body:not(.is-embedded) .iphone-chassis {
+        width: 100%;
+        max-width: 390px;
+        height: 800px;
+        border-width: 6px;
+        border-radius: 38px;
+      }
+    }
+
+    /* ==================== EMBEDDED FULL-BLEED MODE (?embed=1) ==================== */
+    body.is-embedded {
+      background: transparent;
+      display: block;
+      overflow: hidden;
+    }
+    body.is-embedded .studio-wrap {
+      max-width: none;
+      width: 100vw;
+      height: 100dvh;
+      padding: 0;
+      display: block;
+    }
+    body.is-embedded .studio-sidebar,
+    body.is-embedded .preview-statusbar,
+    body.is-embedded .preview-home-bar {
+      display: none !important;
+    }
+    body.is-embedded .iphone-chassis {
+      width: 100vw;
+      height: 100dvh;
+      max-height: none;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    /* App Root */
+    #app-root {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Studio Sidebar */
+    .studio-sidebar {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.55);
+    }
+
+    .app-switch-btn {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 11px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.04);
+      color: #CBD5E1;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: left;
+    }
+    .app-switch-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+    }
+    .app-switch-btn.is-active {
+      background: rgba(99, 102, 241, 0.24);
+      border-color: rgba(129, 140, 248, 0.6);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px -6px rgba(99, 102, 241, 0.55);
+    }
+
+    /* Animations */
+    @keyframes gpsPulse {
+      0% { transform: scale(1); opacity: 0.7; }
+      70% { transform: scale(2.4); opacity: 0; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+    .gps-pulse {
+      transform-origin: center;
+      animation: gpsPulse 2.2s ease-out infinite;
+    }
+
+    @keyframes routeDash {
+      to { stroke-dashoffset: -28; }
+    }
+    .route-animated {
+      stroke-dasharray: 8 6;
+      animation: routeDash 0.9s linear infinite;
+    }
+
+    @keyframes focusPop {
+      0% { transform: translate(-50%, -50%) scale(1.35); opacity: 0; }
+      20% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      85% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(0.95); opacity: 0; }
+    }
+    .focus-reticle {
+      animation: focusPop 1.6s ease forwards;
+    }
+
+    @keyframes shutterFlash {
+      0% { opacity: 0.92; }
+      100% { opacity: 0; }
+    }
+    .shutter-flash {
+      animation: shutterFlash 0.24s ease-out forwards;
+    }
+
+    /* Hairline helper */
+    .hairline-b { border-bottom: 0.5px solid rgba(60, 60, 67, 0.22); }
+    .hairline-t { border-top: 0.5px solid rgba(60, 60, 67, 0.22); }
+    .hairline-dark-t { border-top: 0.5px solid rgba(255, 255, 255, 0.14); }
+    .hairline-dark-b { border-bottom: 0.5px solid rgba(255, 255, 255, 0.14); }
+  </style>
+</head>
+<body>
+
+  <div class="studio-wrap">
+    <!-- ==================== LEFT: iPHONE 15 PRO FRAME ==================== -->
+    <div class="iphone-chassis" id="iphone-chassis">
+      <!-- Preview-only Status Bar (auto-adapts light/dark per app) -->
+      <div id="preview-statusbar" class="preview-statusbar shrink-0 h-[44px] px-6 pt-2 flex items-center justify-between text-[12.5px] font-semibold z-50 transition-colors">
+        <span id="sb-time" class="tabular">15:26</span>
+        <div class="w-[102px] h-[27px] bg-black rounded-full flex items-center justify-end pr-2.5">
+          <div class="w-2.5 h-2.5 rounded-full bg-zinc-900 border border-zinc-800"></div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <svg width="15" height="10" viewBox="0 0 17 11" fill="currentColor">
+            <rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/>
+            <rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/>
+          </svg>
+          <span class="text-[10.5px] font-bold">5G</span>
+          <div class="w-[21px] h-[10.5px] rounded-[3px] border border-current p-[1.5px] flex items-center opacity-90">
+            <div class="w-[14px] h-full bg-current rounded-[1px]"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active App Mount Root -->
+      <div id="app-root"></div>
+
+      <!-- Preview-only Home Indicator -->
+      <div id="preview-home-bar" class="preview-home-bar pointer-events-none absolute bottom-1.5 left-1/2 -translate-x-1/2 w-[124px] h-[4.5px] rounded-full bg-black/80 z-50 transition-colors"></div>
+    </div>
+
+    <!-- ==================== RIGHT: STUDIO CONTROL SIDEBAR ==================== -->
+    <aside class="studio-sidebar space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-indigo-400">Momon iOS 18 Suite</span>
+          <h1 class="text-[17px] font-extrabold text-white tracking-tight mt-0.5">Bộ 10 Ứng Dụng Hoàn Chỉnh</h1>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-white/10 text-[10px] font-mono text-slate-300">10-in-1</span>
+      </div>
+
+      <!-- 10 App Switcher Grid -->
+      <div id="studio-app-grid" class="grid grid-cols-2 gap-2"></div>
+
+      <!-- Integration Hooks Info -->
+      <div class="rounded-2xl bg-black/40 border border-white/10 p-3.5 space-y-2 text-[11px]">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Cơ chế nhúng &amp; Đồng bộ</div>
+        <div class="font-mono text-[10.5px] text-indigo-300 break-all" id="studio-embed-url">
+          /momo/ios-remaining-apps.html?app=calendar&amp;embed=1
+        </div>
+        <div class="text-slate-400 leading-relaxed">
+          <b class="text-slate-200">localStorage:</b> <code>ios_calendar_events</code>, <code>ios_photos_gallery</code>, <code>ios_grab_orders</code>.
+        </div>
+        <div class="pt-1.5 border-t border-white/10">
+          <div class="text-[9.5px] font-mono uppercase text-slate-500 mb-0.5">Live postMessage / Event Log</div>
+          <div id="studio-log" class="font-mono text-[10.5px] text-emerald-300 truncate">Sẵn sàng — Chạm bất kỳ ứng dụng nào để kiểm thử.</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ======================================================================
+       * 1. CORE APP METADATA & EMBED MODE DETECTION
+       * ====================================================================== */
+      const APP_LIST = [
+        { id: "calendar", name: "Lịch",       dark: false, color: "#FF3B30" },
+        { id: "photos",   name: "Ảnh",        dark: false, color: "#007AFF" },
+        { id: "camera",   name: "Camera",     dark: true,  color: "#FFD60A" },
+        { id: "grab",     name: "Grab",       dark: false, color: "#00B14F" },
+        { id: "youtube",  name: "YouTube",    dark: false, color: "#FF0000" },
+        { id: "maps",     name: "Bản đồ",     dark: false, color: "#34C759" },
+        { id: "appstore", name: "App Store",  dark: false, color: "#007AFF" },
+        { id: "phone",    name: "Điện thoại", dark: false, color: "#34C759" },
+        { id: "safari",   name: "Safari",     dark: false, color: "#007AFF" },
+        { id: "spotify",  name: "Spotify",    dark: true,  color: "#1DB954" }
+      ];
+
+      const params = new URLSearchParams(window.location.search);
+      const isEmbedded = params.get("embed") === "1";
+      let currentApp = APP_LIST.some((a) => a.id === params.get("app")) ? params.get("app") : "calendar";
+      if (isEmbedded) document.body.classList.add("is-embedded");
+
+      let activeCleanup = null;
+
+      function logStudio(msg) {
+        const el = document.getElementById("studio-log");
+        if (el) el.textContent = msg;
+      }
+
+      function dispatchParentOpen(targetApp) {
+        const msg = { type: "IOS_OPEN_APP", app: targetApp };
+        try { window.parent.postMessage(msg, "*"); } catch (_) {}
+        logStudio(`postMessage -> IOS_OPEN_APP: "${targetApp}"`);
+        if (APP_LIST.some((a) => a.id === targetApp)) {
+          switchApp(targetApp);
+        } else {
+          showGlobalToast(`Đang mở ứng dụng ${targetApp.toUpperCase()}...`);
+        }
+      }
+
+      /* ======================================================================
+       * 2. SYNTHESIZED WEB AUDIO ENGINE (SHUTTER, DTMF, RINGBACK, SPOTIFY)
+       * ====================================================================== */
+      const SoundEngine = (function () {
+        let ctx = null;
+        let ringTimer = null;
+        let spotifyTimer = null;
+        let spotifyStep = 0;
+
+        function ensure() {
+          try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            if (!ctx) ctx = new AC();
+            if (ctx.state === "suspended") ctx.resume().catch(() => {});
+            return ctx;
+          } catch (_) { return null; }
+        }
+
+        function playShutter() {
+          const ac = ensure();
+          if (!ac) return;
+          const now = ac.currentTime;
+          // Crisp mechanical click burst
+          const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.045), ac.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < data.length; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ac.sampleRate * 0.01));
+          }
+          const src = ac.createBufferSource();
+          src.buffer = buf;
+          const filter = ac.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.value = 1800;
+          const gain = ac.createGain();
+          gain.gain.setValueAtTime(0.45, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+          src.connect(filter); filter.connect(gain); gain.connect(ac.destination);
+          src.start(now);
+
+          // Low mechanical thud
+          const osc = ac.createOscillator(), og = ac.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.exponentialRampToValueAtTime(55, now + 0.05);
+          og.gain.setValueAtTime(0.35, now);
+          og.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+          osc.connect(og); og.connect(ac.destination);
+          osc.start(now); osc.stop(now + 0.06);
+        }
+
+        const DTMF_MAP = {
+          "1": [697, 1209], "2": [697, 1336], "3": [697, 1477],
+          "4": [770, 1209], "5": [770, 1336], "6": [770, 1477],
+          "7": [852, 1209], "8": [852, 1336], "9": [852, 1477],
+          "*": [941, 1209], "0": [941, 1336], "#": [941, 1477]
+        };
+
+        function playDTMF(key) {
+          const pair = DTMF_MAP[key];
+          if (!pair) return;
+          const ac = ensure();
+          if (!ac) return;
+          const now = ac.currentTime;
+          pair.forEach((freq) => {
+            const osc = ac.createOscillator(), g = ac.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now);
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.linearRampToValueAtTime(0.08, now + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            osc.connect(g); g.connect(ac.destination);
+            osc.start(now); osc.stop(now + 0.15);
+          });
+        }
+
+        function startRingback() {
+          stopRingback();
+          const pulse = () => {
+            const ac = ensure();
+            if (!ac) return;
+            const now = ac.currentTime;
+            [440, 480].forEach((f) => {
+              const osc = ac.createOscillator(), g = ac.createGain();
+              osc.type = "sine";
+              osc.frequency.setValueAtTime(f, now);
+              g.gain.setValueAtTime(0.001, now);
+              g.gain.linearRampToValueAtTime(0.045, now + 0.04);
+              g.gain.setValueAtTime(0.045, now + 0.85);
+              g.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
+              osc.connect(g); g.connect(ac.destination);
+              osc.start(now); osc.stop(now + 1.0);
+            });
+          };
+          pulse();
+          ringTimer = setInterval(pulse, 2600);
+        }
+
+        function stopRingback() {
+          if (ringTimer) { clearInterval(ringTimer); ringTimer = null; }
+        }
+
+        const CHORD_BANK = [
+          [[261.6, 329.6, 392.0, 493.9], [220.0, 261.6, 329.6, 392.0], [174.6, 220.0, 261.6, 329.6], [196.0, 246.9, 293.7, 349.2]],
+          [[293.7, 349.2, 440.0, 523.3], [196.0, 246.9, 293.7, 392.0], [261.6, 329.6, 392.0, 493.9], [220.0, 261.6, 329.6, 440.0]],
+          [[246.9, 293.7, 370.0, 440.0], [196.0, 246.9, 293.7, 370.0], [220.0, 277.2, 329.6, 440.0], [185.0, 220.0, 277.2, 329.6]],
+          [[220.0, 261.6, 329.6, 392.0], [174.6, 220.0, 261.6, 329.6], [261.6, 329.6, 392.0, 493.9], [196.0, 246.9, 293.7, 392.0]]
+        ];
+
+        function startSpotifySynth(trackIdx) {
+          stopSpotifySynth();
+          const prog = CHORD_BANK[trackIdx % CHORD_BANK.length];
+          spotifyStep = 0;
+          const playChord = () => {
+            const ac = ensure();
+            if (!ac) return;
+            const chord = prog[spotifyStep % prog.length];
+            spotifyStep++;
+            const now = ac.currentTime;
+            chord.forEach((freq, i) => {
+              const osc = ac.createOscillator(), g = ac.createGain();
+              osc.type = i === 0 ? "triangle" : "sine";
+              osc.frequency.setValueAtTime(freq, now + i * 0.03);
+              g.gain.setValueAtTime(0.0005, now + i * 0.03);
+              g.gain.linearRampToValueAtTime(0.038, now + i * 0.03 + 0.08);
+              g.gain.exponentialRampToValueAtTime(0.0008, now + 1.55);
+              osc.connect(g); g.connect(ac.destination);
+              osc.start(now + i * 0.03);
+              osc.stop(now + 1.6);
+            });
+          };
+          playChord();
+          spotifyTimer = setInterval(playChord, 1650);
+        }
+
+        function stopSpotifySynth() {
+          if (spotifyTimer) { clearInterval(spotifyTimer); spotifyTimer = null; }
+        }
+
+        return { playShutter, playDTMF, startRingback, stopRingback, startSpotifySynth, stopSpotifySynth };
+      })();
+
+      /* ======================================================================
+       * 3. GLOBAL TOAST HELPER
+       * ====================================================================== */
+      let gToastTimer = null;
+      function showGlobalToast(text) {
+        let el = document.getElementById("ios-global-toast");
+        if (!el) {
+          el = document.createElement("div");
+          el.id = "ios-global-toast";
+          el.className = "pointer-events-none absolute top-14 left-4 right-4 z-[90] px-4 py-2.5 rounded-2xl bg-zinc-900/92 backdrop-blur-xl text-white text-[12px] font-semibold text-center shadow-xl border border-white/15 transition-all duration-200 opacity-0 -translate-y-2";
+          document.getElementById("iphone-chassis").appendChild(el);
+        }
+        el.textContent = text;
+        el.classList.remove("opacity-0", "-translate-y-2");
+        el.classList.add("opacity-100", "translate-y-0");
+        clearTimeout(gToastTimer);
+        gToastTimer = setTimeout(() => {
+          el.classList.remove("opacity-100", "translate-y-0");
+          el.classList.add("opacity-0", "-translate-y-2");
+        }, 2200);
+      }
+
+      /* ======================================================================
+       * 4. SHARED PHOTO GALLERY DATA (SHARED BETWEEN PHOTOS & CAMERA)
+       * ====================================================================== */
+      const PHOTOS_KEY = "ios_photos_gallery";
+      const DEFAULT_PHOTOS = [
+        { id: "p1", title: "Hoàng hôn Cầu Ba Son", date: "02 Thg 12, 17:42", loc: "Quận 1, TP.HCM", cat: "all", fav: true, bg: "linear-gradient(160deg,#1E1B4B 0%,#BE185D 48%,#F59E0B 100%)", art: `<path d="M0 78 Q50 58 100 72 L100 100 L0 100 Z" fill="#0F172A" opacity=".8"/><path d="M22 76 L50 28 L78 76" stroke="#FDE68A" stroke-width="2.2" fill="none"/><line x1="50" y1="28" x2="50" y2="76" stroke="#FDE68A" stroke-width="1.6"/><circle cx="72" cy="34" r="10" fill="#FEF08A" opacity=".85"/>` },
+        { id: "p2", title: "Đà Lạt sương sớm", date: "01 Thg 12, 06:15", loc: "Đà Lạt, Lâm Đồng", cat: "all", fav: true, bg: "linear-gradient(180deg,#64748B 0%,#CBD5E1 52%,#1E3A2F 100%)", art: `<path d="M0 68 Q32 42 66 60 T100 54 L100 100 L0 100 Z" fill="#14532D" opacity=".75"/><path d="M0 80 Q40 62 100 78 L100 100 L0 100 Z" fill="#052E16"/><circle cx="28" cy="28" r="9" fill="#FFFBEB" opacity=".75"/>` },
+        { id: "p3", title: "Biên lai Katinat -65.000đ", date: "29 Thg 11, 16:08", loc: "Katinat Đồng Khởi", cat: "receipt", fav: false, bg: "linear-gradient(160deg,#F8FAFC 0%,#E2E8F0 100%)", art: `<rect x="18" y="14" width="64" height="72" rx="4" fill="#FFFFFF" stroke="#CBD5E1"/><line x1="26" y1="28" x2="74" y2="28" stroke="#0F172A" stroke-width="2.5"/><line x1="26" y1="40" x2="62" y2="40" stroke="#94A3B8" stroke-width="2"/><line x1="26" y1="50" x2="56" y2="50" stroke="#94A3B8" stroke-width="2"/><text x="50" y="72" text-anchor="middle" fill="#BE123C" font-size="10" font-weight="800">-65.000đ</text>` },
+        { id: "p4", title: "Biên lai Cơm Tấm -38.000đ", date: "02 Thg 12, 12:14", loc: "Sà Bì Chưởng Q1", cat: "receipt", fav: false, bg: "linear-gradient(160deg,#FFFBEB 0%,#FDE68A 100%)", art: `<rect x="18" y="14" width="64" height="72" rx="4" fill="#FFFFFF" stroke="#F59E0B"/><line x1="26" y1="28" x2="74" y2="28" stroke="#78350F" stroke-width="2.5"/><line x1="26" y1="42" x2="66" y2="42" stroke="#D97706" stroke-width="2"/><text x="50" y="72" text-anchor="middle" fill="#B45309" font-size="10" font-weight="800">-38.000đ</text>` },
+        { id: "p5", title: "Đêm đèn Giáng Sinh", date: "01 Thg 12, 20:30", loc: "Phố đi bộ Nguyễn Huệ", cat: "all", fav: true, bg: "linear-gradient(160deg,#090D1F 0%,#1E293B 55%,#7F1D1D 100%)", art: `<polygon points="50,18 26,76 74,76" fill="#14532D"/><circle cx="50" cy="18" r="5" fill="#FDE047"/><circle cx="42" cy="46" r="3" fill="#FB7185"/><circle cx="58" cy="58" r="3" fill="#38BDF8"/><circle cx="46" cy="66" r="3" fill="#FDE047"/>` },
+        { id: "p6", title: "Góc bàn làm việc", date: "28 Thg 11, 22:10", loc: "KTX Khu B ĐHQG", cat: "all", fav: false, bg: "linear-gradient(160deg,#18181B 0%,#312E81 100%)", art: `<rect x="16" y="26" width="68" height="42" rx="4" fill="#0F172A" stroke="#818CF8" stroke-width="2"/><rect x="38" y="68" width="24" height="8" fill="#475569"/><line x1="24" y1="40" x2="58" y2="40" stroke="#34D399" stroke-width="2"/><line x1="24" y1="48" x2="70" y2="48" stroke="#60A5FA" stroke-width="2"/>` },
+        { id: "p7", title: "Ảnh chụp Lá chắn AI", date: "30 Thg 11, 15:22", loc: "Momon Security", cat: "receipt", fav: true, bg: "linear-gradient(155deg,#241046 0%,#7C3AED 100%)", art: `<path d="M50 18 L76 28 V52 C76 68 64 78 50 84 C36 78 24 68 24 52 V28 Z" fill="rgba(255,255,255,0.14)" stroke="#F472B6" stroke-width="2.5"/><text x="50" y="56" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="800">94/100</text>` },
+        { id: "p8", title: "Ly trà sữa chiều", date: "27 Thg 11, 15:40", loc: "Quận 3, TP.HCM", cat: "all", fav: false, bg: "linear-gradient(160deg,#FDF2F8 0%,#FBCFE8 100%)", art: `<path d="M34 32 H66 L61 80 H39 Z" fill="#D97706" opacity=".82"/><rect x="30" y="28" width="40" height="6" rx="3" fill="#FFFFFF"/><line x1="56" y1="14" x2="50" y2="32" stroke="#18181B" stroke-width="3"/><circle cx="46" cy="72" r="3" fill="#451A03"/><circle cx="54" cy="73" r="3" fill="#451A03"/>` },
+        { id: "p9", title: "Thành phố từ trên cao", date: "25 Thg 11, 19:05", loc: "Landmark 81", cat: "all", fav: false, bg: "linear-gradient(180deg,#0F172A 0%,#1D4ED8 55%,#38BDF8 100%)", art: `<rect x="14" y="48" width="16" height="52" fill="#0F172A"/><rect x="34" y="34" width="18" height="66" fill="#1E293B"/><rect x="56" y="20" width="14" height="80" fill="#020617"/><rect x="74" y="44" width="16" height="56" fill="#1E293B"/>` },
+        { id: "p10", title: "Hoàng hôn Thủ Đức", date: "24 Thg 11, 17:55", loc: "TP. Thủ Đức", cat: "all", fav: false, bg: "linear-gradient(160deg,#4C1D95 0%,#EC4899 58%,#FDBA74 100%)", art: `<circle cx="50" cy="54" r="18" fill="#FEF08A" opacity=".85"/><rect x="0" y="68" width="100" height="32" fill="#1E1B4B" opacity=".85"/>` }
+      ];
+
+      function getPhotos() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(PHOTOS_KEY) || "null");
+          if (Array.isArray(saved) && saved.length) return saved;
+        } catch (_) {}
+        return DEFAULT_PHOTOS.slice();
+      }
+      function savePhotos(arr) {
+        try { localStorage.setItem(PHOTOS_KEY, JSON.stringify(arr)); } catch (_) {}
+      }
+
+      /* ======================================================================
+       * APP 1: LỊCH (APPLE CALENDAR iOS 18)
+       * ====================================================================== */
+      function renderCalendar(root) {
+        const CAL_KEY = "ios_calendar_events";
+        const DEFAULT_EVENTS = {
+          1:  [{ title: "Nhận quỹ tháng & Khóa két Momon", time: "08:30", color: "#E11D8B", note: "Phân bổ 1.500.000đ Két Sắt / 200.000đ Ví Hôm Nay" }],
+          2:  [{ title: "Trình diễn sản phẩm Momon TechDay", time: "14:00", color: "#FF3B30", note: "Thuyết trình hệ sinh thái Fintech AI" }],
+          5:  [{ title: "Thanh toán tiền điện nước", time: "19:00", color: "#007AFF", note: "Nhắc thanh toán hóa đơn định kỳ" }],
+          12: [{ title: "Flash Sale 12.12 — Cảnh báo chi tiêu", time: "00:00", color: "#FF9500", note: "Bật chế độ khóa két nghiêm ngặt" }],
+          24: [{ title: "Đêm Giáng Sinh 2026", time: "19:30", color: "#34C759", note: "Phố đi bộ Nguyễn Huệ cùng bạn bè" }],
+          25: [{ title: "Lễ Giáng Sinh 2026", time: "Cả ngày", color: "#34C759", note: "Nghỉ lễ & tổng kết tuần" }],
+          31: [{ title: "Tổng kết sổ cái tháng 12", time: "21:00", color: "#AF52DE", note: "Xuất báo cáo chi tiêu & dAIary cuối năm" }]
+        };
+
+        function loadEvents() {
+          try {
+            const raw = JSON.parse(localStorage.getItem(CAL_KEY) || "null");
+            if (raw && typeof raw === "object") return raw;
+          } catch (_) {}
+          return JSON.parse(JSON.stringify(DEFAULT_EVENTS));
+        }
+
+        let events = loadEvents();
+        let selectedDay = 2; // Wednesday, Dec 2, 2026
+        let showAddModal = false;
+
+        function draw() {
+          const dayEvents = events[selectedDay] || [];
+          // Dec 2026 starts on Tuesday (index 1 in Mon..Sun: T2=0, T3=1)
+          const cells = [];
+          cells.push(`<div class="h-10"></div>`); // Mon empty
+          for (let d = 1; d <= 31; d++) {
+            const isToday = d === 2;
+            const isSel = d === selectedDay;
+            const hasEv = (events[d] || []).length > 0;
+            const dotColor = hasEv ? events[d][0].color : "transparent";
+            cells.push(`
+              <button type="button" data-day="${d}" class="h-11 flex flex-col items-center justify-center gap-0.5 rounded-full transition-transform active:scale-90">
+                <span class="w-8 h-8 rounded-full flex items-center justify-center text-[15px] tabular ${
+                  isToday && isSel ? "bg-[#FF3B30] text-white font-bold"
+                  : isSel ? "bg-zinc-900 text-white font-bold"
+                  : isToday ? "text-[#FF3B30] font-bold"
+                  : "text-zinc-900 font-medium"
+                }">${d}</span>
+                <span class="w-1.5 h-1.5 rounded-full" style="background:${hasEv ? dotColor : "transparent"}"></span>
+              </button>
+            `);
+          }
+
+          root.innerHTML = `
+            <div class="flex-1 min-h-0 flex flex-col bg-white text-zinc-900">
+              <!-- Top Nav -->
+              <div class="px-4 pt-2 pb-2 flex items-center justify-between">
+                <div class="flex items-center gap-0.5 text-[#FF3B30] text-[15px] font-medium">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+                  <span>2026</span>
+                </div>
+                <div class="flex items-center gap-3 text-[#FF3B30]">
+                  <button id="cal-btn-add" type="button" aria-label="Thêm sự kiện" class="w-8 h-8 rounded-full flex items-center justify-center active:bg-red-50">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="px-4 pb-2">
+                <h2 class="text-[28px] font-bold tracking-tight text-zinc-900 leading-none">Tháng 12</h2>
+              </div>
+
+              <!-- Weekday Header -->
+              <div class="grid grid-cols-7 px-3 pb-1.5 text-center text-[11px] font-semibold text-zinc-400 hairline-b">
+                <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span class="text-zinc-500">T7</span><span class="text-[#FF3B30]">CN</span>
+              </div>
+
+              <!-- Calendar Grid -->
+              <div class="grid grid-cols-7 px-3 py-2 hairline-b" id="cal-grid">
+                ${cells.join("")}
+              </div>
+
+              <!-- Selected Day Schedule -->
+              <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar bg-[#F2F2F7] px-4 py-3 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[12px] font-bold uppercase tracking-wider text-zinc-500">Ngày ${selectedDay} Tháng 12, 2026</span>
+                  ${selectedDay === 2 ? `<span class="text-[11px] font-semibold text-[#FF3B30]">Hôm nay</span>` : ""}
+                </div>
+                ${dayEvents.length ? dayEvents.map((ev) => `
+                  <div class="bg-white rounded-xl p-3 flex items-start gap-3 shadow-2xs">
+                    <div class="w-1 self-stretch rounded-full shrink-0" style="background:${ev.color}"></div>
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center justify-between gap-2">
+                        <div class="text-[14px] font-semibold text-zinc-900 truncate">${ev.title}</div>
+                        <span class="text-[12px] font-medium text-zinc-500 tabular shrink-0">${ev.time}</span>
+                      </div>
+                      ${ev.note ? `<div class="text-[12px] text-zinc-500 mt-0.5 leading-snug">${ev.note}</div>` : ""}
+                    </div>
+                  </div>
+                `).join("") : `
+                  <div class="bg-white/70 rounded-xl p-6 text-center text-[13px] text-zinc-400 font-medium">
+                    Không có sự kiện nào trong ngày này
+                  </div>
+                `}
+              </div>
+
+              <!-- Bottom Bar -->
+              <div class="shrink-0 h-12 px-5 bg-[#F9F9F9]/95 backdrop-blur-md hairline-t flex items-center justify-between text-[14px] font-medium text-[#FF3B30]">
+                <button id="cal-btn-today" type="button">Hôm nay</button>
+                <span class="text-zinc-500 text-[12px]">Lịch iCloud • Momon</span>
+                <span class="opacity-60">Hộp thư</span>
+              </div>
+
+              <!-- Add Event Modal Sheet -->
+              ${showAddModal ? `
+                <div class="absolute inset-0 z-40 bg-black/40 flex items-end">
+                  <form id="cal-add-form" class="w-full bg-[#F2F2F7] rounded-t-[24px] p-4 space-y-3 shadow-2xl">
+                    <div class="flex items-center justify-between">
+                      <button type="button" id="cal-cancel" class="text-[14px] font-medium text-[#FF3B30]">Hủy</button>
+                      <span class="text-[15px] font-bold text-zinc-900">Sự kiện mới (${selectedDay}/12)</span>
+                      <button type="submit" class="text-[14px] font-bold text-[#FF3B30]">Thêm</button>
+                    </div>
+                    <div class="bg-white rounded-xl overflow-hidden divide-y divide-zinc-200">
+                      <input name="title" required placeholder="Tiêu đề sự kiện..." class="w-full px-3.5 py-2.5 text-[14px] outline-none" />
+                      <input name="time" value="09:00" placeholder="Giờ (VD: 19:30)" class="w-full px-3.5 py-2.5 text-[14px] outline-none tabular" />
+                      <input name="note" placeholder="Ghi chú ngắn..." class="w-full px-3.5 py-2.5 text-[14px] outline-none" />
+                    </div>
+                  </form>
+                </div>
+              ` : ""}
+            </div>
+          `;
+
+          root.querySelector("#cal-grid").onclick = (e) => {
+            const b = e.target.closest("[data-day]");
+            if (b) { selectedDay = Number(b.dataset.day); draw(); }
+          };
+          root.querySelector("#cal-btn-today").onclick = () => { selectedDay = 2; draw(); };
+          root.querySelector("#cal-btn-add").onclick = () => { showAddModal = true; draw(); };
+          if (showAddModal) {
+            root.querySelector("#cal-cancel").onclick = () => { showAddModal = false; draw(); };
+            root.querySelector("#cal-add-form").onsubmit = (e) => {
+              e.preventDefault();
+              const fd = new FormData(e.target);
+              const title = String(fd.get("title") || "").trim();
+              if (!title) return;
+              if (!events[selectedDay]) events[selectedDay] = [];
+              events[selectedDay].push({
+                title,
+                time: String(fd.get("time") || "09:00").trim(),
+                note: String(fd.get("note") || "").trim(),
+                color: "#007AFF"
+              });
+              try { localStorage.setItem(CAL_KEY, JSON.stringify(events)); } catch (_) {}
+              showAddModal = false;
+              logStudio(`Lịch: Đã lưu sự kiện "${title}" ngày ${selectedDay}/12`);
+              draw();
+            };
+          }
+        }
+        draw();
+      }
+
+      /* ======================================================================
+       * APP 2: ẢNH (APPLE PHOTOS iOS 18)
+       * ====================================================================== */
+      function renderPhotos(root) {
+        let photos = getPhotos();
+        let filter = "all"; // all | receipt | fav
+        let viewerId = null;
+        let showInfo = false;
+
+        function draw() {
+          const list = photos.filter((p) =>
+            filter === "all" ? true : filter === "receipt" ? p.cat === "receipt" : p.fav
+          );
+          const activePhoto = viewerId ? photos.find((p) => p.id === viewerId) : null;
+
+          root.innerHTML = `
+            <div class="flex-1 min-h-0 flex flex-col bg-white text-zinc-900 relative">
+              <div class="px-4 pt-2 pb-2.5 flex items-end justify-between">
+                <div>
+                  <h2 class="text-[26px] font-bold tracking-tight leading-none">Thư viện</h2>
+                  <div class="text-[12px] text-zinc-500 font-medium mt-1">${photos.length} ảnh • TP. Hồ Chí Minh</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-zinc-100 text-[11px] font-semibold text-zinc-600">Chọn</span>
+              </div>
+
+              <!-- Segment Filter -->
+              <div class="px-4 pb-2.5">
+                <div class="grid grid-cols-3 p-0.5 rounded-lg bg-zinc-100 text-[12px] font-semibold">
+                  ${[
+                    { id: "all", lbl: "Tất cả" },
+                    { id: "receipt", lbl: "Biên lai" },
+                    { id: "fav", lbl: "Yêu thích" }
+                  ].map((t) => `
+                    <button type="button" data-pfilter="${t.id}" class="py-1.5 rounded-md transition-all ${
+                      filter === t.id ? "bg-white text-zinc-900 shadow-2xs" : "text-zinc-500"
+                    }">${t.lbl}</button>
+                  `).join("")}
+                </div>
+              </div>
+
+              <!-- 3-Col Crisp Photo Grid -->
+              <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar px-0.5 pb-4">
+                <div class="grid grid-cols-3 gap-[2px]" id="photos-grid">
+                  ${list.map((p) => `
+                    <button type="button" data-pid="${p.id}" class="relative aspect-square overflow-hidden active:opacity-80" style="background:${p.bg}">
+                      <svg viewBox="0 0 100 100" class="w-full h-full block">${p.art}</svg>
+                      ${p.fav ? `<span class="absolute bottom-1.5 right-1.5 text-white drop-shadow">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-4.4-9.3-8.4C.9 9.5 2.4 5.5 6.2 4.6c2.1-.5 4.2.3 5.8 2 1.6-1.7 3.7-2.5 5.8-2 3.8.9 5.3 4.9 3.5 8C19 16.6 12 21 12 21z"/></svg>
+                      </span>` : ""}
+                    </button>
+                  `).join("")}
+                </div>
+                ${!list.length ? `<div class="py-16 text-center text-[13px] text-zinc-400">Chưa có ảnh trong mục này</div>` : ""}
+              </div>
+
+              <!-- Full-Screen Dark Photo Viewer -->
+              ${activePhoto ? `
+                <div class="absolute inset-0 z-40 bg-black text-white flex flex-col">
+                  <div class="px-4 py-3 flex items-center justify-between bg-black/75 backdrop-blur-md">
+                    <button id="pv-back" type="button" class="text-[#0A84FF] text-[14px] font-medium flex items-center gap-0.5">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+                      <span>Thư viện</span>
+                    </button>
+                    <div class="text-center">
+                      <div class="text-[12.5px] font-semibold">${activePhoto.loc}</div>
+                      <div class="text-[10.5px] text-zinc-400">${activePhoto.date}</div>
+                    </div>
+                    <span class="w-12"></span>
+                  </div>
+
+                  <div class="flex-1 min-h-0 flex items-center justify-center p-4">
+                    <div class="w-full aspect-square rounded-xl overflow-hidden shadow-2xl" style="background:${activePhoto.bg}">
+                      <svg viewBox="0 0 100 100" class="w-full h-full block">${activePhoto.art}</svg>
+                    </div>
+                  </div>
+
+                  ${showInfo ? `
+                    <div class="mx-4 mb-2 p-3 rounded-2xl bg-zinc-900/95 border border-white/10 text-[12px] space-y-1">
+                      <div class="font-bold text-white">${activePhoto.title}</div>
+                      <div class="text-zinc-400">${activePhoto.date} • ${activePhoto.loc}</div>
+                      <div class="text-zinc-500 font-mono text-[10.5px]">HEIF • 12 MP • 3024 × 4032 • iPhone 15 Pro</div>
+                    </div>
+                  ` : ""}
+
+                  <div class="px-8 py-4 bg-black/80 backdrop-blur-md flex items-center justify-between text-[#0A84FF]">
+                    <button id="pv-fav" type="button" class="p-2" aria-label="Yêu thích">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="${activePhoto.fav ? "#FF375F" : "none"}" stroke="${activePhoto.fav ? "#FF375F" : "currentColor"}" stroke-width="1.8"><path d="M12 21s-7-4.4-9.3-8.4C.9 9.5 2.4 5.5 6.2 4.6c2.1-.5 4.2.3 5.8 2 1.6-1.7 3.7-2.5 5.8-2 3.8.9 5.3 4.9 3.5 8C19 16.6 12 21 12 21z"/></svg>
+                    </button>
+                    <button id="pv-info" type="button" class="p-2" aria-label="Thông tin">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+                    </button>
+                    <button id="pv-del" type="button" class="p-2 text-[#FF453A]" aria-label="Xóa ảnh">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+                    </button>
+                  </div>
+                </div>
+              ` : ""}
+            </div>
+          `;
+
+          root.querySelectorAll("[data-pfilter]").forEach((b) => {
+            b.onclick = () => { filter = b.dataset.pfilter; draw(); };
+          });
+          root.querySelector("#photos-grid").onclick = (e) => {
+            const b = e.target.closest("[data-pid]");
+            if (b) { viewerId = b.dataset.pid; showInfo = false; draw(); }
+          };
+          if (activePhoto) {
+            root.querySelector("#pv-back").onclick = () => { viewerId = null; draw(); };
+            root.querySelector("#pv-fav").onclick = () => {
+              activePhoto.fav = !activePhoto.fav;
+              savePhotos(photos);
+              draw();
+            };
+            root.querySelector("#pv-info").onclick = () => { showInfo = !showInfo; draw(); };
+            root.querySelector("#pv-del").onclick = () => {
+              photos = photos.filter((x) => x.id !== activePhoto.id);
+              savePhotos(photos);
+              viewerId = null;
+              showGlobalToast("Đã xóa ảnh khỏi Thư viện");
+              draw();
+            };
+          }
+        }
+        draw();
+      }
+
+      /* ======================================================================
+       * APP 3: CAMERA (APPLE CAMERA iOS 18)
+       * ====================================================================== */
+      function renderCamera(root) {
+        const SCENES = [
+          { id: "cafe", name: "Quán Cà Phê", bg: "linear-gradient(160deg,#291810 0%,#78350F 52%,#D97706 100%)", art: `<circle cx="50" cy="48" r="22" fill="#FEF3C7" opacity=".18"/><rect x="34" y="42" width="32" height="30" rx="6" fill="#FFFBEB" opacity=".9"/><path d="M66 48 h6 a6 6 0 0 1 0 12 h-6" fill="none" stroke="#FFFBEB" stroke-width="3"/>` },
+          { id: "q1",   name: "Phố Đêm Q1", bg: "linear-gradient(180deg,#090D1F 0%,#1E1B4B 55%,#7C2D12 100%)", art: `<rect x="14" y="34" width="20" height="66" fill="#0F172A"/><rect x="40" y="22" width="22" height="78" fill="#1E293B"/><rect x="68" y="40" width="18" height="60" fill="#0F172A"/><circle cx="26" cy="54" r="3" fill="#FDE047"/><circle cx="52" cy="42" r="3" fill="#F472B6"/><circle cx="76" cy="60" r="3" fill="#38BDF8"/>` },
+          { id: "desk", name: "Góc Bàn Học", bg: "linear-gradient(160deg,#18181B 0%,#312E81 100%)", art: `<rect x="18" y="28" width="64" height="40" rx="5" fill="#0F172A" stroke="#A78BFA" stroke-width="2"/><line x1="26" y1="42" x2="64" y2="42" stroke="#34D399" stroke-width="2.5"/><line x1="26" y1="52" x2="54" y2="52" stroke="#60A5FA" stroke-width="2"/>` },
+          { id: "qr",   name: "Quét VietQR", bg: "linear-gradient(160deg,#1E293B 0%,#0F172A 100%)", art: `<rect x="26" y="26" width="48" height="48" rx="6" fill="#FFFFFF"/><rect x="32" y="32" width="12" height="12" fill="#0F172A"/><rect x="56" y="32" width="12" height="12" fill="#0F172A"/><rect x="32" y="56" width="12" height="12" fill="#0F172A"/><rect x="52" y="52" width="14" height="14" fill="#E11D8B"/>` }
+        ];
+
+        let sceneIdx = 0;
+        let zoom = 1;
+        let mode = "ẢNH";
+        let flashOn = false;
+        let liveOn = true;
+        let realCamStream = null;
+        let useRealCam = false;
+
+        function stopRealCam() {
+          if (realCamStream) {
+            realCamStream.getTracks().forEach((t) => t.stop());
+            realCamStream = null;
+          }
+        }
+
+        function draw() {
+          const sc = SCENES[sceneIdx];
+          const latestPhoto = getPhotos()[0];
+
+          root.innerHTML = `
+            <div class="flex-1 min-h-0 flex flex-col bg-black text-white select-none">
+              <!-- Top Controls -->
+              <div class="px-5 py-2.5 flex items-center justify-between text-[12px]">
+                <button id="cam-flash" type="button" class="w-8 h-8 rounded-full flex items-center justify-center ${flashOn ? "bg-[#FFD60A] text-black" : "bg-white/10 text-white"}">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                </button>
+                <button id="cam-real-toggle" type="button" class="px-3 py-1 rounded-full text-[11px] font-semibold border ${useRealCam ? "bg-[#FFD60A] text-black border-[#FFD60A]" : "bg-white/10 text-zinc-200 border-white/15"}">
+                  ${useRealCam ? "Đang bật Cam thật" : "Bật Cam thật"}
+                </button>
+                <button id="cam-live" type="button" class="w-8 h-8 rounded-full flex items-center justify-center ${liveOn ? "text-[#FFD60A]" : "text-zinc-500"}">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7" stroke-dasharray="3 2"/><circle cx="12" cy="12" r="10" stroke-dasharray="2 3"/></svg>
+                </button>
+              </div>
+
+              <!-- Viewfinder -->
+              <div id="cam-vf" class="relative flex-1 min-h-0 mx-1 rounded-[22px] overflow-hidden bg-zinc-950 cursor-crosshair">
+                <div id="cam-sim-layer" class="absolute inset-0 transition-transform duration-300" style="transform:scale(${zoom === 0.5 ? 0.92 : zoom}); background:${sc.bg}; display:${useRealCam ? "none" : "block"}">
+                  <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" class="w-full h-full block">${sc.art}</svg>
+                </div>
+                <video id="cam-video" autoplay playsinline muted class="absolute inset-0 w-full h-full object-cover transition-transform duration-300" style="transform:scale(${zoom === 0.5 ? 1 : zoom}); display:${useRealCam ? "block" : "none"}"></video>
+
+                <!-- Rule of Thirds Subtle Grid -->
+                <div class="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3 opacity-20">
+                  <div class="border-r border-b border-white/40"></div><div class="border-r border-b border-white/40"></div><div class="border-b border-white/40"></div>
+                  <div class="border-r border-b border-white/40"></div><div class="border-r border-b border-white/40"></div><div class="border-b border-white/40"></div>
+                  <div class="border-r border-white/40"></div><div class="border-r border-white/40"></div><div></div>
+                </div>
+
+                <!-- Scene Switcher Pill (when simulated) -->
+                ${!useRealCam ? `
+                  <div class="absolute top-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1 bg-black/55 backdrop-blur-md p-1 rounded-full border border-white/15">
+                    ${SCENES.map((s, i) => `
+                      <button type="button" data-cscene="${i}" class="px-2 py-0.5 rounded-full text-[10px] font-semibold transition-colors ${i === sceneIdx ? "bg-[#FFD60A] text-black" : "text-zinc-300"}">${s.name}</button>
+                    `).join("")}
+                  </div>
+                ` : ""}
+
+                <!-- Zoom Pill -->
+                <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 bg-black/55 backdrop-blur-md px-2 py-1 rounded-full">
+                  ${[0.5, 1, 2].map((z) => `
+                    <button type="button" data-czoom="${z}" class="w-7 h-7 rounded-full text-[11px] font-bold tabular transition-all ${
+                      zoom === z ? "bg-[#FFD60A] text-black scale-105" : "text-white/80"
+                    }">${z === 0.5 ? ".5" : z + "×"}</button>
+                  `).join("")}
+                </div>
+
+                <!-- Tap-to-focus & Flash Containers -->
+                <div id="cam-focus-layer" class="pointer-events-none absolute inset-0 z-20"></div>
+                <div id="cam-flash-layer" class="pointer-events-none absolute inset-0 z-30 bg-white opacity-0"></div>
+              </div>
+
+              <!-- Mode Strip -->
+              <div class="py-3 flex items-center justify-center gap-5 text-[11px] font-bold tracking-wider">
+                ${["VIDEO", "ẢNH", "CHÂN DUNG", "PANO"].map((m) => `
+                  <button type="button" data-cmode="${m}" class="${mode === m ? "text-[#FFD60A]" : "text-zinc-500"}">${m}</button>
+                `).join("")}
+              </div>
+
+              <!-- Shutter Dock -->
+              <div class="px-7 pb-6 pt-1 flex items-center justify-between">
+                <button id="cam-thumb" type="button" class="w-12 h-12 rounded-xl overflow-hidden border border-white/25 active:scale-90 transition-transform" style="background:${latestPhoto ? latestPhoto.bg : "#27272A"}">
+                  ${latestPhoto ? `<svg viewBox="0 0 100 100" class="w-full h-full block">${latestPhoto.art}</svg>` : ""}
+                </button>
+
+                <button id="cam-shutter" type="button" aria-label="Chụp ảnh" class="w-[72px] h-[72px] rounded-full border-[4px] border-white p-1 flex items-center justify-center active:scale-90 transition-transform">
+                  <div class="w-full h-full rounded-full ${mode === "VIDEO" ? "bg-[#FF3B30]" : "bg-white"}"></div>
+                </button>
+
+                <button id="cam-flip" type="button" aria-label="Đổi góc" class="w-12 h-12 rounded-full bg-white/15 flex items-center justify-center text-white active:rotate-180 transition-transform duration-300">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                </button>
+              </div>
+            </div>
+          `;
+
+          if (useRealCam && realCamStream) {
+            const vid = root.querySelector("#cam-video");
+            if (vid) vid.srcObject = realCamStream;
+          }
+
+          root.querySelector("#cam-flash").onclick = () => { flashOn = !flashOn; draw(); };
+          root.querySelector("#cam-live").onclick = () => { liveOn = !liveOn; draw(); };
+          root.querySelector("#cam-flip").onclick = () => { sceneIdx = (sceneIdx + 1) % SCENES.length; draw(); };
+          root.querySelector("#cam-thumb").onclick = () => switchApp("photos");
+
+          root.querySelectorAll("[data-cscene]").forEach((b) => {
+            b.onclick = (e) => { e.stopPropagation(); sceneIdx = Number(b.dataset.cscene); draw(); };
+          });
+          root.querySelectorAll("[data-czoom]").forEach((b) => {
+            b.onclick = (e) => { e.stopPropagation(); zoom = Number(b.dataset.czoom); draw(); };
+          });
+          root.querySelectorAll("[data-cmode]").forEach((b) => {
+            b.onclick = () => { mode = b.dataset.cmode; draw(); };
+          });
+
+          root.querySelector("#cam-vf").onclick = (e) => {
+            if (e.target.closest("button")) return;
+            const rect = e.currentTarget.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const layer = root.querySelector("#cam-focus-layer");
+            layer.innerHTML = `
+              <div class="focus-reticle absolute w-16 h-16 border-[1.5px] border-[#FFD60A]" style="left:${x}px;top:${y}px">
+                <div class="absolute -right-5 top-1/2 -translate-y-1/2 text-[#FFD60A]">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
+                </div>
+              </div>
+            `;
+          };
+
+          root.querySelector("#cam-real-toggle").onclick = async () => {
+            if (useRealCam) {
+              stopRealCam();
+              useRealCam = false;
+              draw();
+              return;
+            }
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+              try {
+                realCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+                useRealCam = true;
+                draw();
+              } catch (_) {
+                showGlobalToast("Không truy cập được Camera — Dùng kính ngắm mô phỏng");
+              }
+            } else {
+              showGlobalToast("Trình duyệt không hỗ trợ Camera thật");
+            }
+          };
+
+          root.querySelector("#cam-shutter").onclick = () => {
+            SoundEngine.playShutter();
+            const fl = root.querySelector("#cam-flash-layer");
+            fl.classList.remove("shutter-flash");
+            void fl.offsetWidth;
+            fl.classList.add("shutter-flash");
+
+            const now = new Date();
+            const timeStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+            const curSc = SCENES[sceneIdx];
+            const photos = getPhotos();
+            photos.unshift({
+              id: "cap_" + Date.now(),
+              title: `Ảnh chụp • ${curSc.name}`,
+              date: `02 Thg 12, ${timeStr}`,
+              loc: "TP. Hồ Chí Minh",
+              cat: curSc.id === "qr" ? "receipt" : "all",
+              fav: false,
+              bg: curSc.bg,
+              art: curSc.art
+            });
+            savePhotos(photos);
+            logStudio(`Camera: Đã lưu ảnh mới vào ios_photos_gallery (${curSc.name})`);
+            setTimeout(draw, 220);
+          };
+        }
+
+        draw();
+        return stopRealCam;
+      }
+
+      /* ======================================================================
+       * APP 4: GRAB (GRAB SUPERAPP VIETNAM)
+       * ====================================================================== */
+      function renderGrab(root) {
+        const GRAB_KEY = "ios_grab_orders";
+        let tab = "home"; // home | ride | food
+        let rideDest = 0;
+        let rideType = "bike"; // bike | car
+        let activeRide = null;
+        let cart = [];
+
+        const DESTS = [
+          { name: "Vincom Đồng Khởi, Q.1", dist: "6,2 km", bike: 32000, car: 58000 },
+          { name: "Landmark 81, Bình Thạnh", dist: "4,8 km", bike: 24000, car: 42000 },
+          { name: "Chợ Bến Thành, Q.1", dist: "7,1 km", bike: 36000, car: 64000 },
+          { name: "KTX ĐHQG Thủ Đức", dist: "2,1 km", bike: 18000, car: 34000 }
+        ];
+
+        const FOODS = [
+          { id: "f1", shop: "Katinat Saigon Kafe", dish: "Trà Sữa Chôm Chôm (L)", price: 65000, rating: "4.9", time: "15 phút", bg: "linear-gradient(135deg,#0F172A,#1E3A8A)" },
+          { id: "f2", shop: "Cơm Tấm Sà Bì Chưởng", dish: "Cơm Sườn Bì Chả Trứng", price: 58000, rating: "4.8", time: "20 phút", bg: "linear-gradient(135deg,#78350F,#D97706)" },
+          { id: "f3", shop: "Phúc Long Coffee & Tea", dish: "Trà Đào Cam Sả Đá Xay", price: 55000, rating: "4.8", time: "18 phút", bg: "linear-gradient(135deg,#064E3B,#059669)" },
+          { id: "f4", shop: "Bánh Mì Huynh Hoa", dish: "Bánh Mì Đặc Biệt Full", price: 68000, rating: "4.9", time: "25 phút", bg: "linear-gradient(135deg,#7F1D1D,#DC2626)" }
+        ];
+
+        const fmt = (n) => n.toLocaleString("vi-VN") + "đ";
+
+        function saveGrabOrder(order) {
+          try {
+            const list = JSON.parse(localStorage.getItem(GRAB_KEY) || "[]");
+            list.unshift(order);
+            localStorage.setItem(GRAB_KEY, JSON.stringify(list.slice(0, 20)));
+          } catch (_) {}
+          logStudio(`Grab: Đã lưu đơn "${order.title}" (${fmt(order.total)})`);
+        }
+
+        function draw() {
+          const cartTotal = cart.reduce((s, x) => s + x.price, 0);
+
+          root.innerHTML = `
+            <div class="flex-1 min-h-0 flex flex-col bg-[#F5F7F8] text-zinc-900">
+              <!-- Signature Grab Curved Green Header -->
+              <div class="shrink-0 bg-[#00B14F] px-4 pt-2 pb-5 rounded-b-[24px] text-white">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-[20px] font-extrabold tracking-tight">Grab</span>
+                  <div class="flex items-center gap-2 text-[11.5px] font-semibold bg-white/15 px-2.5 py-1 rounded-full">
+                    <span>TP. Hồ Chí Minh</span>
+                  </div>
+                </div>
+                <div class="bg-white rounded-xl px-3.5 py-2.5 flex items-center gap-2.5 text-zinc-500 shadow-sm">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00B14F" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  <span class="text-[13px] font-medium">Bạn muốn đi đâu?</span>
+                </div>
+              </div>
+
+              <!-- Sub-Navigation Pills -->
+              <div class="px-4 -mt-2.5 z-10 flex gap-2">
+                ${[
+                  { id: "home", lbl: "Khám phá" },
+                  { id: "ride", lbl: "Đặt xe" },
+                  { id: "food", lbl: "GrabFood" }
+                ].map((t) => `
+                  <button type="button" data-gtab="${t.id}" class="flex-1 py-2 rounded-xl text-[12px] font-bold shadow-sm border transition-all ${
+                    tab === t.id ? "bg-zinc-900 text-white border-zinc-900" : "bg-white text-zinc-700 border-zinc-200"
+                  }">${t.lbl}</button>
+                `).join("")}
+              </div>
+
+              <!-- Scrollable Content -->
+              <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 py-3.5 space-y-4">
+                ${tab === "home" ? `
+                  <div class="grid grid-cols-4 gap-y-3.5 gap-x-2 bg-white rounded-2xl p-3.5 shadow-2xs">
+                    ${[
+                      { lbl: "Xe máy", act: "ride" }, { lbl: "Ô tô", act: "ride" },
+                      { lbl: "Đồ ăn", act: "food" }, { lbl: "Đi chợ", act: "food" },
+                      { lbl: "Giao hàng", act: "ride" }, { lbl: "Ưu đãi", act: "food" },
+                      { lbl: "Gói hội viên", act: "home" }, { lbl: "Tất cả", act: "home" }
+                    ].map((s) => `
+                      <button type="button" data-gact="${s.act}" class="flex flex-col items-center gap-1.5 active:scale-95">
+                        <div class="w-11 h-11 rounded-2xl bg-[#E8F8EE] text-[#00B14F] flex items-center justify-center font-bold text-[12px]">
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg>
+                        </div>
+                        <span class="text-[11px] font-semibold text-zinc-700 text-center leading-tight">${s.lbl}</span>
+                      </button>
+                    `).join("")}
+                  </div>
+
+                  <div class="bg-white rounded-2xl p-3.5 shadow-2xs space-y-2.5">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[14px] font-bold">Đề xuất gần bạn</span>
+                      <button type="button" data-gtab="food" class="text-[12px] font-semibold text-[#00B14F]">Xem thêm</button>
+                    </div>
+                    ${FOODS.slice(0, 2).map((f) => `
+                      <div class="flex items-center gap-3 p-2 rounded-xl bg-zinc-50">
+                        <div class="w-12 h-12 rounded-xl shrink-0" style="background:${f.bg}"></div>
+                        <div class="min-w-0 flex-1">
+                          <div class="text-[13px] font-bold truncate">${f.shop}</div>
+                          <div class="text-[11.5px] text-zinc-500 truncate">${f.dish}</div>
+                        </div>
+                        <span class="text-[12.5px] font-bold text-[#00B14F] tabular">${fmt(f.price)}</span>
+                      </div>
+                    `).join("")}
+                  </div>
+                ` : ""}
+
+                ${tab === "ride" ? `
+                  ${activeRide ? `
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-200 space-y-3">
+                      <div class="flex items-center justify-between">
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-[#00B14F] text-[11px] font-bold">Đang đến trong 3 phút</span>
+                        <span class="font-mono text-[12px] font-bold bg-zinc-100 px-2 py-0.5 rounded">59-X3 842.19</span>
+                      </div>
+                      <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-full bg-[#00B14F] text-white font-bold flex items-center justify-center text-[16px]">NH</div>
+                        <div>
+                          <div class="text-[15px] font-bold">Nguyễn Văn Hùng</div>
+                          <div class="text-[12px] text-zinc-500">4.9 ★ • ${activeRide.type === "bike" ? "GrabBike" : "GrabCar"}</div>
+                        </div>
+                      </div>
+                      <div class="p-2.5 rounded-xl bg-zinc-50 text-[12px] space-y-1">
+                        <div class="text-zinc-500">Điểm đến: <b class="text-zinc-900">${activeRide.dest}</b></div>
+                        <div class="text-zinc-500">Giá cước: <b class="text-[#00B14F] tabular">${fmt(activeRide.price)}</b></div>
+                      </div>
+                      <button id="grab-cancel-ride" type="button" class="w-full py-2.5 rounded-xl bg-rose-50 text-rose-600 text-[13px] font-bold">Hủy chuyến</button>
+                    </div>
+                  ` : `
+                    <div class="bg-white rounded-2xl p-3.5 shadow-2xs space-y-2.5">
+                      <div class="text-[13px] font-bold">Chọn điểm đến tại TP.HCM</div>
+                      ${DESTS.map((d, i) => `
+                        <button type="button" data-gdest="${i}" class="w-full p-2.5 rounded-xl border text-left flex items-center justify-between ${
+                          rideDest === i ? "border-[#00B14F] bg-emerald-50/50" : "border-zinc-200 bg-white"
+                        }">
+                          <div>
+                            <div class="text-[13px] font-semibold">${d.name}</div>
+                            <div class="text-[11px] text-zinc-500">${d.dist}</div>
+                          </div>
+                          <span class="text-[13px] font-bold text-[#00B14F] tabular">${fmt(rideType === "bike" ? d.bike : d.car)}</span>
+                        </button>
+                      `).join("")}
+
+                      <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button type="button" data-grtype="bike" class="py-2 rounded-xl text-[12.5px] font-bold border ${rideType === "bike" ? "border-[#00B14F] bg-[#E8F8EE] text-[#00B14F]" : "border-zinc-200 text-zinc-600"}">GrabBike</button>
+                        <button type="button" data-grtype="car" class="py-2 rounded-xl text-[12.5px] font-bold border ${rideType === "car" ? "border-[#00B14F] bg-[#E8F8EE] text-[#00B14F]" : "border-zinc-200 text-zinc-600"}">GrabCar</button>
+                      </div>
+
+                      <button id="grab-book-btn" type="button" class="w-full py-3 rounded-xl bg-[#00B14F] text-white text-[14px] font-bold active:scale-98">
+                        Đặt xe • ${fmt(rideType === "bike" ? DESTS[rideDest].bike : DESTS[rideDest].car)}
+                      </button>
+                    </div>
+                  `}
+                ` : ""}
+
+                ${tab === "food" ? `
+                  <div class="space-y-2.5 pb-14">
+                    ${FOODS.map((f) => `
+                      <div class="bg-white rounded-2xl p-3 shadow-2xs flex items-center gap-3">
+                        <div class="w-16 h-16 rounded-xl shrink-0" style="background:${f.bg}"></div>
+                        <div class="min-w-0 flex-1">
+                          <div class="text-[13.5px] font-bold truncate">${f.shop}</div>
+                          <div class="text-[12px] text-zinc-500 truncate">${f.dish}</div>
+                          <div class="text-[11px] text-zinc-400 mt-0.5">${f.rating} ★ • ${f.time}</div>
+                        </div>
+                        <div class="flex flex-col items-end gap-1.5 shrink-0">
+                          <span class="text-[13px] font-bold text-zinc-900 tabular">${fmt(f.price)}</span>
+                          <button type="button" data-gadd="${f.id}" class="px-3 py-1 rounded-lg bg-[#00B14F] text-white text-[11px] font-bold active:scale-95">+ Thêm</button>
+                        </div>
+                      </div>
+                    `).join("")}
+                  </div>
+                ` : ""}
+              </div>
+
+              <!-- GrabFood Cart Bar -->
+              ${tab === "food" && cart.length ? `
+                <div class="shrink-0 p-3 bg-white hairline-t">
+                  <button id="grab-checkout" type="button" class="w-full py-3 px-4 rounded-xl bg-[#00B14F] text-white flex items-center justify-between text-[13.5px] font-bold shadow-md">
+                    <span>Đặt đơn (${cart.length} món)</span>
+                    <span class="tabular">${fmt(cartTotal)}</span>
+                  </button>
+                </div>
+              ` : ""}
+            </div>
+          `;
+
+          root.querySelectorAll("[data-gtab]").forEach((b) => { b.onclick = () => { tab = b.dataset.gtab; draw(); }; });
+          root.querySelectorAll("[data-gact]").forEach((b) => { b.onclick = () => { tab = b.dataset.gact; draw(); }; });
+          root.querySelectorAll("[data-gdest]").forEach((b) => { b.onclick = () => { rideDest = Number(b.dataset.gdest); draw(); }; });
+          root.querySelectorAll("[data-grtype]").forEach((b) => { b.onclick = () => { rideType = b.dataset.grtype; draw(); }; });
+
+          const bookBtn = root.querySelector("#grab-book-btn");
+          if (bookBtn) {
+            bookBtn.onclick = () => {
+              const d = DESTS[rideDest];
+              const price = rideType === "bike" ? d.bike : d.car;
+              activeRide = { dest: d.name, type: rideType, price };
+              saveGrabOrder({ id: "gr_" + Date.now(), type: "ride", title: `${rideType === "bike" ? "GrabBike" : "GrabCar"} → ${d.name}`, total: price, ts: Date.now() });
+              draw();
+            };
+          }
+          const cancelBtn = root.querySelector("#grab-cancel-ride");
+          if (cancelBtn) cancelBtn.onclick = () => { activeRide = null; showGlobalToast("Đã hủy chuyến Grab"); draw(); };
+
+          root.querySelectorAll("[data-gadd]").forEach((b) => {
+            b.onclick = () => {
+              const item = FOODS.find((x) => x.id === b.dataset.gadd);
+              if (item) { cart.push(item); draw(); }
+            };
+          });
+          const checkout = root.querySelector("#grab-checkout");
+          if (checkout) {
+            checkout.onclick = () => {
+              saveGrabOrder({ id: "gf_" + Date.now(), type: "food", title: `GrabFood (${cart.length} món)`, total: cartTotal, ts: Date.now() });
+              cart = [];
+              showGlobalToast("Đặt đơn GrabFood thành công! Tài xế đang tới quán.");
+              draw();
+            };
+          }
+        }
+        draw();
+      }
+
+      /* ======================================================================
+       * APP 5: YOUTUBE (YOUTUBE MOBILE iOS)
+       * ====================================================================== */
+      function renderYouTube(root) {
+        const VIDEOS = [
+          { id: "v1", ytId: "F074LkX6zr4", title: "MIN x VINCOM - Hòa Nhịp Giáng Sinh (Official MV)", ch: "MIN Official", views: "4,2 Tr lượt xem • 1 tuần trước", dur: "3:51", cat: "Giáng sinh", bg: "linear-gradient(135deg,#7F1D1D 0%,#E11D48 52%,#F59E0B 100%)", likes: 128400 },
+          { id: "v2", ytId: null, title: "Vì sao Gen Z hay chi tiêu bốc đồng cuối tháng?", ch: "Kinh Tế Hành Vi VN", views: "312 N lượt xem • 2 ngày trước", dur: "11:24", cat: "Tài chính", bg: "linear-gradient(135deg,#1E1B4B 0%,#4F46E5 55%,#EC4899 100%)", likes: 18400 },
+          { id: "v3", ytId: null, title: "Lofi Sài Gòn Đêm Mưa 2 Giờ — Nhạc Học Bài & Code", ch: "Saigon Chill Radio", views: "890 N lượt xem • 3 tuần trước", dur: "2:00:00", cat: "Âm nhạc", bg: "linear-gradient(135deg,#0F172A 0%,#1E293B 50%,#0284C7 100%)", likes: 45200 },
+          { id: "v4", ytId: null, title: "Xây dựng AI Agent Quản Lý Tài Chính 2026 với AWS Bedrock", ch: "UIT AI Lab", views: "64 N lượt xem • 5 giờ trước", dur: "16:40", cat: "AI & Tech", bg: "linear-gradient(135deg,#111827 0%,#6D28D9 60%,#A855F7 100%)", likes: 6200 },
+          { id: "v5", ytId: null, title: "Mẹo tiết kiệm sinh viên ĐHQG: Phương pháp 2 Ví", ch: "Tài Chính Gen Z", views: "145 N lượt xem • 4 ngày trước", dur: "8:15", cat: "Tài chính", bg: "linear-gradient(135deg,#064E3B 0%,#10B981 100%)", likes: 9800 }
+        ];
+
+        let chip = "Tất cả";
+        let query = "";
+        let searchOpen = false;
+        let watching = null;
+        let likedSet = new Set();
+        let subSet = new Set();
+
+        function draw() {
+          const filtered = VIDEOS.filter((v) => {
+            const matchCat = chip === "Tất cả" || v.cat === chip;
+            const matchQ = !query || v.title.toLowerCase().includes(query.toLowerCase()) || v.ch.toLowerCase().includes(query.toLowerCase());
+            return matchCat && matchQ;
+          });
+
+          if (watching) {
+            const v = watching;
+            const isLiked = likedSet.has(v.id);
+            const isSub = subSet.has(v.ch);
+            root.innerHTML = `
+              <div class="flex-1 min-h-0 flex flex-col bg-white text-zinc-900">
+                <div class="relative w-full aspect-video bg-black shrink-0">
+                  ${v.ytId ? `
+                    <iframe src="https://www.youtube.com/embed/${v.ytId}?autoplay=0&rel=0" class="w-full h-full border-0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                  ` : `
+                    <div class="w-full h-full flex flex-col items-center justify-center p-4 text-white text-center" style="background:${v.bg}">
+                      <div class="w-14 h-14 rounded-full bg-black/50 backdrop-blur-md flex items-center justify-center mb-2">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="8,5 19,12 8,19"/></svg>
+                      </div>
+                      <div class="text-[12px] font-semibold opacity-90">${v.title}</div>
+                      <div class="absolute bottom-2 left-3 right-3 h-1 bg-white/30 rounded-full overflow-hidden">
+                        <div class="h-full w-1/3 bg-[#FF0000]"></div>
+                      </div>
+                    </div>
+                  `}
+                  <button id="yt-back" type="button" class="absolute top-2.5 left-2.5 w-8 h-8 rounded-full bg-black/60 text-white flex items-center justify-center">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+                  </button>
+                </div>
+
+                <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar p-3.5 space-y-3.5">
+                  <div>
+                    <h3 class="text-[15.5px] font-bold leading-snug">${v.title}</h3>
+                    <div class="text-[12px] text-zinc-500 mt-1">${v.views}</div>
+                  </div>
+
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                      <div class="w-9 h-9 rounded-full bg-zinc-900 text-white font-bold text-[12px] flex items-center justify-center">${v.ch.slice(0, 2).toUpperCase()}</div>
+                      <div>
+                        <div class="text-[13.5px] font-bold">${v.ch}</div>
+                        <div class="text-[11px] text-zinc-500">428 N người đăng ký</div>
+                      </div>
+                    </div>
+                    <button id="yt-sub" type="button" class="px-3.5 py-1.5 rounded-full text-[12px] font-bold ${isSub ? "bg-zinc-200 text-zinc-800" : "bg-zinc-900 text-white"}">
+                      ${isSub ? "Đã đăng ký" : "Đăng ký"}
+                    </button>
+                  </div>
+
+                  <div class="flex items-center gap-2">
+                    <button id="yt-like" type="button" class="px-3.5 py-1.5 rounded-full bg-zinc-100 text-[12px] font-semibold flex items-center gap-1.5 ${isLiked ? "text-blue-600" : "text-zinc-800"}">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="${isLiked ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2"><path d="M7 10v12M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>
+                      <span class="tabular">${(v.likes + (isLiked ? 1 : 0)).toLocaleString("vi-VN")}</span>
+                    </button>
+                    <span class="px-3.5 py-1.5 rounded-full bg-zinc-100 text-[12px] font-semibold text-zinc-700">Chia sẻ</span>
+                    <span class="px-3.5 py-1.5 rounded-full bg-zinc-100 text-[12px] font-semibold text-zinc-700">Lưu</span>
+                  </div>
+
+                  <div class="rounded-xl bg-zinc-100 p-3 space-y-2">
+                    <div class="text-[12px] font-bold">Bình luận • 248</div>
+                    <div class="text-[12px] text-zinc-700"><b>Minh Khôi:</b> Đúng tâm lý tháng 12 luôn, vừa nhận lương xong thấy sale là muốn chốt đơn liền.</div>
+                    <div class="text-[12px] text-zinc-700"><b>Thảo Vy:</b> Từ hồi chia 2 ví với khóa két trên Momon đỡ cháy túi hẳn!</div>
+                  </div>
+                </div>
+              </div>
+            `;
+            root.querySelector("#yt-back").onclick = () => { watching = null; draw(); };
+            root.querySelector("#yt-like").onclick = () => {
+              if (likedSet.has(v.id)) likedSet.delete(v.id); else likedSet.add(v.id);
+              draw();
+            };
+            root.querySelector("#yt-sub").onclick = () => {
+              if (subSet.has(v.ch)) subSet.delete(v.ch); else subSet.add(v.ch);
+              draw();
+            };
+            return;
+          }
+
+          root.innerHTML = `
+            <div class="flex-1 min-h-0 flex flex-col bg-white text-zinc-900">
+              <!-- Header -->
+              <div class="px-3.5 py-2 flex items-center justify-between gap-2 hairline-b">
+                ${searchOpen ? `
+                  <input id="yt-search-in" value="${query}" placeholder="Tìm kiếm YouTube..." class="flex-1 h-8 px-3 rounded-full bg-zinc-100 text-[13px] outline-none" />
+                  <button id="yt-search-close" type="button" class="text-[12px] font-semibold text-zinc-600">Hủy</button>
+                ` : `
+                  <div class="flex items-center gap-1.5">
+                    <svg width="26" height="18" viewBox="0 0 28 20"><rect width="28" height="20" rx="5" fill="#FF0000"/><polygon points="11,6 19,10 11,14" fill="#FFFFFF"/></svg>
+                    <span class="text-[17px] font-extrabold tracking-tight">YouTube</span>
+                  </div>
+                  <button id="yt-search-open" type="button" class="p-1.5 text-zinc-800" aria-label="Tìm kiếm">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  </button>
+                `}
+              </div>
+
+              <!-- Chips -->
+              <div class="px-3.5 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
+                ${["Tất cả", "Âm nhạc", "Giáng sinh", "Tài chính", "AI & Tech"].map((c) => `
+                  <button type="button" data-ychip="${c}" class="px-3 py-1 rounded-lg text-[12px] font-semibold whitespace-nowrap ${
+                    chip === c ? "bg-zinc-900 text-white" : "bg-zinc-100 text-zinc-800"
+                  }">${c}</button>
+                `).join("")}
+              </div>
+
+              <!-- Feed -->
+              <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar pb-4 space-y-4">
+                ${filtered.map((v) => `
+                  <div data-yvid="${v.id}" class="cursor-pointer active:opacity-90">
+                    <div class="relative w-full aspect-video flex items-center justify-center p-4 text-white text-center" style="background:${v.bg}">
+                      <div class="text-[15px] font-extrabold drop-shadow max-w-[85%] leading-snug">${v.title}</div>
+                      <span class="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/80 text-[10.5px] font-bold tabular">${v.dur}</span>
+                    </div>
+                    <div class="px-3.5 pt-2.5 flex items-start gap-2.5">
+                      <div class="w-9 h-9 rounded-full bg-zinc-900 text-white text-[11px] font-bold flex items-center justify-center shrink-0">${v.ch.slice(0, 2).toUpperCase()}</div>
+                      <div class="min-w-0">
+                        <div class="text-[13.5px] font-semibold leading-snug line-clamp-2">${v.title}</div>
+                        <div class="text-[11.5px] text-zinc-500 mt-0.5">${v.ch} • ${v.views}</div>
+                      </div>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+
+              <!-- Bottom Nav -->
+              <div class="shrink-0 h-12 bg-white hairline-t grid grid-cols-5 items-center text-[10px] font-medium text-zinc-600">
+                <div class="flex flex-col items-center text-zinc-900 font-bold"><span>Trang chủ</span></div>
+                <div class="flex flex-col items-center"><span>Shorts</span></div>
+                <div class="flex flex-col items-center"><span class="w-7 h-7 rounded-full border border-zinc-400 flex items-center justify-center text-[16px] leading-none">+</span></div>
+                <div class="flex flex-col items-center"><span>Đăng ký</span></div>
+                <div class="flex flex-col items-center"><span>Bạn</span></div>
+              </div>
+            </div>
+          `;
+
+          if (searchOpen) {
+            const inp = root.querySelector("#yt-search-in");
+            inp.focus();
+            inp.oninput = (e) => { query = e.target.value; draw(); };
+            root.querySelector("#yt-search-close").onclick = () => { searchOpen = false; query = ""; draw(); };
+          } else {
+            root.querySelector("#yt-search-open").onclick = () => { searchOpen = true; draw(); };
+          }
+          root.querySelectorAll("[data-ychip]").forEach((b) => { b.onclick = () => { chip = b.dataset.ychip; draw(); }; });
+          root.querySelectorAll("[data-yvid]").forEach((el) => {
+            el.onclick = () => { watching = VIDEOS.find((x) => x.id === el.dataset.yvid); draw(); };
+          });
+        }
+        draw();
+      }
+
+      /* ======================================================================
+       * APP 6: BẢN ĐỒ (APPLE MAPS iOS 18 — HO CHI MINH CITY)
+       * ====================================================================== */
+      function renderMaps(root) {
+        const PLACES = [
+          { id: "m1", name: "Katinat Đồng Khởi", cat: "Cà phê", x: 185, y: 245, rating: "4.8 ★", addr: "91 Đồng Khởi, Quận 1", dist: "1,4 km", eta: "6 phút", color: "#D97706" },
+          { id: "m2", name: "Cơm Tấm Sà Bì Chưởng", cat: "Ăn uống", x: 140, y: 280, rating: "4.7 ★", addr: "179 Trần Bình Trọng, Q.5", dist: "2,6 km", eta: "11 phút", color: "#EA580C" },
+          { id: "m3", name: "Circle K Quận 1", cat: "Siêu thị", x: 210, y: 210, rating: "4.5 ★", addr: "42 Lý Tự Trọng, Quận 1", dist: "0,9 km", eta: "4 phút", color: "#EF4444" },
+          { id: "m4", name: "Landmark 81", cat: "Cà phê", x: 280, y: 155, rating: "4.9 ★", addr: "720A Điện Biên Phủ, Bình Thạnh", dist: "3,8 km", eta: "14 phút", color: "#2563EB" },
+          { id: "m5", name: "Sacombank ATM Hội Sở", cat: "ATM", x: 162, y: 215, rating: "4.6 ★", addr: "266 Nam Kỳ Khởi Nghĩa, Q.3", dist: "1,2 km", eta: "5 phút", color: "#0066CC" },
+          { id: "m6", name: "KTX Khu B ĐHQG", cat: "Siêu thị", x: 328, y: 90, rating: "4.8 ★", addr: "Đông Hòa, TP. Thủ Đức", dist: "14,2 km", eta: "32 phút", color: "#7C3AED" }
+        ];
+
+        const USER_POS = { x: 196, y: 230 };
+        let selected = PLACES[0];
+        let showRoute = false;
+        let filterCat = "";
+        let scale = 1;
+
+        function draw() {
+          const visible = filterCat ? PLACES.filter((p) => p.cat === filterCat) : PLACES;
+
+          root.innerHTML = `
+            <div class="flex-1 min-h-0 relative bg-[#EAE8E1] overflow-hidden flex flex-col">
+              <!-- Interactive SVG Vector Map of HCMC -->
+              <div class="absolute inset-0 overflow-hidden">
+                <svg viewBox="0 0 390 480" class="w-full h-full transition-transform duration-300" style="transform:scale(${scale}); transform-origin: 50% 45%;">
+                  <!-- Land & Parks -->
+                  <rect width="390" height="480" fill="#ECEAE3"/>
+                  <path d="M120 190 Q160 175 180 205 Q150 230 115 215 Z" fill="#C9E7C4"/>
+                  <path d="M250 110 Q310 100 325 145 Q280 165 245 140 Z" fill="#C9E7C4"/>
+                  <!-- Winding Saigon River -->
+                  <path d="M 380 -10 C 310 60 320 120 265 170 C 220 210 245 270 215 330 C 190 385 240 430 270 490"
+                        fill="none" stroke="#9CCBF8" stroke-width="34" stroke-linecap="round"/>
+                  <!-- Major Arteries -->
+                  <g stroke="#FFFFFF" stroke-width="4" stroke-linecap="round">
+                    <line x1="20" y1="220" x2="360" y2="210"/>
+                    <line x1="150" y1="20" x2="210" y2="440"/>
+                    <line x1="60" y1="330" x2="340" y2="120"/>
+                    <line x1="80" y1="120" x2="290" y2="350"/>
+                  </g>
+                  <!-- District Labels -->
+                  <g fill="#78716C" font-size="9" font-weight="700" letter-spacing="0.08em">
+                    <text x="155" y="260">QUẬN 1</text>
+                    <text x="255" y="135">BÌNH THẠNH</text>
+                    <text x="295" y="74">THỦ ĐỨC</text>
+                  </g>
+
+                  <!-- Animated Route Line -->
+                  ${showRoute && selected ? `
+                    <path d="M ${USER_POS.x} ${USER_POS.y} Q ${(USER_POS.x + selected.x) / 2 + 18} ${(USER_POS.y + selected.y) / 2 - 14} ${selected.x} ${selected.y}"
+                          fill="none" stroke="#007AFF" stroke-width="4.5" stroke-linecap="round" class="route-animated"/>
+                  ` : ""}
+
+                  <!-- User Pulsing Blue GPS Dot -->
+                  <g transform="translate(${USER_POS.x}, ${USER_POS.y})">
+                    <circle r="11" fill="#007AFF" class="gps-pulse"/>
+                    <circle r="6" fill="#007AFF" stroke="#FFFFFF" stroke-width="2.2"/>
+                  </g>
+
+                  <!-- Map Pins -->
+                  ${visible.map((p) => `
+                    <g data-mpin="${p.id}" class="cursor-pointer" transform="translate(${p.x}, ${p.y})">
+                      <circle r="${selected && selected.id === p.id ? 11 : 8}" fill="${p.color}" stroke="#FFFFFF" stroke-width="2"/>
+                      <text y="20" text-anchor="middle" fill="#18181B" font-size="8.5" font-weight="700">${p.name}</text>
+                    </g>
+                  `).join("")}
+                </svg>
+              </div>
+
+              <!-- Floating Zoom & GPS Buttons -->
+              <div class="absolute right-3 top-4 z-20 flex flex-col gap-2">
+                <div class="bg-white/90 backdrop-blur-md rounded-xl shadow-md overflow-hidden flex flex-col divide-y divide-zinc-200 text-zinc-800">
+                  <button id="map-zin" type="button" class="w-9 h-9 font-bold text-[17px]">+</button>
+                  <button id="map-zout" type="button" class="w-9 h-9 font-bold text-[17px]">−</button>
+                </div>
+                <button id="map-gps" type="button" class="w-9 h-9 rounded-xl bg-white/90 backdrop-blur-md shadow-md flex items-center justify-center text-[#007AFF]">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                </button>
+              </div>
+
+              <!-- Frosted-Glass Bottom Sheet -->
+              <div class="mt-auto z-20 bg-white/92 backdrop-blur-xl rounded-t-[24px] p-4 shadow-[0_-12px_30px_rgba(0,0,0,0.12)] space-y-3 text-zinc-900">
+                <div class="w-9 h-1 rounded-full bg-zinc-300 mx-auto"></div>
+
+                <!-- Filter Pills -->
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                  ${["Cà phê", "Ăn uống", "Siêu thị", "ATM"].map((c) => `
+                    <button type="button" data-mcat="${c}" class="px-3 py-1 rounded-full text-[11.5px] font-semibold whitespace-nowrap border ${
+                      filterCat === c ? "bg-[#007AFF] text-white border-[#007AFF]" : "bg-zinc-100 text-zinc-700 border-transparent"
+                    }">${c}</button>
+                  `).join("")}
+                </div>
+
+                <!-- Selected Place Card -->
+                ${selected ? `
+                  <div class="bg-white rounded-2xl p-3 border border-zinc-200/80 space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <div class="text-[15px] font-bold">${selected.name}</div>
+                        <div class="text-[12px] text-zinc-500">${selected.addr}</div>
+                        <div class="text-[11.5px] font-semibold text-emerald-600 mt-0.5">${selected.rating} • Mở cửa • ${selected.dist} (${selected.eta})</div>
+                      </div>
+                      <button id="map-route-btn" type="button" class="px-3.5 py-2 rounded-xl bg-[#007AFF] text-white text-[12px] font-bold shrink-0 active:scale-95">
+                        ${showRoute ? "Đang dẫn" : "Chỉ đường"}
+                      </button>
+                    </div>
+                  </div>
+                ` : ""}
+              </div>
+            </div>
+          `;
+
+          root.querySelectorAll("[data-mpin]").forEach((g) => {
+            g.onclick = () => { selected = PLACES.find((x) => x.id === g.dataset.mpin); showRoute = false; draw(); };
+          });
+          root.querySelectorAll("[data-mcat]").forEach((b) => {
+            b.onclick = () => { filterCat = filterCat === b.dataset.mcat ? "" : b.dataset.mcat; draw(); };
+          });
+          root.querySelector("#map-zin").onclick = () => { scale = Math.min(1.6, scale + 0.2); draw(); };
+          root.querySelector("#map-zout").onclick = () => { scale = Math.max(0.8, scale - 0.2); draw(); };
+          root.querySelector("#map-gps").onclick = () => { scale = 1; showGlobalToast("Đã định vị tại Quận 1, TP.HCM"); draw(); };
+          const rBtn = root.querySelector("#map-route-btn");
+          if (rBtn) rBtn.onclick = () => { showRoute = !showRoute; draw(); };
+        }
+        draw();
+      }
+
+      /* ======================================================================
+       * APP 7: APP STORE (APPLE APP STORE iOS 18)
+       * ====================================================================== */
+      function renderAppStore(root) {
+        let tab = "today"; // today | games | apps | search
+        let showMomonPage = false;
+        let query = "";
+        const installed = new Set(["momon", "sacombank", "zalo", "shopee", "grab", "spotify", "youtube"]);
+        const downloading = new Set();
+
+        const STORE_APPS = [
+          { id: "momon",     name: "Momon — Két Sắt AI", sub: "Tài chính • Trợ lý giữ két", color: "linear-gradient(135deg,#E11D8B,#7C3AED)", letter: "M" },
+          { id: "sacombank", name: "Sacombank Pay", sub: "Ngân hàng số toàn diện", color: "linear-gradient(135deg,#0066CC,#00346B)", letter: "S" },
+          { id: "zalo",      name: "Zalo", sub: "Nhắn tin & Gọi video", color: "#0068FF", letter: "Z" },
+          { id: "shopee",    name: "Shopee", sub: "Mua sắm trực tuyến", color: "#EE4D2D", letter: "S" },
+          { id: "grab",      name: "Grab", sub: "Đặt xe & Giao đồ ăn", color: "#00B14F", letter: "G" },
+          { id: "spotify",   name: "Spotify", sub: "Âm nhạc & Podcast", color: "#1DB954", letter: "S" },
+          { id: "notion",    name: "Notion", sub: "Ghi chú & Quản lý công việc", color: "#18181B", letter: "N" }
+        ];
+
+        function triggerGet(appId) {
+          if (installed.has(appId)) {
+            dispatchParentOpen(appId);
+            return;
+          }
+          if (downloading.has(appId)) return;
+          downloading.add(appId);
+          draw();
+          setTimeout(() => {
+            downloading.delete(appId);
+            installed.add(appId);
+            showGlobalToast("Đã tải xong ứng dụng");
+            draw();
+          }, 1400);
+        }
+
+        function draw() {
+          const filtered = STORE_APPS.filter((a) => !query || a.name.toLowerCase().includes(query.toLowerCase()));
+
+          root.innerHTML = `
+            <div class="flex-1 min-h-0 flex flex-col bg-white text-zinc-900 relative">
+              <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pt-2 pb-4 space-y-4">
+                ${tab === "today" ? `
+                  <div class="flex items-end justify-between">
+                    <div>
+                      <div class="text-[11px] font-bold uppercase text-zinc-400">Thứ Tư, 2 Tháng 12</div>
+                      <h2 class="text-[28px] font-extrabold tracking-tight leading-none mt-0.5">Hôm nay</h2>
+                    </div>
+                    <div class="w-8 h-8 rounded-full bg-zinc-200 text-zinc-700 font-bold text-[12px] flex items-center justify-center">MN</div>
+                  </div>
+
+                  <!-- Editorial Hero Card: Momon -->
+                  <div id="as-hero-momon" class="rounded-[24px] overflow-hidden shadow-xl cursor-pointer active:scale-[0.98] transition-transform"
+                       style="background:linear-gradient(155deg,#241046 0%,#7C3AED 55%,#E11D8B 100%)">
+                    <div class="p-5 text-white space-y-2">
+                      <span class="text-[10.5px] font-bold uppercase tracking-widest text-pink-200">ỨNG DỤNG CỦA NGÀY</span>
+                      <h3 class="text-[22px] font-extrabold leading-tight">Momon — Trợ lý Két Sắt AI cho Gen Z</h3>
+                      <p class="text-[12.5px] text-white/85 leading-relaxed">Chia 2 ví thông minh, lá chắn chống lừa đảo và nhật ký hành vi dAIary.</p>
+                    </div>
+                    <div class="bg-black/30 backdrop-blur-md px-4 py-3 flex items-center justify-between text-white">
+                      <div class="flex items-center gap-2.5">
+                        <div class="w-10 h-10 rounded-xl flex items-center justify-center font-black text-[18px]" style="background:linear-gradient(135deg,#E11D8B,#7C3AED)">M</div>
+                        <div>
+                          <div class="text-[13px] font-bold">Momon</div>
+                          <div class="text-[11px] text-white/75">4.9 ★ • #1 Tài chính</div>
+                        </div>
+                      </div>
+                      <button id="as-open-momon" type="button" class="px-4 py-1.5 rounded-full bg-white text-[#007AFF] text-[12.5px] font-extrabold">MỞ</button>
+                    </div>
+                  </div>
+                ` : `
+                  <h2 class="text-[26px] font-extrabold tracking-tight">${tab === "search" ? "Tìm kiếm" : tab === "games" ? "Trò chơi" : "Ứng dụng"}</h2>
+                  ${tab === "search" ? `
+                    <input id="as-search-in" value="${query}" placeholder="Trò chơi, ứng dụng, câu chuyện..." class="w-full h-9 px-3.5 rounded-xl bg-zinc-100 text-[13.5px] outline-none" />
+                  ` : ""}
+                  <div class="divide-y divide-zinc-200">
+                    ${filtered.map((a) => {
+                      const isInst = installed.has(a.id);
+                      const isDl = downloading.has(a.id);
+                      return `
+                        <div class="py-3 flex items-center justify-between gap-3">
+                          <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-12 h-12 rounded-2xl text-white font-black text-[18px] flex items-center justify-center shrink-0" style="background:${a.color}">${a.letter}</div>
+                            <div class="min-w-0">
+                              <div class="text-[14px] font-semibold truncate">${a.name}</div>
+                              <div class="text-[11.5px] text-zinc-500 truncate">${a.sub}</div>
+                            </div>
+                          </div>
+                          <button type="button" data-asget="${a.id}" class="px-4 py-1.5 rounded-full bg-zinc-100 text-[#007AFF] text-[12px] font-extrabold shrink-0">
+                            ${isDl ? "..." : isInst ? "MỞ" : "NHẬN"}
+                          </button>
+                        </div>
+                      `;
+                    }).join("")}
+                  </div>
+                `}
+              </div>
+
+              <!-- Bottom Tab Bar -->
+              <div class="shrink-0 h-13 py-1.5 bg-[#F9F9F9]/95 backdrop-blur-md hairline-t grid grid-cols-4 text-[10px] font-semibold">
+                ${[
+                  { id: "today", lbl: "Hôm nay" },
+                  { id: "games", lbl: "Trò chơi" },
+                  { id: "apps", lbl: "Ứng dụng" },
+                  { id: "search", lbl: "Tìm kiếm" }
+                ].map((t) => `
+                  <button type="button" data-astab="${t.id}" class="flex flex-col items-center justify-center ${tab === t.id ? "text-[#007AFF]" : "text-zinc-400"}">
+                    <span>${t.lbl}</span>
+                  </button>
+                `).join("")}
+              </div>
+
+              <!-- Momon Product Page Modal -->
+              ${showMomonPage ? `
+                <div class="absolute inset-0 z-40 bg-white flex flex-col">
+                  <div class="px-4 py-3 hairline-b flex items-center justify-between">
+                    <button id="as-close-prod" type="button" class="text-[#007AFF] text-[14px] font-medium">← Hôm nay</button>
+                    <span class="text-[13px] font-bold">Momon</span>
+                    <button id="as-prod-open" type="button" class="px-3.5 py-1 rounded-full bg-[#007AFF] text-white text-[12px] font-bold">MỞ</button>
+                  </div>
+                  <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-4">
+                    <div class="flex items-center gap-3.5">
+                      <div class="w-20 h-20 rounded-[20px] text-white font-black text-[34px] flex items-center justify-center shadow-lg" style="background:linear-gradient(135deg,#E11D8B,#7C3AED)">M</div>
+                      <div>
+                        <h3 class="text-[18px] font-extrabold">Momon — Két Sắt AI</h3>
+                        <div class="text-[12px] text-zinc-500">Fintech &amp; Kinh tế Hành vi</div>
+                        <div class="text-[12px] font-bold text-amber-500 mt-1">4.9 ★★★★★ (12,4 N)</div>
+                      </div>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-zinc-50 space-y-1 text-[12.5px]">
+                      <div class="font-bold">Có gì mới • Phiên bản 2.4</div>
+                      <p class="text-zinc-600 leading-relaxed m-0">Ra mắt Nhật ký Agent (dAIary), Lá chắn AI chống lừa đảo đa kênh và kết nối đám mây AWS Bedrock.</p>
+                    </div>
+                  </div>
+                </div>
+              ` : ""}
+            </div>
+          `;
+
+          root.querySelectorAll("[data-astab]").forEach((b) => { b.onclick = () => { tab = b.dataset.astab; draw(); }; });
+          root.querySelectorAll("[data-asget]").forEach((b) => { b.onclick = () => triggerGet(b.dataset.asget); });
+          const hero = root.querySelector("#as-hero-momon");
+          if (hero) hero.onclick = (e) => {
+            if (e.target.closest("#as-open-momon")) { dispatchParentOpen("momon"); return; }
+            showMomonPage = true; draw();
+          };
+          if (showMomonPage) {
+            root.querySelector("#as-close-prod").onclick = () => { showMomonPage = false; draw(); };
+            root.querySelector("#as-prod-open").onclick = () => dispatchParentOpen("momon");
+          }
+          const sin = root.querySelector("#as-search-in");
+          if (sin) sin.oninput = (e) => { query = e.target.value; draw(); };
+        }
+        draw();
+      }
+
+      /* ======================================================================
+       * APP 8: ĐIỆN THOẠI (APPLE PHONE iOS 18)
+       * ====================================================================== */
+      function renderPhone(root) {
+        let tab = "keypad"; // fav | recents | contacts | keypad | voicemail
+        let dialed = "";
+        let activeCall = null;
+        let callSec = 0;
+        let callTimer = null;
+        let muted = false;
+        let speaker = false;
+
+        const RECENTS = [
+          { name: "Mẹ Yêu", sub: "Di động", time: "14:20", scam: false },
+          { name: "+84 28 7309 8812", sub: "Cảnh báo cuộc gọi lừa đảo", time: "11:05", scam: true },
+          { name: "Shipper SPX", sub: "Giao hàng", time: "Hôm qua", scam: false },
+          { name: "Hoàng Minh", sub: "Đồng nghiệp", time: "Hôm qua", scam: false },
+          { name: "Sacombank CSKH", sub: "1800 5858 88", time: "Thứ 2", scam: false }
+        ];
+
+        const CONTACTS = [
+          { name: "Ba", phone: "0903 112 889" },
+          { name: "Hoàng Minh", phone: "0988 456 210" },
+          { name: "Mẹ Yêu", phone: "0909 224 518" },
+          { name: "Minh Khôi", phone: "0912 778 340" },
+          { name: "Sacombank CSKH", phone: "1800 5858 88" }
+        ];
+
+        function startCall(nameOrNum) {
+          activeCall = nameOrNum || "Số không xác định";
+          callSec = 0;
+          muted = false;
+          speaker = false;
+          SoundEngine.startRingback();
+          clearInterval(callTimer);
+          callTimer = setInterval(() => {
+            callSec++;
+            const tEl = root.querySelector("#call-timer");
+            if (tEl) {
+              const m = String(Math.floor(callSec / 60)).padStart(2, "0");
+              const s = String(callSec % 60).padStart(2, "0");
+              tEl.textContent = `${m}:${s}`;
+            }
+          }, 1000);
+          draw();
+        }
+
+        function endCall() {
+          SoundEngine.stopRingback();
+          clearInterval(callTimer);
+          activeCall = null;
+          draw();
+        }
+
+        function draw() {
+          const keys = [
+            ["1", ""], ["2", "ABC"], ["3", "DEF"],
+            ["4", "GHI"], ["5", "JKL"], ["6", "MNO"],
+            ["7", "PQRS"], ["8", "TUV"], ["9", "WXYZ"],
+            ["*", ""], ["0", "+"], ["#", ""]
+          ];
+
+          root.innerHTML = `
+            <div class="flex-1 min-h-0 flex flex-col bg-white text-zinc-900 relative">
+              <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar">
+                ${tab === "keypad" ? `
+                  <div class="h-full flex flex-col justify-between px-8 py-4">
+                    <div class="h-14 flex items-center justify-center text-[30px] font-normal tracking-tight tabular truncate">
+                      ${dialed || ""}
+                    </div>
+                    <div class="grid grid-cols-3 gap-x-5 gap-y-3.5 justify-items-center">
+                      ${keys.map(([k, sub]) => `
+                        <button type="button" data-pkey="${k}" class="w-[70px] h-[70px] rounded-full bg-[#E5E5EA] active:bg-zinc-300 flex flex-col items-center justify-center transition-colors">
+                          <span class="text-[28px] font-normal leading-none">${k}</span>
+                          ${sub ? `<span class="text-[9px] font-bold tracking-widest text-zinc-600 mt-0.5">${sub}</span>` : ""}
+                        </button>
+                      `).join("")}
+                      <div></div>
+                      <button id="p-call" type="button" class="w-[70px] h-[70px] rounded-full bg-[#34C759] text-white flex items-center justify-center active:scale-95 transition-transform">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M20 15.5c-1.2 0-2.4-.2-3.6-.6-.3-.1-.7 0-1 .2l-2.2 2.2c-2.8-1.4-5.1-3.8-6.6-6.6l2.2-2.2c.3-.3.4-.7.2-1-.3-1.1-.5-2.3-.5-3.5 0-.6-.4-1-1-1H4c-.6 0-1 .4-1 1 0 9.4 7.6 17 17 17 .6 0 1-.4 1-1v-3.5c0-.6-.4-1-1-1z"/></svg>
+                      </button>
+                      <button id="p-del" type="button" class="w-[70px] h-[70px] flex items-center justify-center text-zinc-400 ${dialed ? "opacity-100" : "opacity-0 pointer-events-none"}">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><path d="m18 9-6 6M12 9l6 6"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                ` : ""}
+
+                ${tab === "recents" ? `
+                  <div class="px-4 pt-3">
+                    <h2 class="text-[26px] font-extrabold mb-2">Gần đây</h2>
+                    <div class="divide-y divide-zinc-200">
+                      ${RECENTS.map((r) => `
+                        <button type="button" data-pcall="${r.name}" class="w-full py-2.5 flex items-center justify-between text-left active:bg-zinc-50">
+                          <div>
+                            <div class="text-[14.5px] font-semibold ${r.scam ? "text-[#FF3B30]" : "text-zinc-900"}">${r.name}</div>
+                            <div class="text-[12px] ${r.scam ? "text-[#FF3B30]/80 font-medium" : "text-zinc-500"}">${r.sub}</div>
+                          </div>
+                          <span class="text-[12px] text-zinc-400">${r.time}</span>
+                        </button>
+                      `).join("")}
+                    </div>
+                  </div>
+                ` : ""}
+
+                ${tab === "contacts" || tab === "fav" ? `
+                  <div class="px-4 pt-3">
+                    <h2 class="text-[26px] font-extrabold mb-2">${tab === "fav" ? "Mục ưa thích" : "Danh bạ"}</h2>
+                    <div class="divide-y divide-zinc-200">
+                      ${CONTACTS.map((c) => `
+                        <button type="button" data-pcall="${c.name}" class="w-full py-2.5 flex items-center justify-between text-left">
+                          <span class="text-[14.5px] font-semibold">${c.name}</span>
+                          <span class="text-[12px] text-zinc-400 tabular">${c.phone}</span>
+                        </button>
+                      `).join("")}
+                    </div>
+                  </div>
+                ` : ""}
+
+                ${tab === "voicemail" ? `
+                  <div class="h-full flex items-center justify-center text-[13px] text-zinc-400">Không có thư thoại mới</div>
+                ` : ""}
+              </div>
+
+              <!-- Bottom Tab Bar -->
+              <div class="shrink-0 h-13 py-1.5 bg-[#F9F9F9] hairline-t grid grid-cols-5 text-[9.5px] font-semibold">
+                ${[
+                  { id: "fav", lbl: "Ưa thích" },
+                  { id: "recents", lbl: "Gần đây" },
+                  { id: "contacts", lbl: "Danh bạ" },
+                  { id: "keypad", lbl: "Bàn phím" },
+                  { id: "voicemail", lbl: "Thư thoại" }
+                ].map((t) => `
+                  <button type="button" data-ptab="${t.id}" class="flex flex-col items-center justify-center ${tab === t.id ? "text-[#007AFF]" : "text-zinc-400"}">
+                    <span>${t.lbl}</span>
+                  </button>
+                `).join("")}
+              </div>
+
+              <!-- Full Dark-Glass Active Call Overlay -->
+              ${activeCall ? `
+                <div class="absolute inset-0 z-40 text-white flex flex-col justify-between px-8 py-12"
+                     style="background:linear-gradient(160deg,#18181B 0%,#1E293B 55%,#0F172A 100%)">
+                  <div class="text-center">
+                    <div id="call-timer" class="text-[15px] text-zinc-300 tabular">Đang gọi...</div>
+                    <h3 class="text-[28px] font-bold mt-1">${activeCall}</h3>
+                  </div>
+
+                  <div class="grid grid-cols-3 gap-y-6 gap-x-4 justify-items-center">
+                    ${[
+                      { id: "mute", lbl: "Tắt tiếng", on: muted },
+                      { id: "pad", lbl: "Bàn phím", on: false },
+                      { id: "spk", lbl: "Loa ngoài", on: speaker },
+                      { id: "add", lbl: "Thêm", on: false },
+                      { id: "ft", lbl: "FaceTime", on: false },
+                      { id: "ct", lbl: "Danh bạ", on: false }
+                    ].map((b) => `
+                      <button type="button" data-cact="${b.id}" class="flex flex-col items-center gap-1.5">
+                        <div class="w-16 h-16 rounded-full flex items-center justify-center text-[12px] font-bold ${b.on ? "bg-white text-black" : "bg-white/15 text-white"}">${b.lbl.slice(0, 3)}</div>
+                        <span class="text-[11px] text-zinc-300">${b.lbl}</span>
+                      </button>
+                    `).join("")}
+                  </div>
+
+                  <div class="flex justify-center">
+                    <button id="p-hangup" type="button" class="w-[70px] h-[70px] rounded-full bg-[#FF3B30] text-white flex items-center justify-center active:scale-90 transition-transform">
+                      <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(135deg)"><path d="M20 15.5c-1.2 0-2.4-.2-3.6-.6-.3-.1-.7 0-1 .2l-2.2 2.2c-2.8-1.4-5.1-3.8-6.6-6.6l2.2-2.2c.3-.3.4-.7.2-1-.3-1.1-.5-2.3-.5-3.5 0-.6-.4-1-1-1H4c-.6 0-1 .4-1 1 0 9.4 7.6 17 17 17 .6 0 1-.4 1-1v-3.5c0-.6-.4-1-1-1z"/></svg>
+                    </button>
+                  </div>
+                </div>
+              ` : ""}
+            </div>
+          `;
+
+          root.querySelectorAll("[data-ptab]").forEach((b) => { b.onclick = () => { tab = b.dataset.ptab; draw(); }; });
+          root.querySelectorAll("[data-pkey]").forEach((b) => {
+            b.onclick = () => {
+              SoundEngine.playDTMF(b.dataset.pkey);
+              if (dialed.length < 14) dialed += b.dataset.pkey;
+              draw();
+            };
+          });
+          const pDel = root.querySelector("#p-del");
+          if (pDel) pDel.onclick = () => { dialed = dialed.slice(0, -1); draw(); };
+          const pCall = root.querySelector("#p-call");
+          if (pCall) pCall.onclick = () => { if (dialed) startCall(dialed); };
+          root.querySelectorAll("[data-pcall]").forEach((b) => { b.onclick = () => startCall(b.dataset.pcall); });
+
+          if (activeCall) {
+            root.querySelector("#p-hangup").onclick = endCall;
+            root.querySelectorAll("[data-cact]").forEach((b) => {
+              b.onclick = () => {
+                if (b.dataset.cact === "mute") muted = !muted;
+                if (b.dataset.cact === "spk") speaker = !speaker;
+                draw();
+              };
+            });
+          }
+        }
+        draw();
+        return endCall;
+      }
+
+      /* ======================================================================
+       * APP 9: SAFARI (APPLE SAFARI iOS 18)
+       * ====================================================================== */
+      function renderSafari(root) {
+        const FAVS = [
+          { id: "momon", name: "Momon Portal", url: "https://momon.vn", app: "momon", color: "#E11D8B", letter: "M" },
+          { id: "wiki",  name: "Wikipedia", url: "https://vi.wikipedia.org", app: "wikipedia", color: "#18181B", letter: "W" },
+          { id: "cb",    name: "CafeBiz", url: "https://cafebiz.vn", color: "#0284C7", letter: "C" },
+          { id: "ld",    name: "Báo Lao Động", url: "https://laodong.vn", color: "#DC2626", letter: "L" },
+          { id: "uit",   name: "UIT", url: "https://www.uit.edu.vn", color: "#1D4ED8", letter: "U" },
+          { id: "gh",    name: "GitHub", url: "https://github.com", color: "#27272A", letter: "G" }
+        ];
+
+        let currentPage = null; // null = Start Page
+        let urlInput = "";
+
+        function openSite(title, url) {
+          currentPage = { title, url };
+          urlInput = url.replace(/^https?:\/\//, "");
+          draw();
+        }
+
+        function draw() {
+          root.innerHTML = `
+            <div class="flex-1 min-h-0 flex flex-col bg-[#F2F2F7] text-zinc-900">
+              <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pt-4 pb-6 space-y-5">
+                ${!currentPage ? `
+                  <div>
+                    <h2 class="text-[19px] font-bold mb-3">Mục ưa thích</h2>
+                    <div class="grid grid-cols-4 gap-3">
+                      ${FAVS.map((f) => `
+                        <button type="button" data-sfav="${f.id}" class="flex flex-col items-center gap-1.5 active:scale-95">
+                          <div class="w-14 h-14 rounded-2xl text-white font-extrabold text-[20px] flex items-center justify-center shadow-sm" style="background:${f.color}">${f.letter}</div>
+                          <span class="text-[11px] font-medium text-zinc-700 truncate w-full text-center">${f.name}</span>
+                        </button>
+                      `).join("")}
+                    </div>
+                  </div>
+
+                  <div class="bg-white rounded-2xl p-4 shadow-2xs space-y-1">
+                    <div class="text-[12px] font-bold text-zinc-400 uppercase tracking-wider">Báo cáo quyền riêng tư</div>
+                    <div class="text-[14px] font-semibold">24 trình theo dõi đã bị chặn trong 7 ngày qua</div>
+                    <div class="text-[12px] text-zinc-500">Địa chỉ IP của bạn được ẩn khỏi các trình theo dõi đã biết.</div>
+                  </div>
+
+                  <div class="bg-white rounded-2xl p-4 shadow-2xs space-y-2">
+                    <div class="text-[12px] font-bold text-zinc-400 uppercase tracking-wider">Danh sách đọc</div>
+                    <div class="text-[13px] font-semibold">Kỷ nguyên chi tiêu bốc đồng của Gen Z đang khép lại (2026)</div>
+                    <div class="text-[11.5px] text-zinc-500">cafebiz.vn • Đã lưu để đọc ngoại tuyến</div>
+                  </div>
+                ` : `
+                  <div class="bg-white rounded-2xl p-4 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[11px] font-mono text-zinc-400 truncate">${currentPage.url}</span>
+                      <a href="${currentPage.url}" target="_blank" rel="noopener noreferrer" class="text-[11.5px] font-bold text-[#007AFF] shrink-0">Mở gốc ↗</a>
+                    </div>
+                    <h2 class="text-[18px] font-bold leading-snug">${currentPage.title}</h2>
+                    <p class="text-[13.5px] text-zinc-600 leading-relaxed">
+                      Chế độ đọc nhanh Safari iOS 18 đang hiển thị bản tóm tắt tối ưu di động cho <b>${currentPage.title}</b>. Nhấn <b>Mở gốc ↗</b> ở góc trên để mở trang web thực tế trong tab trình duyệt mới.
+                    </p>
+                  </div>
+                `}
+              </div>
+
+              <!-- Floating Bottom iOS Address Bar & Toolbar -->
+              <div class="shrink-0 px-3 pt-2 pb-4 bg-[#F9F9F9]/95 backdrop-blur-xl hairline-t space-y-2.5">
+                <form id="saf-form" class="bg-white rounded-xl px-3 h-10 flex items-center gap-2 shadow-xs border border-zinc-200/80">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#71717A" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/></svg>
+                  <input id="saf-in" value="${urlInput}" placeholder="Tìm kiếm hoặc nhập trang web" class="flex-1 text-[13.5px] text-center outline-none bg-transparent" />
+                </form>
+                <div class="flex items-center justify-between px-4 text-[#007AFF]">
+                  <button id="saf-back" type="button" class="${currentPage ? "" : "opacity-30"}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg></button>
+                  <span class="opacity-30"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span>
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                  <span class="w-5 h-5 rounded border-[1.6px] border-[#007AFF] text-[10px] font-bold flex items-center justify-center">1</span>
+                </div>
+              </div>
+            </div>
+          `;
+
+          root.querySelectorAll("[data-sfav]").forEach((b) => {
+            b.onclick = () => {
+              const f = FAVS.find((x) => x.id === b.dataset.sfav);
+              if (!f) return;
+              if (f.app) { dispatchParentOpen(f.app); return; }
+              openSite(f.name, f.url);
+            };
+          });
+          root.querySelector("#saf-form").onsubmit = (e) => {
+            e.preventDefault();
+            const q = root.querySelector("#saf-in").value.trim();
+            if (!q) return;
+            openSite(`Kết quả tìm kiếm: ${q}`, `https://www.google.com/search?q=${encodeURIComponent(q)}`);
+          };
+          root.querySelector("#saf-back").onclick = () => { currentPage = null; urlInput = ""; draw(); };
+        }
+        draw();
+      }
+
+      /* ======================================================================
+       * APP 10: SPOTIFY (SPOTIFY MOBILE DARK + WEB AUDIO LO-FI SYNTH)
+       * ====================================================================== */
+      function renderSpotify(root) {
+        const TRACKS = [
+          { id: 0, title: "Hòa Nhịp Giáng Sinh", artist: "MIN", bg: "linear-gradient(135deg,#991B1B,#F59E0B)", lyric: "Đêm Giáng sinh lung linh ánh đèn, hòa nhịp tim cùng phố phường..." },
+          { id: 1, title: "Có Lẽ Anh Không Yêu Tôi", artist: "Phùng Khánh Linh", bg: "linear-gradient(135deg,#4C1D95,#EC4899)", lyric: "Những cơn gió tháng mười hai khẽ lướt qua khung cửa..." },
+          { id: 2, title: "Bước Qua Mùa Cô Đơn", artist: "Vũ.", bg: "linear-gradient(135deg,#0F172A,#3B82F6)", lyric: "Mùa thu đi qua phố vắng, để lại từng chiếc lá rơi..." },
+          { id: 3, title: "Ta Đã Vất Vả Rồi Mà", artist: "14 Casper", bg: "linear-gradient(135deg,#064E3B,#10B981)", lyric: "Hôm nay ta đã cố gắng thật nhiều rồi, nghỉ ngơi thôi..." },
+          { id: 4, title: "Dự Báo Thời Tiết Hôm Nay Mưa", artist: "GREY D", bg: "linear-gradient(135deg,#1E293B,#6366F1)", lyric: "Dự báo thời tiết hôm nay mưa, lòng người cũng dịu lại..." },
+          { id: 5, title: "Lofi Rain in Saigon", artist: "Saigon Beats", bg: "linear-gradient(135deg,#18181B,#0EA5E9)", lyric: "Nhịp mưa đêm Sài Gòn êm dịu cho những giờ học tập trung." }
+        ];
+
+        const QUICK = ["Noel Ấm Áp", "Indie Việt Chill", "Code & Study Lofi", "Bài hát đã thích", "Top 50 Việt Nam", "Đêm Sài Gòn"];
+
+        let curIdx = 0;
+        let isPlaying = false;
+        let expanded = false;
+        let progress = 24;
+        let progTimer = null;
+        let liked = new Set([0, 2]);
+
+        function setPlay(play) {
+          isPlaying = play;
+          clearInterval(progTimer);
+          if (isPlaying) {
+            SoundEngine.startSpotifySynth(curIdx);
+            progTimer = setInterval(() => {
+              progress = (progress + 1) % 100;
+              const bar = root.querySelector("#sp-prog-bar");
+              if (bar) bar.style.width = progress + "%";
+            }, 500);
+          } else {
+            SoundEngine.stopSpotifySynth();
+          }
+          draw();
+        }
+
+        function selectTrack(idx) {
+          curIdx = (idx + TRACKS.length) % TRACKS.length;
+          progress = 8;
+          setPlay(true);
+        }
+
+        function draw() {
+          const cur = TRACKS[curIdx];
+
+          root.innerHTML = `
+            <div class="flex-1 min-h-0 flex flex-col bg-[#121212] text-white relative">
+              <!-- Top Pills -->
+              <div class="px-4 pt-2 pb-3 flex items-center gap-2">
+                <div class="w-7 h-7 rounded-full bg-[#1DB954] text-black font-extrabold text-[11px] flex items-center justify-center">M</div>
+                <span class="px-3 py-1 rounded-full bg-[#1DB954] text-black text-[12px] font-bold">Tất cả</span>
+                <span class="px-3 py-1 rounded-full bg-[#2A2A2A] text-white text-[12px] font-semibold">Nhạc</span>
+                <span class="px-3 py-1 rounded-full bg-[#2A2A2A] text-white text-[12px] font-semibold">Podcast</span>
+              </div>
+
+              <!-- Feed -->
+              <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pb-20 space-y-5">
+                <div class="grid grid-cols-2 gap-2">
+                  ${QUICK.map((q, i) => `
+                    <button type="button" data-sppick="${i}" class="bg-[#282828] rounded-md overflow-hidden flex items-center gap-2.5 text-left active:bg-[#333]">
+                      <div class="w-12 h-12 shrink-0" style="background:${TRACKS[i % TRACKS.length].bg}"></div>
+                      <span class="text-[11.5px] font-bold pr-2 line-clamp-2 leading-tight">${q}</span>
+                    </button>
+                  `).join("")}
+                </div>
+
+                <div>
+                  <h3 class="text-[17px] font-extrabold mb-3">Dành riêng cho bạn</h3>
+                  <div class="space-y-2.5">
+                    ${TRACKS.map((t, i) => `
+                      <div data-sptrack="${i}" class="flex items-center justify-between gap-3 p-1.5 rounded-lg cursor-pointer active:bg-white/10">
+                        <div class="flex items-center gap-3 min-w-0">
+                          <div class="w-12 h-12 rounded-md shrink-0" style="background:${t.bg}"></div>
+                          <div class="min-w-0">
+                            <div class="text-[13.5px] font-bold truncate ${curIdx === i ? "text-[#1DB954]" : "text-white"}">${t.title}</div>
+                            <div class="text-[11.5px] text-zinc-400 truncate">${t.artist}</div>
+                          </div>
+                        </div>
+                        <button type="button" data-splike="${i}" class="p-1.5 ${liked.has(i) ? "text-[#1DB954]" : "text-zinc-500"}">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="${liked.has(i) ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.4-9.3-8.4C.9 9.5 2.4 5.5 6.2 4.6c2.1-.5 4.2.3 5.8 2 1.6-1.7 3.7-2.5 5.8-2 3.8.9 5.3 4.9 3.5 8C19 16.6 12 21 12 21z"/></svg>
+                        </button>
+                      </div>
+                    `).join("")}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sticky Mini-Player -->
+              <div id="sp-mini" class="mx-2 mb-2 rounded-xl bg-[#2A1F2D] p-2.5 flex items-center justify-between gap-3 cursor-pointer shadow-lg border border-white/10">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-10 h-10 rounded-md shrink-0" style="background:${cur.bg}"></div>
+                  <div class="min-w-0">
+                    <div class="text-[12.5px] font-bold truncate">${cur.title}</div>
+                    <div class="text-[11px] text-zinc-300 truncate">${cur.artist}</div>
+                  </div>
+                </div>
+                <button id="sp-mini-play" type="button" class="w-9 h-9 rounded-full bg-white text-black flex items-center justify-center shrink-0">
+                  ${isPlaying
+                    ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`
+                    : `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="7,4 20,12 7,20"/></svg>`}
+                </button>
+              </div>
+
+              <!-- Full-Screen Now Playing View -->
+              ${expanded ? `
+                <div class="absolute inset-0 z-40 flex flex-col justify-between p-6" style="background:${cur.bg}">
+                  <div class="flex items-center justify-between">
+                    <button id="sp-collapse" type="button" class="p-1 text-white">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                    <span class="text-[11px] font-bold uppercase tracking-widest opacity-85">Đang phát từ Momon</span>
+                    <span class="w-6"></span>
+                  </div>
+
+                  <div class="w-full aspect-square rounded-2xl shadow-2xl border border-white/20 flex items-end p-5" style="background:${cur.bg}">
+                    <p class="text-[14px] font-semibold italic leading-relaxed text-white/95 drop-shadow">“${cur.lyric}”</p>
+                  </div>
+
+                  <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <div class="text-[20px] font-extrabold">${cur.title}</div>
+                        <div class="text-[13.5px] text-white/80">${cur.artist}</div>
+                      </div>
+                      <button id="sp-exp-like" type="button" class="${liked.has(curIdx) ? "text-[#1DB954]" : "text-white"}">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="${liked.has(curIdx) ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.4-9.3-8.4C.9 9.5 2.4 5.5 6.2 4.6c2.1-.5 4.2.3 5.8 2 1.6-1.7 3.7-2.5 5.8-2 3.8.9 5.3 4.9 3.5 8C19 16.6 12 21 12 21z"/></svg>
+                      </button>
+                    </div>
+
+                    <div class="w-full h-1.5 rounded-full bg-white/25 overflow-hidden">
+                      <div id="sp-prog-bar" class="h-full bg-white rounded-full transition-all duration-500" style="width:${progress}%"></div>
+                    </div>
+
+                    <div class="flex items-center justify-center gap-8">
+                      <button id="sp-prev" type="button" class="text-white"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><polygon points="19,20 9,12 19,4"/><rect x="5" y="4" width="2.5" height="16"/></svg></button>
+                      <button id="sp-exp-play" type="button" class="w-16 h-16 rounded-full bg-white text-black flex items-center justify-center">
+                        ${isPlaying
+                          ? `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`
+                          : `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="7,4 20,12 7,20"/></svg>`}
+                      </button>
+                      <button id="sp-next" type="button" class="text-white"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,4 15,12 5,20"/><rect x="16.5" y="4" width="2.5" height="16"/></svg></button>
+                    </div>
+                  </div>
+                </div>
+              ` : ""}
+            </div>
+          `;
+
+          root.querySelectorAll("[data-sppick]").forEach((b) => { b.onclick = () => selectTrack(Number(b.dataset.sppick)); });
+          root.querySelectorAll("[data-sptrack]").forEach((el) => {
+            el.onclick = (e) => {
+              if (e.target.closest("[data-splike]")) return;
+              selectTrack(Number(el.dataset.sptrack));
+            };
+          });
+          root.querySelectorAll("[data-splike]").forEach((b) => {
+            b.onclick = (e) => {
+              e.stopPropagation();
+              const i = Number(b.dataset.splike);
+              if (liked.has(i)) liked.delete(i); else liked.add(i);
+              draw();
+            };
+          });
+          root.querySelector("#sp-mini").onclick = (e) => {
+            if (e.target.closest("#sp-mini-play")) { setPlay(!isPlaying); return; }
+            expanded = true; draw();
+          };
+          if (expanded) {
+            root.querySelector("#sp-collapse").onclick = () => { expanded = false; draw(); };
+            root.querySelector("#sp-exp-play").onclick = () => setPlay(!isPlaying);
+            root.querySelector("#sp-prev").onclick = () => selectTrack(curIdx - 1);
+            root.querySelector("#sp-next").onclick = () => selectTrack(curIdx + 1);
+            root.querySelector("#sp-exp-like").onclick = () => {
+              if (liked.has(curIdx)) liked.delete(curIdx); else liked.add(curIdx);
+              draw();
+            };
+          }
+        }
+        draw();
+        return () => {
+          clearInterval(progTimer);
+          SoundEngine.stopSpotifySynth();
+        };
+      }
+
+      /* ======================================================================
+       * 5. ROUTER & STUDIO SWITCHER
+       * ====================================================================== */
+      const RENDERERS = {
+        calendar: renderCalendar,
+        photos: renderPhotos,
+        camera: renderCamera,
+        grab: renderGrab,
+        youtube: renderYouTube,
+        maps: renderMaps,
+        appstore: renderAppStore,
+        phone: renderPhone,
+        safari: renderSafari,
+        spotify: renderSpotify
+      };
+
+      function switchApp(appId) {
+        if (!RENDERERS[appId]) return;
+        if (typeof activeCleanup === "function") {
+          try { activeCleanup(); } catch (_) {}
+          activeCleanup = null;
+        }
+        currentApp = appId;
+        const meta = APP_LIST.find((a) => a.id === appId);
+        const sb = document.getElementById("preview-statusbar");
+        const hb = document.getElementById("preview-home-bar");
+        if (sb && meta) {
+          sb.style.background = meta.dark ? "#000000" : meta.id === "grab" ? "#00B14F" : "#FFFFFF";
+          sb.style.color = meta.dark || meta.id === "grab" ? "#FFFFFF" : "#18181B";
+        }
+        if (hb && meta) {
+          hb.style.background = meta.dark ? "rgba(255,255,255,0.85)" : "rgba(0,0,0,0.8)";
+        }
+
+        const root = document.getElementById("app-root");
+        root.innerHTML = "";
+        activeCleanup = RENDERERS[appId](root) || null;
+
+        // Update Studio Sidebar
+        const urlEl = document.getElementById("studio-embed-url");
+        if (urlEl) urlEl.textContent = `/momo/ios-remaining-apps.html?app=${appId}&embed=1`;
+        document.querySelectorAll(".app-switch-btn").forEach((b) => {
+          b.classList.toggle("is-active", b.dataset.app === appId);
+        });
+      }
+
+      window.addEventListener("message", (e) => {
+        const d = e && e.data;
+        if (d && d.type === "IOS_APP_SWITCH" && RENDERERS[d.app]) {
+          switchApp(d.app);
+        }
+      });
+
+      window.addEventListener("DOMContentLoaded", () => {
+        const grid = document.getElementById("studio-app-grid");
+        if (grid) {
+          grid.innerHTML = APP_LIST.map((a) => `
+            <button type="button" data-app="${a.id}" class="app-switch-btn">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${a.color}"></span>
+              <span class="truncate">${a.name}</span>
+            </button>
+          `).join("");
+          grid.onclick = (e) => {
+            const b = e.target.closest("[data-app]");
+            if (b) switchApp(b.dataset.app);
+          };
+        }
+        switchApp(currentApp);
+      });
+    })();
+  </script>
+</body>
+</html>

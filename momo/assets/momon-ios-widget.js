@@ -691,9 +691,17 @@
         const flag = !!on;
         try { localStorage.setItem(ENABLED_KEY, flag ? "1" : "0"); } catch (_) {}
         notifyAll();
+        try { window.dispatchEvent(new CustomEvent("momon-widget-toggle", { detail: { enabled: flag } })); } catch (_) {}
         const msg = { type: "MOMON_IOS_WIDGET_TOGGLE", enabled: flag };
-        try { window.parent.postMessage(msg, "*"); } catch (_) {}
-        try { if (window.top && window.top !== window.parent) window.top.postMessage(msg, "*"); } catch (_) {}
+        try { if (window.parent && window.parent !== window) window.parent.postMessage(msg, "*"); } catch (_) {}
+        try { if (window.top && window.top !== window && window.top !== window.parent) window.top.postMessage(msg, "*"); } catch (_) {}
+        try {
+          if (window.MomonBus && typeof window.MomonBus.post === "function") {
+            window.MomonBus.post("STATE_SYNC", { source: "widget-toggle", enabled: flag });
+          } else if (bc) {
+            bc.postMessage({ type: "STATE_SYNC", enabled: flag });
+          }
+        } catch (_) {}
         return flag;
       }
 
@@ -703,8 +711,10 @@
         const d = e && e.data;
         if (!d || typeof d !== "object") return;
         if (d.type === "MOMON_IOS_WIDGET_TOGGLE") {
-          try { localStorage.setItem(ENABLED_KEY, d.enabled ? "1" : "0"); } catch (_) {}
+          const flag = !!d.enabled;
+          try { localStorage.setItem(ENABLED_KEY, flag ? "1" : "0"); } catch (_) {}
           notifyAll();
+          try { window.dispatchEvent(new CustomEvent("momon-widget-toggle", { detail: { enabled: flag } })); } catch (_) {}
         }
       });
 
@@ -1107,14 +1117,7 @@
       window.addEventListener("message", (e) => {
         const d = e && e.data;
         if (!d || typeof d !== "object") return;
-        if (d.type === "MOMON_IOS_WIDGET_TOGGLE") {
-          // Chỉ ghi "0" khi user chủ động tắt; bật thì xoá cờ để về mặc định ON.
-          try {
-            if (d.enabled) localStorage.removeItem(ENABLED_KEY);
-            else localStorage.setItem(ENABLED_KEY, "0");
-          } catch (_) {}
-          notifyAll();
-        } else if (d.type === "MOMON_WIDGET_SYNC_STATE" && d.snapshot) {
+        if (d.type === "MOMON_WIDGET_SYNC_STATE" && d.snapshot) {
           updateSnapshot(d.snapshot);
           broadcastState();
         } else if (d.type === "MOMON_CHATHEAD_TOGGLE") {

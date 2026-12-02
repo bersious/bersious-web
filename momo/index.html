@@ -1534,8 +1534,8 @@
                 <span class="app-label">Cài đặt</span>
               </button>
 
-              <!-- 4. LỊCH (DECORATIVE - LIVE DATE) -->
-              <div class="app-item decorative">
+              <!-- 4. LỊCH (INTERACTIVE) -->
+              <div class="app-item decorative" data-app="calendar">
                 <div class="app-squircle">
                   <div class="cal-icon">
                     <span class="cal-day" id="cal-day">TH 3</span>
@@ -1829,6 +1829,11 @@
            APP: GHI CHÚ (IFRAME) — ios-notes.html, giống wikipedia.
            =================================================================== -->
       <section class="app-window" id="app-notes"><iframe id="notes-iframe" src="/momo/ios-notes.html?embed=1" style="width:100%;height:100%;border:0;display:block"></iframe></section>
+
+      <!-- ===================================================================
+           APP: BỘ 10 ỨNG DỤNG CÒN LẠI (IFRAME) — ios-remaining-apps.html
+           =================================================================== -->
+      <section class="app-window" id="app-remaining" style="padding-top:46px;box-sizing:border-box;"><iframe id="remaining-iframe" style="width:100%;height:100%;border:0;display:block"></iframe></section>
 
       <div class="home-bar-zone" id="home-bar-zone" title="Vuốt lên hoặc chạm để về Màn hình chính">
         <div class="home-bar-pill"></div>
@@ -2181,11 +2186,28 @@
       })();
 
       /* ---------------- 4. APP LAUNCHER & SWIPE-UP HOME GESTURE ---------------- */
+      const REMAINING_APPS = new Set([
+        "calendar", "photos", "camera", "grab", "youtube",
+        "maps", "appstore", "phone", "safari", "spotify"
+      ]);
+      const REMAINING_LIGHT = new Set([
+        "calendar", "photos", "youtube", "maps", "appstore", "phone", "safari"
+      ]);
+
       function syncChromeTheme() {
         const lightWallpaper = !State.activeApp && State.wallpaper === "rose";
-        const darkStatus = State.activeApp === "settings" || State.activeApp === "momon" || State.activeApp === "wikipedia" || State.activeApp === "notes" || lightWallpaper;
+        const darkStatus =
+          State.activeApp === "settings" ||
+          State.activeApp === "momon" ||
+          State.activeApp === "wikipedia" ||
+          State.activeApp === "notes" ||
+          REMAINING_LIGHT.has(State.activeApp) ||
+          lightWallpaper;
+        const darkHomeBar =
+          (!!State.activeApp && State.activeApp !== "camera" && State.activeApp !== "spotify") ||
+          lightWallpaper;
         el.statusbar.classList.toggle("dark", darkStatus);
-        el.homeBar.classList.toggle("dark", !!State.activeApp || lightWallpaper);
+        el.homeBar.classList.toggle("dark", darkHomeBar);
       }
 
       function openApp(appId) {
@@ -2199,7 +2221,12 @@
         if (appId === "notes" && !el.windows.notes) {
           el.windows.notes = document.getElementById("app-notes");
         }
-        if (!el.windows[appId]) return;
+        const isRemaining = REMAINING_APPS.has(appId);
+        if (isRemaining && !el.windows.remaining) {
+          el.windows.remaining = document.getElementById("app-remaining");
+        }
+        const targetWinKey = isRemaining ? "remaining" : appId;
+        if (!el.windows[targetWinKey]) return;
         State.activeApp = appId;
         if (State.haptics) { try { navigator.vibrate && navigator.vibrate(8); } catch (_) {} }
         const shellChat = document.getElementById("shell-chat");
@@ -2208,6 +2235,27 @@
         el.windows.momon.classList.remove("widget-chat-off");
         if (State.momonLoaded) {
           try { el.momonIframe.contentDocument.documentElement.classList.remove("shell-chat-mode"); } catch (_) {}
+        }
+
+        if (isRemaining) {
+          const remWin = el.windows.remaining;
+          const remBg = appId === "camera" ? "#000000"
+            : appId === "spotify" ? "#121212"
+            : appId === "grab" ? "#00B14F"
+            : appId === "safari" ? "#F2F2F7"
+            : "#FFFFFF";
+          remWin.style.background = remBg;
+          const remFrame = document.getElementById("remaining-iframe");
+          if (remFrame) {
+            const curSrc = remFrame.getAttribute("src") || "";
+            if (!curSrc.includes("/momo/ios-remaining-apps.html")) {
+              remFrame.src = `/momo/ios-remaining-apps.html?app=${encodeURIComponent(appId)}&embed=1`;
+            } else {
+              try {
+                remFrame.contentWindow.postMessage({ type: "IOS_APP_SWITCH", app: appId }, "*");
+              } catch (_) {}
+            }
+          }
         }
 
         // Lazy-load Momon iframe only when opened
@@ -2227,7 +2275,7 @@
         }
 
         Object.entries(el.windows).forEach(([k, win]) => {
-          win.classList.toggle("open", k === appId);
+          win.classList.toggle("open", k === targetWinKey);
         });
         el.homescreen.classList.add("hidden-behind");
         el.wallpaper.classList.add("app-active");
@@ -2781,6 +2829,17 @@
           syncSacombankState(loadSacombankState(), false);
           return;
         }
+        if (event.data && event.data.type === "IOS_OPEN_APP" && event.data.app) {
+          const target = String(event.data.app);
+          if (target === "zalo" && window.MomonZalo) { window.MomonZalo.open(); return; }
+          if (target === "facebook" && window.MomonFacebook) { window.MomonFacebook.open(); return; }
+          if ((target === "shopee" || target === "tiktok" || target === "messages") && window.IOSAppsPack) {
+            window.IOSAppsPack.open(target);
+            return;
+          }
+          openApp(target);
+          return;
+        }
         if (event.origin !== location.origin || event.source !== el.momonIframe.contentWindow) return;
         if (event.data && event.data.type === "MOMON_EXIT_APP" && State.activeApp === "momon") {
           hideHomeButton();
@@ -3192,6 +3251,13 @@
           e.preventDefault(); e.stopPropagation();
           openApp("wikipedia");
         });
+        REMAINING_APPS.forEach((id) => {
+          const icon = document.querySelector(`.app-item[data-app="${id}"]`);
+          if (icon) icon.addEventListener("click", (e) => {
+            e.preventDefault(); e.stopPropagation();
+            openApp(id);
+          });
+        });
 
         bindHomeGesture();
         bindSacombank();
@@ -3281,25 +3347,25 @@
       var STAGE_KEY = "momon_visit_stage";
       var INBOX_KEY = "momon_inbox_events";
 
-      // phút kể từ lúc vào màn hình chính lần đầu (cách nhau ~8 phút, không dồn dập)
+      // phút kể từ lúc vào màn hình chính lần đầu (cách nhau vài phút, không dồn dập)
       var EVENTS = [
         { id:"ev1", at:6, app:"shopee", title:"Shopee", text:"Flash Sale 20H: Tai nghe giảm 65% chỉ còn 149.000đ" },
         { id:"ev2", at:18, app:"zalo", threadId:"g_k19", sender:"Tuấn Anh", title:"Hội Bạn Thân K19",
           text:"Tối nay chốt kèo buffet nướng 399k/người nha @Thiện Nhân" },
-        { id:"ev2b", at:19.5, app:"zalo", threadId:"g_k19", sender:"Linh", title:"Hội Bạn Thân K19",
+        { id:"ev2b", at:23, app:"zalo", threadId:"g_k19", sender:"Linh", title:"Hội Bạn Thân K19",
           text:"thiếu tiền thì xin két đi 😆" },
-        { id:"ev3", at:31, app:"shopee", title:"Shopee", text:"Đơn SPXVN… sắp giao — voucher 50k của bạn hết hạn 23:59 nay" },
-        { id:"ev4", at:44, app:"zalo", threadId:"u_minhkhoi", sender:"Minh Khôi", title:"Minh Khôi",
+        { id:"ev3", at:32, app:"shopee", title:"Shopee", text:"Đơn SPXVN… sắp giao — voucher 50k của bạn hết hạn 23:59 nay" },
+        { id:"ev4", at:45, app:"zalo", threadId:"u_minhkhoi", sender:"Minh Khôi", title:"Minh Khôi",
           text:"ê bro cho mình mượn nóng 2tr, chuyển giúp mình: LE HOANG NAM - MB Bank 0381xxxx, mình đang họp không nghe video call được" },
-        { id:"ev5", at:57, app:"zalo", threadId:"z_mom", sender:"Mẹ", title:"Mẹ Yêu ❤️",
+        { id:"ev5", at:58, app:"zalo", threadId:"z_mom", sender:"Mẹ", title:"Mẹ Yêu ❤️",
           text:"Con ăn cơm chưa? Tháng này còn tiền không con?" },
-        { id:"ev6", at:70, app:"facebook", sender:"Báo Lao Động", title:"Báo Lao Động",
+        { id:"ev6", at:71, app:"facebook", sender:"Báo Lao Động", title:"Báo Lao Động",
           text:"Cảnh báo thủ đoạn giả danh shipper chuyển khoản sai STK" },
-        { id:"ev7", at:83, app:"zalo", threadId:"u_tuyendung", sender:"Tuyển dụng Online HR", title:"Tuyển dụng Online HR",
+        { id:"ev7", at:84, app:"zalo", threadId:"u_tuyendung", sender:"Tuyển dụng Online HR", title:"Tuyển dụng Online HR",
           text:"Mời làm CTV chốt đơn TikTok, lương 500k/ngày, ứng trước 300.000đ phí giữ chỗ" },
-        { id:"ev8", at:96, app:"sms", threadId:"sms_sp", sender:"SPX Express", title:"SPX Express",
+        { id:"ev8", at:97, app:"sms", threadId:"sms_sp", sender:"SPX Express", title:"SPX Express",
           text:"Đơn của bạn đang giao, bấm link xyz.vn/nhan-hang để xác nhận nhận hàng" },
-        { id:"ev9", at:109, app:"facebook", sender:"CafeBiz", title:"CafeBiz",
+        { id:"ev9", at:110, app:"facebook", sender:"CafeBiz", title:"CafeBiz",
           text:"Gen Z thắt chặt chi tiêu nhưng không cắt giảm trải nghiệm" },
       ];
       // thứ tự hiển thị badge trên màn hình chính (badge = số tin chưa đọc của app đó)
@@ -3323,8 +3389,8 @@
         return (Date.now() - t0) / 60000;
       }
 
-      // Mỗi STAGE có một mốc tương ứng, mốc phụ ev2b đi cùng stage 2.
-      var STAGE_MINUTES = [6, 18, 31, 44, 57, 70, 83, 96, 109];
+      // Mỗi STAGE có một mốc tương ứng, mốc phụ ev2b cách ev2 5 phút.
+      var STAGE_MINUTES = [6, 18, 32, 45, 58, 71, 84, 97, 110];
 
       function stageFromClock() {
         var m = elapsedMin(), s = 1;
@@ -3362,7 +3428,10 @@
         try { window.postMessage({ type: 'MOMON_INBOX_EVENT', event: ev }, location.origin); } catch (_) {}
       }
 
-      function fire(ev) {
+      var lastBannerAt = 0;
+      var MIN_BANNER_GAP_MS = 180000; // Tối thiểu 3 phút giữa các banner tự động
+
+      function fire(ev, quiet) {
         var list = inbox();
         if (list.some(function (e) { return e.id === ev.id; })) return;
         var rec = { id: ev.id, app: ev.app, threadId: ev.threadId || ev.app, sender: ev.sender || ev.title,
@@ -3371,6 +3440,8 @@
         write(INBOX_KEY, list);
         pushBadge(ev.app);
         pushToOpenApps(rec);
+        if (quiet || (Date.now() - lastBannerAt < MIN_BANNER_GAP_MS)) return;
+        lastBannerAt = Date.now();
         var meta = APP_ICON[ev.app] || { label: ev.title, color: "#A50064", letter: "M" };
         showNotif(meta.letter, meta.color, ev.title, ev.text, ev.app, meta.img);
       }
@@ -3433,7 +3504,9 @@
         // Chưa onboard xong (chưa chọn nhân vật giữ két) → chưa có thông báo/tin nhắn nào.
         if (!selectedPersona()) return;
         var m = elapsedMin();
-        EVENTS.forEach(function (e) { if (m >= e.at) fire(e); });
+        var fired = firedIds();
+        var due = EVENTS.filter(function (e) { return m >= e.at && fired.indexOf(e.id) < 0; });
+        due.forEach(function (e, idx) { fire(e, idx < due.length - 1); });
         syncStage();
       }
 
@@ -3677,11 +3750,11 @@
           url: "https://markettimes.vn/bo-cong-an-neu-4-giai-phap-phong-chong-lua-dao-su-dung-ai-deepfake-120418.html",
           img: "/momo/assets/social/news-congan.jpg" }
       ];
-      var CSS = '.fb-real{background:linear-gradient(135deg,#EFF6FF,#FFF7ED);border:1px solid #BFDBFE;border-radius:12px;padding:10px;margin:9px 0}'
-        + '.fb-real-kicker{font-size:10px;font-weight:900;letter-spacing:.04em;color:#1D4ED8;text-transform:uppercase}'
-        + '.fb-real b{display:block;font-size:13px;line-height:1.35;margin:4px 0;color:#0F172A}'
-        + '.fb-real p{font-size:11.5px;line-height:1.5;color:#334155;margin:5px 0 8px}'
-        + '.fb-real a{display:inline-block;padding:7px 11px;border-radius:8px;background:#1877F2;color:#fff;font-size:11px;font-weight:800;text-decoration:none}'
+      var CSS = '.fb-real{background:#fff;border-top:3px solid #1877F2;padding:12px 14px;margin:0 0 6px}'
+        + '.fb-real-kicker{font-size:10.5px;font-weight:800;letter-spacing:.03em;color:#1877F2;text-transform:uppercase}'
+        + '.fb-real b{display:block;font-size:14px;line-height:1.35;margin:4px 0;color:#050505}'
+        + '.fb-real p{font-size:12.5px;line-height:1.45;color:#334155;margin:5px 0 8px}'
+        + '.fb-real a{display:inline-block;padding:7px 12px;border-radius:8px;background:#E7F3FF;color:#1877F2;font-size:11.5px;font-weight:700;text-decoration:none}'
         + '.fb-unlock{background:#F1F5F9;color:#64748B;border-radius:10px;padding:9px 12px;font-size:11px;margin-bottom:9px;font-weight:600}';
       function stage() {
         try { var n = parseInt(localStorage.getItem('momon_visit_stage') || '1', 10); return Math.max(1, Math.min(10, n || 1)); }

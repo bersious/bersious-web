@@ -1522,7 +1522,7 @@
       const ZALO_EVENTS = [
         {
           id: "xmas_mom_gift",
-          delayMs: 8000,
+          delayMs: 120000,
           senderId: "me",
           senderName: "Mẹ Yêu ❤️",
           pushTitle: "Zalo • Mẹ Yêu ❤️",
@@ -1532,7 +1532,7 @@
         },
         {
           id: "xmas_colleague_invite",
-          delayMs: 24000,
+          delayMs: 360000,
           senderId: "dong_nghiep",
           senderName: "Hoàng Minh (Đồng nghiệp)",
           pushTitle: "Zalo • Hoàng Minh",

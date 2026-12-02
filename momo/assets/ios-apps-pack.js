@@ -2200,10 +2200,8 @@
       this._setBottomNav(platform, "home");
       this.renderShopee();
       this.renderTikTok();
-      // Báo shipper ngay khi bấm COD (đơn mới được tạo trong momon_real_orders).
-      if (method === "cod") this._notifyShipper(order);
-      // Sau 8s: shipper báo đã lấy đơn + nhắc Momon nếu đã cấp quyền OAuth.
-      setTimeout(() => this._notifyShipper(order), 8000);
+      // Sau 3 phút: shipper báo đã lấy đơn + nhắc Momon nếu đã cấp quyền OAuth (tránh dồn dập ngay lúc vừa đặt).
+      setTimeout(() => this._notifyShipper(order), 180000);
       // Đẩy cho iOS shell (banner + chat Momon) qua postMessage, không đụng app.js.
       try {
         window.postMessage({ type: "MOMON_NEW_ORDER", order: order, method: method }, location.origin);
