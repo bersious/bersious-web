@@ -608,6 +608,18 @@
         .mxe-tap-dot.on { background: linear-gradient(135deg, #F59E0B, #DC2626); transform: scale(1.25); box-shadow: 0 0 8px rgba(245, 158, 11, 0.65); }
         .mxe-unlocked-box { display: none; flex-direction: column; align-items: center; gap: 10px; padding: 8px 4px 2px; }
         .mxe-card.is-hatched .mxe-unlocked-box { display: flex; }
+        .mxe-unlock-music {
+          border: 1px solid rgba(190, 24, 93, 0.28);
+          background: #FFF1F5;
+          color: #BE185D;
+          font-family: inherit;
+          font-size: 12px;
+          font-weight: 800;
+          padding: 8px 14px;
+          border-radius: 999px;
+          cursor: pointer;
+        }
+        .mxe-unlock-music.is-muted { background: #F1F5F9; border-color: #CBD5E1; color: #475569; }
         .mxe-card.is-hatched .mxe-pre-box { display: none; }
         .mxe-celebrate-pill {
           display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px;
@@ -1092,9 +1104,7 @@
 
           <div class="mxe-unlocked-box">
             <div class="mxe-celebrate-pill">🎄 Đã mở khóa Mùa Giáng Sinh Momon!</div>
-            <div style="font-size:11.5px;color:#7C2D12;font-weight:600;line-height:1.45;max-width:270px">
-              Đang phát cao trào <b>Hòa Nhịp Giáng Sinh (1:00)</b>, tuyết rơi ngoài màn hình chính &amp; Nhà Giáng Sinh đã sáng đèn!
-            </div>
+            <button type="button" class="mxe-unlock-music" id="mxe-unlock-music" aria-label="Tắt nhạc Giáng Sinh">🔊 Tắt nhạc</button>
           </div>
         `;
 
@@ -1164,6 +1174,19 @@
         }
 
         stageEl.addEventListener("click", handleTap);
+
+        // Nút Tắt/Mở nhạc ngay trong thẻ sau khi mở trứng.
+        const musicBtn = card.querySelector("#mxe-unlock-music");
+        function syncMusicBtn() {
+          if (!musicBtn) return;
+          const muted = isMuted();
+          musicBtn.classList.toggle("is-muted", muted);
+          musicBtn.textContent = muted ? "🔇 Mở nhạc" : "🔊 Tắt nhạc";
+          musicBtn.setAttribute("aria-label", muted ? "Mở nhạc Giáng Sinh" : "Tắt nhạc Giáng Sinh");
+        }
+        if (musicBtn) musicBtn.addEventListener("click", () => { toggleMute(); syncMusicBtn(); });
+        syncMusicBtn();
+        onChange(syncMusicBtn);
 
         function resetEggUI() {
           taps = 0;

@@ -817,13 +817,13 @@
     #home-stage .char-hit-area {
       flex: 0 1 auto;
       width: auto;
-      height: clamp(282px, 42vh, 350px);
+      height: clamp(246px, 31vh, 300px);
+      max-width: calc(100vw - 32px);
       min-width: 0;
       min-height: 0;
       aspect-ratio: 1 / 1;
       flex-shrink: 0;
       margin: 0;
-      scale: 1.18;
       translate: var(--feet-dx, 0px) var(--feet-dy, 26px);
       will-change: translate;
     }
@@ -858,7 +858,7 @@
       .wallet-bar { margin-top: 6px; padding: 5px 8px; }
       .month-head { margin-bottom: 4px; }
       #home-stage .char-stage { padding-bottom: 116px; }
-      #home-stage .char-hit-area { height: clamp(96px, 25vh, 236px); }
+      #home-stage .char-hit-area { height: clamp(96px, 25vh, 218px); }
     }
 
     /* Very short viewports (<=600px, i.e. Safari/Android with heavy browser
