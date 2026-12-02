@@ -385,9 +385,19 @@ html.shell-chat-mode #msgr-popover .msgr-pop-scrim{background:rgba(15,23,42,.35)
    (.screenIn / vmScreenIn) đè transform translateY(100%) lúc vừa mở. */
 #s-all-services{animation:none!important}
 #s-all-services.open{transform:translateY(0)!important}
-/* dAIary dùng fixed (không absolute) để phủ trọn viewport kể cả khi .phone bị scale trên desktop. */
-#s-daiary{background:#FBF8F4;animation:none!important}
+/* dAIary phải che kín ngay khi bỏ .hide; chỉ transform được phép transition. */
+#s-daiary{background:#FBF8F4!important;opacity:1!important;animation:none!important;transition:transform .38s cubic-bezier(.22,1,.36,1)!important}
+#s-daiary iframe{background:#FBF8F4;opacity:1}
 #s-daiary.open{transform:translateY(0)!important}
+
+/* Vault UI được render lại bởi momon-vault-ui.js. Chừa một hàng riêng cho
+   tiêu đề để hai pill không cắt tên người giữ két trên màn hẹp. */
+#s-vault.mv-pro .mv-hdr{flex-wrap:wrap;justify-content:flex-start}
+#s-vault.mv-pro .mv-hdr-mid{order:4;flex:1 0 100%;min-width:0}
+#s-vault.mv-pro .mv-hdr-mid h2{overflow:visible;text-overflow:clip}
+#s-vault.mv-pro #mv-btn-daiary{order:2;width:32px;height:32px;padding:0;justify-content:center}
+#s-vault.mv-pro #mv-btn-daiary span{display:none}
+#s-vault.mv-pro #mv-btn-director{order:3}
 </style>
 
     <!-- dAIary: overlay nhật ký & bộ nhớ Agent, trượt lên full khung điện thoại. -->

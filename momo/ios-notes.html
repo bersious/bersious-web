@@ -341,6 +341,49 @@
 
       const BUILTIN_NOTES = [
         {
+          id: "note_daiary_agentic_arch",
+          pinned: true,
+          folder: "Sổ tay Momon",
+          dateShort: "14:45",
+          dateFull: "2 tháng 12, 2026 lúc 14:45",
+          title: "Kiến trúc dAIary Agent (Agentic AI 4 bước)",
+          preview: "Perception → Reasoning (/api/momon-llm) → Memory (Sổ cái & Quán quen) → Action (Cất phần dư vào Két).",
+          badge: "Kiến trúc",
+          badgeColor: "bg-violet-100 text-violet-700",
+          renderBody() {
+            return `
+              <h1 class="text-[22px] font-black text-[#1C1C1E] leading-tight mb-2">Kiến trúc dAIary Agent (Agentic AI)</h1>
+              <p class="text-[13.5px] text-[#3A3A3C] leading-relaxed mb-3.5">
+                <b>dAIary</b> vận hành như một tác nhân tự chủ (Autonomous Agent) theo chu kỳ 4 bước khép kín, chạy tự động theo lịch Cron <b>22:00 mỗi ngày</b> hoặc khi người dùng kích hoạt tức thì:
+              </p>
+
+              <div class="rounded-2xl bg-violet-50 border border-violet-200 p-3.5 mb-3 space-y-2.5">
+                <div class="text-[13px] font-black text-violet-900">Chu trình 4 bước: Perceive → Reason → Plan → Act</div>
+                <div class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-violet-600 text-white text-[10.5px] font-black flex items-center justify-center shrink-0 mt-0.5">1</span>
+                  <p class="text-[13px] text-violet-950 leading-snug"><b>Perception (Quan sát ngữ cảnh):</b> Hàm <code>perceiveContext()</code> đọc trực tiếp Sổ cái (<i>Ví hôm nay, Két sắt, giao dịch trong ngày</i>), Điểm Uy Tín từ <code>MomonEmotion</code>, 6 tin nhắn gần nhất, ghi chú bên lề và bảng quán quen <code>momon_known_merchants</code>.</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-violet-600 text-white text-[10.5px] font-black flex items-center justify-center shrink-0 mt-0.5">2</span>
+                  <p class="text-[13px] text-violet-950 leading-snug"><b>Reasoning (Suy luận LLM thật):</b> Gọi <code>POST /api/momon-llm</code> với sự kiện <code>daiary_reflection</code> để model (Claude Haiku qua chính sách an toàn <code>momon-policy.mjs</code>) viết nhật ký phản tư theo đúng 1 trong 10 nhân vật, có fallback offline khi mất mạng.</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-violet-600 text-white text-[10.5px] font-black flex items-center justify-center shrink-0 mt-0.5">3</span>
+                  <p class="text-[13px] text-violet-950 leading-snug"><b>Memory & Human-in-the-loop:</b> Lưu trữ nhật ký vào bộ nhớ dài hạn (<code>momon_daiary_synthesized_entries</code>) kèm telemetry; khi người dùng viết <b>ghi chú bên lề</b>, Agent ghi nhớ và đẩy thẳng vào ngữ cảnh chat tiếp theo.</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-violet-600 text-white text-[10.5px] font-black flex items-center justify-center shrink-0 mt-0.5">4</span>
+                  <p class="text-[13px] text-violet-950 leading-snug"><b>Action / Tool Execution:</b> Nếu cuối ngày Ví còn dư (≥ 50.000đ) và nhân vật không dỗi, Agent tự lập đề xuất <code>sweep_to_vault</code> (nút <i>"Cất phần dư vào Két sắt"</i>) để điều phối nội bộ qua <code>commitLedgerChange()</code>.</p>
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-amber-50 border border-amber-200/80 p-3 text-[12.5px] text-amber-950 font-semibold leading-snug">
+                ⚙️ Hỗ trợ đủ 10 nhân vật (Vợ, Bạn Gái, Mẹ, Ba, Chồng, Bạn Trai, Thư Ký, Cố vấn AI, Con Vịt, Mèo Thần Tài) và xuất file Markdown <code>{slug}_daiary.md</code> kèm YAML frontmatter.
+              </div>
+            `;
+          }
+        },
+        {
           id: "note_minh_ngoc_faq",
           pinned: true,
           folder: "Sổ tay Momon",

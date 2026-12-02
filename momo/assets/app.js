@@ -504,6 +504,10 @@ function commitLedgerChange({ amount, mode = "internal", bucket = "vault", payee
     // Tiền mới từ ngoài vào: tổng quỹ tăng đúng amount, vào đúng ngăn.
     if (bucket === "wallet") S.wallet_allowance = Number(S.wallet_allowance) + value;
     else S.vault_locked = Number(S.vault_locked) + value;
+    // Nạp từ ngân hàng là tiền mới của quỹ tháng, không phải khoản đã chi.
+    // Giữ trần tháng đồng bộ với tổng quỹ để Home không đứng ở 1.668/1.700.
+    S.month_fund = Number(S.month_fund || 0) + value;
+    if (Number(S.monthly_cap) > 0) S.monthly_cap = Number(S.monthly_cap) + value;
   } else if (mode === "internal" && dir === "in") {
     S.wallet_allowance = Number(S.wallet_allowance) + value;
     S.vault_locked = Math.max(0, Number(S.vault_locked) - value);
@@ -552,7 +556,7 @@ function recordLedgerTransaction(amount, payee, category, dir) {
 function spentTodayFromHistory(state) {
   const now = new Date().toDateString();
   return (state && Array.isArray(state.history) ? state.history : [])
-    .filter((t) => t && t.dir === "out" && !t.pending && !t.__pending &&
+    .filter((t) => t && t.dir === "out" && !t.excludeSpend && !t.pending && !t.__pending &&
       new Date(t.ts).toDateString() === now && Number(t.amount) > 0)
     .reduce((n, t) => n + Number(t.amount || 0), 0);
 }
@@ -567,7 +571,7 @@ function commitSpendTransaction(tx, meta) {
   if (!S.history.some((h) => h.id === tx.id)) S.history.unshift(tx);
   S.spent_today = spentTodayFromHistory(S);
   S.cat_spend = S.cat_spend || {};
-  if (tx.category && tx.category !== "internal") {
+  if (!tx.excludeSpend && tx.category && tx.category !== "internal") {
     S.cat_spend[tx.category] = (S.cat_spend[tx.category] || 0) + amount;
   }
   if (opts.stk) { tx.stk = opts.stk; tx.bank = opts.bank || tx.bank; }
@@ -686,11 +690,16 @@ async function api(path, body = {}) {
     const amount = Math.round(Number(body.amount));
     if (!Number.isFinite(amount) || amount <= 0) throw new Error("Số tiền không hợp lệ");
     if (amount > S.wallet_allowance) return {state: S, decision:"HOLD"};
-    // Chi tiêu: ví giảm, KÉT giữ nguyên, tổng quỹ KHÔNG đổi (tiền rời ví, không rời quỹ).
-    S.wallet_allowance -= amount; S.spent_today += amount;
+    // Rút tiền cũng rời Ví nhưng không phải chi tiêu: không đưa vào các chỉ số/biểu đồ chi.
+    const excludeSpend = body.excludeSpend === true || body.category === "withdraw";
+    S.wallet_allowance -= amount;
     S.total_balance = S.wallet_allowance + S.vault_locked;
-    S.cat_spend[body.category || "other"] = (S.cat_spend[body.category || "other"] || 0) + amount;
-    recordLedgerTransaction(amount, body.payee, body.category, "out");
+    if (!excludeSpend) {
+      S.spent_today += amount;
+      S.cat_spend[body.category || "other"] = (S.cat_spend[body.category || "other"] || 0) + amount;
+    }
+    const tx = recordLedgerTransaction(amount, body.payee, excludeSpend ? "withdraw" : body.category, "out");
+    if (excludeSpend) tx.excludeSpend = true;
     persistLedger();
     return {state:S, decision:"APPROVE"};
   }
@@ -844,7 +853,9 @@ function sendDepositInit() {
   if (!frame || !depositInit) return;
   const payload = { type: "MOMON_DEPOSIT_INIT", amount: depositInit.amount,
     dailyCap: depositInit.dailyCap, userName: depositInit.userName,
-    source: depositInit.source || "onboarding" };
+    source: depositInit.source || "onboarding", bankId: depositInit.bankId,
+    bank: depositInit.bank, bankName: depositInit.bank.name,
+    bankAccount: depositInit.bankAccount };
   try { frame.contentWindow?.postMessage(payload, "*"); } catch (_) {}
   // Alias cũ: vài bản iframe chỉ nghe MOMON_SACOMBANK_INIT.
   try {
@@ -868,6 +879,8 @@ function startVerifiedDeposit(opts) {
     userName: (o.userName || (st.user && st.user.name) || st.user_name || "").trim() || "Thiện Nhân",
     returnScreen: o.returnScreen || (src === "topup-vault" ? "s-vault" : "s-home"),
     bankId: o.bankId || "vcb",
+    bank: bankById(o.bankId || "vcb"),
+    bankAccount: o.bankAccount || "•••• 9920",
     bankTx: o.bankTx || null,
   };
   depositDoneHandled = false;
@@ -876,7 +889,8 @@ function startVerifiedDeposit(opts) {
     // Query params: iframe có thể chưa sẵn sàng cho postMessage ở lần mở đầu.
     const srcUrl = `/momo/momon-sacombank-deposit.html?embed=1&amount=${encodeURIComponent(amount)}`
       + `&daily=${encodeURIComponent(dailyCap)}&source=${encodeURIComponent(src)}`
-      + `&name=${encodeURIComponent(depositInit.userName)}`;
+      + `&name=${encodeURIComponent(depositInit.userName)}&bankId=${encodeURIComponent(depositInit.bankId)}`
+      + `&bankName=${encodeURIComponent(depositInit.bank.name)}&bankAccount=${encodeURIComponent(depositInit.bankAccount)}`;
     frame.addEventListener("load", sendDepositInit, { once: true });
     frame.src = srcUrl;
   }
@@ -936,7 +950,7 @@ function applyVerifiedDepositDone(d) {
   renderHome();
   renderAllCharacterAvatars();
   show(init.returnScreen || (mode === "vault" ? "s-vault" : "s-home"));
-  if (entry) toast(`+${fmt(amount)} vào ${mode === "vault" ? "Két sắt" : "Ví chi tiêu"}`);
+  if (entry) toast(`+${fmt(amount)} vào ${mode === "vault" ? "Két sắt" : "Ví chi tiêu"} từ ${bankById(init.bankId).name}`);
 }
 $("#ob-go").onclick = () => {
   try { localStorage.removeItem("momon_coach_done"); } catch (_) {}
@@ -1790,7 +1804,6 @@ function vmApplyEmotionReply(text, replyObj) {
     let nextTrust = prevTrust;
     if (window.__momonLastExcuse && window.__momonLastExcuse.isRepeatedExcuse) nextTrust -= 4;
     if (replyObj && replyObj.isScam === true) nextTrust += 2; // dừng đúng, không chuyển tiền
-    if (replyObj && replyObj.decision === "deny" && replyObj.isScam !== true) nextTrust -= 1;
     nextTrust = Math.max(0, Math.min(100, nextTrust));
     if (nextTrust !== prevTrust) { em.trustScore = nextTrust; changed = true; }
     if (changed) window.MomonEmotion.saveState(em);
@@ -1950,6 +1963,8 @@ function openSheet(kind) {
 function closeSheet() {
   $("#scrim").classList.add("hide");
   $("#sheet").classList.add("hide");
+  const head = $("#chathead"); if (head) head.classList.remove("hide");
+  chRest();
 }
 $("#scrim").onclick = closeSheet;
 
@@ -2140,7 +2155,7 @@ function spData() {
   const monthEnd = new Date(now.getFullYear(), now.getMonth() + spOffset + 1, 1).getTime();
   const agg = {};
   (S && Array.isArray(S.history) ? S.history : []).forEach((t) => {
-    if (!t || t.dir !== "out" || t.status === "blocked_scam" || t.status === "internal") return;
+    if (!t || t.dir !== "out" || t.excludeSpend || t.status === "blocked_scam" || t.status === "internal") return;
     const ts = new Date(t.ts).getTime();
     if (!Number.isFinite(ts) || ts < monthStart || ts >= monthEnd) return;
     const amt = Math.abs(Number(t.amount) || 0);
@@ -2467,6 +2482,10 @@ function chBuildPopover() {
       // Két → Ví = điều phối nội bộ, KHÔNG đổi tổng quỹ / spent_today.
       commitLedgerChange({ amount: value, mode: "internal", dir: "in", payee: "Mở thêm hạn mức qua thương lượng",
         category: "allowance", status: "internal", note: "Điều phối nội bộ Ví ↔ Két" });
+      if (S.pending_hold && Number(S.wallet_allowance) >= Number(S.pending_hold.amount)) {
+        delete S.pending_hold;
+        persistLedger();
+      }
       const em = window.MomonEmotion?.getState();
       if (em) { em.pendingFriction = null; MomonEmotion.saveState(em); }
       renderChat(); return true;
@@ -3331,24 +3350,32 @@ async function moveMoney({ amount, payee, kind, receiver } = {}, opts = {}) {
     openScamSheet(info.payee || payee, amount);
     return false;
   }
-  if (amount > (S.wallet_allowance || 0)) {
-    const lack = amount - (S.wallet_allowance || 0);
-    openLimitSheet(lack, amount, payee);
-    return false;
-  }
   // Chỗ lạ (merchantKey chưa học) → để category "other" rồi hỏi học sau 1.1s.
   const mKey = merchantKey(info.payee || payee, info.stk);
   const learnedCat = knownCategory(info.payee || payee, info.stk);
   const spendCat = info.category || learnedCat || "other";
   // Giao dịch duyệt: /api/transfer trừ Ví + ghi S.history (ts thật) + cat_spend.
   // moveMoney KHÔNG tự tạo thêm dòng — tránh đếm đôi (45k thành 90k).
-  const r = await api("/api/transfer", { payee: payee || kind, amount, category: spendCat });
+  const r = await api("/api/transfer", { payee: payee || kind, amount, category: spendCat,
+    excludeSpend: opts.excludeSpend === true || spendCat === "withdraw" });
   // API có thể trả state rỗng/thiếu (mock, lỗi mạng) — không để undefined giết luồng.
   if (!r || !r.state) { toast("Két chưa trả lời được, thử lại nhé!"); return false; }
-  if (r.decision === "HOLD") { openLimitSheet(amount - S.wallet_allowance, amount, payee); return false; }
+  if (r.decision === "HOLD") {
+    S = r.state;
+    S.pending_hold = { id: "hold-" + Date.now(), payee, amount,
+      lacking: amount - S.wallet_allowance, category: spendCat, ts: Date.now() };
+    persistLedger();
+    openChat();
+    openLimitSheet(amount - S.wallet_allowance, amount, payee);
+    return false;
+  }
   var _brk = S.__vaultBroken, _brkHist = (S.history || []).filter(function(h){ return /phá két/i.test(h.payee); });
   S = r.state;
   S.chat = S.chat || []; S.history = S.history || []; S.categories = S.categories || [];
+  if (S.pending_hold && S.pending_hold.payee === payee && Number(S.pending_hold.amount) === Math.round(Number(amount))) {
+    delete S.pending_hold;
+    persistLedger();
+  }
   if (typeof S.vault_locked !== "number") S.vault_locked = Math.max((S.total_balance || 0) - (S.wallet_allowance || 0), 0);
   if (_brk) {
     S.__vaultBroken = true; S.vault_locked = S.__brkVault ?? S.vault_locked;
@@ -3922,9 +3949,10 @@ function openTopupPickSheet(kind, presetAmount) {
       return;
     }
     closeSheet();
+    const bankAccount = maskSTK(stkSeed + bankById(bankId).short.length);
     return startVerifiedDeposit(isVault
-      ? { source: "topup-vault", amount: a, bankId, returnScreen: "s-vault" }
-      : { source: "topup-wallet", amount: a, bankId,
+      ? { source: "topup-vault", amount: a, bankId, bankAccount, returnScreen: "s-vault" }
+      : { source: "topup-wallet", amount: a, bankId, bankAccount,
           dailyCap: ensureState().daily_cap || 200000, returnScreen: "s-home" });
   };
 }
@@ -4011,13 +4039,17 @@ function openMoneySheet(kind) {
       const live = ensureState();
       if (!a || a > live.wallet_allowance) return toast("Số tiền vượt số dư ví");
       // Ví → Két là điều phối nội bộ: tổng quỹ không đổi, không tính chi tiêu.
-      commitLedgerChange({ amount: a, mode: "internal", dir: "out",
+      const saveEntry = commitLedgerChange({ amount: a, mode: "internal", dir: "out",
         payee: "Chuyển vào két", category: "save", status: "internal", note: "Điều phối nội bộ Ví ↔ Két" });
-      closeSheet(); renderHome();
-      return;
+      const saveRow = (saveEntry && saveEntry.id) || (live.history && live.history[0] && live.history[0].id);
+      closeSheet(); renderHome(); syncHomeFrame();
+      toast(`Đã chuyển ${fmt(a)} vào Két sắt`);
+      return showReceipt({ title: "Chuyển vào Két sắt", amount: a, payee: "Két sắt Momon",
+        id: saveRow, ts: (saveEntry && saveEntry.ts) || new Date().toISOString(), category: "save" });
     }
     moveMoney({ amount: a, kind: cfg.title, payee: kind === "rut" ? `Rút về ${b.name}` : "Tiết kiệm",
-      receiver: { bank: b.id, stk: "0123456789", category: kind === "save" ? "shopping" : null } });
+      receiver: { bank: b.id, stk: "0123456789", category: kind === "rut" ? "withdraw" : null } },
+    { excludeSpend: kind === "rut" });
   };
 }
 
@@ -4048,6 +4080,8 @@ function openSheetHTML(html) {
   $("#sheet-body").innerHTML = html;
   $("#scrim").classList.remove("hide");
   $("#sheet").classList.remove("hide");
+  // Sheet chọn mệnh giá luôn được ưu tiên hơn chathead; khôi phục khi đóng.
+  const head = $("#chathead"); if (head) head.classList.add("hide");
   const c = $("#sh-close"); if (c) c.onclick = closeSheet;
 }
 

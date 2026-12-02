@@ -395,7 +395,7 @@
               <div class="w-13 h-13 rounded-2xl bg-white text-[#0054A6] border-2 border-amber-300 shadow-lg flex items-center justify-center font-black text-[22px]">
                 S
               </div>
-              <span class="text-[10.5px] font-bold text-blue-100">Sacombank</span>
+              <span id="rev-bank-name" class="text-[10.5px] font-bold text-blue-100">Sacombank</span>
             </div>
 
             <div class="relative w-20 h-6 flex items-center justify-center">
@@ -429,18 +429,18 @@
           </div>
 
           <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#0054A6] to-[#003B75] text-white font-black text-lg flex items-center justify-center shrink-0 shadow-xs">
-              S
+            <div id="rev-bank-logo" class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#0054A6] to-[#003B75] text-white font-black text-lg flex items-center justify-center shrink-0 shadow-xs">
+            S
             </div>
             <div class="min-w-0 flex-1">
-              <div class="text-[13.5px] font-extrabold text-slate-900">Sacombank Pay • TK Thanh toán</div>
-              <div class="text-[11.5px] font-semibold text-slate-500 tabular">0602 8841 9920 • <span id="rev-owner">NGUYEN THIEN NHAN</span></div>
+              <div id="rev-bank-account-title" class="text-[13.5px] font-extrabold text-slate-900">Sacombank Pay • TK Thanh toán</div>
+              <div class="text-[11.5px] font-semibold text-slate-500 tabular"><span id="rev-bank-account">0602***9920</span> • <span id="rev-owner">NGUYEN THIEN NHAN</span></div>
             </div>
           </div>
 
           <div class="rounded-xl bg-[#F2F6FC] px-3 py-2.5 space-y-1.5 text-[12px]">
             <div class="flex items-center justify-between">
-              <span class="font-semibold text-slate-500">Số dư hiện tại Sacombank</span>
+              <span id="rev-bank-balance-label" class="font-semibold text-slate-500">Số dư hiện tại Sacombank</span>
               <span id="rev-sb-before" class="font-extrabold text-[#003B75] tabular">15.500.000 VND</span>
             </div>
             <div class="flex items-center justify-between border-t border-blue-100/80 pt-1.5">
@@ -513,20 +513,20 @@
         </div>
 
         <div class="text-[12px] font-extrabold uppercase tracking-wider text-emerald-600">Giao dịch thành công</div>
-        <h2 class="text-[20px] font-black text-slate-900 mt-1 text-center">Đã nạp quỹ vào Két Momon!</h2>
+        <h2 id="suc-title" class="text-[20px] font-black text-slate-900 mt-1 text-center">Đã nạp quỹ vào Két Momon!</h2>
         <div id="suc-amount" class="text-[30px] font-black text-momo-dark tabular mt-1">+1.700.000 VND</div>
         <p class="text-[12px] font-medium text-slate-500 text-center mt-1 max-w-[300px]">
-          Số dư tài khoản <b>Sacombank</b> đã được trừ tương ứng. Giờ hãy chọn <b>Người giữ két</b> để giao chìa khóa nhé!
+          <span id="suc-copy">Số dư tài khoản <b>Sacombank</b> đã được trừ tương ứng. Giờ hãy chọn <b>Người giữ két</b> để giao chìa khóa nhé!</span>
         </p>
 
         <!-- Detailed Bank Receipt Card -->
         <div class="w-full mt-4 bg-white rounded-[22px] p-4 border border-slate-200/80 shadow-sm space-y-2.5 text-[12.5px]">
           <div class="flex items-center justify-between">
             <span class="text-slate-500 font-medium">Trích từ tài khoản</span>
-            <span class="font-extrabold text-[#0054A6]">Sacombank •••• 9920</span>
+            <span id="suc-bank-account" class="font-extrabold text-[#0054A6]">Sacombank •••• 9920</span>
           </div>
           <div class="flex items-center justify-between">
-            <span class="text-slate-500 font-medium">Số dư Sacombank còn lại</span>
+            <span id="suc-bank-balance-label" class="text-slate-500 font-medium">Số dư Sacombank còn lại</span>
             <span id="suc-sb-left" class="font-extrabold text-slate-900 tabular">13.800.000 VND</span>
           </div>
           <div class="border-t border-dashed border-slate-200 my-1"></div>
@@ -554,7 +554,7 @@
       <footer class="shrink-0 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-4 pt-3 pb-5">
         <button id="btn-go-picker" type="button"
                 class="cta-momo w-full h-[52px] rounded-[18px] text-white font-extrabold text-[14.5px] flex items-center justify-center gap-2 active:scale-[0.98] transition-transform">
-          <span>Chọn Người giữ két ngay</span>
+          <span id="btn-go-picker-label">Chọn Người giữ két ngay</span>
           <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
         </button>
       </footer>
@@ -680,6 +680,8 @@
         dailyCap: 200000,
         userName: "Thiện Nhân",
         source: "onboarding",
+        bankId: "sacombank",
+        bank: { id: "sacombank", name: "Sacombank", short: "STB", color: "#0054A6" },
         otpCode: "482910",
         enteredOtp: "",
         txId: "",
@@ -692,6 +694,19 @@
       const $ = (s) => document.querySelector(s);
       const fmtVND = (n) => Math.max(0, Math.round(Number(n) || 0)).toLocaleString("vi-VN") + " VND";
       const fmtShort = (n) => Math.max(0, Math.round(Number(n) || 0)).toLocaleString("vi-VN") + "đ";
+      const BANKS = {
+        vcb: { id: "vcb", name: "Vietcombank", short: "VCB", color: "#006B3E" },
+        bidv: { id: "bidv", name: "BIDV", short: "BIDV", color: "#00529C" },
+        vietinbank: { id: "vietinbank", name: "VietinBank", short: "CTG", color: "#005596" },
+        vpbank: { id: "vpbank", name: "VPBank", short: "VPB", color: "#008446" },
+        mbbank: { id: "mbbank", name: "MB Bank", short: "MB", color: "#141ED2" },
+        techcombank: { id: "techcombank", name: "Techcombank", short: "TCB", color: "#E30613" },
+        acb: { id: "acb", name: "ACB", short: "ACB", color: "#00529C" },
+        sacombank: { id: "sacombank", name: "Sacombank", short: "STB", color: "#0054A6" }
+      };
+      const bankFor = () => State.bank || BANKS[State.bankId] || BANKS.sacombank;
+      const isSacombankSource = () => ["sacombank", "stb"].includes(String(State.bankId || "").toLowerCase());
+      const maskedAccount = () => State.bankAccount || `${bankFor().short}0602***9920`;
 
       /* ---------------- WEB AUDIO SUBTLE BANK CHIME ---------------- */
       function playChime(kind = "success") {
@@ -795,27 +810,42 @@
         const split = $("#rev-split-title");
         if (split) split.textContent = src === "topup-wallet"
           ? "Số dư ví sau khi nạp" : "Phân bổ tự động sau khi nạp";
+        const vaultTopup = src === "topup-vault";
+        $("#suc-title").textContent = vaultTopup ? "Đã nạp vào Két sắt" : src === "topup-wallet" ? "Đã nạp vào Ví chi tiêu" : "Đã nạp quỹ vào Két Momon!";
+        $("#suc-copy").innerHTML = vaultTopup
+          ? `Số dư tài khoản <b>${bankFor().name}</b> đã được trừ tương ứng. Tiền đã vào <b>Két sắt</b>.`
+          : `Số dư tài khoản <b>${bankFor().name}</b> đã được trừ tương ứng. ${src === "onboarding" ? "Giờ hãy chọn <b>Người giữ két</b> để giao chìa khóa nhé!" : "Giao dịch đã hoàn tất."}`;
+        $("#btn-go-picker-label").textContent = vaultTopup ? "Quay lại Két sắt" : src === "topup-wallet" ? "Quay lại Ví chi tiêu" : "Chọn Người giữ két ngay";
+        const bank = bankFor();
+        $("#rev-bank-name").textContent = bank.name;
+        $("#rev-bank-logo").textContent = bank.short.slice(0, 1);
+        $("#rev-bank-logo").style.background = bank.color;
+        $("#rev-bank-account-title").textContent = `${bank.name} • TK Thanh toán`;
+        $("#rev-bank-account").textContent = maskedAccount();
+        $("#rev-bank-balance-label").textContent = `Số dư hiện tại ${bank.name}`;
+        $("#suc-bank-account").textContent = `${bank.name} •••• 9920`;
+        $("#suc-bank-balance-label").textContent = `Số dư ${bank.name} còn lại`;
       }
 
       /* ---------------- RENDER STEP 1 (REVIEW) ---------------- */
       function renderReview() {
         applySourceLabels();
-        const sb = loadSacombankState();
+        const sb = isSacombankSource() ? loadSacombankState() : null;
         const amount = Math.max(50000, Math.round(Number(State.amount) || 1700000));
         const daily = Math.min(amount, Math.max(0, Math.round(Number(State.dailyCap) || 200000)));
         const vault = Math.max(0, amount - daily);
-        const after = sb.balance - amount;
-        const enough = after >= 0;
+        const after = sb ? sb.balance - amount : 0;
+        const enough = !sb || after >= 0;
 
         $("#rev-amount").textContent = fmtVND(amount);
         $("#rev-owner").textContent = stripVietnamese(State.userName);
-        $("#rev-sb-before").textContent = fmtVND(sb.balance);
-        $("#rev-sb-after").textContent = enough ? fmtVND(after) : "Không đủ số dư";
+        $("#rev-sb-before").textContent = sb ? fmtVND(sb.balance) : "Đã liên kết";
+        $("#rev-sb-after").textContent = sb ? (enough ? fmtVND(after) : "Không đủ số dư") : "Xác thực để tiếp tục";
         $("#rev-sb-after").className = enough ? "font-extrabold text-emerald-700 tabular" : "font-extrabold text-rose-600 tabular";
 
         $("#rev-daily").textContent = fmtVND(daily);
         $("#rev-vault").textContent = fmtVND(vault);
-        $("#btn-msign-lbl").textContent = `Xác thực Sacombank & Nạp ${fmtShort(amount)}`;
+        $("#btn-msign-lbl").textContent = `Xác thực ${bankFor().name} & Nạp ${fmtShort(amount)}`;
         $("#msign-amt").textContent = fmtVND(amount);
 
         $("#sb-insufficient-box").classList.toggle("hidden", enough);
@@ -825,8 +855,8 @@
 
       /* ---------------- SACOMBANK mSign AUTH MODAL ---------------- */
       function openMSignModal() {
-        const sb = loadSacombankState();
-        if (sb.balance < State.amount) return;
+        const sb = isSacombankSource() ? loadSacombankState() : null;
+        if (sb && sb.balance < State.amount) return;
 
         State.authSettled = false;
         State.enteredOtp = "";
@@ -925,12 +955,11 @@
 
       /* ---------------- CORE LOGIC: DEDUCT SACOMBANK BALANCE & SHOW RECEIPT ---------------- */
       function executeRealSacombankDeduction() {
-        const sb = loadSacombankState();
+        const sb = isSacombankSource() ? loadSacombankState() : null;
         const amount = Math.max(50000, Math.round(Number(State.amount) || 1700000));
         const daily = Math.min(amount, Math.max(0, Math.round(Number(State.dailyCap) || 200000)));
         const vault = Math.max(0, amount - daily);
 
-        sb.balance = Math.max(0, sb.balance - amount);
         State.txId = generateTxId();
 
         const now = new Date();
@@ -938,14 +967,17 @@
         const dateStr = now.toLocaleDateString("vi-VN");
 
         const debitEntry = {
-          title: "Nạp quỹ tháng vào Két Momon",
-          sub: `Chuyển cho người giữ két • Hôm nay ${hhmm}`,
+          title: `Nạp ${State.source === "topup-vault" ? "Két sắt" : State.source === "topup-wallet" ? "Ví chi tiêu" : "quỹ tháng Két Momon"}`,
+          sub: `${bankFor().name} ${maskedAccount()} • Hôm nay ${hhmm}`,
           amount,
           type: "out",
           txId: State.txId
         };
-        sb.history.unshift(debitEntry);
-        saveSacombankState(sb);
+        if (sb) {
+          sb.balance = Math.max(0, sb.balance - amount);
+          sb.history.unshift(debitEntry);
+          saveSacombankState(sb);
+        }
 
         // Broadcast deduction to BOTH direct parent (/momo/app.html) AND top window (iOS Launcher Sacombank Pay!)
         const syncMsg = {
@@ -953,18 +985,22 @@
           amount,
           dailyCap: daily,
           vaultLocked: vault,
-          newBalance: sb.balance,
+          newBalance: sb ? sb.balance : null,
           txId: State.txId,
+          bankId: State.bankId,
           entry: debitEntry
         };
-        try { window.parent.postMessage(syncMsg, "*"); } catch (_) {}
-        try { if (window.top && window.top !== window.parent) window.top.postMessage(syncMsg, "*"); } catch (_) {}
+        if (sb) {
+          try { window.parent.postMessage(syncMsg, "*"); } catch (_) {}
+          try { if (window.top && window.top !== window.parent) window.top.postMessage(syncMsg, "*"); } catch (_) {}
+          try { window.parent.postMessage({ type: "MOMON_SACOMBANK_DEPOSITED", amount, newBalance: sb.balance, txId: State.txId, confirmed: true, bankId: State.bankId }, "*"); } catch (_) {}
+        }
 
         closeMSignModal();
 
         // Populate Success Receipt
         $("#suc-amount").textContent = "+" + fmtVND(amount);
-        $("#suc-sb-left").textContent = fmtVND(sb.balance);
+        $("#suc-sb-left").textContent = sb ? fmtVND(sb.balance) : "Đã xác thực";
         $("#suc-daily").textContent = fmtVND(daily);
         $("#suc-vault").textContent = fmtVND(vault);
         $("#suc-txid").textContent = State.txId;
@@ -976,16 +1012,16 @@
 
         // Authentic iOS Bank Debit Push Notification!
         showBankPush(
-          "Sacombank • Biến động số dư",
+          `${bankFor().name} • Biến động số dư`,
           `-${fmtVND(amount)} • Nạp quỹ Momon`,
-          `TK 0602***9920. Số dư khả dụng còn lại: ${fmtVND(sb.balance)}.`,
+          `TK ${maskedAccount()}. ${sb ? `Số dư khả dụng còn lại: ${fmtVND(sb.balance)}.` : "Giao dịch đã được xác thực."}`,
           5200
         );
       }
 
       /* ---------------- FINISH -> ADVANCE TO CHARACTER PICKER (#s-persona) ---------------- */
       function proceedToCharacterPicker() {
-        const sb = loadSacombankState();
+        const sb = isSacombankSource() ? loadSacombankState() : null;
         const amount = Math.max(50000, Math.round(Number(State.amount) || 1700000));
         const daily = Math.min(amount, Math.max(0, Math.round(Number(State.dailyCap) || 200000)));
         const vault = Math.max(0, amount - daily);
@@ -995,9 +1031,10 @@
           amount,
           dailyCap: daily,
           vaultLocked: vault,
-          newSacombankBalance: sb.balance,
+          newSacombankBalance: sb ? sb.balance : null,
           txId: State.txId,
           source: State.source || "onboarding"
+          ,bankId: State.bankId, bank: bankFor()
         };
         try { window.parent.postMessage(donePayload, "*"); } catch (_) {}
 
@@ -1027,6 +1064,10 @@
         if (params.get("daily")) State.dailyCap = Number(params.get("daily")) || 200000;
         if (params.get("name")) State.userName = params.get("name");
         if (params.get("source")) State.source = params.get("source");
+        if (params.get("bankId")) State.bankId = params.get("bankId");
+        if (params.get("bankName")) State.bank = { ...(BANKS[State.bankId] || State.bank), name: params.get("bankName") };
+        if (params.get("bankAccount")) State.bankAccount = params.get("bankAccount");
+        if (!params.get("bankName")) State.bank = BANKS[State.bankId] || State.bank;
         // Momon_DEPOSIT_INIT (dùng cho cả onboarding lẫn nạp trong app) cũng
         // mang source: cập nhật tiêu đề ngữ cảnh trước khi render.
         if (params.get("src")) State.source = params.get("src");
@@ -1042,6 +1083,10 @@
           if (!d || typeof d !== "object") return;
           if (d.type === "MOMON_DEPOSIT_INIT" || d.type === "MOMON_SACOMBANK_INIT") {
             if (d.source) State.source = d.source;
+            if (d.bankId) State.bankId = d.bankId;
+            if (d.bank) State.bank = d.bank;
+            else State.bank = BANKS[State.bankId] || State.bank;
+            if (d.bankAccount) State.bankAccount = d.bankAccount;
             if (d.amount) State.amount = Number(d.amount) || 1700000;
             if (d.dailyCap) State.dailyCap = Number(d.dailyCap) || 200000;
             if (d.userName) State.userName = d.userName;

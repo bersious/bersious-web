@@ -67,16 +67,62 @@
           filename: "con_vit_daiary.md",
           secretText: "Tính nhẩm suốt 7 ngày qua, số tiền bạn giữ lại được trong két tương đương đúng 32 ly trà sữa cỡ lớn. Nếu giữ vững thêm một tuần nữa, tôi sẽ chính thức công nhận bạn là người quản lý tài chính đáng nể nhất nhà.",
           caughtReply: "Phát hiện có người lén đọc sổ kiểm kê trà sữa rồi viết thêm chú thích vào lề. Tôi đã đánh dấu lại."
+        },
+        ba: {
+          id: "ba",
+          name: "Ba",
+          slug: "ba",
+          filename: "ba_daiary.md",
+          secretText: "Ba ít nói vậy thôi, nhưng mỗi lần thấy con giữ kỷ luật không phá két cả tuần, ba đều ghi nhận sự trưởng thành của con. Tiền bạc vững thì cuộc sống mới chủ động được.",
+          caughtReply: "Ba thấy ghi chú của con ở cuối trang rồi. Cứ giữ nếp chi tiêu gọn gàng như vậy là tốt."
+        },
+        chong: {
+          id: "chong",
+          name: "Chồng",
+          slug: "chong",
+          filename: "chong_daiary.md",
+          secretText: "Anh giữ két kỹ vậy là để hai đứa luôn có khoản dự phòng vững vàng cho những dự định lớn cuối năm. Thấy em cân đối được chi tiêu hằng ngày, anh rất tự hào.",
+          caughtReply: "Em vừa đọc sổ của anh rồi ghi chú vào lề phải không? Tối nay hai đứa cùng giữ nhịp nhé."
+        },
+        ban_trai: {
+          id: "ban_trai",
+          name: "Bạn Trai",
+          slug: "ban_trai",
+          filename: "ban_trai_daiary.md",
+          secretText: "Anh hay nhắc em giữ két vậy thôi, chứ cuối tháng mà em giữ được chuỗi xanh là anh đã đặt sẵn bàn tối cho hai đứa rồi đó.",
+          caughtReply: "À ha, bắt quả tang đọc trộm nhật ký của anh còn để lại lời nhắn nha."
+        },
+        thu_ky: {
+          id: "thu_ky",
+          name: "Thư Ký",
+          slug: "thu_ky",
+          filename: "thu_ky_daiary.md",
+          secretText: "Báo cáo nội bộ: tỷ lệ tuân thủ ngân sách của bạn trong tuần đạt mức tối ưu. Đề xuất duy trì kỷ luật thêm 14 ngày để nâng ngưỡng an toàn quỹ dự phòng.",
+          caughtReply: "Tôi đã ghi nhận ghi chú phản hồi của bạn vào hồ sơ phiên kế tiếp."
+        },
+        meo_than_tai: {
+          id: "meo_than_tai",
+          name: "Mèo Thần Tài",
+          slug: "meo_than_tai",
+          filename: "meo_than_tai_daiary.md",
+          secretText: "Meo! Giữ được két nguyên vẹn cả tuần là dấu hiệu tụ lộc rất tốt. Mèo đang ủ thêm vận may cho quỹ tiết kiệm của bạn đó.",
+          caughtReply: "Meo meo! Bắt được người đọc lén sổ giữ lộc rồi nhé, mèo đã đánh dấu ghi chú lại rồi."
         }
       };
 
       const CHAR_ALIAS = {
         co_van_ai: "co_van",
         advisor: "co_van",
+        ai_advisor: "co_van",
         wife: "vo",
         girlfriend: "ban_gai",
         mom: "me",
-        duck: "con_vit"
+        duck: "con_vit",
+        dad: "ba",
+        husband: "chong",
+        boyfriend: "ban_trai",
+        secretary: "thu_ky",
+        lucky_cat: "meo_than_tai"
       };
 
       function resolveCharId(raw) {
@@ -317,15 +363,40 @@
 
       function getTrustScore() {
         if (isSulking()) return 0;
+        const clampTrust = (value) => {
+          const score = Number(value);
+          return Number.isFinite(score) ? Math.max(0, Math.min(100, Math.round(score))) : null;
+        };
+        try {
+          const emRaw = JSON.parse(localStorage.getItem("momon_emotion_state") || "null");
+          if (emRaw && typeof emRaw === "object") {
+            const score = clampTrust(emRaw.trustScore != null ? emRaw.trustScore : emRaw.trust_score);
+            if (score !== null) return score;
+          }
+        } catch (_) {}
+        try {
+          const emotion = window.MomonEmotion && typeof window.MomonEmotion.getState === "function"
+            ? window.MomonEmotion.getState() : null;
+          if (emotion) {
+            const score = clampTrust(emotion.trust_score != null ? emotion.trust_score : emotion.trustScore);
+            if (score !== null) return score;
+          }
+        } catch (_) {}
+        try {
+          const state = JSON.parse(localStorage.getItem("momon_app_state") || "null");
+          if (state && typeof state === "object") {
+            const score = clampTrust(state.trust_score != null ? state.trust_score : state.trustScore);
+            if (score !== null) return score;
+          }
+        } catch (_) {}
         try {
           const ov = localStorage.getItem(K_TRUST);
-          if (ov !== null && ov !== "") return Math.max(0, Math.min(100, Number(ov)));
+          if (ov != null && ov !== "") {
+            const score = clampTrust(ov);
+            if (score !== null) return score;
+          }
         } catch (_) {}
-        try {
-          const snap = JSON.parse(localStorage.getItem(K_SNAPSHOT) || "null");
-          if (snap && typeof snap.trustScore === "number") return Math.max(0, Math.min(100, snap.trustScore));
-        } catch (_) {}
-        return 72;
+        return 70;
       }
       function setTrustScore(val) {
         const score = Math.max(0, Math.min(100, Math.round(Number(val) || 0)));
@@ -339,18 +410,41 @@
 
       function getWalletSnapshot() {
         const fallback = {
-          allowance: isSulking() ? 1700000 : 162000,
+          allowance: isSulking() ? 1700000 : 200000,
           dailyCap: 200000,
           vaultLocked: isSulking() ? 0 : 1500000,
+          totalBalance: 1700000,
+          spentToday: 0,
           mood: isSulking() ? "crying" : "happy"
         };
         try {
+          const st = JSON.parse(localStorage.getItem("momon_app_state") || "null");
+          if (st && typeof st === "object" && !st._fresh) {
+            const allowance = Number.isFinite(Number(st.wallet_allowance)) ? Number(st.wallet_allowance) : fallback.allowance;
+            const vaultLocked = Number.isFinite(Number(st.vault_locked)) ? Number(st.vault_locked) : fallback.vaultLocked;
+            const dailyCap = Number.isFinite(Number(st.daily_cap)) ? Number(st.daily_cap) : fallback.dailyCap;
+            const spentToday = Number.isFinite(Number(st.spent_today)) ? Number(st.spent_today) : 0;
+            return {
+              allowance,
+              dailyCap,
+              vaultLocked,
+              totalBalance: allowance + vaultLocked,
+              spentToday,
+              mood: fallback.mood
+            };
+          }
+        } catch (_) {}
+        try {
           const snap = JSON.parse(localStorage.getItem(K_SNAPSHOT) || "null");
           if (snap && typeof snap === "object") {
+            const allowance = typeof snap.allowance === "number" ? snap.allowance : fallback.allowance;
+            const vaultLocked = typeof snap.vaultLocked === "number" ? snap.vaultLocked : fallback.vaultLocked;
             return {
-              allowance: typeof snap.allowance === "number" ? snap.allowance : fallback.allowance,
+              allowance,
               dailyCap: typeof snap.dailyCap === "number" ? snap.dailyCap : fallback.dailyCap,
-              vaultLocked: typeof snap.vaultLocked === "number" ? snap.vaultLocked : fallback.vaultLocked,
+              vaultLocked,
+              totalBalance: allowance + vaultLocked,
+              spentToday: 0,
               mood: snap.mood || fallback.mood
             };
           }
@@ -449,16 +543,43 @@
       }
 
       /* -------------------- 5. AUTONOMOUS AGENT SYNTHESIS & CRON SCHEDULER -------------------- */
+      function perceiveContext(cid) {
+        const snap = getWalletSnapshot();
+        const trust = getTrustScore();
+        const merchants = getKnownMerchants();
+        const marginNotes = getMarginNotesMap();
+        let appState = null;
+        try { appState = JSON.parse(localStorage.getItem("momon_app_state") || "null"); } catch (_) {}
+        const todayStr = new Date().toDateString();
+        const rawHistory = (appState && Array.isArray(appState.history)) ? appState.history : [];
+        const todayTx = rawHistory.filter(t => t && t.ts && new Date(t.ts).toDateString() === todayStr).slice(0, 8);
+        const recentChat = (appState && Array.isArray(appState.chat))
+          ? appState.chat.filter(m => m && m.kind === "text" && typeof m.text === "string").slice(-6)
+              .map(m => ({ role: m.from === "user" ? "user" : "assistant", content: m.text.slice(0, 300) }))
+          : [];
+        const recentMargin = Object.keys(marginNotes).slice(-2).map(k => marginNotes[k] && marginNotes[k].text).filter(Boolean);
+        return {
+          cid,
+          userName: (appState && appState.user && appState.user.name) || "bạn",
+          snap,
+          trust,
+          merchants,
+          todayTx,
+          recentChat,
+          recentMargin
+        };
+      }
+
       async function synthesizeNow(opts) {
         const options = opts || {};
         const trigger = options.trigger || "manual";
         const cid = resolveCharId(options.charId || getActiveCharId());
-        const c = CHARACTERS[cid];
-        const snap = getWalletSnapshot();
-        const trust = getTrustScore();
+        const c = CHARACTERS[cid] || CHARACTERS.vo;
+        const ctx = perceiveContext(cid);
+        const snap = ctx.snap;
+        const trust = ctx.trust;
         const sulking = options.forceVaultBreak ? true : isSulking();
-        const merchants = getKnownMerchants();
-        const provider = getAIProvider();
+        const merchants = ctx.merchants;
         const fmtVND = (n) => Math.max(0, Math.round(Number(n) || 0)).toLocaleString("vi-VN") + "đ";
 
         const now = new Date();
@@ -466,32 +587,54 @@
         const isoDay = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
         const timeStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
 
-        let usedEngine = provider === "bedrock" ? "AWS BEDROCK (FALLBACK)" : "MOMON CORE";
+        let usedEngine = "LOCAL FALLBACK";
         let prose = "";
 
-        // Autonomous LLM Hook (AWS Bedrock Cloud)
-        if (provider === "bedrock" && window.MomonAIBridge && typeof window.MomonAIBridge.askCloud === "function") {
-          try {
-            const res = await window.MomonAIBridge.askCloud({
-              charId: cid,
-              charName: c.name,
-              mood: sulking ? "crying" : trust >= 80 ? "happy" : "warning",
-              walletAllowance: snap.allowance,
-              vaultLocked: snap.vaultLocked,
-              dailyCap: snap.dailyCap,
-              trustScore: trust,
-              sulking,
-              userMessage: "Hãy tổng hợp tình hình chi tiêu và số dư hôm nay thành một đoạn nhật ký ngắn (2-3 câu) bằng tiếng Việt trang nhã, không dùng emoji, đúng tính cách nhân vật."
-            });
-            if (res && res.text) {
-              prose = res.text.trim();
-              usedEngine = "AWS BEDROCK";
+        // Step 2 (Reasoning): Call real /api/momon-llm with daiary_reflection event
+        try {
+          const marginNoteHint = ctx.recentMargin.length ? ` Ghi chú bên lề gần đây của chủ: ${ctx.recentMargin.join(" | ")}.` : "";
+          const resp = await fetch("/api/momon-llm", {
+            signal: AbortSignal.timeout(18000),
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              text: "",
+              event: "daiary_reflection",
+              context: {
+                persona: cid,
+                persona_name: c.name,
+                user_name: ctx.userName,
+                wallet_allowance: snap.allowance,
+                vault_locked: snap.vaultLocked,
+                total_balance: snap.totalBalance,
+                daily_cap: snap.dailyCap,
+                spent_today: snap.spentToday,
+                emotion: sulking ? "crying" : trust >= 80 ? "happy" : "warning",
+                local_time: now.toString(),
+                history: ctx.todayTx.map(t => ({
+                  payee: t.payee || "",
+                  amount: Number(t.amount) || 0,
+                  category: t.category || "other",
+                  dir: t.dir || "out",
+                  ts: t.ts || ""
+                }))
+              },
+              messages: ctx.recentChat.concat(
+                marginNoteHint ? [{ role: "user", content: marginNoteHint.slice(0, 300) }] : []
+              ).slice(-12)
+            })
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            if (data && typeof data.text === "string" && data.text.trim()) {
+              prose = data.text.trim();
+              usedEngine = "MOMON LLM (CLAUDE)";
             }
-          } catch (_) {}
-        }
+          }
+        } catch (_) {}
 
         const isCron = trigger === "scheduled_cron";
-        let stamp, title, clipping, isBroken = false;
+        let stamp, title, clipping, isBroken = false, proposedAction = null;
 
         if (sulking) {
           isBroken = true;
@@ -502,7 +645,12 @@
             ban_gai: `Két Sắt hôm nay đã về 0đ sau khi anh bấm mở khẩn cấp. Điểm Uy Tín cũng trở về 0%. Em sẽ giữ đúng giao kèo không nhận giữ két trong 30 ngày tới.`,
             me: `Hôm nay con tự mở két khẩn cấp rút toàn bộ tiền ra. Mẹ không trách nhưng hơi tiếc cho chuỗi ngày kỷ luật vừa qua. Con tự quản lý trong 30 ngày tới để rút kinh nghiệm.`,
             co_van: `Ghi nhận sự kiện phá vỡ cam kết (Emergency Vault Break). Toàn bộ ${fmtVND(snap.allowance)} đã chuyển về ví tự do, Trust Score đặt về 0%. Kích hoạt chu kỳ đóng băng nhận giữ két 30 ngày.`,
-            con_vit: `Bạn vừa phá két sắt khẩn cấp và rút toàn bộ ${fmtVND(snap.allowance)}. Điểm Uy Tín về 0%. Tôi tạm nghỉ việc trông két 30 ngày theo đúng thỏa thuận ban đầu.`
+            con_vit: `Bạn vừa phá két sắt khẩn cấp và rút toàn bộ ${fmtVND(snap.allowance)}. Điểm Uy Tín về 0%. Tôi tạm nghỉ việc trông két 30 ngày theo đúng thỏa thuận ban đầu.`,
+            ba: `Hôm nay con tự mở két khẩn cấp rút ${fmtVND(snap.allowance)}. Ba ghi nhận sự cố này và tạm dừng giữ két 30 ngày để con tự rèn lại kỷ luật.`,
+            chong: `Hôm nay em vừa bấm phá két khẩn cấp. Điểm Uy Tín về 0%, anh tạm ngưng giữ két 30 ngày để hai đứa nhìn lại kế hoạch chi tiêu.`,
+            ban_trai: `Hôm nay em đã mở két khẩn cấp rút ${fmtVND(snap.allowance)}. Điểm Uy Tín về 0%, anh tạm dừng giữ két 30 ngày nhé.`,
+            thu_ky: `Ghi nhận sự cố phá két khẩn cấp: giải ngân ${fmtVND(snap.allowance)}, Trust Score 0%. Tạm ngưng dịch vụ giữ két 30 ngày.`,
+            meo_than_tai: `Meo... Bạn vừa phá két khẩn cấp rút ${fmtVND(snap.allowance)}. Điểm Uy Tín về 0%, mèo tạm nghỉ giữ lộc 30 ngày nhé.`
           };
           if (!prose) prose = brokenMap[cid] || brokenMap.vo;
           clipping = {
@@ -525,15 +673,30 @@
             ban_gai: `Tổng kết nhẹ lúc ${timeStr}: Ví Hôm Nay của anh vẫn còn ${fmtVND(snap.allowance)} và Két Sắt khóa an toàn ${fmtVND(snap.vaultLocked)}. Điểm Uy Tín đang ở mức ${trust}%, rất đáng khen.`,
             me: `Ghi sổ lúc ${timeStr}: Hôm nay con tiêu khá chừng mực, ví ngày còn ${fmtVND(snap.allowance)}, phần tiết kiệm trong két vẫn giữ đủ ${fmtVND(snap.vaultLocked)}. Điểm uy tín đạt ${trust}%, mẹ yên tâm rồi.`,
             co_van: `Bản ghi phản tư lúc ${timeStr}: Ví Hôm Nay duy trì ${fmtVND(snap.allowance)} (${pct}%), Két Sắt bảo toàn ${fmtVND(snap.vaultLocked)}, Trust Score ${trust}%. Bộ nhớ dài hạn đồng bộ ${merchants.length} đối tác tự học.`,
-            con_vit: `Kiểm kê lúc ${timeStr}: Ví Hôm Nay còn ${fmtVND(snap.allowance)}, Két Sắt còn nguyên ${fmtVND(snap.vaultLocked)}. Tôi đã nhớ mặt ${merchants.length} quán quen và ghi nhận Điểm Uy Tín ${trust}%.`
+            con_vit: `Kiểm kê lúc ${timeStr}: Ví Hôm Nay còn ${fmtVND(snap.allowance)}, Két Sắt còn nguyên ${fmtVND(snap.vaultLocked)}. Tôi đã nhớ mặt ${merchants.length} quán quen và ghi nhận Điểm Uy Tín ${trust}%.`,
+            ba: `Sổ tay lúc ${timeStr}: Ví Hôm Nay còn ${fmtVND(snap.allowance)}, Két Sắt vẫn nguyên ${fmtVND(snap.vaultLocked)}. Điểm Uy Tín đạt ${trust}%, giữ nếp như vậy là tốt.`,
+            chong: `Tổng kết lúc ${timeStr}: Ví Hôm Nay của em còn ${fmtVND(snap.allowance)}, quỹ trong két giữ vững ${fmtVND(snap.vaultLocked)}. Điểm Uy Tín đạt ${trust}%.`,
+            ban_trai: `Ghi chú lúc ${timeStr}: Ví Hôm Nay còn ${fmtVND(snap.allowance)} và két vẫn khóa đẹp ${fmtVND(snap.vaultLocked)}. Uy tín ${trust}%, giữ vững phong độ nhé.`,
+            thu_ky: `Báo cáo lúc ${timeStr}: Ví khả dụng ${fmtVND(snap.allowance)} (${pct}% hạn mức), Két Sắt ${fmtVND(snap.vaultLocked)}, Trust Score ${trust}%. Đã đồng bộ ${merchants.length} đối tác quen.`,
+            meo_than_tai: `Kiểm lộc lúc ${timeStr}: Ví ngày còn ${fmtVND(snap.allowance)}, Két Sắt giữ trọn ${fmtVND(snap.vaultLocked)}. Uy tín ${trust}%, lộc vẫn đang tụ rất đều.`
           };
           if (!prose) prose = normalMap[cid] || normalMap.vo;
           clipping = {
             kind: isCron ? `AGENT CRON • ${getScheduleTime()}` : "SỔ CÁI MOMON",
             title: `Ví Hôm Nay còn ${fmtVND(snap.allowance)} (${pct}%)`,
-            meta: `Két Sắt: ${fmtVND(snap.vaultLocked)} • ${merchants.length} quán đã tự học`,
+            meta: `Két Sắt: ${fmtVND(snap.vaultLocked)} • ${ctx.todayTx.length} GD hôm nay • ${merchants.length} quán quen`,
             amount: `Uy tín ${trust}%`
           };
+          // Step 3 (Action Proposal): Suggest sweeping 50% surplus to Vault when wallet >= 50k
+          const sweepAmt = Math.floor((snap.allowance * 0.5) / 10000) * 10000;
+          if (sweepAmt >= 20000) {
+            proposedAction = {
+              type: "sweep_to_vault",
+              amount: sweepAmt,
+              label: `Cất ${fmtVND(sweepAmt)} dư vào Két sắt`,
+              done: false
+            };
+          }
         }
 
         const entry = {
@@ -545,13 +708,15 @@
           stamp,
           body: prose,
           clipping,
+          proposedAction,
           isBroken,
           isFresh: true,
           telemetry: {
             trigger: isCron ? "SCHEDULED_CRON" : "MANUAL_SYNTHESIS",
             engine: usedEngine,
-            context: `${10 + merchants.length} EVENTS`,
-            confidence: sulking ? "1.00" : "0.94"
+            context: `${ctx.todayTx.length} TX_TODAY • ${ctx.recentChat.length} CHAT • ${merchants.length} MERCHANTS`,
+            steps: "Perceive -> Reason -> Plan -> Act",
+            confidence: usedEngine.includes("LLM") ? "0.96" : "0.85"
           }
         };
 
@@ -567,6 +732,41 @@
         window.dispatchEvent(new CustomEvent("momon-daiary-updated", { detail: msg }));
         notifyAll({ reason: "synthesized", entry, trigger, engine: usedEngine });
         return entry;
+      }
+
+      function executeEntryAction(entryId) {
+        const list = getSynthesizedEntries();
+        const entry = list.find(e => e && e.id === entryId);
+        if (!entry || !entry.proposedAction || entry.proposedAction.done) return { ok: false };
+        const amt = Math.max(0, Math.round(Number(entry.proposedAction.amount) || 0));
+        if (!amt) return { ok: false };
+        try {
+          const parentApp = window.parent && window.parent !== window ? window.parent : null;
+          if (parentApp && typeof parentApp.commitLedgerChange === "function") {
+            parentApp.commitLedgerChange({
+              amount: amt, mode: "internal", dir: "out",
+              payee: "Agent dAIary cất phần dư vào Két", category: "save", status: "internal"
+            });
+          } else {
+            const st = JSON.parse(localStorage.getItem("momon_app_state") || "null");
+            if (st && typeof st === "object" && Number(st.wallet_allowance) >= amt) {
+              st.wallet_allowance = Number(st.wallet_allowance) - amt;
+              st.vault_locked = Number(st.vault_locked || 0) + amt;
+              st.total_balance = st.wallet_allowance + st.vault_locked;
+              st.history = Array.isArray(st.history) ? st.history : [];
+              st.history.unshift({
+                id: "daiary_" + Date.now(), ts: new Date().toISOString(),
+                payee: "Agent dAIary cất phần dư vào Két", category: "save",
+                dir: "internal", amount: amt, status: "internal"
+              });
+              localStorage.setItem("momon_app_state", JSON.stringify(st));
+            }
+          }
+        } catch (_) { return { ok: false }; }
+        entry.proposedAction.done = true;
+        try { localStorage.setItem(K_SYNTH, JSON.stringify(list)); } catch (_) {}
+        notifyAll({ reason: "action_executed", entryId, amount: amt });
+        return { ok: true, amount: amt };
       }
 
       function startScheduler() {
@@ -1018,6 +1218,7 @@
         getFilename,
         getContextPayload,
         synthesizeNow,
+        executeEntryAction,
         startScheduler,
         generateMarkdown,
         downloadMarkdown,

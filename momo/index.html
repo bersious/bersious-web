@@ -569,11 +569,11 @@
     }
     .momon-splash-stage {
       position: relative;
-      width: 176px;
-      height: 176px;
+      width: 168px;
+      height: 168px;
       display: grid;
       place-items: center;
-      margin-bottom: 22px;
+      margin-bottom: 14px;
     }
     .momon-splash-halo {
       position: absolute;
@@ -592,30 +592,30 @@
     .momon-splash-logo {
       position: relative;
       z-index: 1;
-      width: 120px;
-      height: 120px;
-      border-radius: 30px;
+      width: 116px;
+      height: 116px;
+      border-radius: 28px;
       object-fit: contain;
       filter: drop-shadow(0 16px 28px rgba(165, 0, 100, 0.26));
       animation: momonGemFloat 3s ease-in-out infinite;
     }
-    .momon-splash-tagline {
+    .momon-splash-brand {
       margin: 0;
-      font-size: 21px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
       text-align: center;
-      background: linear-gradient(110deg, #831843 0%, #D82D8B 38%, #7C3AED 72%, #D82D8B 100%);
-      background-size: 200% auto;
+      background: linear-gradient(115deg, #831843 0%, #D82D8B 45%, #7C3AED 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      animation: momonGemShimmer 3.2s linear infinite;
+      filter: drop-shadow(0 2px 10px rgba(216, 45, 139, 0.16));
     }
     .momon-splash-bar {
       margin-top: 16px;
-      width: 56px;
-      height: 3.5px;
+      width: 52px;
+      height: 3px;
       border-radius: 999px;
       background: rgba(216, 45, 139, 0.14);
       overflow: hidden;
@@ -629,6 +629,24 @@
       border-radius: 999px;
       background: linear-gradient(90deg, #EC4899, #9333EA);
       animation: momonGemBar 1.25s ease-in-out infinite;
+    }
+    .momon-splash-tagline {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      bottom: calc(30px + env(safe-area-inset-bottom, 10px));
+      margin: 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      text-align: center;
+      background: linear-gradient(110deg, rgba(131, 24, 67, 0.72) 0%, #D82D8B 42%, #7C3AED 72%, rgba(131, 24, 67, 0.72) 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: momonGemShimmer 3.6s linear infinite;
     }
     @keyframes momonGemPulse {
       0%, 100% { transform: scale(0.95); opacity: 0.78; }
@@ -1245,6 +1263,9 @@
       animation: shellChatBreathe 3.8s ease-in-out infinite;
     }
     .shell-chat:active { cursor: grabbing; }
+    /* Khi sheet/modal/gợi ý đang mở, nhấc bong bóng khỏi CTA/chip nhưng vẫn
+       giữ nguyên toạ độ kéo đã lưu để đóng overlay là trở lại đúng chỗ. */
+    .shell-chat.shell-chat-dodge { transform: translate3d(-76px, -88px, 0); animation: none; }
     .shell-chat-preview[hidden]{display:none}
     .shell-chat-preview{position:absolute;box-sizing:border-box;background:#fff;border:1px solid #eee6f2;border-radius:16px;padding:12px 14px;color:#3f354b;font-size:12px;font-weight:500;line-height:1.4;text-align:left;box-shadow:0 8px 24px #1c0c2a29;pointer-events:none;animation:shellPreviewIn .25s ease-out}
     .shell-chat-preview.left{right:calc(100% + 12px)}
@@ -1615,8 +1636,9 @@
             <div class="momon-splash-ring"></div>
             <img class="momon-splash-logo" src="/momo/assets/momon-logo.png" alt="Momon">
           </div>
-          <p class="momon-splash-tagline">The Brightest Gem</p>
+          <h2 class="momon-splash-brand">Momon</h2>
           <div class="momon-splash-bar"></div>
+          <p class="momon-splash-tagline">The Brightest Gem</p>
         </div>
         <iframe id="momon-iframe" class="momon-iframe" src="about:blank" allow="clipboard-write"></iframe>
       </section>
@@ -1872,6 +1894,7 @@
       const handledDeductTxIds = new Set();
       function applyDeduction(d) {
         if (!d || d.type !== "MOMON_SACOMBANK_DEDUCTED") return;
+        if (!["sacombank", "stb"].includes(String(d.bankId || "sacombank").toLowerCase())) return;
         const key = d.txId || `${d.amount}-${d.newBalance}-${d.entry?.sub || ""}`;
         if (handledDeductTxIds.has(key) || key === lastDeductedTx) return;
         handledDeductTxIds.add(key);
@@ -2531,6 +2554,9 @@
         b.style.scale = state.dragging ? "1.06" : "1";
         b.style.left = (left + state.baseX + (state.x || 0)) + "px";
         b.style.top = (top + state.baseY + (state.y || 0)) + "px";
+        b.classList.toggle("shell-chat-dodge", shellOverlayObscuresChat());
+        if (b.classList.contains("shell-chat-dodge")) b.style.transform = "translate3d(-76px, -88px, 0)";
+        else b.style.transform = "";
         if (avatarNode.innerHTML !== state.avatar) avatarNode.innerHTML = state.avatar;
         const badge = b.querySelector(".shell-chat-dot");
         badge.hidden = !state.badge; badge.textContent = state.badge;
@@ -2541,6 +2567,34 @@
         b.title = state.teaser || "Nhắn tin với " + state.name;
         b.setAttribute("aria-label", b.title);
       }
+      function shellOverlayObscuresChat() {
+        const openOverlay = (doc) => {
+          if (!doc) return false;
+          const candidates = doc.querySelectorAll("#sheet:not(.hide), .sheet.show, .sheet.open, .modal.show, .modal.open, .tooltip.show, .tooltip.open, [role='dialog'].show, [role='dialog'].open, #link-nudge:not(.hide)");
+          return Array.prototype.some.call(candidates, (node) => {
+            const style = doc.defaultView.getComputedStyle(node);
+            return !node.hidden && style.display !== "none" && style.visibility !== "hidden";
+          });
+        };
+        if (openOverlay(document)) return true;
+        try { return openOverlay(el.momonIframe && el.momonIframe.contentDocument); } catch (_) { return false; }
+      }
+      function installShellChatOverlayObserver() {
+        const observe = (doc) => {
+          if (!doc || doc.__shellChatOverlayObserver) return;
+          const root = doc.documentElement;
+          if (!root) return;
+          const refresh = () => requestAnimationFrame(syncShellChat);
+          const observer = new MutationObserver(refresh);
+          observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "hidden", "style"] });
+          doc.__shellChatOverlayObserver = observer;
+          refresh();
+        };
+        observe(document);
+        try { observe(el.momonIframe && el.momonIframe.contentDocument); } catch (_) {}
+      }
+      el.momonIframe.addEventListener("load", installShellChatOverlayObserver);
+      installShellChatOverlayObserver();
       // P2: gợi ý ngữ cảnh theo app đang mở; gửi postMessage cho iframe Momon.
       function chatContextChip() {
         const zalo = window.MomonZalo && MomonZalo.isOpen() ? window.MomonZalo : null;
@@ -2648,6 +2702,7 @@
       // Mirror the same live state (including persona/badge) even during proactive messages.
       let lastBubble = false;
       function mirrorChatFrame() {
+        installShellChatOverlayObserver();
         // Bong bóng phải còn khi đang ở app khác (Wikipedia, Ghi chú, Shopee, Zalo...);
         // chỉ ẩn khi chính Momon đang mở hoặc khi chat đang bung toàn màn.
         // QUAN TRỌNG: chưa chọn nhân vật giữ két (chưa onboard xong) thì TUYỆT ĐỐI không hiện bong bóng.

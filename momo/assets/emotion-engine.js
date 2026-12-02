@@ -382,7 +382,6 @@
         try { global.VaultMateFX.alertShake(); } catch (e) {}
       }
     } else if (isImpulseBurst) {
-      st.trustScore = clamp(st.trustScore - 10, 0, 100);
       st.currentMood = maxMood(st.currentMood, "warning");
       st.cooldownUntil = Math.max(st.cooldownUntil || 0, now + 5 * 60 * 1000);
       if (!st.cooldownReason) st.cooldownReason = "impulse_burst";

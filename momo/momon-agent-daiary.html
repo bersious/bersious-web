@@ -12,6 +12,7 @@
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/momo/assets/momon-daiary-core.js?v=20261202agent"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -587,6 +588,7 @@
       const K_SULKING     = "momon_vault_sulking_until";
       const K_CHAR        = "vaultmate_selected_character";
       const K_TRUST       = "momon_daiary_trust_override";
+      const K_LEDGER      = "momon_app_state";
 
       const listeners = new Set();
       let schedulerTimer = null;
@@ -882,13 +884,24 @@
 
       function getTrustScore() {
         if (isSulking()) return 0;
+        const clampTrust = (value) => {
+          const score = Number(value);
+          return Number.isFinite(score) ? Math.max(0, Math.min(100, score)) : null;
+        };
         try {
-          const ov = localStorage.getItem(K_TRUST);
-          if (ov !== null && ov !== "") return Math.max(0, Math.min(100, Number(ov)));
+          const state = JSON.parse(localStorage.getItem(K_LEDGER) || "null");
+          if (state && typeof state === "object") {
+            const score = clampTrust(state.trust_score != null ? state.trust_score : state.trustScore);
+            if (score !== null) return score;
+          }
         } catch (_) {}
         try {
-          const snap = JSON.parse(localStorage.getItem(K_SNAPSHOT) || "null");
-          if (snap && typeof snap.trustScore === "number") return Math.max(0, Math.min(100, snap.trustScore));
+          const emotion = window.MomonEmotion && typeof window.MomonEmotion.getState === "function"
+            ? window.MomonEmotion.getState() : null;
+          if (emotion) {
+            const score = clampTrust(emotion.trust_score != null ? emotion.trust_score : emotion.trustScore);
+            if (score !== null) return score;
+          }
         } catch (_) {}
         return 72;
       }
@@ -1537,7 +1550,7 @@
       }
 
       window.addEventListener("storage", (e) => {
-        if ([K_SCHED_ON, K_SCHED_TIME, K_LAST_AUTO, K_TELEMETRY, K_SYNTH, K_MARGIN, K_SNAPSHOT, K_MERCHANTS, K_PROVIDER, K_SULKING, K_CHAR, K_TRUST].includes(e.key)) {
+        if ([K_SCHED_ON, K_SCHED_TIME, K_LAST_AUTO, K_TELEMETRY, K_SYNTH, K_MARGIN, K_SNAPSHOT, K_MERCHANTS, K_PROVIDER, K_SULKING, K_CHAR, K_TRUST, K_LEDGER].includes(e.key)) {
           notifyAll({ reason: "storage", key: e.key });
         }
       });
@@ -1704,17 +1717,17 @@
                   Uy tín ${trust}%
                 </span>
               </div>
-              <p class="secret-body font-serif italic text-[14px] leading-relaxed m-0" style="color: var(--text-main);">
+              ${secretUnlocked ? `<p class="secret-body font-serif italic text-[14px] leading-relaxed m-0" style="color: var(--text-main);">
                 ${esc(c.secretText)}
-              </p>
-              <div class="secret-overlay">
+              </p>` : `<p class="secret-body font-serif italic text-[14px] leading-relaxed m-0" style="color: var(--text-main);">Nội dung tâm sự sẽ xuất hiện khi đạt ngưỡng uy tín.</p>`}
+              ${secretUnlocked ? "" : `<div class="secret-overlay">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-main);">
                   <rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/>
                 </svg>
                 <span class="text-[11px] font-medium" style="color: var(--text-main);">
                   Mở khóa khi Điểm Uy Tín đạt tối thiểu 80%
                 </span>
-              </div>
+              </div>`}
             </div>
           ` : "";
 
@@ -1756,6 +1769,16 @@
 
               ${clippingHTML}
               ${secretHTML}
+              ${e.proposedAction ? `
+                <div class="mt-3 pt-2.5 border-t flex items-center justify-between gap-2" style="border-color: var(--border-hairline);">
+                  <span class="text-[11px] font-medium" style="color: var(--text-muted);">Đề xuất của Agent</span>
+                  <button type="button" data-agent-action="${esc(e.id)}" ${e.proposedAction.done ? "disabled" : ""}
+                          class="h-8 px-3 rounded-lg text-[11px] font-semibold border transition-opacity active:opacity-75 disabled:opacity-55"
+                          style="border-color: var(--border-hairline); color: ${e.proposedAction.done ? "var(--text-muted)" : "#fff"}; background: ${e.proposedAction.done ? "var(--bg-subtle)" : "var(--accent)"};">
+                    ${e.proposedAction.done ? "Đã cất vào Két sắt" : esc(e.proposedAction.label)}
+                  </button>
+                </div>
+              ` : ""}
               ${savedNoteHTML}
 
               <form class="margin-form mt-3 pt-2.5 border-t flex items-center gap-2" data-entry-id="${esc(e.id)}"
@@ -1914,6 +1937,15 @@
         $("#btn-close").addEventListener("click", emitClose);
 
         // Synthesize Today
+        $("#view-diary").addEventListener("click", (ev) => {
+          const actBtn = ev.target.closest("[data-agent-action]");
+          if (!actBtn || typeof D.executeEntryAction !== "function") return;
+          const res = D.executeEntryAction(actBtn.dataset.agentAction);
+          if (res && res.ok) {
+            renderAll();
+            logEvent(`Agent Tool: đã cất ${Number(res.amount).toLocaleString("vi-VN")}đ vào Két sắt`);
+          }
+        });
         $("#btn-synthesize").addEventListener("click", async () => {
           const btn = $("#btn-synthesize");
           btn.disabled = true;

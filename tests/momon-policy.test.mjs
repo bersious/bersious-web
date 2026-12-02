@@ -419,16 +419,8 @@ test('enum violations reject the whole output', () => {
 });
 
 test('amounts must be non-negative safe integers within MAX_AMOUNT', () => {
-  const bad = [
-    -1,
-    1.5,
-    '1000',
-    null,
-    Number.MAX_SAFE_INTEGER,
-    MAX_AMOUNT + 1,
-    NaN,
-  ];
-  for (const amount of bad) {
+  const invalid = [-1, 1.5, '1000', null, NaN];
+  for (const amount of invalid) {
     assert.equal(
       validateModelOutput(model({ requested_amount: amount }), valid()),
       null,
@@ -440,6 +432,17 @@ test('amounts must be non-negative safe integers within MAX_AMOUNT', () => {
       `approved ${String(amount)}`,
     );
   }
+
+  for (const amount of [MAX_AMOUNT + 1, Number.MAX_SAFE_INTEGER]) {
+    const requested = validateModelOutput(model({ requested_amount: amount }), valid());
+    assert.equal(requested?.requested_amount, MAX_AMOUNT, `requested ${String(amount)} clamps`);
+    const approved = validateModelOutput(
+      model({ requested_amount: MAX_AMOUNT, approved_amount: amount }),
+      valid({ context: context({ vault_locked: MAX_AMOUNT }) }),
+    );
+    assert.equal(approved?.approved_amount, MAX_AMOUNT, `approved ${String(amount)} clamps`);
+  }
+
   assert.equal(isSafeInt(0), true);
   assert.equal(isSafeInt(MAX_AMOUNT), true);
   assert.equal(isSafeInt(-1), false);

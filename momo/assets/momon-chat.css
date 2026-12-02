@@ -50,10 +50,17 @@
 #msgr-pop .mc-card h3{font-size:16px;line-height:1.35;letter-spacing:-.5px;margin:12px 0 7px;color:#33253f}
 #msgr-pop .mc-card p{margin:0 0 12px;color:#695e75;font-size:12.5px;line-height:1.65}
 #msgr-pop .mc-amount{display:block;font-size:25px;letter-spacing:-1px;color:#7132a4;font-variant-numeric:tabular-nums;white-space:nowrap;margin:13px 0}
+#msgr-pop .mc-adjust{display:block;margin:-4px 0 8px;padding:5px 0;background:transparent;color:#7d429e;font-size:11px;font-weight:800;text-decoration:underline;text-underline-offset:3px;box-shadow:none}
+#msgr-pop .mc-adjust-panel{margin:0 0 10px;padding:9px 10px 2px;border:1px solid #eadcf4;border-radius:14px;background:#faf6fd}
+#msgr-pop .mc-adjust-panel[hidden]{display:none}
 #msgr-pop .mc-range{width:100%;accent-color:#8b45b4;cursor:pointer;min-height:32px}
 #msgr-pop .mc-presets{display:flex;gap:8px;margin:0 0 14px}
 #msgr-pop .mc-presets button{flex:1;min-height:36px;border-radius:12px;background:#f0e8f8;color:#723a9a;font-size:11px;font-weight:750;box-shadow:none}
 #msgr-pop .mc-presets button:disabled{opacity:.35;cursor:not-allowed}
+#msgr-pop .mc-quick-reasons{display:flex;flex-wrap:wrap;gap:7px;align-self:flex-start;margin-top:-5px}
+#msgr-pop .mc-quick-reasons button{min-height:31px;padding:6px 10px;border:1px solid #e6d8f0;border-radius:999px;background:#f8f2fc;color:#743d98;font-size:11px;font-weight:750;box-shadow:none}
+#msgr-pop .mc-pending-hold{padding:13px 14px;border-color:#ecdaf6;background:#fdfaff}
+#msgr-pop .mc-pending-hold p{margin:0 0 10px;font-size:12px;line-height:1.5}
 #msgr-pop .mc-ledger{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;border-top:1px solid #eee6f4;color:#8c8195}
 #msgr-pop .mc-ledger span{font-size:11px;min-width:0}
 #msgr-pop .mc-ledger b{display:block;font-size:12px;letter-spacing:-.15px;color:#4c3f59;margin-top:5px;font-variant-numeric:tabular-nums;white-space:nowrap}

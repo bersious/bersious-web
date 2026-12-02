@@ -4,47 +4,69 @@
   if (window.MomonZalo) return;
 
   const CSS = `
-  .zal-win{position:absolute;inset:0;z-index:44;background:#EDEDED;display:flex;flex-direction:column;transform:scale(.86) translateY(24px);opacity:0;pointer-events:none;transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .24s;color:#0F172A;font-family:-apple-system,BlinkMacSystemFont,"Be Vietnam Pro",system-ui,sans-serif}
+  .zal-win{position:absolute;inset:0;z-index:44;background:#F1F5F9;display:flex;flex-direction:column;transform:scale(.88) translateY(22px);opacity:0;pointer-events:none;transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .24s;color:#0F172A;font-family:-apple-system,BlinkMacSystemFont,"Be Vietnam Pro",system-ui,sans-serif}
   .zal-win.open{transform:none;opacity:1;pointer-events:auto}
   .zal-win button{border:0;background:none;color:inherit;font-family:inherit;cursor:pointer}
-  .zal-hd{flex:0 0 auto;padding:52px 14px 12px;background:linear-gradient(135deg,#0068FF,#0052CC);color:#fff;display:flex;align-items:center;justify-content:space-between}
-  .zal-hd h1{font-size:17px;font-weight:800}
-  .zal-tabs{flex:0 0 auto;display:flex;background:#fff;border-bottom:1px solid #E5E7EB}
-  .zal-tab{flex:1;padding:10px 2px;font-size:12px;font-weight:700;color:#64748B;text-align:center}
-  .zal-tab.on{color:#0068FF;border-bottom:2.5px solid #0068FF}
-  .zal-search{flex:0 0 auto;background:#fff;padding:6px 12px 8px}
-  .zal-search input{width:100%;box-sizing:border-box;border:0;border-radius:8px;background:#F2F2F7;padding:8px 12px;font-size:13px;color:#0F172A;outline:none}
-  .zal-list{flex:1;min-height:0;overflow-y:auto;background:#fff}
-  .zal-item{width:100%;display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:.5px solid #F1F5F9;text-align:left}
-  .zal-av{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;flex:0 0 46px;overflow:hidden}
+  /* Header + Search tích hợp chuẩn Zalo iOS */
+  .zal-hd{flex:0 0 auto;padding:50px 14px 10px;background:linear-gradient(135deg,#0068FF 0%,#0084FF 100%);color:#fff;display:flex;align-items:center;gap:10px}
+  .zal-search-top{flex:1;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.18);border-radius:10px;padding:7px 11px;backdrop-filter:blur(8px)}
+  .zal-search-top svg{flex:0 0 16px;opacity:.9}
+  .zal-search-top input{flex:1;min-width:0;border:0;background:none;color:#fff;font-size:14px;font-weight:500;outline:none}
+  .zal-search-top input::placeholder{color:rgba(255,255,255,.78)}
+  .zal-hd-acts{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+  .zal-hd-btn{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.12)}
+  .zal-tabs{flex:0 0 auto;display:flex;gap:6px;padding:8px 12px;background:#fff;border-bottom:1px solid #EEF2F6}
+  .zal-tab{flex:1;padding:6px 4px;border-radius:999px;font-size:12px;font-weight:700;color:#64748B;text-align:center;transition:background .15s,color .15s}
+  .zal-tab.on{background:#EFF6FF;color:#0068FF}
+  .zal-list{flex:1;min-height:0;overflow-y:auto;background:#fff;-webkit-overflow-scrolling:touch}
+  .zal-item{width:100%;display:flex;gap:12px;align-items:center;padding:11px 14px;border-bottom:1px solid #F1F5F9;text-align:left;transition:background .12s}
+  .zal-item:active{background:#F8FAFC}
+  .zal-av-wrap{position:relative;flex:0 0 48px;width:48px;height:48px}
+  .zal-av{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px;overflow:hidden;box-shadow:0 2px 6px rgba(15,23,42,.08)}
   .zal-av img{width:100%;height:100%;object-fit:cover;display:block}
+  .zal-online{position:absolute;right:1px;bottom:1px;width:11px;height:11px;border-radius:50%;background:#22C55E;border:2px solid #fff}
   .zal-meta{flex:1;min-width:0}
-  .zal-meta b{display:block;font-size:14px}
-  .zal-meta small{display:block;font-size:12px;color:#64748B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
-  .zal-t{font-size:11px;color:#94A3B8;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px}
-  .zal-badge{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:#FF3B30;color:#fff;font-size:10px;font-weight:800;text-align:center;margin:0 0 2px 5px}
-  .zal-bot{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid #E5E7EB;padding:8px 0 22px;text-align:center;font-size:10px;font-weight:700;color:#94A3B8}
+  .zal-name-row{display:flex;align-items:center;gap:5px;min-width:0}
+  .zal-name-row b{font-size:14.5px;font-weight:700;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .zal-oa{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:#0068FF;color:#fff;font-size:9px;font-weight:900;flex:0 0 15px}
+  .zal-meta small{display:block;font-size:12.5px;color:#64748B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+  .zal-item.unread .zal-meta b{font-weight:800}
+  .zal-item.unread .zal-meta small{color:#0F172A;font-weight:600}
+  .zal-t{font-size:11px;color:#94A3B8;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:5px;flex:0 0 auto}
+  .zal-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#EF4444;color:#fff;font-size:10.5px;font-weight:800}
+  .zal-bot{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-top:1px solid #E2E8F0;padding:8px 0 calc(14px + env(safe-area-inset-bottom,8px));text-align:center;font-size:10.5px;font-weight:700;color:#94A3B8}
   .zal-bot span{display:flex;flex-direction:column;align-items:center;gap:3px}
   .zal-bot .on{color:#0068FF}
-  .zal-room{display:none;flex:1;min-height:0;flex-direction:column;background:#EDEDED}
-  .zal-win.in-room .zal-hd,.zal-win.in-room .zal-list,.zal-win.in-room .zal-search,.zal-win.in-room .zal-tabs,.zal-win.in-room .zal-bot{display:none}
+  /* Phòng chat Zalo chuẩn */
+  .zal-room{display:none;flex:1;min-height:0;flex-direction:column;background:#E2E8F0}
+  .zal-win.in-room .zal-hd,.zal-win.in-room .zal-list,.zal-win.in-room .zal-tabs,.zal-win.in-room .zal-bot{display:none}
   .zal-win.in-room .zal-room{display:flex}
-  .zal-rh{flex:0 0 auto;background:#0068FF;color:#fff;padding:52px 14px 10px;display:flex;align-items:center;gap:10px}
-  .zal-rb{flex:1;min-height:0;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
-  .zal-bub{max-width:78%;padding:9px 12px;border-radius:16px;font-size:13px;line-height:1.45;word-break:break-word}
-  .zal-bub.them{align-self:flex-start;background:#fff}
-  .zal-bub.me{align-self:flex-end;background:#0068FF;color:#fff}
-  .zal-peer{display:flex;align-items:center;gap:5px;margin-bottom:3px;font-size:10.5px;font-weight:800;color:#64748B}
+  .zal-rh{flex:0 0 auto;background:linear-gradient(135deg,#0068FF 0%,#0084FF 100%);color:#fff;padding:50px 12px 10px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 10px rgba(0,82,204,.18)}
+  .zal-back{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:0 0 34px}
+  .zal-back:active{background:rgba(255,255,255,.16)}
+  .zal-rh-av{width:34px;height:34px;border-radius:50%;overflow:hidden;flex:0 0 34px;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800;border:1.5px solid rgba(255,255,255,.4)}
+  .zal-rh-av img{width:100%;height:100%;object-fit:cover;display:block}
+  .zal-rh-mid{flex:1;min-width:0}
+  .zal-rh-mid b{display:block;font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .zal-rh-mid small{display:block;font-size:11px;color:rgba(255,255,255,.82);margin-top:1px}
+  .zal-rb{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 14px;display:flex;flex-direction:column;gap:8px;background:linear-gradient(180deg,#DCE6F2 0%,#E6EDF6 100%)}
+  .zal-bub{max-width:78%;padding:9px 12px;border-radius:16px;font-size:13.5px;line-height:1.45;word-break:break-word;box-shadow:0 1px 2px rgba(15,23,42,.07)}
+  .zal-bub.them{align-self:flex-start;background:#fff;color:#0F172A;border-bottom-left-radius:5px}
+  .zal-bub.me{align-self:flex-end;background:#E5F1FF;color:#0F172A;border:1px solid #C8E0FE;border-bottom-right-radius:5px}
+  .zal-bub-time{display:block;margin-top:4px;font-size:10px;color:#64748B;text-align:right;opacity:.8}
+  .zal-peer{display:flex;align-items:center;gap:5px;margin-bottom:4px;font-size:11px;font-weight:700;color:#0068FF}
   .zal-peer-av{width:16px;height:16px;border-radius:50%;overflow:hidden;flex:0 0 16px;background:#E2E8F0;display:inline-block}
   .zal-peer-av img{width:100%;height:100%;object-fit:cover;display:block}
-  .zal-alert{margin:8px 14px;border-radius:14px;background:#FFF1F2;border:1px solid #FDA4AF;padding:10px 12px;font-size:12px;color:#9F1239;font-weight:600}
-  .zal-alert button{margin-top:6px;background:#E11D48;color:#fff;border-radius:9px;padding:7px 10px;font-size:11px;font-weight:800}
-  .zal-in{flex:0 0 auto;display:flex;gap:8px;padding:8px 12px 24px;background:#fff}
-  .zal-in input{flex:1;border:1px solid #E5E7EB;border-radius:999px;padding:10px 14px;font-size:16px;outline:none;min-width:0}
-  .zal-send{width:42px;height:42px;border-radius:50%;background:#0068FF;color:#fff;font-weight:800;flex:0 0 42px}
-  .zal-quick{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:5px;padding:8px 12px 0;background:#fff}
+  .zal-alert{margin:8px 12px 4px;border-radius:14px;background:#FFF1F2;border:1px solid #FDA4AF;padding:10px 12px;font-size:12px;line-height:1.45;color:#9F1239;font-weight:600;box-shadow:0 4px 12px rgba(225,29,72,.08)}
+  .zal-alert button{margin-top:8px;width:100%;background:#E11D48;color:#fff;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:800}
+  .zal-quick{flex:0 0 auto;display:flex;gap:6px;overflow-x:auto;padding:8px 12px 6px;background:#fff;border-top:1px solid #EEF2F6;scrollbar-width:none}
+  .zal-quick::-webkit-scrollbar{display:none}
   .zal-quick[hidden]{display:none}
-  .zal-quick button{flex:0 0 auto;white-space:nowrap;background:#EFF6FF;border:1px solid #BFDBFE;color:#0052CC;border-radius:999px;padding:6px 9px;font-size:10.5px;font-weight:700}
+  .zal-quick button{flex:0 0 auto;white-space:nowrap;background:#EFF6FF;border:1px solid #BFDBFE;color:#0052CC;border-radius:999px;padding:6px 11px;font-size:11.5px;font-weight:700}
+  .zal-in{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 12px calc(18px + env(safe-area-inset-bottom,8px));background:#fff;border-top:1px solid #EEF2F6}
+  .zal-in input{flex:1;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:999px;padding:9px 14px;font-size:15px;outline:none;min-width:0}
+  .zal-in input:focus{background:#fff;border-color:#60A5FA}
+  .zal-send{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#0068FF,#0084FF);color:#fff;display:grid;place-items:center;flex:0 0 38px;box-shadow:0 3px 10px rgba(0,104,255,.26)}
   .zal-typing{color:#64748B;font-style:italic}
   `;
 
@@ -81,6 +103,7 @@
   const FAMILY_KEY = { z_mom: { who: "mẹ", name: "Mẹ Yêu ❤️" }, z_dad: { who: "ba", name: "Ba" } };
   const SB_KEY = "momon_sacombank_state";
   const ASK_COUNT_KEY = "momon_ask_money_count";
+  const askCountKey = (threadId) => `${ASK_COUNT_KEY}_${threadId}`;
   const QUICK = ["200k ăn uống", "500k cuối tháng", "1 triệu đóng tiền nhà"];
   const fmtDots = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
@@ -151,23 +174,43 @@
   ];
 
   class ZaloApp {
-    constructor(){ this.host=null; this.active=null; this.win=null; }
+    constructor(){ this.host=null; this.active=null; this.win=null; this.tab="all"; }
     init(){
       this.host=document.getElementById("iphone")||document.body;
       const st=document.createElement("style"); st.textContent=CSS; document.head.appendChild(st);
       const w=document.createElement("section"); w.id="app-zalo"; w.className="zal-win";
       w.innerHTML=`
-        <header class="zal-hd"><h1>Zalo</h1><span style="font-size:20px">⌕</span></header>
-        <nav class="zal-tabs"><span class="zal-tab on">Tất cả</span><span class="zal-tab">Chưa đọc</span><span class="zal-tab">Trò chuyện</span></nav>
-        <div class="zal-search"><input id="zal-q" placeholder="Tìm kiếm" aria-label="Tìm kiếm"></div>
+        <header class="zal-hd">
+          <div class="zal-search-top">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="zal-q" placeholder="Tìm kiếm" aria-label="Tìm kiếm">
+          </div>
+          <div class="zal-hd-acts">
+            <button type="button" class="zal-hd-btn" aria-label="Quét QR"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="4" height="4" rx="1"/><rect x="13" y="13" width="4" height="4" rx="1"/></svg></button>
+            <button type="button" class="zal-hd-btn" aria-label="Thêm"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+          </div>
+        </header>
+        <nav class="zal-tabs">
+          <button type="button" class="zal-tab on" data-ztab="all">Tất cả</button>
+          <button type="button" class="zal-tab" data-ztab="unread">Chưa đọc</button>
+          <button type="button" class="zal-tab" data-ztab="group">Nhóm</button>
+        </nav>
         <div class="zal-list" id="zal-list"></div>
         <div class="zal-room" id="zal-room">
-          <header class="zal-rh"><button id="zal-back">‹</button><b id="zal-name">...</b></header>
+          <header class="zal-rh">
+            <button type="button" class="zal-back" id="zal-back" aria-label="Quay lại"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+            <div class="zal-rh-av" id="zal-rh-av"></div>
+            <div class="zal-rh-mid"><b id="zal-name">...</b><small id="zal-sub">Vừa mới truy cập</small></div>
+            <div class="zal-hd-acts">
+              <button type="button" class="zal-hd-btn" aria-label="Gọi thoại"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
+              <button type="button" class="zal-hd-btn" aria-label="Gọi video"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4V8Z"/></svg></button>
+            </div>
+          </header>
           <div class="zal-bot-msg" style="display:none"></div>
           <div class="zal-rb" id="zal-rb"></div>
           <div id="zal-alert-slot"></div>
           <div class="zal-quick" id="zal-quick" hidden></div>
-          <form class="zal-in" id="zal-form"><input id="zal-inp" placeholder="Nhắn tin..."><button class="zal-send" type="submit">↑</button></form>
+          <form class="zal-in" id="zal-form"><input id="zal-inp" placeholder="Tin nhắn" autocomplete="off"><button class="zal-send" type="submit" aria-label="Gửi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z"/></svg></button></form>
         </div>
         <div class="zal-bot">
    <span class="on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Tin nhắn</span>
@@ -181,34 +224,48 @@
     render(){
       const list=this.win.querySelector("#zal-list");
       const q=String(this.query||"").trim().toLowerCase();
-      const shown=q?THREADS.filter(t=>(t.name+" "+t.preview+" "+t.messages.map(m=>m.text).join(" ")).toLowerCase().includes(q)):THREADS;
-      list.innerHTML=shown.map(t=>`
-        <button class="zal-item" data-z="${t.id}">
-          <div class="zal-av" style="background:${t.bg}">${avHTML(t.avatar,t.initials)}</div>
-          <div class="zal-meta"><b>${t.name}${t.verified?' ✓':''}</b><small>${t.preview}</small></div>
-          <span class="zal-t"><span>${t.unread?'<span class="zal-badge">'+(t.id==="z1"?"2":"1")+'</span>':""}</span><span>${t.time}</span></span>
-        </button>`).join("") || '<div style="padding:16px;color:#94A3B8;font-size:13px">Không tìm thấy cuộc trò chuyện</div>';
+      let shown=THREADS;
+      if(this.tab==="unread") shown=shown.filter(t=>t.unread);
+      else if(this.tab==="group") shown=shown.filter(t=>t.id==="g_k19"||t.messages.some(m=>m.who));
+      if(q) shown=shown.filter(t=>(t.name+" "+t.preview+" "+t.messages.map(m=>m.text).join(" ")).toLowerCase().includes(q));
+      list.innerHTML=shown.map(t=>{
+        const isOnline=["z_mom","z_dad","g_k19","u_minhkhoi"].includes(t.id);
+        const isOA=t.id==="z2"||t.verified;
+        return `<button class="zal-item${t.unread?' unread':''}" data-z="${t.id}">
+          <div class="zal-av-wrap"><div class="zal-av" style="background:${t.bg}">${avHTML(t.avatar,t.initials)}</div>${isOnline?'<span class="zal-online"></span>':''}</div>
+          <div class="zal-meta"><div class="zal-name-row"><b>${t.name}</b>${isOA?'<span class="zal-oa" title="Tài khoản chính thức">✓</span>':''}</div><small>${t.preview}</small></div>
+          <span class="zal-t"><span>${t.time}</span>${t.unread?'<span class="zal-badge">'+(t.id==="z1"?"2":"1")+'</span>':""}</span>
+        </button>`;
+      }).join("") || '<div style="padding:28px 16px;text-align:center;color:#94A3B8;font-size:13px">Không tìm thấy cuộc trò chuyện</div>';
       bindAvatarFallback(list);
     }
     openThread(id){
       const t=THREADS.find(x=>x.id===id); if(!t)return;
+      t.unread=false;
       this.active=t; this.win.classList.add("in-room");
       this.win.querySelector("#zal-name").textContent=t.name;
+      const rhAv=this.win.querySelector("#zal-rh-av");
+      if(rhAv){ rhAv.style.background=t.bg; rhAv.innerHTML=avHTML(t.avatar,t.initials); bindAvatarFallback(rhAv); }
+      const sub=this.win.querySelector("#zal-sub");
+      if(sub) sub.textContent=t.id==="g_k19"?"4 thành viên • Đang hoạt động":t.id==="z2"?"Tài khoản chính thức (OA)":"Vừa mới truy cập";
       this.win.querySelector("#zal-rb").innerHTML=t.messages.map(m=>`<div class="zal-bub ${m.from}">${m.who&&m.from==="them"?`<div class="zal-peer">${PEER_AV[m.who]?`<span class="zal-peer-av">${avHTML(PEER_AV[m.who],"")}</span>`:""}<span>${m.who}</span></div>`:""}${m.img?`<img src="${m.img}" alt="" onerror="this.onerror=null;this.style.display='none';var d=document.createElement('div');d.style.cssText='max-width:100%;padding:8px;border-radius:10px;background:#E2E8F0;color:#475569;font-weight:800';d.textContent='?';this.parentNode.insertBefore(d,this.nextSibling)" style="max-width:100%;border-radius:10px;margin-bottom:4px">`:""}${m.text}</div>`).join("");
       bindAvatarFallback(this.win.querySelector("#zal-rb"));
       this.win.querySelector("#zal-rb").scrollTop=this.win.querySelector("#zal-rb").scrollHeight;
       const quick=this.win.querySelector("#zal-quick");
       quick.hidden=!FAMILY_KEY[t.id];
       if(!quick.hidden){
-        const who=FAMILY_KEY[t.id].who;
-        quick.innerHTML=QUICK.map(q=>`<button type="button" data-q="${q.replace(/"/g,"&quot;")}">Mẹ ơi cho con xin ${q}</button>`).join("");
-        if(who==="ba") quick.querySelectorAll("button").forEach(b=>{b.textContent=b.textContent.replace(/Mẹ/g,"Ba");});
+        const whoLabel=FAMILY_KEY[t.id].who==="ba"?"Ba":"Mẹ";
+        quick.innerHTML=QUICK.map(q=>{
+          const full=`${whoLabel} ơi cho con xin ${q}`;
+          return `<button type="button" data-q="${full.replace(/"/g,"&quot;")}">${full}</button>`;
+        }).join("");
       }
       const slot=this.win.querySelector("#zal-alert-slot");
       if(t.id==="z1"){
         slot.innerHTML=`<div class="zal-alert">⚠️ Momon Shield: tin nhắn này có dấu hiệu lừa đảo (STK lạ + gói hội viên + link hủy). Không chuyển tiền.<br><button id="zal-ask-momon">Nhờ Momon kiểm tra</button></div>`;
         slot.querySelector("#zal-ask-momon").onclick=()=>this.askMomon(t);
       } else slot.innerHTML="";
+      this.render();
     }
     appendBubble(text, from, typing){
       const box=this.win.querySelector("#zal-rb");
@@ -225,12 +282,13 @@
       const bubble=this.appendBubble("Đang nhập...","them",true);
       setTimeout(()=>{
         bubble.remove();
-        let count=(Number(readStorage(ASK_COUNT_KEY))||0)+1;
-        writeStorage(ASK_COUNT_KEY,count);
+        const count=(Number(readStorage(askCountKey(t.id)))||0)+1;
+        writeStorage(askCountKey(t.id),count);
         let paid=amount, joked=false;
         if(count>3||amount>5000000){ paid=200000; joked=true; }
+        const whoLabel=fam.who==="ba"?"Ba":"Mẹ";
         const reply=joked
-          ? `Ơ kìa tháng này mẹ mới gửi mấy lần rồi mà! Lần này mẹ phụ thêm 200k thôi nha`
+          ? `Ơ kìa ${whoLabel} mới gửi mấy lần rồi mà! Lần này ${whoLabel} phụ thêm 200k thôi nha`
           : `Ừ ${fam.who} mới chuyển khoản ${fmtDots(paid)}đ cho con rồi đó, nhớ cất vào Két Momon nghe con ❤️`;
         this.appendBubble(reply,"them");
         t.messages.push({from:"them",text:reply});
@@ -242,7 +300,8 @@
       const sb=readStorage(SB_KEY)||{balance:15500000,history:[]};
       const balance=(Number.isFinite(Number(sb.balance))?Number(sb.balance):15500000)+amount;
       const who=fam.who==="mẹ"?"Mẹ":"Ba";
-      const entry={title:"MB NGUYEN THI LAN chuyen khoan",sub:`${who} chuyển cho con • Vừa xong`,amount:amount,type:"in"};
+      const sender=fam.who==="mẹ" ? "MB NGUYEN THI LAN" : "VCB TRAN VAN HUNG";
+      const entry={title:`${sender} chuyen khoan`,sub:`${who} chuyển cho con • Vừa xong`,amount:amount,type:"in"};
       const next={balance:balance,history:[entry].concat(Array.isArray(sb.history)?sb.history:[])};
       writeStorage(SB_KEY,next);
       try{ window.parent.postMessage({type:"MOMON_SACOMBANK_DEPOSITED",amount:amount,newBalance:balance,entry:entry},"*"); }catch(_){}
@@ -262,6 +321,13 @@
     }
     bind(){
       this.win.querySelector("#zal-q").addEventListener("input",e=>{this.query=e.target.value;this.render();});
+      this.win.querySelectorAll(".zal-tab").forEach(btn=>{
+        btn.addEventListener("click",()=>{
+          this.tab=btn.dataset.ztab||"all";
+          this.win.querySelectorAll(".zal-tab").forEach(x=>x.classList.toggle("on",x===btn));
+          this.render();
+        });
+      });
       this.win.querySelector("#zal-list").addEventListener("click",e=>{
         const b=e.target.closest("[data-z]"); if(b)this.openThread(b.dataset.z);
       });
