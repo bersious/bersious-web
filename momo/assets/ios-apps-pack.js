@@ -129,8 +129,8 @@
       { id: "sp_sug_1", shopName: "Baseus Official Store", shopBadge: "Mall",
         productName: "Sạc nhanh Baseus 65W GaN 2C+1A cho iPhone 16", variant: "Đen • Bảo hành 12T",
         price: 329000, originalPrice: 599000, stock: 7, sold: 412,
-        thumbImg: "/momo/assets/ios-products/ord_sp_1.png",
-        thumbBg: "#FFF1F2", thumbColor: "#EE4D2D", thumbIcon: "headphones" },
+        thumbImg: "/momo/assets/social/post-sale.jpg",
+        thumbBg: "#FFF7ED", thumbColor: "#EA580C", thumbIcon: "charger" },
       { id: "sp_sug_2", shopName: "LocknLock Official Store", shopBadge: "Mall",
         productName: "Bình giữ nhiệt LocknLock Metro 750ml", variant: "Xanh Navy • Kèm quai",
         price: 189000, originalPrice: 320000, stock: 12, sold: 1208,
@@ -704,21 +704,23 @@
 
     .sp-tabs {
       flex: 0 0 auto;
-      display: flex;
-      overflow-x: auto;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      overflow-x: visible;
       scrollbar-width: none;
       background: #FFFFFF;
       border-bottom: 1px solid #ECECEC;
-      padding: 0 4px;
+      padding: 0 2px;
     }
     .sp-tabs::-webkit-scrollbar { display: none; }
     .sp-tab {
-      flex: 0 0 auto;
-      padding: 10px 12px;
-      font-size: 12px;
+      min-width: 0;
+      padding: 10px 0;
+      font-size: 9.5px;
       font-weight: 600;
       color: #64748B;
       position: relative;
+      text-align: center;
       white-space: nowrap;
     }
     .sp-tab.on {
@@ -1041,13 +1043,13 @@
     .tt-tabs {
       flex: 0 0 auto;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       background: #FFFFFF;
       border-bottom: 1px solid #ECEEF2;
     }
     .tt-tab {
-      padding: 10px 2px;
-      font-size: 11.5px;
+      padding: 10px 1px;
+      font-size: 10.5px;
       font-weight: 600;
       color: #64748B;
       position: relative;
@@ -1410,8 +1412,10 @@
     constructor() {
       this.host = null;
       this.activeId = null;
-      this.shopeeTab = "shipping";
+      this.shopeeTab = "all";
       this.tiktokTab = "all";
+      this.shopeeNav = "home";
+      this.tiktokNav = "home";
       this.smsQuery = "";
       this.smsThreads = JSON.parse(JSON.stringify(DEFAULT_SMS_THREADS));
       this.activeThreadId = null;
@@ -2135,7 +2139,11 @@
         const pane = root.querySelector("#" + pre + "-" + k);
         if (pane) pane.hidden = k !== key;
       });
-      if (key !== "home") this._renderNavPanes(platform);
+      // Khi quay lại Trang chủ, render lại đúng tab đang chọn (kể cả "Gợi ý")
+      // để nội dung home không bị rỗng sau khi đã mở Giỏ hàng/Thông báo/Tôi.
+      if (key === "home") {
+        if (isTT) this.renderTikTok(); else this.renderShopee();
+      } else this._renderNavPanes(platform);
       const sug = root.querySelector("#" + pre + "-suggest");
       if (sug) sug.hidden = key !== "home" || getVisitStage() < 3;
       const badge = root.querySelector("#" + pre + "-notif-badge");
@@ -2160,8 +2168,8 @@
         if (!t) return;
         this.shopeeTab = t.dataset.tab;
         sp.querySelectorAll(".sp-tab").forEach((x) => x.classList.toggle("on", x === t));
+        // Bấm tab nào cũng quay về Trang chủ; _setBottomNav('home') render đúng tab này.
         this._setBottomNav("shopee", "home");
-        this.renderShopee();
       });
 
       sp.querySelector("#sp-bnav").addEventListener("click", (e) => {
@@ -2188,7 +2196,6 @@
         this.tiktokTab = t.dataset.tab;
         tt.querySelectorAll(".tt-tab").forEach((x) => x.classList.toggle("on", x === t));
         this._setBottomNav("tiktok", "home");
-        this.renderTikTok();
       });
 
       tt.querySelector("#tt-bnav").addEventListener("click", (e) => {

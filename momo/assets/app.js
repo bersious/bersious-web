@@ -4,7 +4,26 @@
    Keeps every id/data-* contract of the original build. */
 const ico = (name, cls) => `<svg class="ic ${cls || ""}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const CAT_ICO = { food: "utensils", fun: "film", shopping: "shopping-bag", grocery: "shopping-bag", move: "car" };
-const catIco = (id) => ico(CAT_ICO[id] || "banknote");
+/* Danh mục tự tạo (coach.js) lưu icon do người dùng chọn trong
+   momon_custom_categories.cache icon: đọc localStorage mỗi lần quá đắt khi render
+   danh sách dài, nhưng cache phải tự hết hạn khi key đổi (thêm/xoá danh mục). */
+let __catIconRaw = null, __catIconMap = {};
+function customCatIcon(id) {
+  if (!id) return null;
+  let raw = "";
+  try { raw = localStorage.getItem("momon_custom_categories") || ""; } catch (_) { raw = ""; }
+  if (raw !== __catIconRaw) {
+    __catIconRaw = raw; __catIconMap = {};
+    try {
+      (JSON.parse(raw) || []).forEach((c) => {
+        // Chỉ nhận tên icon có thật trong sprite, tránh ô trống.
+        if (c && c.id && c.icon && (!window.document || document.getElementById("i-" + c.icon))) __catIconMap[c.id] = c.icon;
+      });
+    } catch (_) {}
+  }
+  return __catIconMap[id] || null;
+}
+const catIco = (id) => ico(customCatIcon(id) || CAT_ICO[id] || "banknote");
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -134,14 +153,20 @@ function activePersonaName() {
   } catch (_) {}
   return S && S.persona_name ? S.persona_name : "?";
 }
-/* Điểm tin cậy phải theo persona: đổi người giữ két thì reset về 70. */
-function syncTrustToPersona() {
+/* Điểm tin cậy phải theo persona: đổi người giữ két thì reset về 70.
+   `force` = đổi nhân vật có chủ đích (picker/hub/storage): luôn reset, kể cả
+   khi hai lần đổi cùng tên nhưng khác vai. */
+function syncTrustToPersona(force) {
   if (!window.MomonEmotion || !MomonEmotion.getState) return;
   const name = activePersonaName();
+  const vc = window.__vmCharacter || null;
+  const role = (vc && (vc.characterId || vc.id)) || (S && S.persona) || "";
   try {
     const em = MomonEmotion.getState();
-    if (em && em.personaName !== name) {
+    if (!em) return;
+    if (force || em.personaName !== name || (role && em.personaRole !== role)) {
       em.personaName = name;
+      em.personaRole = role;
       em.trustScore = 70;
       em.disciplineStreak = 1;
       MomonEmotion.saveState(em);
@@ -149,6 +174,26 @@ function syncTrustToPersona() {
   } catch (_) {}
 }
 window.syncTrustToPersona = syncTrustToPersona;
+/* Đổi nhân vật (mọi đường: picker iframe, storage hub, profile hub) →
+   history GIỮ NGUYÊN, trust reset 70, vẽ lại avatar/home/widget. */
+function applyPersonaChange(vc, name) {
+  if (!vc) return;
+  window.__vmCharacter = vc;
+  if (S) {
+    S.persona = vc.characterId || vc.id || S.persona;
+    if (name || vc.name) S.persona_name = name || vc.name;
+    persistLedger();
+  }
+  persona = (vc && (vc.id || vc.characterId)) || persona;
+  const nm = $("#ps-name");
+  if (nm && (name || vc.name)) nm.value = name || vc.name;
+  syncTrustToPersona(true);
+  renderAllCharacterAvatars();
+  renderHome();
+  renderChat();
+  syncWidgetState();
+}
+window.applyPersonaChange = applyPersonaChange;
 function spentRatio() {
   if (!S) return 0;
   const cap = Number(S.daily_cap) || 0;
@@ -881,18 +926,9 @@ window.addEventListener("message", (e) => {
   window.addEventListener("message", (e) => {
     const d = e && e.data;
     if (!d || d.type !== "MOMON_BANK_TRANSFER") return;
-    // app.html (momon-iframe) đã ghi pending cùng ts và gọi __momonBankTransfer,
-    // nên giữa iframe và shell KHÔNG cùng xử lý: ai biết state thì commit.
+    // Same-origin only. A message and the pending localStorage record describe the
+    // same transfer; commitLedgerChange dedupes on txId so at most one commit lands.
     if (e.origin !== location.origin) return;
-    const known = !!(S && !S._fresh);
-    const fromShell = e.source === window.parent || e.source === window.top;
-    if (fromShell && known) return;
-    if (!fromShell && !known) {
-      // Iframe mới boot chưa có state: nhường cho iframe cha (index.html), tránh
-      // commit rồi lại commit lần nữa khi iframe cha xử lý.
-      try { window.parent.postMessage({ type: "MOMON_OPEN_APP" }, "*"); } catch (_) {}
-      return;
-    }
     applyBankTransfer(d);
   });
   function applyBankTransfer(d) {
@@ -909,10 +945,10 @@ window.addEventListener("message", (e) => {
     const entry = commitLedgerChange({ amount, mode: "external", dir: "in",
       payee: "Nạp từ Sacombank", category: "topup", txId,
       note: d.note || "Chuyển từ Sacombank vào Két Momon", status: "done" });
-    if (entry) {
-      try { localStorage.removeItem("momon_pending_bank_transfer"); } catch (_) {}
-    }
-    renderAllCharacterAvatars();
+    // Xoá pending kể cả khi txId đã có trong sổ (entry null) — pending cũ còn
+    // nằm lại thì mỗi lần boot sẽ lại đọc và lại bắn banner lần nữa.
+    try { localStorage.removeItem("momon_pending_bank_transfer"); } catch (_) {}
+    if (entry) renderAllCharacterAvatars();
     // Báo ngược lên shell để applyDeposit CHỈ đồng bộ số dư Sacombank.
     try {
       window.parent.postMessage({ type: "MOMON_SACOMBANK_DEPOSITED", amount,
@@ -1269,6 +1305,9 @@ function syncHomeFrame() {
 
 function renderHome() {
   if (!S) return;
+  // MỘT nguồn "đã chi tháng này": dùng monthOutTx() cho cả Home, #s-vault
+  // (bản Pro tự đọc S.spent_month) và iframe Home (monthHistory).
+  S.spent_month = monthOutTx().reduce((n, t) => n + Math.abs(Number(t.amount) || 0), 0);
   renderChatHUD();
   const hn = $("#h-name"); if (hn) hn.textContent = S.user.name;
   const vp = $("#v-pname"); if (vp) vp.textContent = S.persona_name;
@@ -1397,14 +1436,9 @@ function renderToday() {
   const left = Math.max(S.wallet_allowance, 0);
   const ratio = left / total;
   const cls = ratio > 0.5 ? "" : ratio > 0.2 ? "warn" : "crit";
-  // Cùng nguồn S.history, nhưng chỉ lấy giao dịch THÁNG NÀY cho phần "Tổng chi".
-  const now = new Date();
-  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
-  const monthOut = (S && Array.isArray(S.history) ? S.history : []).filter((t) => {
-    if (!t || t.dir !== "out" || !(Number(t.amount) > 0)) return false;
-    const ts = new Date(t.ts).getTime();
-    return Number.isFinite(ts) && ts >= monthStart && ts <= now.getTime();
-  }).reduce((n, t) => n + Number(t.amount), 0);
+  // Cùng một nguồn "đã chi tháng này" cho mọi màn: dùng monthOutTx() thay vì
+  // filter riêng (trước đây #s-vault sót các khoản cùng tháng như 32k Di chuyển).
+  const monthOut = monthOutTx().reduce((n, t) => n + Math.abs(Number(t.amount) || 0), 0);
   const cats = Object.entries(todayCategoryTotals());
   let html = `<div class="bar-seg bar-left ${cls}" style="width:${Math.max(Math.min(ratio * 100, 100), 0)}%"></div>`;
   cats.forEach(([k, v]) => {
@@ -1468,7 +1502,10 @@ function renderVault() {
   put("#vt-days", `còn ${dl} ngày trong tháng`);
   put("#vt-cap", fmt(vst.daily_cap));
   put("#vt-my", fmt(vst.wallet_allowance));
-  put("#vt-spent", fmt(vst.spent_month));
+  // "Đã chi tháng này" phải dùng CHUNG hàm monthOutTx() với thanh tháng ở Home.
+  // Dùng vst.spent_month (không bao giờ được tính) làm sót 32k Di chuyển.
+  const monthOut = monthOutTx().reduce((n, t) => n + Math.abs(Number(t.amount) || 0), 0);
+  put("#vt-spent", fmt(monthOut));
   // Két cạn: cho khóa lại (MODE on:true là action có thật trong momo-vault.ts).
   let relock = $("#vt-relock");
   if (vaultBalance <= 0) {
@@ -1590,6 +1627,11 @@ function renderChat() {
     return `<div class="bub ${m.from === "ai" ? "ai" : "me"}">${window.MomonChat ? MomonChat.escape(m.text) : m.text}</div>`;
   }).join("");
   ["#m-body", "#mp-body"].forEach(sel => { const b = $(sel); if (b) { b.className = "chat-body"; b.innerHTML = html; b.scrollTop = b.scrollHeight; } });
+  // Merchant inquiry là hỏi ĐƯƠNG SỐ, phải mở ngay phòng chat để 6 chip hiện ra
+  // (nếu không chathead chỉ nháy đỏ, user không thấy gì khi đang ở #s-receipt).
+  if (st.pendingMerchantInquiry && typeof CH !== "undefined" && !CH.open && !chatOpen) {
+    try { openChat(); } catch (_) {}
+  }
   $$("#m-body [data-act], #mp-body [data-act]").forEach((b) => {
     b.onclick = () => {
       if (b.dataset.act === "ask") send("Xin thêm 500.000 VND hạn mức");
@@ -1676,7 +1718,29 @@ async function sendCore(text) {
   const mi = $("#m-input"); if (mi && ai !== mi) mi.value = "";
   try {
     const reply = await requestMomonReply(text);
-    vmApplyEmotionReply(text, reply);
+    // Guard duplicate_need_after_confirmed_partial: sau khi đã duyệt một phần,
+    // LLM có thể vẫn trả "cần thêm/100k đổ xăng" cho cùng một lý do. Không
+    // decorate thêm thẻ thương lượng mới, không phạt TrustScore oan.
+    const dupNeedAfterPartial = (() => {
+      const ch = (S && S.chat) || [];
+      const donePartials = ch.filter((m) => m && m.kind === "negotiation" && m.done && Number(m.confirmed) > 0);
+      if (!donePartials.length || !(reply && reply.approved_amount > 0)) return false;
+      const need = noAccent(String(text || ""));
+      return donePartials.some((m) => {
+        const reason = noAccent(String(m.note || m.reason || m.requestNote || ""));
+        return reason && reason.length >= 6 && need.includes(reason.slice(0, 12));
+      }) || /(xin thêm|them 100k|100k đổ xăng|100k do xang|vẫn cần|van can|chưa đủ|chua du)/i.test(need);
+    })();
+    if (dupNeedAfterPartial) {
+      // Chỉ ghi tin nhắn, KHÔNG decorate (không sinh thẻ thương lượng mới,
+      // không chạy phạt/chuyển tin cậy của vmApplyEmotionReply).
+      const parsed = window.MomonEmotion ? window.MomonEmotion.parseMoodTag(reply.text) : { cleanText: reply.text };
+      S.chat = S.chat || [];
+      S.chat.push({ from: "user", kind: "text", text, ts: new Date().toISOString() });
+      S.chat.push({ from: "ai", kind: "text", text: parsed.cleanText || reply.text, ts: new Date().toISOString() });
+    } else {
+      vmApplyEmotionReply(text, reply);
+    }
     persistLedger();
   } catch (err) {
     momonSendError = {text, message:err.message || "Không kết nối được người giữ két. Chưa có tiền nào được chuyển."};
@@ -1692,7 +1756,7 @@ $("#m-input").onkeydown = (e) => { if (e.key === "Enter") send($("#m-input").val
 
 /* ---------------- chat preview, one geometry owner ---------------- */
 function scheduleChatIntroduction() {
-  if (!S || S._fresh || chatIntroTimer) return;
+  if (!S || S._fresh || chatIntroTimer || (S && S.pendingMerchantInquiry)) return;
   chRest();
   if (S.chatIntroSeen) return;
   chatIntroTimer = setTimeout(() => {
@@ -1735,7 +1799,7 @@ window.addEventListener("resize", positionChatPreview);
 /* ---------------- sheet ---------------- */
 function openSheet(kind) {
   const titles = {
-    nap: `Nạp tiền cho ${S.persona_name}`, rut: "Rút từ ví của tôi", chuyen: "Chuyển tiền",
+    nap: `Nạp tiền vào ví cho ${S.persona_name}`, rut: "Rút từ ví của tôi", chuyen: "Chuyển tiền",
     data: "Nạp Data", save: "Tiết kiệm", risk: "Chi tiết rủi ro",
   };
   $("#sheet-body").innerHTML = `
@@ -1856,7 +1920,8 @@ function txRowHTML(t) {
     failed: ["bad", "Thất bại"], cancelled: ["bad", "Đã huỷ"], internal: ["", "Điều phối nội bộ"] };
   const state = st[t.status] || ["hold", t.status];
   const [cls, label] = state;
-  const icon = (m.icon && iconExists(m.icon)) ? m.icon
+  const catIcon = customCatIcon(t.category);
+  const icon = (catIcon || (m.icon && iconExists(m.icon))) ? (catIcon || m.icon)
     : TX_CAT_ICO[t.category]
     || (txBucket(t) === "topup" ? "plus" : txBucket(t) === "transfer" ? "send" : "banknote");
   // Don't repeat the same word twice ("Chuyển tiền").
@@ -2128,8 +2193,18 @@ function chPlace(x, y, animate) {
   const bottomGuard = CH.open || el.classList.contains("dragging") ? 20 : 96;
   y = Math.min(Math.max(y, CH.open ? 58 : 64), phh - w - bottomGuard);
   y = Math.min(Math.max(y, CH.open ? 58 : 64), phh - w - 20);
+  /* 3b: khi sheet/tooltip bật ở góc dưới phải, né bong bóng sang trái bằng
+     translate3d thay vì chồng lên nội dung. Chỉ đổi biểu diễn, không đổi
+     CH.x/CH.y gốc → đóng sheet là về đúng chỗ cũ. */
+  const overlayBR = !$(".hide #sheet, #scrim.hide") &&
+    (($("#sheet") && !$("#sheet").classList.contains("hide")) ||
+     ($(".gc-tooltip, .mc-tooltip, [data-tooltip].on") && !CH.open));
+  const avoid = !!overlayBR && x + w > phw * 0.55;
+  el.classList.toggle("mc-avoid-br", avoid);
+  // Bong bóng phải luôn nằm trong khung: chỉ né khi còn chỗ bên trái.
+  const safeX = avoid ? Math.max(8, x - w - 16) : x;
   if (animate === false) el.style.transition = "none";
-  el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+  el.style.transform = `translate3d(${safeX}px, ${y}px, 0)`;
   if (animate !== false) el.style.transition = "";
   CH.x = x; CH.y = y;
   el.dataset.x = x; el.dataset.y = y;
@@ -2254,6 +2329,10 @@ function chBuildPopover() {
         setTimeout(() => openAppOAuth(appId), 260);
         return;
       }
+      // Badge provider: mở Hồ sơ Tôi (đổi provider / dán Function URL).
+      if (action === "open-profile-ai") {
+        chClosePopover(); show("s-profile"); openProfileHub(); return;
+      }
       const screens = {open_history:"s-history",open_spending:"s-history",open_vault:"s-vault",open_qr:"s-qr"};
       const target = screens[action];
       if (!target || !document.getElementById(target)) return;
@@ -2365,9 +2444,11 @@ window.VaultMateChatHead = {
 
 /* ---------- shared helpers ---------- */
 const LOGO = "/momo/assets/logos/";
-const WORDMARK_LOGOS = new Set(["vpbank.svg", "sacombank.png", "techcombank.png"]);
+/* 2b: các wordmark tỉ lệ ~3–6:1 bị bóp méo trong ô tròn 40–46px → hiển thị
+   asset thật trong ô chữ nhật, vẫn onerror → chữ cái nếu file không tồn tại. */
+const WORDMARK_LOGOS = new Set(["vpbank.svg", "sacombank.png", "techcombank.png", "vietqr.svg"]);
 const logoImg = (file, alt, cls, color) =>
-  `<span class="lg ${cls || ""}${WORDMARK_LOGOS.has(file) ? " mono" : ""}" data-alt="${(alt || "?").slice(0,1).toUpperCase()}" style="--bk-c:${color || "#F1F5F9"}"><img src="${LOGO + file}" alt="${alt || ""}" onerror="this.remove();this.parentNode.classList.add('lg-fb')"></span>`;
+  `<span class="lg ${cls || ""}${WORDMARK_LOGOS.has(file) ? " wide-logo" : ""}" data-alt="${(alt || "?").slice(0,1).toUpperCase()}" style="--bk-c:${color || "#F1F5F9"}"><img src="${LOGO + file}" alt="${alt || ""}" onerror="this.remove();this.parentNode.classList.add('lg-fb')"></span>`;
 const BANKS = [
   { id: "vcb", name: "Vietcombank", short: "VCB", color: "#006B3E", file: "vcb.svg" },
   { id: "bidv", name: "BIDV", short: "BIDV", color: "#00529C", file: "bidv.svg" },
@@ -2549,10 +2630,11 @@ function renderMerchantList() {
     return `${groupHead}<button type="button" class="qm-row ${m.group === "danger" ? "danger" : ""}" data-qr="${i}">
       <span class="qm-ico">${ico(qrMerchantIcon(m))}</span>
       <span class="qm-mid"><b>${escText(m.label)}</b>
-        <small>${escText(bank.name)} · ${escText(m.stk ? "STK " + m.stk : "")}</small>
+        <small>${escText(bank.name)}${m.stk ? " · STK " + escText(m.stk) : ""}</small>
         <small class="qm-group">${escText(QR_GROUP_LABEL[m.group])}${m.holder ? " · " + escText(m.holder) : ""}</small></span>
       ${badge}
       <span class="qm-amt num">${fmt(m.amount)}</span>
+      <svg class="ic qm-arrow" aria-hidden="true"><use href="#i-chevron-right"/></svg>
     </button>`;
   }).join("") : `<p class="muted" style="grid-column:1/-1;text-align:center;padding:12px">Không có điểm quét nào khớp.</p>`;
   const cnt = $("#qm-count");
@@ -2625,6 +2707,17 @@ const PING_STYLE = `
 .mc-cat{flex:0 0 auto;padding:8px 12px;border-radius:999px;border:1px solid #E6E8EC;background:#fff;color:#344054;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .mc-cat:hover{border-color:var(--accent);color:var(--accent)}
 .mc-cat:disabled{opacity:.5;cursor:default}
+/* 2b/3c: wordmark asset (VPBank/Techcombank/Sacombank/VietQR) trong ô chữ nhật;
+   nếu ảnh lỗi, onerror trả về chữ cái như cũ (không tạo 404 khác). */
+.lg.wide-logo{border-radius:11px;padding:3px}
+.lg.wide-logo img{width:100%;height:100%;object-fit:contain;padding:0}
+.lg.wide-logo.lg-fb::before{content:attr(data-alt);font-size:16px;font-weight:800;color:var(--bk-c,#334155)}
+/* 3c: confetti chỉ nửa dưới, z-index 0 — không đè header biên lai. */
+#vmfx-canvas{z-index:0!important;mask-image:linear-gradient(to bottom,transparent 0%,transparent 50%,#000 62%,#000 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,transparent 50%,#000 62%,#000 100%)}
+/* 3c: count-up 320ms + thanh cubic-bezier(.22,1,.36,1) khi chưa có sẵn. */
+@keyframes mc-count-in{from{opacity:.35;translate:0 5px}to{opacity:1;translate:0 0}}
+#rc-amt.mc-counting{animation:mc-count-in .32s cubic-bezier(.22,1,.36,1) both}
+#s-history .sp-cat .scbar i{transition:width .32s cubic-bezier(.22,1,.36,1)}
 `;
 function installQRMerchantPanel() {
   const panel = $("#qr-scan-panel");
@@ -2709,11 +2802,31 @@ $("#recv-add").onclick = () => {
   inp.oninput = () => { const p = inp.selectionStart; inp.value = groupThousand(digitsOnly(inp.value)); };
   $("#recv-amt-go").onclick = () => { recvAmount = parseAmount(inp.value); closeSheet(); renderRecvQR(); toast(recvAmount ? "Đã thêm " + fmt(recvAmount) : "Đã xoá số tiền"); };
 };
-$("#recv-copy").onclick = () => copyText($("#recv-acc").textContent, "Đã sao chép số tài khoản");
+/* Sao chép STK: tick xanh xác nhận ngay tại nút (không format số bằng dấu chấm). */
+$("#recv-copy").onclick = async () => {
+  const btn = $("#recv-copy");
+  await copyText($("#recv-acc").textContent, "Đã sao chép số tài khoản");
+  if (!btn) return;
+  const html = btn.innerHTML;
+  btn.classList.add("copied");
+  btn.innerHTML = `${ico("check")} Đã sao chép`;
+  setTimeout(() => { if (!btn.isConnected) return; btn.classList.remove("copied"); btn.innerHTML = html; }, 1800);
+};
 $("#recv-download").onclick = () => toast("Đã lưu mã QR vào máy");
 $("#recv-custom").onclick = () => toast("Tuỳ chỉnh màu & khung sẽ có ở bản sau");
 $("#recv-share").onclick = () => toast("Đã mở bảng chia sẻ");
-$("#qr-history").onclick = () => { show("s-history"); renderHistory(); setT2("tx"); };
+/* "Lịch sử QR": vào Lịch sử ở tab giao dịch với bộ lọc "Tất cả" (QR hoặc tất
+   cả) và vẽ NGAY. Gọi openSub để nút back của #s-history biết đường về #s-qr
+   (show trực tiếp làm nút back rơi về #s-home). */
+function openQRHistory() {
+  txFilter = "all";
+  openSub("s-history");
+  setT2("tx");
+  renderHistory();
+}
+const qrHistoryBtn = $("#qr-history");
+if (qrHistoryBtn) qrHistoryBtn.onclick = openQRHistory;
+window.openQRHistory = openQRHistory;
 
 let payTimer = null;
 function startPayCountdown() {
@@ -3076,8 +3189,15 @@ async function moveMoney({ amount, payee, kind, receiver } = {}, opts = {}) {
     const mKeyEarly = merchantKey(payeeName, info.stk);
     const catEarly = info.category || knownCategory(payeeName, info.stk);
     const allowanceEarly = Number((ensureState() || {}).wallet_allowance) || 0;
-    const needsSafeConfirm = !!(info.scam || catEarly === "other" || !catEarly ||
-      amount > allowanceEarly || /blocked_scam/i.test(String(info.status || "")));
+    // STK mới hợp lệ, trong hạn mức → chỉ cần FaceID bình thường. Kích hoạt
+    // typed commitment chỉ khi CÓ dấu hiệu rủi ro thật (scam / vượt hạn mức /
+    // người lạ kèm dấu hiệu bất thường), không phải cứ chỗ lạ là phạt.
+    const stkRaw = String(info.stk || "");
+    const weirdStk = stkRaw.length >= 6 && /(0123456789|000000|111111|123456|987654)/.test(stkRaw);
+    const weirdName = /lạ|không rõ|unknown|shipper|lừa|scam/i.test(payeeName);
+    const needsSafeConfirm = !!(info.scam || amount > allowanceEarly ||
+      /blocked_scam/i.test(String(info.status || "")) ||
+      (weirdStk && (weirdName || !catEarly)));
     if (needsSafeConfirm) {
       const payload = { amount, payee: payeeName || payee, kind, receiver: { ...info } };
       if (openSafeConfirm(payload)) return false;
@@ -3300,7 +3420,8 @@ $("#bk-pick").onclick = () => {
 };
 $("#bk-stk").oninput = () => {
   const el = $("#bk-stk");
-  el.value = digitsSTK(el.value);
+  // STK ở ngân hàng 7788990011 là chuỗi số nguyên, không format dấu chấm.
+  el.value = String(digitsOnly(el.value));
   bkState.stk = digitsSTK(el.value);
   $("#bk-account").classList.add("hide");
   clearTimeout(bkState._lt);
@@ -3308,12 +3429,31 @@ $("#bk-stk").oninput = () => {
   else $("#bk-lookup").classList.add("hide");
   validateBank();
 };
+/* Chủ tài khoản tra cứu theo CẶP (ngân hàng, STK) — không lấy theo độ dài
+   STK (10 số ở 3 ngân hàng khác nhau từng trả cùng "LE VAN C").
+   Khoá "*<STK>" dùng chung cho STK không phụ thuộc ngân hàng; khoá
+   "<bank>|<STK>" thắng trước khi cả hai cùng tồn tại. */
+const BANK_HOLDERS = {
+  "vcb|1029384756": "NGUYEN VAN A",
+  "bidv|1029384756": "TRAN THI B",
+  "vietinbank|1029384756": "PHAM THI D",
+  "vcb|0123456602": "NGUYEN VAN A",
+  "vcb|0123456789": "LE VAN C",
+  "mbbank|0987654321": "TRAN THI B",
+  "mbbank|0011001180": "PHAM THI D",
+  "vietinbank|1122339010": "HOANG THI E",
+};
 function lookupHolder() {
   $("#bk-lookup").classList.add("hide");
   if (bkState.stk.length < 6) return;
-  const names = ["NGUYEN VAN A", "TRAN THI B", "LE VAN C", "PHAM THI D"];
-  const nm = (bkState.qr && bkState.qr.holder) ? bkState.qr.holder
-    : bkState.qr ? bkState.qr.payee.toUpperCase() : names[digitsOnly(bkState.stk).length % names.length];
+  const stk = digitsOnly(bkState.stk);
+  const key = (bkState.bank && bkState.bank.id) + "|" + stk;
+  // Ưu tiên QR (đã có tên thật), rồi STK cụ thể, rồi cặp bank+STK.
+  // Không fallback theo độ dài: cùng 10 số ở các ngân hàng khác nhau là
+  // những chủ tài khoản khác nhau.
+  const nm = (bkState.qr && (bkState.qr.holder || bkState.qr.payee))
+    ? String(bkState.qr.holder || bkState.qr.payee).toUpperCase()
+    : BANK_HOLDERS["*" + stk] || BANK_HOLDERS[key] || "CHU TAO KHOAN " + maskSTK(stk);
   bkState.holder = nm;
   $("#bk-holder").textContent = nm;
   $("#bk-bank-sub").textContent = bkState.bank.name;
@@ -3362,10 +3502,14 @@ function openP2P(info) {
   const b = p2p.bank ? bankById(p2p.bank) : null;
   $("#p2p-card").className = "card p2p-card" + (scam ? " warn" : "");
   const av = b ? logoImg(b.file, b.name, "", b.color) : ico("user");
+  // Tên người nhận chỉ hiện MỘT lần; bỏ chữ "undefined" từ dữ liệu sample.
+  const p2pName = String(p2p.name || p2p.nickname || p2p.payee || "Người nhận").replace(/\bundefined\b/gi, "").trim() || "Người nhận";
+  const p2pNick = String(p2p.nickname || "").replace(/\bundefined\b/gi, "").trim();
+  const showNick = p2pNick && p2pNick !== p2pName;
   $("#p2p-card").innerHTML = `
     <div class="pc-top">
       <div class="pc-av">${b ? av : ico("user")}</div>
-      <div class="pc-id"><b>${p2p.name}</b><small>${p2p.phone || ""}</small><div class="pc-nick">${p2p.nickname || ""}</div></div>
+      <div class="pc-id"><b>${p2pName}</b><small>${p2p.phone || ""}</small>${showNick ? `<div class="pc-nick">${p2pNick}</div>` : ""}</div>
     </div>
     <div class="pc-div"></div>
     <div class="pc-safe ${scam ? "bad" : ""}">${scam ? `${ico("x")} Tài khoản có dấu hiệu lừa đảo` : `${ico("check")} Chưa ghi nhận báo cáo lừa đảo`}
@@ -3395,21 +3539,55 @@ $("#p2p-next").onclick = () => {
       category: info.category || knownCategory(info.payee || info.name, info.stk) || undefined },
   });
 };
+// Rửa Xe Minh Phát (STK 7788990011, Sacombank) và mọi merchant lạ khác:
+// KHÔNG hỏi danh mục trong luồng chuyển tiền — mặc định "other" để
+// pendingMerchantInquiry bật + 6 chip ngay sau khi chuyển thành công.
+if (typeof window !== "undefined" && window.VaultMateApp) {
+  window.VaultMateApp.openP2P = openP2P;
+}
 $("#p2p-shield").onclick = () => toast("Momon AI đang bảo vệ giao dịch của bạn");
 
 /* ---------- E) receipt ---------- */
 let lastReceipt = null;
+/* 3c: count-up 320ms cho số tiền biên lai; tôn trọng prefers-reduced-motion.
+   Không phụ thuộc GSAP — chạy được cả khi chỉ có app.js. */
+function countUpAmount(el, target) {
+  if (!el) return;
+  const to = Math.max(0, Math.round(Number(target) || 0));
+  const motionOK = !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  if (!motionOK || to <= 0) { el.textContent = fmt(to); return; }
+  el.classList.remove("mc-counting"); void el.offsetWidth; el.classList.add("mc-counting");
+  const t0 = performance.now(), DUR = 320;
+  const step = (now) => {
+    const p = Math.min(1, (now - t0) / DUR);
+    // cubic-bezier(.22,1,.36,1) ≈ ease-out mạnh: 1-(1-p)^3 là xấp xỉ đủ mượt.
+    const e = 1 - Math.pow(1 - p, 3);
+    el.textContent = fmt(Math.round(to * e));
+    if (p < 1) requestAnimationFrame(step);
+    else el.textContent = fmt(to);
+  };
+  requestAnimationFrame(step);
+}
 function showReceipt(d) {
   lastReceipt = d;
+  // Biometric FaceID (momon-realism.js) có thể còn overlay nán lại sau khi
+  // moveMoney resolve → đè lên biên lai. Đóng/gỡ mọi overlay xác thực trước.
+  try {
+    document.querySelectorAll('.mr-overlay,.mr-auth-overlay').forEach((ov) => {
+      ov.classList.remove('open');
+      ov.remove();
+    });
+  } catch (_) {}
   openSub("s-receipt");
   $("#rc-title").textContent = d.title || "Chuyển tiền";
   $("#rc-sub").textContent = "Giao dịch thành công";
-  $("#rc-amt").textContent = fmt(d.amount);
+  countUpAmount($("#rc-amt"), Math.abs(Number(d.amount) || 0));
   const dt = d.ts ? new Date(d.ts) : new Date();
   $("#rc-time").textContent = dt.toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" });
   $("#rc-id").textContent = d.id ? (d.id + "48291").slice(0, 12).padEnd(12, "0") : String(Math.floor(Math.random() * 9e11) + 1e11);
   const cat = ((S && S.categories) || []).find((c) => c.id === d.category);
-  $("#rc-cat").innerHTML = (cat ? cat.name : "Khác") + " " + ico("chevron-down");
+  /* 2c: biên lai dùng chung icon danh mục với Lịch sử (#s-history). */
+  $("#rc-cat").innerHTML = (cat ? catIco(cat.id) : "") + (cat ? cat.name : "Khác") + " " + ico("chevron-down");
   const b = d.bank ? bankById(d.bank) : null;
   const rows = [];
   rows.push(`<div class="rr-row"><span class="rr-av">${b ? logoImg(b.file, b.name, "", b.color) : (d.phone ? ico("smartphone") : ico("user"))}</span>
@@ -3455,7 +3633,7 @@ $("#rc-cat").onclick = () => {
     }
     closeSheet();
     persistLedger();
-    $("#rc-cat").innerHTML = (c ? c.name : "Khác") + " " + ico("chevron-down");
+    $("#rc-cat").innerHTML = (c ? catIco(c.id) : "") + (c ? c.name : "Khác") + " " + ico("chevron-down");
     renderHistory();
     renderHome(); toast("Đã lưu danh mục");
   }));
@@ -3571,10 +3749,12 @@ function openMoneySheet(kind) {
   const dst = ensureState();
   const pn = dst.persona_name || "người giữ két";
   const isVault = kind === "vault"; // nút "Nạp vào két" trên #s-vault
+  // Tiêu đề / nội dung / toast phải nói cùng MỘT ngăn: "nap" đi vào VÍ CHI TIÊU
+  // (xem nhánh kind==="nap" bên dưới), nên không được gọi là "Momon".
   const cfg = isVault
     ? { title: `Nạp tiền vào két cho ${pn}`, hint: "Nạp thêm vào Két sắt", def: 100000 }
     : {
-    nap: { title: `Nạp tiền cho ${pn}`, hint: "Nạp thêm vào Ví chi tiêu hôm nay", def: 100000 },
+    nap: { title: `Nạp tiền vào ví cho ${pn}`, hint: "Nạp thêm vào Ví chi tiêu hôm nay", def: 100000 },
     rut: { title: "Rút từ ví của tôi", hint: "Chuyển từ ví tới ngân hàng liên kết", def: 50000 },
     save: { title: "Tiết kiệm", hint: "Chuyển vào quỹ tiết kiệm", def: 200000 },
   }[kind];
@@ -4153,22 +4333,12 @@ window.addEventListener("storage", (e) => {
   if (e.key === "momon_pending_deeplink" && e.newValue) momonFlushPendingDeepLink();
   if (e.key === "momon_chathead_enabled") momonApplyChathead(e.newValue !== "0");
   // Profile Hub (iframe) đổi người giữ két bằng cách ghi vaultmate_selected_character.
-  // Đây là phần app.js relay: cập nhật __vmCharacter + S.persona/persona_name
-  // và vẽ lại mọi avatar/quote/widget, không để hub tự sửa state.
+  // Relay qua applyPersonaChange: S.persona luôn theo nhân vật mới, trust reset
+  // 70 (không giữ số cũ của nhân vật trước), history giữ nguyên.
   if (e.key === "vaultmate_selected_character" && e.newValue) {
     try {
       const vc = JSON.parse(e.newValue);
-      if (vc && vc.characterId) {
-        window.__vmCharacter = vc;
-        if (S) {
-          S.persona = S.persona || vc.characterId;
-          if (vc.name) S.persona_name = vc.name;
-          persistLedger();
-        }
-        renderAllCharacterAvatars();
-        renderHome();
-        syncWidgetState();
-      }
+      if (vc && vc.characterId) applyPersonaChange(vc, vc.name);
     } catch (_) {}
   }
 });
@@ -4203,6 +4373,14 @@ window.addEventListener("message", (e) => {
     const hn = $("#h-name"); if (hn && p.name) hn.textContent = p.name;
     const g = $("#greet-name"); if (g && S && S.persona_name) g.textContent = S.persona_name;
     const mp = $("#mp-name"); if (mp && S) mp.textContent = S.persona_name || vmNameOrQuestion();
+    // OAuth vừa xong: dọn sạch ô nhập của Hub (không bắt user xoá tay) rồi
+    // làm mới permission gate bằng localStorage mới đọc được.
+    try {
+      const f = profileFrame();
+      const d2 = f && f.contentDocument;
+      if (d2) d2.querySelectorAll("input").forEach((i) => { if (i.type !== "hidden") { i.value = ""; i.dispatchEvent(new Event("input", { bubbles: true })); } });
+    } catch (_) {}
+    try { if (window.MomonPermissionGate) window.MomonPermissionGate.invalidateCache?.(); } catch (_) {}
     try { syncHomeFrame(); } catch (_) {}
     return;
   }
@@ -4214,6 +4392,10 @@ window.addEventListener("message", (e) => {
   if (d.type === "MOMON_PERMISSIONS_UPDATED") {
     const perms = (d.permissions && typeof d.permissions === "object") ? d.permissions : null;
     if (perms) { try { localStorage.setItem(LINKED_APPS_KEY, JSON.stringify(perms)); } catch (_) {} }
+    // Đọc lại ngay trước cổng kiểm duyệt: lần đầu sau OAuth, momon-chat.js đã
+    // cache loadLinkedApps() lúc boot (rỗng) nên vẫn báo "Chưa liên kết".
+    try { if (window.MomonPermissionGate) window.MomonPermissionGate.invalidateCache?.(); } catch (_) {}
+    try { if (window.MomonChat && typeof window.MomonChat.refreshPermissionCache === "function") window.MomonChat.refreshPermissionCache(); } catch (_) {}
     const linked = perms ? Object.keys(perms).some((k) => perms[k] === true) : anyAppLinked();
     if (linked) { hideLinkNudge(true); clearTimeout(linkNudgeTimer); linkNudgeTimer = null; }
     return;
@@ -4268,17 +4450,10 @@ window.addEventListener("message", (e) => {
   if (!f || e.source !== f.contentWindow) return;
   if (e.data?.type === "VAULTMATE_CHARACTER_SELECTED") {
     const cid = e.data.characterId || "ban_gai";
-    window.__vmCharacter = { characterId: cid, id: PICKER_MAP[cid] || "girlfriend", name: e.data.name || "?", avatarDataUrl: e.data.avatarDataUrl || "", avatarSvg: e.data.avatarSvg || "", theme: e.data.theme || null };
-    try { localStorage.setItem("vaultmate_selected_character", JSON.stringify(window.__vmCharacter)); } catch (err) {}
-    persona = window.__vmCharacter.id;
-    // Nhân vật đổi → tên/persona mới, điểm tin cậy đồng bộ theo persona mới.
-    if (S) { S.persona = persona; S.persona_name = window.__vmCharacter.name; }
-    syncTrustToPersona();
-    const nm = $("#ps-name"); if (nm) nm.value = window.__vmCharacter.name;
-    // Nhân vật đổi -> vẽ lại toàn bộ avatar vector (chathead/popover/vault/QR).
-    renderAllCharacterAvatars();
-    // Chọn nhân vật -> widget cập nhật tên/ảnh ngay (dù chưa sang màn đặt tên).
-    syncWidgetState();
+    const vc = { characterId: cid, id: PICKER_MAP[cid] || "girlfriend", name: e.data.name || "?", avatarDataUrl: e.data.avatarDataUrl || "", avatarSvg: e.data.avatarSvg || "", theme: e.data.theme || null };
+    try { localStorage.setItem("vaultmate_selected_character", JSON.stringify(vc)); } catch (err) {}
+    // applyPersonaChange: giữ history, reset trust 70, vẽ lại avatar/home/widget.
+    applyPersonaChange(vc, vc.name);
     show("s-name");
   }
   if (e.data?.type === "VM_PICKER_BACK") show("s-onboard");
@@ -4508,11 +4683,16 @@ document.getElementById("vt-emergency").onclick = () => openBreakVaultSheet();
 
 /* ---- AUDIT FIX: #s-vault / #s-phone / #s-notif không có điểm chạm ---- */
 /* Ba nút trên #s-vault: nối click handler tập trung (bản momon-vault-ui có
-   thể chưa mount → nút chỉ focus mà không mở sheet). */
+   thể chưa mount → nút chỉ focus mà không mở sheet).
+   stopPropagation bắt buộc: momon-vault-ui.js gắn onclick="Nạp vào Ví" (nap)
+   cho #mv-act-topup; nếu cả hai cùng chạy thì sheet Két bị mở đè bằng sheet Ví
+   → cộng nhầm Ví (220k → 320k) thay vì Két. */
 document.addEventListener("click", function (ev) {
   var t = ev.target && ev.target.closest ? ev.target.closest("#mv-act-topup,#mv-act-ask,#mv-act-break") : null;
   if (!t) return;
   ev.preventDefault();
+  ev.stopPropagation();
+  if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
   closeSheet();
   if (t.id === "mv-act-topup") openMoneySheet("vault");
   else if (t.id === "mv-act-ask") openChat();
@@ -4543,6 +4723,25 @@ function vmEnsurePhoneNotifUI() {
 }
 document.addEventListener("DOMContentLoaded", vmEnsurePhoneNotifUI);
 vmEnsurePhoneNotifUI();
+
+/* OAuth vừa xong (msg từ profile-frame): gate phải đọc LẠI localStorage
+   ngay trước khi xét quyền, và chỉ xoá đúng ô nhập của form liên kết
+   (#profile-frame) — KHÔNG đụng composer chat. */
+window.addEventListener("message", function (ev) {
+  const d = ev && ev.data;
+  if (!d || d.type !== "MOMON_PERMISSIONS_UPDATED") return;
+  try {
+    const fresh = (window.MomonPermissions && typeof window.MomonPermissions.loadLinkedApps === "function")
+      ? window.MomonPermissions.loadLinkedApps() : null;
+    if (fresh) window.hasAppPermission = (id) => !!(id && fresh[id] === true);
+  } catch (_) {}
+  try {
+    const f = $("#profile-frame"), d2 = f && f.contentDocument;
+    if (d2) d2.querySelectorAll("input:not([type=hidden]),textarea").forEach((i) => {
+      if (i.value) { i.value = ""; i.dispatchEvent(new Event("input", { bubbles: true })); }
+    });
+  } catch (_) {}
+}, false);
 
 /* Dòng chú thích Home ("... · 200.000 VND") phải cập nhật theo S sau mỗi render. */
 (function () {

@@ -262,6 +262,39 @@
       box-shadow: 0 12px 28px rgba(15, 23, 42, 0.26);
     }
     .m-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ===== AI Engine Switcher: Momon Core Engine <-> AWS Bedrock ===== */
+    .ai-option { transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease; }
+    .ai-option.is-on { border-color: rgba(216, 45, 139, 0.5); background: #FDF2F8; }
+    .ai-option:focus-within { box-shadow: 0 0 0 3px rgba(216, 45, 139, 0.16); }
+    .ai-radio-dot {
+      width: 18px; height: 18px; border-radius: 999px;
+      border: 2px solid #CBD5E1; background: #FFFFFF;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: border-color 0.18s ease;
+    }
+    .ai-radio-dot::after {
+      content: ""; width: 8px; height: 8px; border-radius: 999px;
+      background: #D82D8B; transform: scale(0);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ai-option.is-on .ai-radio-dot { border-color: #D82D8B; }
+    .ai-option.is-on .ai-radio-dot::after { transform: scale(1); }
+
+    /* Smooth expand/collapse of the Bedrock settings panel */
+    #ai-bedrock-panel {
+      overflow: hidden;
+      max-height: 0;
+      opacity: 0;
+      margin-top: 0;
+      transition: max-height 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, margin-top 0.3s ease;
+    }
+    #ai-bedrock-panel.open { max-height: 560px; opacity: 1; margin-top: 10px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      #ai-bedrock-panel, .ai-option, .ai-radio-dot, .ai-radio-dot::after { transition: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -489,6 +522,74 @@
                     class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-pink-50 text-slate-600 hover:text-momo-dark flex items-center justify-center shrink-0 active:scale-90 transition-all">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
             </button>
+          </div>
+        </section>
+
+        <!-- 1b. ĐỘNG CƠ TRÍ TUỆ NHÂN TẠO (AI MODEL): LOCAL CORE <-> AWS BEDROCK -->
+        <section id="ai-model-card" class="bg-white rounded-[22px] p-3.5 shadow-2xs border border-slate-200/70">
+          <div class="flex items-start justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#A50064] to-[#7C3AED] text-white flex items-center justify-center shrink-0">
+                <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2a4 4 0 0 1 4 4v1a3 3 0 0 1 0 6v1a4 4 0 0 1-8 0v-1a3 3 0 0 1 0-6V6a4 4 0 0 1 4-4z"/><path d="M12 6v12"/><path d="M9 9h6"/><path d="M9 15h6"/>
+                </svg>
+              </span>
+              <div class="min-w-0">
+                <div class="text-[13.5px] font-black text-slate-900 leading-snug">Động cơ Trí tuệ Nhân tạo (AI Model)</div>
+                <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">Chọn bộ não trò chuyện cho Momon — mặc định luôn sẵn, đám mây tuỳ bạn.</p>
+              </div>
+            </div>
+            <span id="ai-provider-badge" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10.5px] font-extrabold shrink-0 tabular">Mặc định</span>
+          </div>
+
+          <!-- Radio 1: Local Core Engine -->
+          <label id="ai-opt-local" for="ai-provider-local"
+                 class="ai-option is-on flex items-start gap-2.5 p-2.5 rounded-2xl border border-slate-200 bg-white cursor-pointer">
+            <input id="ai-provider-local" type="radio" name="ai-provider" value="local" checked class="sr-only mt-0.5" />
+            <span class="ai-radio-dot mt-0.5" aria-hidden="true"></span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-[12.5px] font-extrabold text-slate-900">Momon Core Engine (Mặc định)</span>
+              <span class="block text-[11px] text-slate-500 leading-snug mt-0.5">Tốc độ tức thì, tối ưu kịch bản tài chính &amp; cảm xúc.</span>
+            </span>
+          </label>
+
+          <!-- Radio 2: AWS Bedrock Cloud -->
+          <label id="ai-opt-bedrock" for="ai-provider-bedrock"
+                 class="ai-option flex items-start gap-2.5 p-2.5 mt-2 rounded-2xl border border-slate-200 bg-white cursor-pointer">
+            <input id="ai-provider-bedrock" type="radio" name="ai-provider" value="bedrock" class="sr-only mt-0.5" />
+            <span class="ai-radio-dot mt-0.5" aria-hidden="true"></span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-[12.5px] font-extrabold text-slate-900">AWS Bedrock Cloud (Account 429427433476)</span>
+              <span class="block text-[11px] text-slate-500 leading-snug mt-0.5">Kết nối LLM đám mây Amazon Nova / Anthropic Claude.</span>
+            </span>
+          </label>
+
+          <!-- Smooth-expanding Bedrock config -->
+          <div id="ai-bedrock-panel" aria-hidden="true">
+            <div class="pt-2.5 border-t border-dashed border-slate-200 space-y-2.5">
+              <div>
+                <label for="ai-model-select" class="block text-[10.5px] font-extrabold uppercase tracking-wide text-slate-500 mb-1">Mô hình LLM</label>
+                <select id="ai-model-select"
+                        class="w-full h-10 px-3 rounded-xl border border-slate-200 bg-[#F8F6FC] text-[12px] font-bold text-slate-800 outline-none focus:border-momo">
+                  <option value="us.amazon.nova-lite-v1:0">Amazon Nova Lite</option>
+                  <option value="us.anthropic.claude-3-5-sonnet-20241022-v2:0">Claude 3.5 Sonnet</option>
+                  <option value="us.anthropic.claude-3-5-haiku-20241022-v1:0">Claude 3.5 Haiku</option>
+                </select>
+              </div>
+              <div>
+                <label for="ai-endpoint-input" class="block text-[10.5px] font-extrabold uppercase tracking-wide text-slate-500 mb-1">AWS Lambda Function URL</label>
+                <input id="ai-endpoint-input" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+                       placeholder="https://....lambda-url.us-east-1.on.aws/"
+                       class="w-full h-10 px-3 rounded-xl border border-slate-200 bg-[#F8F6FC] text-[12px] font-medium text-slate-800 outline-none focus:border-momo placeholder:text-slate-400" />
+                <p class="text-[10px] text-slate-400 mt-1 leading-snug">Endpoint public của Lambda. Không nhập khoá hay mật khẩu vào đây.</p>
+              </div>
+              <button id="ai-save-test-btn" type="button"
+                      class="w-full h-10 rounded-xl bg-gradient-to-r from-[#A50064] to-[#D82D8B] text-white text-[12px] font-extrabold active:scale-[0.98] transition-all disabled:opacity-60">
+                Lưu &amp; Kiểm tra kết nối
+              </button>
+              <div id="ai-conn-status" role="status" aria-live="polite"
+                   class="hidden text-[11px] font-bold leading-snug rounded-xl px-3 py-2"></div>
+            </div>
           </div>
         </section>
 
@@ -1356,6 +1457,187 @@
         }
       }
 
+      /* ==================== AI MODEL SWITCHER (CORE ENGINE <-> AWS BEDROCK) ==================== */
+      // Cầu nối /momo/assets/momon-bedrock-bridge.js giữ provider + endpoint + model
+      // trong localStorage (momon_ai_provider / momon_bedrock_endpoint / momon_bedrock_model).
+      // Trang này chỉ là UI: không lưu, không in bất kỳ khoá hay mật khẩu nào.
+      function aiBridge() {
+        return (typeof window !== "undefined" && window.MomonAIBridge) || null;
+      }
+
+      function aiStatus(kind, text) {
+        const el = $("#ai-conn-status");
+        if (!el) return;
+        const skin = {
+          ok:   "text-emerald-700 bg-emerald-50 border border-emerald-200",
+          warn: "text-amber-700 bg-amber-50 border border-amber-200",
+          err:  "text-rose-700 bg-rose-50 border border-rose-200",
+          busy: "text-slate-600 bg-slate-100 border border-slate-200"
+        }[kind] || "text-amber-700 bg-amber-50 border border-amber-200";
+        el.className = "text-[11px] font-bold leading-snug rounded-xl px-3 py-2 " + skin;
+        el.textContent = text;
+        el.classList.remove("hidden");
+      }
+
+      function aiHideStatus() {
+        const el = $("#ai-conn-status");
+        if (!el) return;
+        el.classList.add("hidden");
+        el.textContent = "";
+      }
+
+      function aiBroadcast(provider, model) {
+        try {
+          window.parent.postMessage(
+            { type: "MOMON_AI_PROVIDER_CHANGED", provider: provider, model: model },
+            "*"
+          );
+        } catch (_) {}
+      }
+
+      // Chỉ nhận http(s) có hostname thật; bridge tự cắt về "" nếu không hợp lệ.
+      function aiCheckUrl(raw) {
+        const s = String(raw == null ? "" : raw).trim();
+        if (!s) return { ok: false, reason: "empty" };
+        if (!/^https?:\/\//i.test(s)) return { ok: false, reason: "scheme" };
+        let u;
+        try { u = new URL(s); } catch (_) { return { ok: false, reason: "parse" }; }
+        if (u.protocol !== "https:") return { ok: false, reason: "https" };
+        if (!u.hostname || u.hostname.indexOf(".") < 0) return { ok: false, reason: "host" };
+        return { ok: true, url: u.href };
+      }
+
+      function aiDefaultHint() {
+        return "AWS Bedrock đang bật nhưng chưa có Lambda Function URL. Dán URL vào ô bên dưới rồi bấm “Lưu & Kiểm tra kết nối”.";
+      }
+
+      // next: "local" | "bedrock". quiet=true: không tự đổi trạng thái cảnh báo.
+      function aiApplyProvider(next, quiet) {
+        const bedrock = next === "bedrock";
+        const bridge = aiBridge();
+        if (bridge) bridge.setProvider(bedrock ? "bedrock" : "local");
+
+        const rBedrock = $("#ai-provider-bedrock");
+        const rLocal = $("#ai-provider-local");
+        if (rBedrock) rBedrock.checked = bedrock;
+        if (rLocal) rLocal.checked = !bedrock;
+        if ($("#ai-opt-bedrock")) $("#ai-opt-bedrock").classList.toggle("is-on", bedrock);
+        if ($("#ai-opt-local")) $("#ai-opt-local").classList.toggle("is-on", !bedrock);
+
+        const panel = $("#ai-bedrock-panel");
+        if (panel) {
+          panel.classList.toggle("open", bedrock);
+          panel.setAttribute("aria-hidden", bedrock ? "false" : "true");
+          // Ô nhập đang thu gọn không được nhận focus bằng Tab.
+          try { panel.inert = !bedrock; } catch (_) {}
+        }
+
+        const badge = $("#ai-provider-badge");
+        if (badge) {
+          badge.textContent = bedrock ? "Bedrock" : "Mặc định";
+          badge.className = bedrock
+            ? "px-2.5 py-1 rounded-full bg-violet-50 text-violet-700 border border-violet-200 text-[10.5px] font-extrabold shrink-0 tabular"
+            : "px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10.5px] font-extrabold shrink-0 tabular";
+        }
+
+        const model = bridge ? bridge.getModel() : "";
+        aiBroadcast(bedrock ? "bedrock" : "local", model);
+
+        if (quiet) return;
+        if (!bedrock) {
+          aiHideStatus();
+        } else if (!bridge) {
+          aiStatus("err", "Không nạp được MomonAIBridge — kiểm tra /momo/assets/momon-bedrock-bridge.js rồi tải lại trang.");
+        } else if (!bridge.getEndpoint()) {
+          aiStatus("warn", aiDefaultHint());
+        }
+      }
+
+      let aiTesting = false;
+      function aiSaveAndTest() {
+        const bridge = aiBridge();
+        const btn = $("#ai-save-test-btn");
+        if (!bridge) {
+          aiStatus("err", "Không nạp được MomonAIBridge — kiểm tra /momo/assets/momon-bedrock-bridge.js rồi tải lại trang.");
+          return;
+        }
+        if (aiTesting) return;
+
+        const input = $("#ai-endpoint-input");
+        const checked = aiCheckUrl(input ? input.value : "");
+        if (!checked.ok) {
+          aiApplyProvider("bedrock", true);
+          aiStatus(
+            "warn",
+            checked.reason === "empty"
+              ? aiDefaultHint()
+              : "URL chưa hợp lệ — cần dạng https://ten-ham.lambda-url.us-east-1.on.aws/"
+          );
+          return;
+        }
+
+        const model = bridge.setModel($("#ai-model-select").value);
+        const endpoint = bridge.setEndpoint(checked.url);
+        bridge.setProvider("bedrock");
+        if (input) input.value = endpoint;
+        aiApplyProvider("bedrock", true);
+        aiBroadcast("bedrock", model);
+
+        aiTesting = true;
+        const original = btn ? btn.textContent : "";
+        if (btn) { btn.disabled = true; btn.textContent = "Đang kiểm tra…"; }
+        aiStatus("busy", "Đang gọi thử endpoint Lambda…");
+
+        Promise.resolve(bridge.testConnection()).then((res) => {
+          const latency = res && Number(res.latencyMs);
+          if (res && res.ok) {
+            aiStatus("ok", "Đã thông AWS Bedrock • " + (isFinite(latency) ? latency : 0) + "ms");
+          } else {
+            aiStatus("err", "Chưa kết nối được AWS Bedrock: " + ((res && res.error) || "lỗi không rõ"));
+          }
+        }).catch((err) => {
+          aiStatus("err", "Chưa kết nối được AWS Bedrock: " + ((err && err.message) || "lỗi không rõ"));
+        }).then(() => {
+          aiTesting = false;
+          if (btn) { btn.disabled = false; btn.textContent = original; }
+        });
+      }
+
+      function initAiModelCard() {
+        const bridge = aiBridge();
+        const sel = $("#ai-model-select");
+        const input = $("#ai-endpoint-input");
+
+        if (bridge) {
+          if (sel) sel.value = bridge.getModel();
+          if (input) input.value = bridge.getEndpoint();
+        }
+
+        ["#ai-provider-local", "#ai-provider-bedrock"].forEach((id) => {
+          const el = $(id);
+          if (!el) return;
+          el.addEventListener("change", () => {
+            if (!el.checked) return;
+            aiApplyProvider(el.value);
+          });
+        });
+
+        if (sel) {
+          sel.addEventListener("change", () => {
+            const b = aiBridge();
+            if (!b) return;
+            const model = b.setModel(sel.value);
+            sel.value = model;
+            aiBroadcast(b.getProvider(), model);
+          });
+        }
+
+        if ($("#ai-save-test-btn")) $("#ai-save-test-btn").onclick = aiSaveAndTest;
+
+        // Khôi phục lựa chọn đã lưu (không bật cảnh báo khi trang mới mở).
+        aiApplyProvider(bridge && bridge.getProvider() === "bedrock" ? "bedrock" : "local", true);
+      }
+
       /* ==================== BOOTSTRAP ==================== */
       window.addEventListener("DOMContentLoaded", () => {
         const params = new URLSearchParams(window.location.search);
@@ -1377,6 +1659,8 @@
         if (clk) clk.textContent = new Date().toTimeString().slice(0, 5);
 
         renderProfileUI();
+
+        initAiModelCard();
 
         // Seed intro message in AI Permission Test tab
         appendAIMessage("Chào bạn! Thử bấm 1 câu hỏi bên dưới khi <b>chưa liên kết</b> Shopee / TikTok / SMS để xem mình bảo vệ quyền riêng tư thế nào nhé!");
@@ -1444,6 +1728,7 @@
       });
     })();
   </script>
+  <script src="/momo/assets/momon-bedrock-bridge.js?v=20261202ai"></script>
   <script src="/momo/assets/momon-home-scenes.js?v=20261201bg"></script>
   <script src="/momo/assets/momon-ios-widget.js?v=20261201widget"></script>
 </body>

@@ -6,7 +6,9 @@
   stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;
 }
 button .ic,.sb-pill .ic{pointer-events:none}
-.tf-search>svg.ic{width:17px;height:17px;color:var(--ink3)}
+/* Search icon nằm trong flex bên trái input (không absolute chồng lên chữ). */
+.tf-search>svg.ic{width:17px;height:17px;color:var(--ink3);flex:0 0 17px;display:block}
+.tf-search>span:first-child{display:flex;align-items:center;flex:0 0 auto}
 #tf-paste .ic{width:14px;height:14px}
 #tf-album .ic{width:16px;height:16px}
 .qrtabs .ic{width:19px;height:19px}
@@ -1004,12 +1006,23 @@ iframe::-webkit-scrollbar{display:none;width:0;height:0}
   .qrtabs, .sp-tabbar{
     flex-shrink:0 !important;position:sticky !important;bottom:0 !important;
     z-index:30 !important;
-    padding-bottom:calc(14px + env(safe-area-inset-bottom,8px)) !important;
-    background:rgba(255,255,255,.92) !important;
-    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    padding-bottom:var(--nav-pad-b) !important;
+    background:var(--nav-glass) !important;
+    backdrop-filter:var(--nav-blur);-webkit-backdrop-filter:var(--nav-blur);
+    border-top:var(--nav-hair);
     box-shadow:0 -8px 24px rgba(45,10,68,.08) !important;
   }
-  .tabbar, .sp-tabbar, .qrtabs{height:auto !important;min-height:0 !important}
+  /* Mọi tab đáy dùng chung chất liệu kính; không để lộ nền qua khe dưới. */
+  .tabbar,.sp-tabbar,.qrtabs{position:sticky!important;bottom:0!important;left:auto!important;right:auto!important}
+  .tabbar,.sp-tabbar,.qrtabs{height:auto !important;min-height:0 !important}
+  .tab .ic,.sp-tabbar button .ic,.qrtabs button .ic{stroke-width:var(--nav-stroke)}
+  .tab.active,.sp-tabbar button.active,.qrtabs button.active{color:var(--nav-active)}
+  .tab.active>span:first-child,.sp-tabbar button.active>span,.qrtabs button.active>span{background:var(--nav-pill)}
+  /* Thanh 5 nút luôn đủ cao (icon 26 + nhãn + safe-area), không bị bóp còn 53px. */
+  #s-history.sp-mode #sp-tabbar{min-height:72px!important}
+  #s-qr .qrtabs{min-height:72px!important}
+  /* Chừa chỗ trên cho nội dung không bị tab đáy che. */
+  .screen > .scroll,.screen > .chat-body,.screen > .greet-stage,.screen > .ph-panel,#s-qr > .qr-body{padding-bottom:calc(96px + env(safe-area-inset-bottom,12px)) !important}
   .cta-footer .btn, .sticky-cta .btn, .bottom2 .btn{margin:0 !important}
   /* card cuộn không được dính đáy dưới footer */
   .screen > .scroll > *:last-child, #s-qr > .qr-body > *:last-child{margin-bottom:8px}
@@ -1437,60 +1450,109 @@ body.is-mobile-portrait #phone>.island,body.is-mobile-portrait #phone>.statusbar
 #s-receipt .rc-amt{letter-spacing:-1.1px;font-variant-numeric:tabular-nums}
 #s-receipt .card{border:1px solid #eee6f3;box-shadow:0 4px 7px #44284c05,0 18px 35px #44284c08}
 #s-qr .qrtabs{background:#ffffffed;backdrop-filter:blur(18px);border-top:1px solid #ece3f1}
-#s-qr .qrtabs{position:sticky;left:auto;right:auto;bottom:0;flex:0 0 auto}
-#s-qr .qrtabs button{min-height:56px;font-size:10px}
-#s-qr .cam-fabs small{display:none}
-#s-qr .scanframe{filter:drop-shadow(0 0 18px #ff4d8d33)}
-/* QR merchant list (2 cột): .qm-list mặc định là flex do app.js bơm; subpages.css
-   là chủ sở hữu duy nhất, ép grid 2 cột minmax(0,1fr) để .qm-row co đúng — tên
-   người nhận xuống dòng (không mất), số tiền nowrap không bị cắt. Selector phải
-   có id #qr-merchant-list mới thắng `.qm-list{grid-template-columns:1fr 1fr}`
-   mà app.js bơm SAU <head>: chỉ `.qm-list` thì thứ tự nguồn khiến grid 154px
-   của app.js thắng và tên bị bóp còn 29px. */
-#qr-merchant-list.qm-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-content:start}
-#s-qr .qm-row{min-width:0;max-width:100%;overflow:hidden}
-#s-qr .qm-mid,#s-qr .qm-ico,#s-qr .qm-badge{min-width:0}
-#s-qr .qm-mid{min-width:0;flex:1 1 auto;overflow:hidden}
-#s-qr .qm-mid b,#s-qr .qm-mid small{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#s-qr .qm-amt{flex:0 0 auto;white-space:nowrap;font-variant-numeric:tabular-nums}
-#s-qr .qm-badge{flex:0 0 auto;max-width:40%;overflow:hidden;text-overflow:ellipsis}
-#s-qr .qm-group-h{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* "Đặt mã QR vào khung này" không bị 2 fab đè: hạ hint xuống dưới khung,
-   fab nép vào góc phải. */
+/* === QR REDESIGN (owner): scoped #s-qr, giữ hook/id, không đụng screen khác === */
+#s-qr{background:#FAF8FC}
+#s-qr>.subhead{
+  background:linear-gradient(110deg,#220F3D 0%,#3D1459 100%)!important;
+  color:#fff!important;border:0!important;border-radius:0 0 26px 26px!important;
+  box-shadow:0 10px 24px -12px rgba(34,15,61,.7)!important;padding:12px 12px 14px!important;gap:8px;
+}
+#s-qr>.subhead h2{background:none!important;color:#fff!important;font-size:16px;font-weight:800;letter-spacing:-.2px;line-height:1.25;flex:1 1 auto;min-width:0;text-shadow:none}
+#s-qr>.subhead .sb-back{flex:0 0 38px;width:38px;height:38px;border-radius:50%!important;background:rgba(255,255,255,.14)!important;border:1px solid rgba(255,255,255,.24)!important;color:#fff!important;box-shadow:none!important}
+#s-qr>.subhead .sb-back .ic{width:19px;height:19px;color:#fff}
+#s-qr>.subhead .sb-pill{flex:0 0 auto;min-height:34px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.14)!important;border:1px solid rgba(255,255,255,.22)!important;color:#fff!important;font-size:11.5px;font-weight:700;white-space:nowrap;backdrop-filter:blur(12px)}
+#s-qr .qr-body{padding:10px 12px 12px}
+/* Camera: dựng flex-column THẬT (pill → khung → hint → pill nút), không còn
+   absolute chồng nhau nên không bao giờ đè chữ ở mọi chiều cao. */
+#s-qr .cam{display:flex;flex-direction:column;align-items:center;flex:0 0 auto;height:auto;min-height:0;
+  padding:12px 12px 14px;border-radius:22px;
+  background:radial-gradient(115% 85% at 50% 38%,#1A1029 0%,#0E0918 62%,#07040D 100%)!important}
+#s-qr .cam::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse 76% 70% at 50% 46%,transparent 40%,rgba(5,2,11,.74) 100%)}
+#s-qr .cam-pill{position:static;transform:none;margin:0 auto;border:1px solid rgba(255,255,255,.12);background:rgba(14,9,24,.58);z-index:3}
+#s-qr .scanframe{position:relative;top:auto;left:auto;transform:none;margin:auto 0 40px;width:min(216px,66%);z-index:2}
+#s-qr .scanframe .c{width:30px;height:30px;border:3px solid transparent;border-image:linear-gradient(135deg,#EC4899,#A50064) 1;border-radius:12px;box-shadow:0 0 16px rgba(236,72,153,.35)}
+#s-qr .laser{height:2.2px;background:linear-gradient(90deg,transparent,#EC4899 22%,#A50064 78%,transparent);box-shadow:0 0 16px 3px rgba(236,72,153,.55);animation:qrLaserFintech 2.2s ease-in-out infinite alternate}
+@keyframes qrLaserFintech{0%{top:8%}100%{top:92%}}
+@media(prefers-reduced-motion:reduce){#s-qr .laser{animation:none;top:8%}}
+#s-qr .scan-hint{
+  position:absolute!important;left:50%;top:calc(100% + 10px);bottom:auto!important;transform:translateX(-50%);
+  margin:0;z-index:3;
+  max-width:calc(100vw - 48px);padding:4px 12px;border-radius:999px;background:rgba(14,9,24,.62);
+  border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(12px);
+  color:rgba(255,255,255,.92);font-size:11.5px;font-weight:600;white-space:nowrap;
+}
+#s-qr .cam-fabs{
+  position:static!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+  transform:none;margin:14px 0 0;width:min(252px,100%);height:38px;
+  flex-direction:row;gap:4px;padding:3px;z-index:4;border-radius:999px;
+  background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.22)!important;
+  backdrop-filter:blur(12px);box-shadow:0 8px 22px rgba(0,0,0,.28);
+}
+#s-qr .cam-fabs .fab{width:auto!important;flex:1 1 0;min-width:0;height:32px;padding:0 8px;border-radius:999px;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  display:flex;align-items:center;justify-content:center;gap:5px;color:#fff;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden}
+#s-qr .cam-fabs .fab+.fab{border-left:1px solid rgba(255,255,255,.18);border-radius:0}
+#s-qr .cam-fabs .fab .ic{width:15px;height:15px;color:#fff}
+#s-qr .cam-fabs small{display:block;font-size:11px;font-weight:700;line-height:1;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* 1 cột fintech — #qr-merchant-list là nguồn duy nhất. Bố cục 2 tầng bên phải:
+   số tiền (trên) + badge danh mục (dưới), tên có trọn cột để KHÔNG bị cắt. */
+/* app.js gán inline max-height/overflow cho .qm-wrap; CSS là nguồn duy nhất:
+   bỏ scroll lồng, để #qr-scan-panel cuộn cả khối (last row không bị tab dè). */
+#s-qr .qm-wrap{max-height:none!important;overflow:visible!important}
+#s-qr .qm-wrap{padding:12px 12px 10px;border-radius:20px;background:#fff;border:1px solid #EEE6F3;box-shadow:0 8px 24px rgba(65,30,90,.06);container-type:inline-size}
+#s-qr .qm-row{white-space:normal}
+#s-qr .qm-row .qm-mid b,#s-qr .qm-row .qm-mid small{overflow-wrap:anywhere}
+#s-qr .qm-filter{gap:6px;padding:3px;background:#F6F2F9;border-radius:999px;margin-bottom:10px}
+#s-qr .qm-filter .pill{flex:1 1 0;text-align:center;border-radius:999px;box-shadow:none;background:transparent;color:#7A3A79;font-size:11.5px;font-weight:700;padding:8px 4px}
+#s-qr .qm-filter .pill.active{background:#fff;color:#A50064;box-shadow:0 2px 8px rgba(65,30,90,.12)}
+#s-qr .qm-search{background:#F8F6FB;border:1px solid #EFEAF4;border-radius:14px}
+#qr-merchant-list.qm-list,#s-qr .qm-list{display:flex;flex-direction:column;gap:8px;align-content:stretch}
+#s-qr .qm-row{display:grid!important;grid-template-columns:40px minmax(0,1fr) auto 12px!important;
+  grid-template-areas:"ico mid amt arrow" "ico mid badge arrow"!important;
+  align-items:center;column-gap:10px;row-gap:2px;padding:12px 14px;border-radius:16px;
+  border:1px solid #EFEAF4;background:#fff;min-height:64px;max-width:100%;overflow:hidden}
+#s-qr .qm-row.danger{background:#FFF7F6;border-color:#FBD5D1}
+#s-qr .qm-ico{grid-area:ico;align-self:center;width:40px;height:40px;flex:0 0 40px;border-radius:12px;background:#FDF0F6;color:#A50064;display:flex;align-items:center;justify-content:center}
+#s-qr .qm-ico svg{width:20px;height:20px}
+#s-qr .qm-row.danger .qm-ico{background:#FEE4E2;color:#D92D20}
+#s-qr .qm-mid{grid-area:mid;align-self:center;display:flex;flex-direction:column;gap:2px;min-width:0;width:100%;overflow:hidden}
+#s-qr .qm-mid b{font-size:14px;font-weight:700;line-height:1.25;color:#1E1138;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;
+  overflow:hidden;word-break:break-word;max-width:100%}
+#s-qr .qm-mid small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  font-size:11px;font-weight:600;line-height:1.35;color:#8A7E99;white-space:normal;
+  overflow:hidden;overflow-wrap:anywhere;max-width:100%}
+#s-qr .qm-mid .qm-group{display:none}
+#s-qr .qm-badge{grid-area:badge;justify-self:end;align-self:start;display:inline-block;max-width:100%;
+  font-size:9.5px;font-weight:800;line-height:1.5;padding:1px 7px;border-radius:999px;
+  background:#F1F2F5;color:#667085;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#s-qr .qm-badge.known{background:#E8F7EF;color:#067647}
+#s-qr .qm-badge.danger{background:#D92D20;color:#fff}
+#s-qr .qm-amt{grid-area:amt;justify-self:end;align-self:end;min-width:0;max-width:100%;
+  font-size:14px;font-weight:800;color:#1E1138;letter-spacing:-.2px;
+  white-space:nowrap;font-variant-numeric:tabular-nums}
+#s-qr .qm-arrow{grid-area:arrow;align-self:center;justify-self:end;display:block;width:12px;height:12px;color:#C0B4CC;flex:0 0 12px}
+#s-qr .qm-group-h{font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#988BA5;margin:10px 2px 2px;grid-column:1/-1}
+#s-qr .recv-wrap{background:linear-gradient(155deg,#3D1459 0%,#6B1C70 55%,#A50064 100%)!important;border-radius:24px!important;padding:14px!important}
+#s-qr .recv-card{border-radius:24px;padding:14px}
+#s-qr .recv-qrbox{border-radius:24px;margin:0 auto 10px;box-shadow:inset 0 0 0 1px #F0EAF4}
+#s-qr .recv-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+#s-qr .recv-actions button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:56px;padding:8px 2px;border-radius:14px;background:#F8F6FB;color:#4A3A55;font-size:11px;font-weight:700}
+#s-qr .recv-actions .ic{width:17px;height:17px;color:#A50064}
+#s-qr .recv-account{border-radius:20px;padding:14px;border:1px solid #EFEAF4;margin-top:10px}
+#s-qr .recv-account .num{font-size:17px;font-weight:800;color:#1E1138;letter-spacing:.4px;font-variant-numeric:tabular-nums}
+#s-qr .recv-account button{min-height:36px;display:inline-flex;align-items:center;gap:5px;border-radius:999px;font-size:11.5px;font-weight:700}
+#s-qr .recv-account button.copied{background:#E8F7EF;color:#067647}
+#s-qr .qrtabs button{min-height:56px;font-size:11.5px;font-weight:700;color:#8A7E99;gap:2px}
+#s-qr .qrtabs button>span{display:inline-flex;align-items:center;justify-content:center;width:34px;height:24px;border-radius:999px;transition:background .18s}
+#s-qr .qrtabs button .ic{width:20px;height:20px}
+#s-qr .qrtabs button.active{color:#A50064}
+#s-qr .qrtabs button.active>span{background:var(--nav-pill)}
+#s-qr .qrtabs{padding-left:6px;padding-right:6px;padding-bottom:var(--nav-pad-b)!important}
+/* ---- (khối cũ đã gộp vào "QR REDESIGN" ở trên; giữ .cam overflow + .qm-wrap
+   container để không phá các rule khác của subpages.css) ---- */
 #s-qr .cam{overflow:hidden}
-/* Giữ chữ "Đặt mã QR vào khung này" ngay dưới scanframe, không trúng 2 fab.
-   .cam cao thay đổi theo breakpoint; đặt hint theo CHIỀU CAO KHUNG (aspect 1)
-   thay vì dùng min(116px,32%) như CSS gốc. */
-#s-qr .scan-hint{bottom:calc(50% - min(116px,32%) - 30px);margin-top:12px;z-index:2;max-width:calc(100% - 28px);padding:0 10px}
-#s-qr .cam-fabs{z-index:4;right:12px;bottom:10px}
-#s-qr .cam-fabs .fab{width:42px;height:42px}
-/* 2 cột: app.js bơm `.qm-list{grid-template-columns:1fr 1fr}` theo viewport
-   ≥700px, nhưng khung điện thoại vẫn 393px → mỗi cột chỉ ~154px, `1fr` giữ
-   min-content nên tên biến mất và số tiền tràn ra ngoài. Ép minmax(0,1fr)
-   theo bề rộng THẬT của thẻ (container query), không theo viewport.
-   Trong mỗi ô 2 cột, hàng xếp DỌC (icon + tên ở trên, số tiền ngay dưới) để
-   tên có trọn bề rộng ô và số tiền không bao giờ bị cắt. */
 #s-qr .qm-wrap{container-type:inline-size}
-#s-qr .qm-row{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"ico mid" "amt amt";align-items:center;column-gap:7px;row-gap:1px}
-#s-qr .qm-ico{grid-area:ico}
-#s-qr .qm-mid{grid-area:mid;min-width:0;width:100%}
-#s-qr .qm-amt{grid-area:amt;justify-self:start;min-width:0;max-width:100%;text-align:left}
-#s-qr .qm-badge{display:none}
-@container (max-width:559px){
-  #qr-merchant-list.qm-list,#s-qr .qm-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-  #s-qr .qm-row{padding:8px;column-gap:6px;flex-wrap:nowrap}
-  #s-qr .qm-ico{width:24px;height:24px;border-radius:8px;flex:0 0 24px}
-  #s-qr .qm-ico svg{width:13px;height:13px}
-  #s-qr .qm-mid b{font-size:11.5px;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15;word-break:break-word}
-  #s-qr .qm-mid small{display:none}
-  #s-qr .qm-mid .qm-group{display:none}
-  #s-qr .qm-amt{font-size:11px;letter-spacing:-.2px}
-  #s-qr .qm-group-h{grid-column:1/-1;margin:7px 2px 1px}
-}
-@container (min-width:560px){
-  #qr-merchant-list.qm-list,#s-qr .qm-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  #s-qr .qm-group-h{grid-column:1/-1}
-}
 #s-bank input,#s-p2p input{font-variant-numeric:tabular-nums}
 
 /* Loop 1: screen motion and tactile press feedback. */

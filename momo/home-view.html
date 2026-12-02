@@ -126,6 +126,9 @@
     }
 
     /* ==================== MAIN CONTENT STAGE ==================== */
+    /* ABOVE_THE_FOLD — 4 tầng flex column cố định: HUD / bubble / mascot / dock.
+       Chỉ tầng mascot được co giãn; bubble nằm riêng với z-index 6 để không bao
+       giờ bị thân character đè lên. */
     .home-stage {
       position: relative;
       z-index: 10;
@@ -133,8 +136,10 @@
       min-height: 0;
       display: flex;
       flex-direction: column;
+      gap: 10px;
       padding: 10px 14px 8px;
       overflow: hidden;
+      background: #F6F4FA;
     }
 
     /* 1. TOP "HÔM NAY" CARD */
@@ -501,15 +506,15 @@
     /* Speech Bubble */
     .speech-wrap {
       position: relative;
-      z-index: 20;
+      z-index: 6;
       width: 100%;
-      max-width: 306px;
+      max-width: 88%;
       min-height: 46px;
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      margin-top: 10px;
-      margin-bottom: 4px;
+      margin: 0;
+      line-height: 1.45;
     }
     .speech-bubble {
       position: relative;
@@ -520,6 +525,7 @@
       border-radius: 18px;
       padding: 9px 14px;
       text-align: center;
+      line-height: 1.45;
       box-shadow: 0 10px 24px -8px rgba(216, 45, 139, 0.18);
       transition: border-color 400ms ease;
     }
@@ -729,12 +735,12 @@
       position: relative;
       z-index: 40;
       flex: 0 0 auto;
-      height: calc(66px + env(safe-area-inset-bottom, 0px));
-      padding: 6px 6px calc(10px + env(safe-area-inset-bottom, 0px));
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-top: 1px solid rgba(15, 23, 42, 0.07);
+      height: calc(78px + env(safe-area-inset-bottom, 12px));
+      padding: 6px 6px calc(10px + env(safe-area-inset-bottom, 12px));
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-top: 1px solid rgba(165, 0, 100, 0.08);
       box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.05);
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -742,23 +748,43 @@
     }
 
     .nav-tab {
+      --nav-active: #A50064;
+      --nav-idle: #64748B;
+      --nav-pill: rgba(216, 45, 139, 0.1);
+      --nav-r: 12px;
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      color: #64748B;
+      gap: 2px;
+      color: var(--nav-idle);
       padding: 2px 0;
-      transition: transform 0.14s ease, color 0.18s ease;
+      transition: transform 0.16s cubic-bezier(.22, 1, .36, 1), color 0.18s ease;
     }
-    .nav-tab:active { transform: scale(0.9); }
-    .nav-tab.active { color: var(--momo); }
+    .nav-tab > svg {
+      position: relative;
+      z-index: 1;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      box-sizing: content-box;
+      padding: 3px 6px;
+      border-radius: var(--nav-r);
+    }
+    .nav-tab.active > svg { background: var(--nav-pill); }
+    .nav-tab:active { transform: scale(0.94); }
+    .nav-tab.active { color: var(--nav-active); }
     .nav-tab span {
-      font-size: 10px;
-      font-weight: 800;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
       line-height: 1.1;
       white-space: nowrap;
     }
+    .nav-tab.active span { font-weight: 700; }
 
     .nav-qr-slot {
       position: relative;
@@ -769,23 +795,24 @@
     }
     .nav-qr-btn {
       margin-top: -20px;
-      width: 50px;
-      height: 50px;
+      width: 54px;
+      height: 54px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #D82D8B 0%, #A50064 100%);
+      background: linear-gradient(145deg, #E11D84 0%, #A50064 65%, #7E0852 100%);
       color: #FFFFFF;
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 3.5px solid #FFFFFF;
-      box-shadow: 0 8px 20px rgba(216, 45, 139, 0.45);
-      transition: transform 0.14s ease;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 8px 20px rgba(165, 0, 100, 0.28), 0 2px 6px rgba(15, 23, 42, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+      transition: transform 0.16s cubic-bezier(.22, 1, .36, 1);
     }
-    .nav-qr-btn:active { transform: scale(0.9); }
+    .nav-qr-btn:active { transform: scale(0.92); }
     .nav-qr-lbl {
-      margin-top: 3px;
-      font-size: 9.5px;
-      font-weight: 800;
+      margin-top: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
       color: var(--momo-dark);
       line-height: 1.1;
       white-space: nowrap;
@@ -807,24 +834,28 @@
        content stack being centred and pushed up under the card. */
     #home-stage .char-stage {
       justify-content: flex-start;
-      padding: 0 0 118px;
+      gap: 10px;
+      padding: 0 0 96px;
     }
-    #home-stage .speech-wrap { margin: 15px 0 0; flex-shrink: 0; }
+    #home-stage .speech-wrap { margin: 0; flex-shrink: 0; }
     /* Bigger mascot. Feet are pinned to the backdrop's illustrated rug by
        alignFeetToRug() (getScreenCTM), so this only sets size + a safe start
        offset; translate/scale are paint-only, leaving the bubble, budget
        bars, hint pill and purple arc in their original layout positions. */
+    /* 2 tầng dưới: tầng mascot là tầng duy nhất co được (flex 0 1 auto +
+       min-height:0). Padding-bottom 96px chừa chỗ cho vòng cung 136px ở
+       bottom:36px cộng khe hở với tap-hint; translate chỉ dời hình vẽ xuống
+       thảm, không đổi rect layout nên bubble luôn nằm trên đầu nhân vật. */
     #home-stage .char-hit-area {
       flex: 0 1 auto;
       width: auto;
-      height: clamp(246px, 31vh, 300px);
+      height: clamp(200px, 30vh, 288px);
       max-width: calc(100vw - 32px);
       min-width: 0;
       min-height: 0;
       aspect-ratio: 1 / 1;
-      flex-shrink: 0;
       margin: 0;
-      translate: var(--feet-dx, 0px) var(--feet-dy, 26px);
+      translate: var(--feet-dx, 0px) var(--feet-dy, 8px);
       will-change: translate;
     }
     #home-stage .tap-hint { margin: 0; flex-shrink: 0; }
@@ -840,9 +871,9 @@
     #arc-carousel-stage .arc-btn:nth-child(5) .arc-btn-circle { background: #6D28D9 !important; border-color: #DDD6FE !important; }
     #arc-carousel-stage .arc-btn:nth-child(1) .arc-btn-label,
     #arc-carousel-stage .arc-btn:nth-child(5) .arc-btn-label { color: #FFFFFF !important; text-shadow: 0 1px 4px #2E1065 !important; }
-    .bottom-nav { height: calc(74px + env(safe-area-inset-bottom, 0px)); padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
-    .nav-tab span, .nav-qr-lbl { font-size: 10px; }
-    .nav-qr-btn { width: 54px; height: 54px; margin-top: -22px; }
+    .bottom-nav { height: calc(78px + env(safe-area-inset-bottom, 12px)); padding-bottom: calc(10px + env(safe-area-inset-bottom, 12px)); }
+    .nav-tab span, .nav-qr-lbl { font-size: 10.5px; }
+    .nav-qr-btn { width: 54px; height: 54px; margin-top: -20px; }
 
     /* Short viewports: the card's wrapped labels made it 256px tall, which
        pushed the mascot up under it. Tighten the card and reserve exactly
@@ -857,7 +888,7 @@
       .bar-meta { font-size: 9.5px; gap: 2px; }
       .wallet-bar { margin-top: 6px; padding: 5px 8px; }
       .month-head { margin-bottom: 4px; }
-      #home-stage .char-stage { padding-bottom: 116px; }
+      #home-stage .char-stage { padding-bottom: 96px; }
       #home-stage .char-hit-area { height: clamp(96px, 25vh, 218px); }
     }
 
@@ -1044,7 +1075,7 @@
     <!-- ==================== 4. BOTTOM 5-TAB NAVIGATION BAR ==================== -->
     <nav class="bottom-nav" aria-label="Điều hướng chính">
       <button type="button" class="nav-tab active" data-nav="home">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <svg width="20" height="20" viewBox="0 0 24 24">
           <path d="M11.47 3.84a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.06l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 0 0 1.061 1.06l8.69-8.69Z"/>
           <path d="m12 5.432 8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H5.625a1.875 1.875 0 0 1-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.43Z"/>
         </svg>
@@ -2291,8 +2322,13 @@
             e.stopPropagation();
             closePopover();
             if (arcMenu && arcMenu.isOpen) arcMenu.toggle(false);
-            const target = btn.getAttribute("data-nav");
-            postParent("VM_NAVIGATE", { target });
+            // Đổi active ngay trong iframe: parent chỉ đổi màn, không đẩy trạng thái
+            // active ngược lại, nếu không nav sẽ kẹt ở "Trang chủ" sau mỗi lần chạm.
+            const key = btn.getAttribute("data-nav");
+            if (btn.classList.contains("nav-tab")) {
+              document.querySelectorAll(".nav-tab").forEach((t) => t.classList.toggle("active", t === btn));
+            }
+            postParent("VM_NAVIGATE", { target: key });
           });
         });
 

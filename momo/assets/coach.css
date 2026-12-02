@@ -4,6 +4,9 @@
    Mọi icon là SVG stroke-width=2 từ sprite #i-*; không img, không emoji.
    ============================================================ */
 #s-greet.gc-on{position:absolute;display:flex;flex-direction:column;overflow:hidden;background:#FDF2F8}
+/* Lớp chống lóe trắng: #s-greet nằm trong .screen nền #F4F5F8, nên container
+   cha được nhuộm #F6F4FA để lúc coach fade-in không nháy sáng. */
+#s-greet{background:#F6F4FA!important}
 /* Legacy nền được giữ nguyên (ids cũ không xóa) nhưng phủ bởi layer coach. */
 #s-greet.gc-on > :not(.gc-root),
 #s-greet.gc-on > .greet-stage,
@@ -13,17 +16,26 @@
 
 .gc-root{display:none;flex-direction:column;height:100%;min-height:0;overflow:hidden;
   font-family:"Be Vietnam Pro",system-ui,-apple-system,Segoe UI,sans-serif;
-  background:linear-gradient(180deg,#FDF2F8 0%,#FFFFFF 36%,#FFFFFF 100%)}
+  background:#F6F4FA}
 .gc-root *, .gc-root *::before, .gc-root *::after{box-sizing:border-box}
 .gc-root button{font-family:inherit;-webkit-tap-highlight-color:transparent}
-.gc-root svg.ic{fill:none;stroke:currentColor;stroke-width:2;flex-shrink:0}
-.gc-root .gc-fade{animation:gcFade .3s ease both}
-@keyframes gcFade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.gc-root svg.ic{fill:none;stroke:currentColor;stroke-width:2;flex:0 0 18px;width:18px;height:18px}
+/* ICON_SIZE_GUARD — mọi icon stroke (sprite #i-*) có kích thước cứng 18px và
+   không co lại trong flex; svg trong button không được tràn ra ngoài nút.
+   Chỉ áp cho coach layer: .gc-root .ic có specificity 0-2-0, ngang .btn .ic /
+   .fab .ic / .qrtabs .ic nên các rule cũ (loaded trước) vẫn giữ nguyên. */
+.gc-root .ic{width:18px;height:18px;flex:0 0 18px}
+button svg{max-width:100%;max-height:100%}
+.gc-root .gc-fade{animation:gcFade .24s cubic-bezier(.22,1,.36,1) both}
+/* ANIMATION_GUARD — tương đương gsap.fromTo({opacity:0,y:8} → {opacity:1,y:0,
+   duration:.24,ease:'power2.out',clearProps:'opacity,transform'}) cho entry motion.
+   Không dùng opacity:0 tĩnh; nền cha #F6F4FA chống lóe trắng lúc fade-in. */
+@keyframes gcFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 
 /* ---- header: avatar SVG + stepper ---- */
 .gc-head{flex:0 0 auto;background:#fff;border-bottom:1px solid rgba(15,23,42,.05);
   padding:calc(8px + env(safe-area-inset-top,0px)) 13px 8px;
-  box-shadow:0 2px 12px rgba(45,10,68,.04);z-index:2}
+  box-shadow:0 2px 12px rgba(45,10,68,.04);position:relative;z-index:2}
 .gc-head-top{display:flex;align-items:center;gap:9px}
 .gc-back{width:34px;height:34px;flex:0 0 34px;border:0;border-radius:50%;background:#FDF0F6;
   color:var(--accent,#D82D8B);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
@@ -55,9 +67,9 @@
 
 /* ---- coach scroller ---- */
 .gc-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
-  overscroll-behavior:contain;padding:12px 13px 18px;scrollbar-width:none}
+  overscroll-behavior:contain;padding:12px 13px 24px;scrollbar-width:none}
 .gc-scroll::-webkit-scrollbar{width:0;height:0}
-.gc-panel{display:none;animation:gcFade .28s ease both}
+.gc-panel{display:none;animation:gcFade .24s cubic-bezier(.22,1,.36,1) both}
 .gc-panel.on{display:block}
 .gc-kicker{display:flex;align-items:center;gap:6px;margin:0 0 9px;font-size:12.5px;font-weight:800;color:#1E293B}
 .gc-kicker svg{width:16px;height:16px;color:var(--accent,#D82D8B)}

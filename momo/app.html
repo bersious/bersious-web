@@ -674,8 +674,9 @@ html.shell-chat-mode #msgr-popover .msgr-pop-scrim{background:rgba(15,23,42,.35)
 <script src="/momo/assets/web-adapter.js?v=20261201r1"></script>
 <script src="/momo/assets/character-registry.js?v=20261201r1"></script>
 <script src="/momo/assets/emotion-engine.js?v=20261201r1"></script>
-<script src="/momo/assets/momon-chat.js?v=20261201gate1"></script>
-<script src="/momo/assets/app.js?v=20261201gate1"></script>
+<script src="/momo/assets/momon-bedrock-bridge.js?v=20261202cloud"></script>
+<script src="/momo/assets/momon-chat.js?v=20261202cloud1"></script>
+<script src="/momo/assets/app.js?v=20261202cloud"></script>
 <script src="/momo/assets/screens-polish.js?v=20261201r1"></script>
 <script src="/momo/assets/vaultmate-fx.js?v=20261201r1"></script>
 <script src="/momo/assets/vault-break-fx.js?v=20261201r1"></script>
@@ -826,6 +827,26 @@ document.addEventListener('DOMContentLoaded',function(){
     window.parent.postMessage({type:'MOMON_SHELL_CHAT_CLOSE'}, location.origin);
   });
   window.__momonShellPlaceChat = place;
+
+  // OAuth xong: capture-phase trên parent để dọn ô nhập của mọi iframe chat
+  // ngay cả khi handler của momon-chat.js không chạy (lần đầu sau liên kết).
+  window.addEventListener("message", function (e) {
+    var d = e && e.data;
+    if (!d || d.type !== "MOMON_PERMISSIONS_UPDATED") return;
+    try {
+      var frames = document.querySelectorAll("iframe");
+      for (var i = 0; i < frames.length; i++) {
+        var fr = frames[i];
+        // Chỉ dọn form liên kết trong màn "Tôi" — KHÔNG đụng iframe Home/Chat.
+        if (!(fr.id === "profile-frame" || /momon-profile-hub/.test(fr.src || ""))) continue;
+        var doc = fr.contentDocument;
+        if (!doc) continue;
+        doc.querySelectorAll("input:not([type=hidden]),textarea").forEach(function (el) {
+          if (el.value) { el.value = ""; el.dispatchEvent(new Event("input", { bubbles: true })); }
+        });
+      }
+    } catch (_) {}
+  }, true);
 })();
 </script>
 </body>

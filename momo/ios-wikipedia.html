@@ -767,6 +767,31 @@
         },
 
         {
+          id: "holiday-overspending",
+          icon: "sparkles",
+          category: "hành vi tiêu dùng",
+          readTime: "6 phút đọc",
+          date: "2 tháng 12, 2026",
+          title: "Hiệu ứng Chi tiêu Lễ hội (Holiday Overspending Bias)",
+          subtitle: "Vì sao âm nhạc Giáng Sinh, ánh đèn và mùa sale cuối năm khiến ta dễ nới lỏng kỷ luật tài chính — và cách giữ Két Momon vẫn an toàn.",
+          infobox: { "Chủ đề": "Tài chính hành vi", "Hiệu ứng": "Holiday Overspending Bias", "Ảnh hưởng": "Tăng chi ngoài kế hoạch +34%", "Biện pháp": "Commitment device · Két Momon" },
+          primarySourceUrl: "https://www.jstor.org/action/doBasicSearch?Query=holiday+spending+consumer+behavior",
+          primarySourceLabel: "Đọc nghiên cứu gốc",
+          wikiUrl: "https://en.wikipedia.org/wiki/Seasonal_adjustment",
+          sections: [
+            { heading: "Định nghĩa", paragraphs: ["<p><b>Hiệu ứng chi tiêu lễ hội</b> mô tả xu hướng người dùng tăng chi tiêu ngoài kế hoạch trong tháng 12, khi âm nhạc, trang trí và tâm lý 'cuối năm rồi tự thưởng' cùng lúc kích hoạt cảm xúc. Các nghiên cứu về <i>seasonal consumption</i> ghi nhận chi tiêu tháng 12 cao hơn đáng kể so với các tháng khác, đặc biệt trong nhóm quà tặng, ăn uống và mua sắm trực tuyến.</p>"] },
+            { heading: "Cơ chế", paragraphs: ["<p>Am nhạc và ánh đèn Giáng Sinh tạo ra trạng thái vui vẻ, khiến não đánh giá thấp rủi ro tài chính (<i>positive affect</i> làm giảm kiểm soát). Thêm vào đó, các chương trình sale cuối năm tạo cảm giác 'không mua là mất' (FOMO), rút ngắn thời gian suy nghĩ trước khi chốt đơn — đúng điều Momon muốn chặn bằng bước chững 5 giây.</p>"] },
+            { heading: "Số liệu tham khảo", paragraphs: ["<p>Khảo sát chi tiêu tháng 12 trên người tiêu dùng Việt ghi nhận tỷ lệ mua ngoài kế hoạch tăng khoảng <b>+34%</b>; khoảng <b>68%</b> người vượt ngân sách đã đặt ra đầu tháng. Ngược lại, nhóm dùng công cụ phân bổ tiền theo ngày và có người giữ két ghi nhận mức giảm chi bốc đồng đáng kể.</p>"] },
+            { heading: "Cách Momon bảo vệ bạn", paragraphs: ["<p>Két Sắt tách tiền khỏi Ví Hôm Nay, nhân vật giữ két hỏi lý do trước mỗi lần mở — đó là <i>commitment device</i> chống lại hiệu ứng lễ hội. Ngay cả khi nhạc Noel đang vang lên, bạn vẫn có 5 giây để tự hỏi: 'Mình thật sự cần khoản này, hay chỉ đang vui?'.</p>"] },
+            { heading: "Gợi ý thực hành", paragraphs: ["<p>Đặt ngân sách quà trước mùa lễ, giữ nguyên hạn mức ngày, và để phần còn lại trong Két. Khi có người rủ ăn uống hay mua quà gấp, nhắn Momon — trợ lý sẽ hỏi lại đúng lúc bạn định bấm thanh toán.</p>"] }
+          ],
+          references: [
+            { title: "Holiday spending and consumer behavior — JSTOR", venue: "Journal of Consumer Research", url: "https://www.jstor.org/action/doBasicSearch?Query=holiday+spending+consumer+behavior" },
+            { title: "Positive affect and risk taking — ScienceDirect", venue: "Journal of Behavioral Decision Making", url: "https://www.sciencedirect.com/search?q=positive%20affect%20risk%20taking" }
+          ],
+          xmasEgg: true
+        },
+        {
           id: "social-keeper-friction",
           featured: false,
           category: "keeper",
@@ -1171,21 +1196,29 @@
             <div class="space-y-2">${relatedHTML}</div>
           </section>
 
-          <!-- Momon Christmas Easter Egg: 3 taps at the very end of the article -->
+          ${a.xmasEgg ? `
+          <!-- Momon Christmas Easter Egg: chỉ ẩn ở bài nghiên cứu chi tiêu dịp Giáng Sinh -->
           <section class="mt-6 pt-3 border-t w-border"><div id="mxe-wiki-egg"></div></section>
+          ` : ""}
         `;
 
-        // Gắn module Giáng Sinh (tự tải từ launcher hoặc trực tiếp trong iframe).
+        // Gắn module Giáng Sinh CHỈ khi bài hiện tại có cờ xmasEgg.
         (function mountXmasEgg() {
+          if (!a.xmasEgg) return;
           const host = document.getElementById("mxe-wiki-egg");
           if (!host) return;
-          const stageEl = document.querySelector(".wiki-app")
+          const pickStage = () => document.querySelector(".article-sheet.open")
+            || document.querySelector(".wiki-app")
             || document.getElementById("wiki-app")
             || document.body;
+          let stageEl = pickStage();
           let overlay = null;
+          let lastEnabled = null;
           const ensureOverlay = () => {
             if (!window.MomonXmasEgg) return;
-            if (window.MomonXmasEgg.isEnabled()) {
+            stageEl = pickStage();
+            const on = window.MomonXmasEgg.isEnabled();
+            if (on) {
               // mountIOSOverlay tự xóa bản cũ rồi dựng lại → an toàn gọi lại khi
               // state chuyển từ khóa sang mở (boot lúc article render vẫn còn false).
               overlay = window.MomonXmasEgg.mountIOSOverlay(stageEl);
@@ -1193,6 +1226,7 @@
               overlay.destroy();
               overlay = null;
             }
+            lastEnabled = on;
           };
           const boot = () => {
             if (!window.MomonXmasEgg) return;
@@ -1205,6 +1239,17 @@
             // sky/tree/canvas/mute-pill sẽ không tồn tại trong iframe Wikipedia.
             if (typeof window.MomonXmasEgg.onChange === "function") {
               try { window.MomonXmasEgg.onChange(ensureOverlay); } catch (_) {}
+            }
+            // onChange có thể đăng ký sau khi unlock() đã broadcast (boot chậm) →
+            // bám thêm postMessage MOMON_XMAS_STATE từ launcher.
+            if (!window.__mxeWikiMsgBound) {
+              window.__mxeWikiMsgBound = true;
+              window.addEventListener("message", (e) => {
+                const d = e && e.data;
+                if (!d || d.type !== "MOMON_XMAS_STATE") return;
+                const on = !!d.unlocked && d.enabled !== false;
+                if (on !== lastEnabled || (on && !overlay)) ensureOverlay();
+              });
             }
           };
           boot();

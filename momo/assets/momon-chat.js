@@ -5,6 +5,35 @@
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const money = v => Math.round(v || 0).toLocaleString('vi-VN') + ' VND';
   const icon = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  /* Radial gauge cho lá chắn: SVG tự vẽ, không phụ thuộc asset ngoài. */
+  const SAFE_SVG = `<svg class="mc-gauge" viewBox="0 0 84 84" role="img" aria-label="Điểm an toàn"><circle class="mc-gauge-track" cx="42" cy="42" r="33"/><circle class="mc-gauge-fill" cx="42" cy="42" r="33"/><text class="mc-gauge-score" x="42" y="45" text-anchor="middle">{SCORE}</text><text class="mc-gauge-total" x="42" y="58" text-anchor="middle">/100</text></svg>`;
+  function safetyGauge(score) {
+    const n = Math.max(0, Math.min(100, Number(score) || 94));
+    const C = 2 * Math.PI * 33;
+    return SAFE_SVG.replace('{SCORE}', String(n))
+      .replace('<circle class="mc-gauge-fill"', `<circle class="mc-gauge-fill" style="stroke-dasharray:${(C * n / 100).toFixed(1)} ${C.toFixed(1)}"`);
+  }
+  /* Gradient đỏ san hô → hổ phách chỉ cần một lần trong document: nhiều thẻ
+     lá chắn dùng chung paint server, không nhân bản id. */
+  function ensureGaugeDefs() {
+    if (document.getElementById('mc-gauge-grad')) return;
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('width', '0'); svg.setAttribute('height', '0');
+    svg.setAttribute('aria-hidden', 'true'); svg.style.position = 'absolute';
+    const defs = document.createElementNS(ns, 'defs');
+    const grad = document.createElementNS(ns, 'linearGradient');
+    grad.setAttribute('id', 'mc-gauge-grad');
+    grad.setAttribute('x1', '0'); grad.setAttribute('y1', '0');
+    grad.setAttribute('x2', '1'); grad.setAttribute('y2', '1');
+    [['0%', '#E0553C'], ['55%', '#D92D20'], ['100%', '#F59E0B']].forEach(([off, color]) => {
+      const stop = document.createElementNS(ns, 'stop');
+      stop.setAttribute('offset', off); stop.setAttribute('stop-color', color);
+      grad.appendChild(stop);
+    });
+    defs.appendChild(grad); svg.appendChild(defs);
+    (document.getElementById('msgr-pop') || document.body).appendChild(svg);
+  }
 
   /* =======================================================================
    * XƯNG HÔ THEO PERSONA — tutorial → home → chat cùng một giọng.
@@ -94,8 +123,10 @@
     if (++historyHookTries > 24) return;
     setTimeout(scheduleHistoryHook, 250);
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scheduleHistoryHook);
-  else scheduleHistoryHook();
+  if (typeof document !== "undefined") {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scheduleHistoryHook);
+    else scheduleHistoryHook();
+  }
 
   /* =======================================================================
    * AI DATA-ACCESS GATE — Momon không được đọc dữ liệu app bên thứ ba khi
@@ -551,6 +582,21 @@
     return /me|ba|mom|dad/.test(role || '') ? 'Cân nhắc thật kỹ cho bạn…'
       : /vit|duck/.test(role || '') ? 'Đang tính từng đồng…' : 'Đang xem lại kế hoạch của bạn…';
   }
+  /* 3b: trạng thái 'đang nghĩ' là một bubble .bub.typing nằm trong luồng
+     #mp-body (không phải ::after trôi ngoài). Hint chữ nằm ở aria-label. */
+  const THINK_BUB = '<div class="bub ai typing" data-typing aria-label="Đang soạn tin"><i></i><i></i><i></i></div>';
+  function showThinking(hint) {
+    const body = document.getElementById('mp-body');
+    if (!body) return;
+    let b = body.querySelector('.bub.typing');
+    if (!b) { body.insertAdjacentHTML('beforeend', THINK_BUB); b = body.querySelector('.bub.typing'); }
+    if (b && hint) b.setAttribute('aria-label', hint);
+    body.scrollTop = body.scrollHeight;
+  }
+  function clearThinking() {
+    const body = document.getElementById('mp-body');
+    if (body) body.querySelectorAll('.bub.typing').forEach(el => el.remove());
+  }
   /* Trả lời tại chỗ (không gọi LLM) nhưng giữ đúng nhịp typing + render. */
   async function localTurn(text, build) {
     const s = bridge && bridge.state();
@@ -558,6 +604,7 @@
     const b = document.getElementById('mp-send'); if (b) b.disabled = true;
     const p = document.getElementById('msgr-pop');
     if (p) { p.classList.add('mc-thinking'); p.dataset.typing = typingHint(s.persona); }
+    showThinking(typingHint(s.persona));
     busy = true; feedback();
     try {
       await new Promise(r => setTimeout(r, 340));
@@ -567,7 +614,7 @@
       if (out.action && Object.hasOwn(actions, out.action)) s.chat.push({ from: 'ai', kind: 'action', action: out.action, ts: new Date().toISOString() });
       bridge.persist(); bridge.refresh();
     } finally {
-      busy = false; if (b) b.disabled = false; p?.classList.remove('mc-thinking'); sync();
+      busy = false; if (b) b.disabled = false; p?.classList.remove('mc-thinking'); clearThinking(); sync();
     }
     return true;
   }
@@ -662,6 +709,10 @@
     }
   }
   function render(m, s) {
+    // Nhãn nguồn cho câu trả lời từ đám mây: giữ nguyên bong bóng, chỉ chèn nhãn.
+    if (m.kind === 'text' && m.from === 'ai' && m.source === 'bedrock' && typeof m.text === 'string' && m.text.trim()) {
+      return `<div class="bub ai mc-cloud-bub"><span class="mc-cloud-tag">AWS Bedrock</span>${esc(m.text)}</div>`;
+    }
     if (m.kind === 'action' && Object.hasOwn(actions, m.action)) {
       return `<article class="mc-card"><div class="mc-eyebrow">${icon('arrow-right')} THAO TÁC TRONG ỨNG DỤNG</div><button class="mc-confirm" type="button" data-persona-action="${m.action}">${esc(actions[m.action])}</button><small>Chạm để xem nhanh — không phát sinh giao dịch</small></article>`;
     }
@@ -678,7 +729,7 @@
       return `<article class="mc-card mc-offer" data-offer="${esc(m.id)}"><div class="mc-eyebrow">${icon('lock')} THƯƠNG LƯỢNG KÉT SẮT</div><h3>${m.done ? 'Đã mở thêm hạn mức' : m.expired ? 'Đề xuất đã được thay thế' : 'Một khoản linh hoạt, có kiểm soát'}</h3><p>${m.done ? 'Tiền đã chuyển nội bộ từ két sang ví. Tổng quỹ không đổi.' : m.approved ? 'Người giữ két đã duyệt. Bạn chọn số tiền muốn mở.' : 'Chưa được duyệt. Hãy giải thích mục đích chi tiêu trước khi mở khóa.'}</p><strong class="mc-amount" data-value>${money(m.done ? m.confirmed : m.expired ? m.frozenSelected : selected)}</strong>${!locked ? `<input class="mc-range" type="range" min="0" max="${ceiling}" step="1000" value="${selected}" aria-label="Số tiền xin mở thêm"><div class="mc-presets">${[30000,50000,100000].map(v=>`<button type="button" data-amount="${v}" ${v>ceiling?'disabled':''}>${v/1000}k</button>`).join('')}</div>` : ''}<div class="mc-ledger"><span>Két trước<b data-before>${money(shownBefore)}</b></span>${icon('arrow-right')}<span>Két sau<b data-after>${money(shownAfter)}</b></span></div><button class="mc-confirm" type="button" ${m.done || m.expired || (m.approved && !ceiling)?'disabled':''} data-confirm>${icon(m.done?'check':'lock')} ${m.done?'Đã chuyển vào ví':m.expired?'Đề xuất cũ':m.approved?'Xác nhận mở khóa':'Bổ sung lý do chi tiêu'}</button><small>Điều phối nội bộ Ví ↔ Két, không phải giao dịch ngân hàng.</small>${!locked ? '<button class="mc-dismiss" type="button" data-dismiss>Đóng đề xuất</button>' : ''}</article>`;
     }
     if (m.kind === 'security' || m.kind === 'scam_block') {
-      return `<article class="mc-card mc-security"><div class="mc-eyebrow">${icon('shield')} LÁ CHẮN AN TOÀN</div><div class="mc-risk"><h3>Dừng lại để bảo vệ tiền của bạn</h3><strong>${Math.max(0,Math.min(100,m.score || 94))}<small>/100</small></strong></div><p>Mức cảnh báo theo quy tắc mô phỏng; không phải kết quả xác minh từ ngân hàng.</p><ol>${(m.reasons || ['Yêu cầu chuyển tiền có dấu hiệu bất thường.']).map(r=>`<li>${esc(r)}</li>`).join('')}</ol><div class="mc-security-actions"><button data-safe="stop">${icon('lock')} Không chuyển tiền</button><button data-safe="verify">Cách xác minh</button></div></article>`;
+      return `<article class="mc-card mc-security"><div class="mc-eyebrow">${icon('shield')} LÁ CHẮN AN TOÀN</div><div class="mc-risk">${safetyGauge(m.score || 94)}<h3>Dừng lại để bảo vệ tiền của bạn</h3></div><p>Mức cảnh báo theo quy tắc mô phỏng; không phải kết quả xác minh từ ngân hàng.</p><ol>${(m.reasons || ['Yêu cầu chuyển tiền có dấu hiệu bất thường.']).map(r=>`<li>${esc(r)}</li>`).join('')}</ol><div class="mc-security-actions"><button class="mc-safe-primary" data-safe="stop">${icon('lock')} Không chuyển tiền</button><button class="mc-safe-ghost" data-safe="verify">Cách xác minh</button></div></article>`;
     }
     if (m.kind === 'balance_summary') {
       const percent = Math.min(100, Math.round((m.spent || 0) / Math.max(1,m.cap) * 100));
@@ -716,6 +767,7 @@
     panel.style.setProperty('--mc-trust',trust+'%');
     const labels={happy:'Cùng giữ nhịp chi tiêu',warning:'Chậm một nhịp, cân nhắc kỹ',angry:'Đang bảo vệ hạn mức',crying:'Cần thời gian để bình tâm'};
     panel.querySelector('.who small').textContent = labels[mood] || labels.happy;
+    syncProviderBadge();
     panel.setAttribute('aria-label','Phòng thương lượng với '+(s.persona_name || 'người giữ két'));
     const aiCount=s.chat.filter(m=>m.from!=='user').length;
     if (bridge.open()) lastRead=aiCount;
@@ -730,9 +782,47 @@
     const range=card.querySelector('input');if(range)range.value=m.selected;
     bridge.persist();
   }
+  /* =======================================================================
+   * CLOUD BADGE — "Momon Core" (local) / "AWS Bedrock" (đám mây).
+   * Bấm badge → mở Hồ sơ Tôi để chọn provider + dán Function URL.
+   * ======================================================================= */
+  function providerNow() {
+    try {
+      const b = window.MomonAIBridge;
+      return b && typeof b.getProvider === 'function' ? b.getProvider() : 'local';
+    } catch (_) { return 'local'; }
+  }
+  function badgeLabel() {
+    return providerNow() === 'bedrock' ? '☁️ AWS Bedrock' : '⚡ Momon Core';
+  }
+  function mountProviderBadge() {
+    const head = document.querySelector('#msgr-pop .chat-head');
+    if (!head || document.getElementById('mc-provider-badge')) return;
+    const badge = document.createElement('button');
+    badge.type = 'button'; badge.id = 'mc-provider-badge'; badge.className = 'mc-provider';
+    const paint = () => { badge.textContent = badgeLabel(); badge.dataset.provider = providerNow(); };
+    paint();
+    badge.addEventListener('click', () => {
+      try { if (bridge && typeof bridge.navigate === 'function') bridge.navigate('open-profile-ai'); } catch (_) {}
+    });
+    head.insertBefore(badge, head.querySelector('.mc-export') || head.firstChild);
+    badge.__paint = paint;
+  }
+  function syncProviderBadge() {
+    const badge = document.getElementById('mc-provider-badge');
+    if (badge && typeof badge.__paint === 'function') badge.__paint();
+  }
+  /* Đổi provider ở iframe Hồ sơ Tôi → badge cập nhật ngay khi quay lại chat. */
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('storage', e => {
+      if (!e || e.key === 'momon_ai_provider' || e.key === 'momon_bedrock_endpoint' || e.key === null) syncProviderBadge();
+    });
+  }
   function mount(adapter) {
     bridge=adapter;
     document.getElementById('msgr-pop').setAttribute('role','dialog');
+    mountProviderBadge();
+    ensureGaugeDefs();
     const exportButton=document.createElement('button');
     exportButton.type='button'; exportButton.className='mc-export';
     exportButton.setAttribute('aria-label','Tải lịch sử trò chuyện dạng Markdown');
@@ -859,20 +949,46 @@
     }
     busy=true; const b=document.getElementById('mp-send');if(b)b.disabled=true;
     const p=document.getElementById('msgr-pop');
-    if(p){p.classList.add('mc-thinking');const role=bridge?.state()?.persona; p.dataset.typing=/me|ba|mom|dad/.test(role||'')?'Cân nhắc thật kỹ cho bạn…':/vit|duck/.test(role||'')?'Đang tính từng đồng…':'Đang xem lại kế hoạch của bạn…';}
+    if(p){p.classList.add('mc-thinking');const role=bridge?.state()?.persona; p.dataset.typing=typingHint(role);}
+    showThinking(typingHint(bridge?.state()?.persona));
     feedback();
     try {
       await new Promise(r=>setTimeout(r,420));
       // Lượt mà lớp hiểu chuyện xử lý được (xác nhận "Có", tán gẫu, chốt sau 2
       // lượt hỏi) thì trả lời tại chỗ — không phí lượt LLM và không lặp câu mẫu.
-      busy=false; if(b)b.disabled=false; p?.classList.remove('mc-thinking');
+      busy=false; if(b)b.disabled=false; p?.classList.remove('mc-thinking'); clearThinking();
       if (await preTurn(text)) { if (scamCheck) rewardScamCheck(bridge?.state()?.persona, scamFloor + 2); return; }
       busy=true; if(b)b.disabled=true;
       if(p){p.classList.add('mc-thinking');const role=bridge?.state()?.persona; p.dataset.typing=typingHint(role);}
+      showThinking(typingHint(bridge?.state()?.persona));
       const before=(bridge?.state()?.chat||[]).length;
-      await run(scamCheck ? `${text} [HỎI KIỂM CHỨNG lừa đảo, KHÔNG phải yêu cầu chuyển tiền; decision=clarify, approved_amount=0, không trừ tin cậy]` : text);
-      // Sửa số liệu sai + phá câu lặp + chốt nếu LLM vẫn vòng vo.
-      smartenReply(before, text);
+      // Cloud provider (chọn trong Hồ sơ Tôi): thử Bedrock trước. Null/lỗi →
+      // chạy hàm mặc định `run` (Momon Core) y hệt luồng cũ, kể cả pendingMerchant.
+      let usedCloud = false;
+      if (providerNow() === 'bedrock' && window.MomonAIBridge && typeof window.MomonAIBridge.askCloud === 'function') {
+        if (p) { p.dataset.typing = 'Đang hỏi AWS Bedrock…'; showThinking('Đang hỏi AWS Bedrock…'); }
+        let cloud = null;
+        try {
+          cloud = await window.MomonAIBridge.askCloud({
+            userMessage: scamCheck ? `${text} [HỎI KIỂM CHỨNG lừa đảo, KHÔNG phải yêu cầu chuyển tiền]` : text,
+            charId: bridge.state().persona, charName: bridge.state().persona_name,
+            walletAllowance: bridge.state().wallet_allowance, dailyCap: bridge.state().daily_cap,
+            vaultLocked: bridge.state().vault_locked, totalBalance: bridge.state().total_balance,
+            recentHistory: (bridge.state().chat || []).slice(-6),
+            pendingMerchant: bridge.state().pendingMerchantInquiry || null
+          });
+        } catch (_) { cloud = null; }
+        if (cloud && typeof cloud.text === 'string' && cloud.text.trim()) {
+          const s = bridge.state();
+          s.chat.push({from:'user',kind:'text',text,ts:new Date().toISOString()});
+          s.chat.push({from:'ai',kind:'text',text:cloud.text.trim(),source:'bedrock',ts:new Date().toISOString()});
+          bridge.persist(); bridge.refresh();
+          usedCloud = true;
+        }
+      }
+      if (!usedCloud) await run(scamCheck ? `${text} [HỎI KIỂM CHỨNG lừa đảo, KHÔNG phải yêu cầu chuyển tiền; decision=clarify, approved_amount=0, không trừ tin cậy]` : text);
+      // Sửa số liệu sai + phá câu lặp + chốt nếu LLM vẫn vòng vo (chỉ local).
+      if (!usedCloud) smartenReply(before, text);
       // Hỏi kiểm chứng → thưởng +2, đồng thời triệt tiêu mọi phụ trừ của LLM.
       if (scamCheck) rewardScamCheck(bridge?.state()?.persona, scamFloor + 2);
     } catch (err) {
@@ -880,7 +996,7 @@
       if (scamCheck) rewardScamCheck(bridge?.state()?.persona, scamFloor + 2);
       throw err;
     }
-    finally{busy=false;if(b)b.disabled=false;p?.classList.remove('mc-thinking');sync();}
+    finally{busy=false;if(b)b.disabled=false;p?.classList.remove('mc-thinking');clearThinking();sync();}
   }
   window.MomonChat={mount,render,decorate,sync,submit,escape:esc};
 })();

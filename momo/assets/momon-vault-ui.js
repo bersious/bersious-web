@@ -136,7 +136,7 @@
       -webkit-overflow-scrolling: touch;
       touch-action: pan-y;
       overscroll-behavior-y: contain;
-      padding: 12px 15px calc(40px + env(safe-area-inset-bottom, 0px));
+      padding: 12px 15px calc(96px + env(safe-area-inset-bottom, 12px));
       scrollbar-width: none;
     }
     .mv-scroll::-webkit-scrollbar { width: 0; }
