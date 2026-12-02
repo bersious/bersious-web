@@ -32,6 +32,10 @@ button .ic,.sb-pill .ic{pointer-events:none}
   overflow:hidden;position:relative;
 }
 .lg img,.bank-grid .lg img{width:100%;height:100%;object-fit:contain;padding:8px;display:block}
+/* trong sheet chọn ngân hàng của luồng nạp tiền: logo nhỏ 34px */
+#tp-banks .lg{width:34px;height:34px;min-width:34px;max-width:34px;flex:0 0 34px}
+#tp-banks .lg img{padding:5px}
+#tp-banks .lg.mono::before{font-size:16px}
 #tf-recent .lg{width:40px;height:40px;min-width:40px;max-width:40px;flex:0 0 40px}
 #tf-recent .lg img{padding:6.5px}
 .bank-grid .bk .bkimg{width:46px;height:46px;border-radius:50%;padding:8px;flex:0 0 46px}

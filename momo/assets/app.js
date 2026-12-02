@@ -4196,8 +4196,7 @@ api("/api/session", {}).catch(() => null).then((s) => {
 /* ---------- New home: arc menu + bottom nav5 + eye + chat pill ---------- */
 (function homeChrome(){
   const ARC_ITEMS = [
-    ["Nạp tiền", "plus", () => startVerifiedDeposit({ source: "topup-wallet",
-      amount: 50000, dailyCap: ensureState().daily_cap || 200000, returnScreen: "s-home" })],
+    ["Nạp tiền", "plus", () => openMoneySheet("nap")],
     ["Rút tiền", "arrow-down", () => openMoneySheet("rut")],
     ["Chuyển tiền", "send", () => openTransfer()],
     ["Gửi tiết kiệm", "star", () => openMoneySheet("save")],
@@ -4430,8 +4429,7 @@ window.addEventListener("message", (e) => {
       "toi": () => { show("s-profile"); openProfileHub(); },
       "ket-sat": () => show("s-vault"),
       "gui-tiet-kiem": () => show("s-vault"),
-      "nap-tien": () => startVerifiedDeposit({ source: "topup-wallet",
-        amount: 50000, dailyCap: ensureState().daily_cap || 200000, returnScreen: "s-home" }),
+      "nap-tien": () => openMoneySheet("nap"),
       "rut-tien": () => openMoneySheet("rut"),
       "nap-data": () => openPhone("data"),
       "xin-tien": () => openChat(),
