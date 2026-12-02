@@ -1179,9 +1179,33 @@
         (function mountXmasEgg() {
           const host = document.getElementById("mxe-wiki-egg");
           if (!host) return;
+          const stageEl = document.querySelector(".wiki-app")
+            || document.getElementById("wiki-app")
+            || document.body;
+          let overlay = null;
+          const ensureOverlay = () => {
+            if (!window.MomonXmasEgg) return;
+            if (window.MomonXmasEgg.isEnabled()) {
+              // mountIOSOverlay tự xóa bản cũ rồi dựng lại → an toàn gọi lại khi
+              // state chuyển từ khóa sang mở (boot lúc article render vẫn còn false).
+              overlay = window.MomonXmasEgg.mountIOSOverlay(stageEl);
+            } else if (overlay) {
+              overlay.destroy();
+              overlay = null;
+            }
+          };
           const boot = () => {
-            if (!window.MomonXmasEgg || host.firstChild) return;
-            window.MomonXmasEgg.mountEgg(host);
+            if (!window.MomonXmasEgg) return;
+            if (!host.firstChild) window.MomonXmasEgg.mountEgg(host);
+            // Khi đã mở trứng sẵn (load lại từ localStorage): bật ngay overlay.
+            ensureOverlay();
+            // Quan trọng: unlock() broadcastState() chạy TRƯỚC khi article này render
+            // xong nên isEnabled() lúc boot vẫn là false. Phải mount lại ngay trong
+            // callback onChange khi state chuyển sang enabled, nếu không toàn bộ
+            // sky/tree/canvas/mute-pill sẽ không tồn tại trong iframe Wikipedia.
+            if (typeof window.MomonXmasEgg.onChange === "function") {
+              try { window.MomonXmasEgg.onChange(ensureOverlay); } catch (_) {}
+            }
           };
           boot();
           if (!window.MomonXmasEgg) {

@@ -620,8 +620,8 @@
         <!-- Morning Routine Weekday Pill -->
         <div id="shs-pill" class="relative z-30 w-full max-w-[318px] bg-white/95 backdrop-blur-md rounded-2xl px-3.5 py-2 shadow-lg border border-amber-200/90 flex items-center justify-between gap-2 mb-1.5">
           <style>
-            /* Neo thẻ +50.000đ ngay trên bàn tay phải của mẹ (không còn lơ lửng giữa khung) */
-            #shs-amt-badge{position:absolute;left:calc(50% + 22px);top:-14px;transform:translateX(-50%) rotate(-6deg);box-shadow:0 8px 18px -6px rgba(15,23,42,.35);pointer-events:none}
+            /* Thẻ +50.000đ nay là <g> SVG neo cứng trong #shs-mom-arm (dính theo tay mẹ) */
+            #shs-amt-badge{pointer-events:none}
           </style>
           <div class="flex items-center gap-2">
             <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-300 to-orange-400 text-amber-950 flex items-center justify-center font-black text-xs shadow-xs">☀</span>
@@ -630,7 +630,7 @@
               <div class="text-[12.5px] font-black text-slate-900">Mẹ đưa tiền tiêu vặt đều đặn</div>
             </div>
           </div>
-          <span id="shs-amt-badge" class="px-2.5 py-1 rounded-full bg-teal-100 text-teal-800 text-[11px] font-black tabular-nums">+50.000đ</span>
+          <!-- Nhãn HTML cũ (đã chuyển thành <g id="shs-amt-badge"> trong SVG) -->
         </div>
 
         <div class="w-full max-w-[350px] aspect-[360/300] flex items-center justify-center">
@@ -713,6 +713,11 @@
               <g id="shs-mom-arm">
                 <path d="M 126 192 L 158 190" stroke="#0F766E" stroke-width="13" stroke-linecap="round"/>
                 <circle cx="163" cy="190" r="8.5" fill="#F6B8AC"/>
+                <!-- Thẻ +50.000đ neo ngay trên bàn tay phải mẹ: nằm trong #shs-mom-arm nên đi theo mọi transform của tay -->
+                <g id="shs-amt-badge" transform="translate(163 190) rotate(-6)">
+                  <rect x="-30" y="-14" width="60" height="15" rx="7.5" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.4"/>
+                  <text x="0" y="-3.2" text-anchor="middle" fill="#0F766E" font-size="8.4" font-weight="900">+50.000đ</text>
+                </g>
                 <g id="shs-daily-bill" transform="translate(154, 174) rotate(-8)">
                   <rect x="0" y="0" width="38" height="20" rx="4" fill="#10B981" stroke="#047857" stroke-width="1.5"/>
                   <rect x="3" y="3" width="32" height="14" rx="2" fill="none" stroke="#A7F3D0" stroke-width="1"/>
@@ -1459,7 +1464,7 @@
           onRepeat: () => {
             dayIdx = (dayIdx + 1) % weekdays.length;
             if (dayTxt) dayTxt.textContent = "06:45 • Sáng " + weekdays[dayIdx];
-            gsap.fromTo("#shs-amt-badge", { scale: 1.2 }, { scale: 1, duration: 0.3, ease: "back.out(2)" });
+            gsap.fromTo("#shs-amt-badge", { scale: 1.2, svgOrigin: "163 190" }, { scale: 1, svgOrigin: "163 190", duration: 0.3, ease: "back.out(2)" });
           }
         });
         routine

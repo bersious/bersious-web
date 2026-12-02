@@ -540,6 +540,39 @@ html.shell-chat-mode #msgr-popover .msgr-pop-scrim{background:rgba(15,23,42,.35)
       <div class="sticky-cta"><button class="btn primary disabled" id="p2p-next">Chuyển tiền</button></div>
     </div>
 
+    <!-- SAFE CONFIRM: chốt chặn chống lừa đảo (typed commitment). Style inline để không đụng CSS khác. -->
+    <div class="screen hide subpage" id="s-safe-confirm" style="position:absolute;inset:0;z-index:120;display:flex;flex-direction:column;background:#fff;overflow:hidden">
+      <div style="flex:0 0 auto;padding:16px 14px 10px;border-bottom:1px solid rgba(15,23,42,.06);background:#fff">
+        <div style="display:flex;align-items:center;gap:9px">
+          <button type="button" id="sc-back" aria-label="Quay lại" style="width:34px;height:34px;flex:0 0 auto;border-radius:50%;background:#F4F5F8;color:#A50064;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center">&#8592;</button>
+          <h2 style="flex:1;font-size:17px;font-weight:800;color:#0F172A;letter-spacing:-.2px">Xác nhận an toàn</h2>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:11px">
+          <button type="button" id="sc-hotline" style="flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;background:#fff;border:1px solid rgba(165,0,100,.14);border-radius:999px;padding:8px 7px;font-size:11.5px;font-weight:700;color:#A50064;box-shadow:0 2px 8px rgba(64,33,82,.06)"><span aria-hidden="true">&#127908;</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Gọi tổng đài hỗ trợ</span></button>
+          <button type="button" id="sc-home" style="flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;background:#fff;border:1px solid rgba(165,0,100,.14);border-radius:999px;padding:8px 7px;font-size:11.5px;font-weight:700;color:#A50064;box-shadow:0 2px 8px rgba(64,33,82,.06)"><span aria-hidden="true">&#127968;</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Về trang chủ</span></button>
+        </div>
+      </div>
+      <div id="sc-scroll" style="flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 14px 26px;background:#F8F8FA;padding-top:42px">
+        <div style="position:relative;background:#fff;border-radius:18px;border:1px solid rgba(15,23,42,.07);box-shadow:0 8px 24px rgba(64,33,82,.08);padding:26px 16px 18px">
+          <div style="position:absolute;top:-13px;left:14px;display:flex;align-items:center;gap:5px;background:#2563EB;color:#fff;font-size:11px;font-weight:700;padding:6px 11px;border-radius:999px;box-shadow:0 4px 12px rgba(37,99,235,.25)"><span aria-hidden="true">&#10022;</span> Bảo mật bởi AI</div>
+          <div style="border-radius:14px;padding:14px;background:linear-gradient(120deg,#FCE7F3 0%,#FDEEF8 45%,#EDE9FE 100%);position:relative;overflow:hidden;margin-bottom:16px">
+            <div aria-hidden="true" style="position:absolute;inset:-40% -30%;background:repeating-linear-gradient(135deg,rgba(216,45,139,.07) 0px,rgba(216,45,139,.07) 10px,transparent 10px,transparent 22px);pointer-events:none"></div>
+            <b style="position:relative;display:block;font-size:13.5px;line-height:1.5;color:#A50064">Nhập chính xác câu sau để tiếp tục</b>
+          </div>
+          <p id="sc-phrase" style="font-size:14px;line-height:1.65;font-weight:600;color:#0F172A;margin-bottom:16px">Tôi đã đọc <b>CẢNH BÁO</b> của Momon, nhưng <b>KHÔNG MUỐN</b> dừng lại. Tôi <b>TỰ QUYẾT ĐỊNH</b> giao dịch này, nếu có rủi ro tôi chấp nhận <b>MẤT TOÀN BỘ SỐ TIỀN</b>.</p>
+          <label for="sc-input" style="display:block;font-size:12px;font-weight:600;color:#667085;margin-bottom:6px">Nội dung xác nhận *</label>
+          <div style="position:relative">
+            <textarea id="sc-input" maxlength="150" rows="4" autocomplete="off" spellcheck="false" placeholder="Tôi đã đọc CẢNH..." style="width:100%;resize:none;border:1.5px solid #E4E7EC;border-radius:12px;padding:12px 12px 26px;font:inherit;font-size:13px;line-height:1.55;color:#0F172A;outline:none;background:#fff"></textarea>
+            <span id="sc-count" style="position:absolute;right:12px;bottom:9px;font-size:11px;color:#98A2B3">0/150</span>
+          </div>
+          <p id="sc-error" class="hide" style="font-size:11.5px;color:#A50064;margin-top:6px">Chưa khớp chính xác, hãy đọc lại câu in đậm</p>
+          <button type="button" id="sc-continue" disabled style="width:100%;margin-top:16px;padding:13px;border-radius:14px;background:#E4E7EC;color:#98A2B3;font-size:14px;font-weight:700;cursor:not-allowed;transition:background .18s,color .18s">Tôi hiểu rủi ro, tiếp tục</button>
+          <button type="button" id="sc-cancel" style="width:100%;margin-top:10px;padding:12px;border-radius:14px;border:1px solid #2563EB;background:#fff;color:#2563EB;font-size:14px;font-weight:700">Hủy giao dịch</button>
+          <p style="text-align:center;font-size:11px;color:#60A5FA;line-height:1.5;margin-top:14px">Momon đang nỗ lực bảo vệ bạn khỏi rủi ro bị lừa đảo</p>
+        </div>
+      </div>
+    </div>
+
     <!-- RECEIPT -->
     <div class="screen hide subpage" id="s-receipt">
       <div class="subhead"><button class="sb-back" data-navback aria-label="Quay lại"><svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg></button><h2>Chi tiết giao dịch</h2><button class="sb-pill" id="rc-share">Chia sẻ</button></div>

@@ -393,6 +393,42 @@
       line-height: 1.4;
     }
 
+    /* Chi tiết thanh tháng: cùng ngôn ngữ thị giác với popover thanh ngày,
+       nhưng dạng danh sách để hiện mọi danh mục trong tháng cùng lúc. */
+    .month-popover { top: calc(100% + 6px); padding: 12px 12px 11px; width: 100%; z-index: 70; background: #0F172A; backdrop-filter: none; }
+    .month-pop-title {
+      font-size: 12px; font-weight: 800; color: #FCD34D;
+      padding-right: 26px; margin-bottom: 7px;
+    }
+    .seg-pop-close {
+      position: absolute; top: 7px; right: 8px;
+      width: 22px; height: 22px; padding: 0;
+      border: 0; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14); color: #fff;
+      font-size: 11px; line-height: 22px; cursor: pointer;
+    }
+    .month-pop-list { max-height: 210px; overflow-y: auto; }
+    .month-pop-row {
+      display: flex; align-items: center; gap: 7px;
+      padding: 5px 7px; margin-top: 4px;
+      border-radius: 9px; background: rgba(255, 255, 255, 0.07);
+      border: 1px solid transparent;
+    }
+    .month-pop-row.focused {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(252, 211, 77, 0.55);
+    }
+    .month-pop-name {
+      display: flex; align-items: center; gap: 6px; flex: 1 1 auto; min-width: 0;
+      font-size: 11.5px; font-weight: 700;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .month-pop-name .seg-pop-dot { width: 9px; height: 9px; }
+    .month-pop-nums { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; }
+    .month-pop-amt { font-size: 11.5px; font-weight: 800; color: #FCD34D; }
+    .month-pop-cap { font-size: 9.5px; color: #CBD5E1; }
+    .month-pop-empty { font-size: 11.5px; color: #CBD5E1; padding: 6px 2px; }
+
     /* "Ví của tôi" Bar */
     .wallet-bar {
       margin-top: 9px;
@@ -774,14 +810,22 @@
       padding: 0 0 118px;
     }
     #home-stage .speech-wrap { margin: 15px 0 0; flex-shrink: 0; }
+    /* Bigger mascot. Feet are pinned to the backdrop's illustrated rug by
+       alignFeetToRug() (getScreenCTM), so this only sets size + a safe start
+       offset; translate/scale are paint-only, leaving the bubble, budget
+       bars, hint pill and purple arc in their original layout positions. */
     #home-stage .char-hit-area {
       flex: 0 1 auto;
       width: auto;
-      height: clamp(228px, 34vh, 286px);
+      height: clamp(282px, 42vh, 350px);
       min-width: 0;
       min-height: 0;
       aspect-ratio: 1 / 1;
+      flex-shrink: 0;
       margin: 0;
+      scale: 1.18;
+      translate: var(--feet-dx, 0px) var(--feet-dy, 26px);
+      will-change: translate;
     }
     #home-stage .tap-hint { margin: 0; flex-shrink: 0; }
     .arc-wrap { bottom: 36px; width: min(356px, calc(100vw - 24px)); }
@@ -895,13 +939,20 @@
             <span class="month-title">Tháng này</span>
             <span class="month-rem tabular-nums" id="month-remaining">1.500.000 VND</span>
           </div>
-          <div class="bar-track month-track" id="month-bar-track"></div>
+          <div class="bar-track month-track" id="month-bar-track" role="button" tabindex="0" aria-label="Bấm xem chi tiết ngân sách tháng"></div>
           <div class="bar-meta">
             <span class="bar-hint">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
-              Tổng quỹ tháng &amp; phần đã khóa trong Két
+              Chạm vào từng đoạn để xem chi tiết
             </span>
             <span class="bar-cap tabular-nums" id="month-total-label">1.700.000 VND</span>
+          </div>
+          <!-- Monthly segment detail: unify chip/dot/amount/percent style with day bar -->
+          <div class="seg-popover month-popover" id="month-popover">
+            <button type="button" class="seg-pop-close" id="month-pop-close" aria-label="Đóng chi tiết tháng">&#10005;</button>
+            <div class="month-pop-title">Chi tiết chi tiêu tháng này</div>
+            <div class="month-pop-list" id="month-pop-list"></div>
+            <div class="seg-pop-desc" id="month-pop-desc">Hạn mức tháng: tính từ S.monthly_cap hoặc hạn mức ngày × 30.</div>
           </div>
         </div>
 
@@ -1092,7 +1143,10 @@
         activeSegId: null,
         quoteIndex: 0,
         categories: Object.assign({}, DEFAULT_CATS),
-        history: []
+        history: [],
+        monthHistory: [],
+        monthlyCap: 0,
+        activeMonthCat: null
       };
 
       const fmtVND = (n) => Math.max(0, Math.round(Number(n) || 0)).toLocaleString("vi-VN") + " VND";
@@ -1589,6 +1643,11 @@
         moodChip: document.getElementById("mood-chip"),
         headerRem: document.getElementById("header-remaining"),
         barTrack: document.getElementById("budget-bar-track"),
+        monthTrack: document.getElementById("month-bar-track"),
+        monthPopover: document.getElementById("month-popover"),
+        monthPopList: document.getElementById("month-pop-list"),
+        monthPopDesc: document.getElementById("month-pop-desc"),
+        monthPopClose: document.getElementById("month-pop-close"),
         capLabel: document.getElementById("daily-cap-label"),
         popover: document.getElementById("seg-popover"),
         popArrow: document.getElementById("seg-pop-arrow"),
@@ -1710,6 +1769,40 @@
         }, 20);
       }
 
+      /* Pin the mascot's shoe soles onto the round rug drawn by the backdrop
+         scene. The scene SVG uses preserveAspectRatio="xMidYMax slice", so
+         linear maths on cx/width is wrong; we convert both points with
+         getScreenCTM() instead and shift the sprite by the difference. */
+      let feetRaf = 0;
+      function alignFeetToRug() {
+        const hit = el.charHit;
+        const svg = hit && hit.querySelector("svg");
+        const backdrop = document.getElementById("momon-scene-backdrop");
+        const bg = backdrop && backdrop.querySelector(".mhs-layer.is-active svg");
+        if (!hit || !svg || !bg || !svg.getScreenCTM || !bg.getScreenCTM) return;
+
+        // Measure from the unbiased CSS baseline, then move by the delta.
+        hit.style.setProperty("--feet-dx", "0px");
+        hit.style.setProperty("--feet-dy", "0px");
+
+        const toScreen = (root, x, y) => {
+          const p = root.createSVGPoint();
+          p.x = x; p.y = y;
+          const s = p.matrixTransform(root.getScreenCTM());
+          return { x: s.x, y: s.y };
+        };
+        const feet = toScreen(svg, 110, 196.5);   // sole centre in the 220×220 rig
+        // Every scene draws its rug at cy=638 in the shared 393×852 viewBox.
+        const rug  = toScreen(bg, 196.5, 638);    // rug centre in the scene viewBox
+
+        hit.style.setProperty("--feet-dx", (rug.x - feet.x).toFixed(2) + "px");
+        hit.style.setProperty("--feet-dy", (rug.y - feet.y).toFixed(2) + "px");
+      }
+      function scheduleFeetAlign() {
+        if (feetRaf) cancelAnimationFrame(feetRaf);
+        feetRaf = requestAnimationFrame(() => { feetRaf = 0; alignFeetToRug(); });
+      }
+
       function mountCharacter(forceRecreate = false) {
         const meta = getCharMeta();
         const displayName = State.charDisplayName || meta.name || "nhân vật";
@@ -1727,6 +1820,22 @@
             el.charHit.innerHTML = window.VaultMateCharacters.renderSVG(meta.id, { instanceKey: "home", mood: State.mood });
             const svg = el.charHit.querySelector("svg");
             if (svg) {
+              // Mũ Giáng Sinh nằm trong .rig-head, tự bám theo chuyển động nhân vật.
+              // Lắng nghe onChange để tự thêm/tháo khi bật/tắt/reset ở Cài đặt.
+              if (window.MomonXmasEgg && window.MomonXmasEgg.isEnabled()) {
+                window.MomonXmasEgg.attachSantaHat(svg, meta.id);
+              } else if (window.MomonXmasEgg) {
+                window.MomonXmasEgg.removeSantaHat(svg);
+              }
+              if (!window.__mxeHomeHatBound) {
+                window.__mxeHomeHatBound = true;
+                window.MomonXmasEgg.onChange(function () {
+                  const rig = el.charHit && el.charHit.querySelector("svg");
+                  if (!rig || !window.MomonXmasEgg) return;
+                  if (window.MomonXmasEgg.isEnabled()) window.MomonXmasEgg.attachSantaHat(rig, getCharMeta().id);
+                  else window.MomonXmasEgg.removeSantaHat(rig);
+                });
+              }
               activeRig = new window.MomonCharacterRig(svg);
               activeRig.setMood(State.mood);
               activeRig.playEntrancePop();
@@ -1735,12 +1844,26 @@
         } else if (activeRig) {
           activeRig.setMood(State.mood);
         }
+        // Mũ cũng phải hiện khi chỉ đổi tâm trạng (SVG không được tạo lại).
+        const currentSvg = el.charHit.querySelector("svg");
+        if (currentSvg && window.MomonXmasEgg) {
+          if (window.MomonXmasEgg.isEnabled()) window.MomonXmasEgg.attachSantaHat(currentSvg, meta.id);
+          else window.MomonXmasEgg.removeSantaHat(currentSvg);
+        }
+        scheduleFeetAlign();
       }
 
       function closePopover() {
         State.activeSegId = null;
         el.popover.classList.remove("open");
         el.barTrack.querySelectorAll(".budget-seg").forEach((n) => n.classList.remove("seg-active"));
+        closeMonthPopover();
+      }
+
+      function closeMonthPopover() {
+        State.activeMonthCat = null;
+        if (el.monthPopover) el.monthPopover.classList.remove("open");
+        if (el.monthTrack) el.monthTrack.querySelectorAll(".budget-seg").forEach((n) => n.classList.remove("seg-active"));
       }
 
       function openPopover(seg, btnEl) {
@@ -1856,39 +1979,155 @@
         renderMonthBar();
       }
 
-      /* Thanh "Tháng này": tổng quỹ tháng = Ví hôm nay + Két đang khóa.
-         Tách 2 mảnh: phần đang khóa trong Két (tím) và phần ví còn lại (hồng),
-         để nhìn một lần là biết tiền nằm ở đâu trong tháng. */
-      function renderMonthBar() {
-        const track = document.getElementById("month-bar-track");
-        if (!track) return;
-        const cap = Math.max(1, Number(State.dailyCap) || 200000);
-        const wallet = Math.max(0, Number(State.walletAllowance) || 0);
-        const vault = Math.max(0, Number(State.vaultLocked) || 0);
-        const total = Math.max(1, wallet + vault);
+      /* Thanh "Tháng này": mỗi mảnh = một DANH MỤC đã chi trong tháng (cùng
+         bảng màu với thanh ngày), cộng mảnh "Còn lại" của hạn mức tháng.
+         Chạm vào thanh -> mở danh sách chi tiết; chạm 1 mảnh -> focus đúng
+         danh mục đó. Số liệu lấy từ State.monthHistory (S.history cả tháng),
+         KHÔNG dùng số mẫu. */
+      function monthlyCap() {
+        const explicit = Number(State.monthlyCap) || 0;
+        if (explicit > 0) return explicit;
+        const daily = Number(State.dailyCap) || 0;
+        if (daily > 0) return Math.round(daily * 30);
+        return Math.max(1, (Number(State.walletAllowance) || 0) + (Number(State.vaultLocked) || 0));
+      }
 
-        const segs = [];
-        // Tỉ lệ theo TỔNG QUỸ THÁNG (ví + két), chừa phần track xám cho dễ đọc.
-        if (vault > 0) segs.push({ id: "m-vault", name: "Đang khóa trong Két", color: "#7C3AED", amount: vault });
-        if (wallet > 0) segs.push({ id: "m-wallet", name: "Ví hôm nay", color: "#F472B6", amount: wallet });
-        if (!segs.length) segs.push({ id: "m-empty", name: "Chưa có quỹ tháng", color: "#E4E0F5", amount: 0 });
+      function monthCategoryData() {
+        const cap = monthlyCap();
+        const byCat = {};
+        const count = {};
+        const latest = {};
+        (Array.isArray(State.monthHistory) ? State.monthHistory : []).forEach((tx) => {
+          if (!tx || tx.dir !== "out" || tx.category === "internal" || tx.category === "topup") return;
+          if (tx.status === "blocked_scam" || tx.status === "internal") return;
+          const amt = Math.abs(Number(tx.amount) || 0);
+          if (!amt) return;
+          const cid = State.categories[tx.category] ? tx.category : "other";
+          byCat[cid] = (byCat[cid] || 0) + amt;
+          count[cid] = (count[cid] || 0) + 1;
+          if (!latest[cid]) latest[cid] = tx.payee || tx.note || "Giao dịch";
+        });
+        const spent = Object.values(byCat).reduce((a, b) => a + b, 0);
+        const rows = Object.entries(byCat)
+          .filter(([, v]) => v > 0)
+          .map(([cid, amt]) => {
+            const meta = State.categories[cid] || DEFAULT_CATS.other;
+            return {
+              id: cid, name: meta.name, color: meta.color, amount: amt,
+              count: count[cid] || 0, latestNote: latest[cid] || "",
+              pctOfSpent: spent > 0 ? (amt / spent) * 100 : 0,
+              pctOfCap: cap > 0 ? (amt / cap) * 100 : 0
+            };
+          })
+          .sort((a, b) => b.amount - a.amount);
+        return { cap, spent, rows, remaining: Math.max(0, cap - spent) };
+      }
+
+      function renderMonthPopover(focusId) {
+        if (!el.monthPopList) return;
+        const d = monthCategoryData();
+        const hide = State.hideBalance;
+        const money = (v) => (hide ? "•••••• VND" : fmtVND(v));
+
+        if (!d.rows.length) {
+          el.monthPopList.innerHTML = '<div class="month-pop-empty">Tháng này chưa có khoản chi nào. Hạn mức tháng: ' + money(d.cap) + "</div>";
+        } else {
+          el.monthPopList.innerHTML = d.rows.map((r) => `
+            <div class="month-pop-row${r.id === focusId ? " focused" : ""}" data-cat="${r.id}">
+              <span class="seg-pop-dot" style="background:${r.color}"></span>
+              <div class="month-pop-name">${r.name}</div>
+              <div class="month-pop-nums">
+                <span class="month-pop-amt tabular-nums">${money(r.amount)}</span>
+                <span class="month-pop-cap tabular-nums">${r.pctOfCap.toFixed(1)}% hạn mức tháng</span>
+              </div>
+            </div>`).join("");
+          el.monthPopList.querySelectorAll(".month-pop-row").forEach((row) => {
+            row.addEventListener("click", (e) => {
+              e.stopPropagation();
+              const id = row.dataset.cat;
+              State.activeMonthCat = State.activeMonthCat === id ? null : id;
+              el.monthTrack.querySelectorAll(".budget-seg").forEach((n) => {
+                n.classList.toggle("seg-active", n.dataset.segId === State.activeMonthCat);
+              });
+              el.monthPopList.querySelectorAll(".month-pop-row").forEach((n) => {
+                n.classList.toggle("focused", n.dataset.cat === State.activeMonthCat);
+              });
+            });
+          });
+        }
+
+        if (el.monthPopDesc) {
+          const focused = d.rows.find((r) => r.id === focusId);
+          el.monthPopDesc.textContent = focused
+            ? `${focused.name}: ${focused.count} giao dịch · gần nhất ${focused.latestNote} · hạn mức tháng ${money(d.cap)}`
+            : `Đã chi ${money(d.spent)} / hạn mức tháng ${money(d.cap)} · còn ${money(d.remaining)}.`;
+        }
+      }
+
+      function openMonthPopover(seg, btnEl) {
+        if (!el.monthPopover) return;
+        // Chạm lại đúng đoạn đang mở -> đóng (giống thanh ngày).
+        if (seg && State.activeMonthCat === seg.id && el.monthPopover.classList.contains("open")) {
+          closeMonthPopover();
+          return;
+        }
+        State.activeMonthCat = seg ? seg.id : null;
+        el.monthTrack.querySelectorAll(".budget-seg").forEach((n) => {
+          n.classList.toggle("seg-active", !!seg && n.dataset.segId === seg.id);
+        });
+        renderMonthPopover(State.activeMonthCat);
+        el.monthPopover.classList.add("open");
+        if (typeof gsap !== "undefined") {
+          gsap.fromTo(el.monthPopover, { opacity: 0, y: -6, scale: 0.98 }, { opacity: 1, y: 0, scale: 1, duration: 0.2, ease: "back.out(2)" });
+        }
+      }
+
+      function renderMonthBar() {
+        const track = el.monthTrack;
+        if (!track) return;
+        const d = monthCategoryData();
+        const hide = State.hideBalance;
+
+        const segs = d.rows.map((r) => ({
+          id: r.id, name: r.name, color: r.color, amount: r.amount,
+          pct: r.pctOfCap, count: r.count, latestNote: r.latestNote
+        }));
+        // Mảnh "còn lại" của hạn mức tháng, cùng màu vàng như "Còn lại hôm nay".
+        if (d.remaining > 0) {
+          segs.push({
+            id: "m-remaining", name: "Còn lại trong tháng", color: "#FACC15",
+            amount: d.remaining, pct: (d.remaining / Math.max(1, d.cap)) * 100, count: 0, latestNote: ""
+          });
+        }
+        if (!segs.length) {
+          segs.push({ id: "m-empty", name: "Chưa có chi tiêu tháng", color: "#E4E0F5", amount: 0, pct: 100, count: 0, latestNote: "" });
+        }
 
         track.innerHTML = "";
         segs.forEach((seg) => {
-          const pct = Math.max(seg.amount > 0 ? 6 : 100, (seg.amount / total) * 100);
+          const w = Math.max(seg.amount > 0 ? 4 : 100, Math.min(100, seg.pct));
           const b = document.createElement("button");
           b.type = "button";
+          b.dataset.segId = seg.id;
+          b.dataset.cat = seg.id;
           b.className = "budget-seg seg-striped";
-          b.style.width = pct + "%";
+          b.style.width = w + "%";
           b.style.backgroundColor = seg.color;
-          b.title = seg.name + " • " + fmtVND(seg.amount);
+          if (seg.id === "m-remaining" && w >= 14) b.innerHTML = '<span class="seg-dollar">₫</span>';
+          b.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openMonthPopover(seg, b);
+          });
           track.appendChild(b);
         });
 
         const remEl = document.getElementById("month-remaining");
-        if (remEl) remEl.textContent = State.hideBalance ? "•••••• VND" : fmtVND(vault);
+        if (remEl) remEl.textContent = hide ? "•••••• VND" : fmtVND(d.remaining);
         const totEl = document.getElementById("month-total-label");
-        if (totEl) totEl.textContent = State.hideBalance ? "•••••• VND" : fmtVND(total);
+        if (totEl) totEl.textContent = hide ? "•••••• VND" : fmtVND(d.cap);
+        if (el.monthPopover && el.monthPopover.classList.contains("open")) {
+          renderMonthPopover(State.activeMonthCat);
+        }
       }
 
       function syncAll(customQuote) {
@@ -1946,6 +2185,9 @@
           if (s.vault_locked != null) State.vaultLocked = Number(s.vault_locked) || 0;
           if (s.spent_today != null) State.spentToday = Number(s.spent_today) || 0;
           if (Array.isArray(s.history)) State.history = s.history;
+          if (Array.isArray(s.monthHistory)) State.monthHistory = s.monthHistory;
+          else if (Array.isArray(s.history)) State.monthHistory = s.history;
+          if (s.monthly_cap != null) State.monthlyCap = Number(s.monthly_cap) || 0;
           if (Array.isArray(s.categories)) {
             s.categories.forEach((c) => {
               if (c && c.id) State.categories[c.id] = { id: c.id, name: c.name || c.id, color: c.color || "#F97316" };
@@ -1999,6 +2241,32 @@
           closePopover();
         });
 
+        // Thanh tháng: chạm vào track (kể cả phần xám) cũng mở chi tiết.
+        if (el.monthTrack) {
+          el.monthTrack.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (e.target.closest(".budget-seg")) return; // đoạn tự xử lý ở renderMonthBar
+            closePopover();
+            openMonthPopover(null, el.monthTrack);
+          });
+          el.monthTrack.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              closePopover();
+              openMonthPopover(null, el.monthTrack);
+            }
+          });
+        }
+        if (el.monthPopClose) {
+          el.monthPopClose.addEventListener("click", (e) => {
+            e.stopPropagation();
+            closeMonthPopover();
+          });
+        }
+        if (el.monthPopover) {
+          el.monthPopover.addEventListener("click", (e) => e.stopPropagation());
+        }
+
         // Smooth Eye Tracking
         el.shell.addEventListener("pointermove", (e) => {
           if (!activeRig) return;
@@ -2030,9 +2298,67 @@
 
         syncAll();
         postParent("VM_HOME_READY", {});
+
+        // Keep the feet on the rug when the viewport or the background scene
+        // changes (scene script boots after this inline script).
+        window.addEventListener("resize", scheduleFeetAlign);
+        window.addEventListener("orientationchange", scheduleFeetAlign);
+        document.addEventListener("momon:scenechange", scheduleFeetAlign);
+        const bgRoot = document.getElementById("momon-scene-backdrop");
+        if (bgRoot && window.MutationObserver) {
+          new MutationObserver(scheduleFeetAlign).observe(bgRoot, {
+            subtree: true, childList: true, attributes: true,
+            attributeFilter: ["class"]
+          });
+        }
+        setTimeout(scheduleFeetAlign, 900); // catch the scene's first paint
       });
     })();
   </script>
   <script src="/momo/assets/momon-home-scenes.js?v=20261201bg"></script>
+  <script src="/momo/assets/momon-xmas-egg.js?v=20261202xmas2"></script>
+  <script>
+    /* Gắn Easter Egg Giáng Sinh cho Home (nền Nhà Giáng Sinh full-bleed khi mở trứng).
+     * Module tự onChange theo localStorage + postMessage MOMON_XMAS_STATE từ launcher,
+     * nên chỉ cần mount 1 lần lúc DOM ready — bật/tắt/reset tự đổi. */
+    (function () {
+      function mountXmasHome() {
+        if (!window.MomonXmasEgg) return;
+        var host = document.getElementById("home-shell");
+        if (host) window.MomonXmasEgg.mountHomeScene(host);
+      }
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountXmasHome);
+      else mountXmasHome();
+
+      // Tin Zalo Giáng Sinh từ module — tự đẩy vào momon_inbox_events khi trứng mở.
+      // Không sửa momon-zalo.js: dùng localStorage + postMessage chuẩn của launcher.
+      function bindXmasZaloEvents() {
+        if (!window.MomonXmasEgg || !window.MomonXmasEgg.ZALO_EVENTS) {
+          setTimeout(bindXmasZaloEvents, 800);
+          return;
+        }
+        if (window.__mxeZaloBound) return;
+        window.__mxeZaloBound = true;
+        window.MomonXmasEgg.ZALO_EVENTS.forEach(function (evt) {
+          setTimeout(function () {
+            if (!window.MomonXmasEgg || !window.MomonXmasEgg.isEnabled()) return;
+            var KEY = "momon_inbox_events";
+            var list = [];
+            try { list = JSON.parse(localStorage.getItem(KEY) || "[]") || []; } catch (_) {}
+            if (!Array.isArray(list) || list.some(function (e) { return e.id === evt.id; })) return;
+            list.push({
+              id: evt.id, app: "zalo", threadId: evt.senderId || "z_mom",
+              sender: evt.senderName, avatar: null, text: evt.message,
+              luckyMoney: evt.luckyMoney || null, ts: Date.now(), read: false
+            });
+            try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (_) {}
+            try { window.parent.postMessage({ type: "MOMON_INBOX_EVENT", event: list[list.length - 1] }, "*"); } catch (_) {}
+          }, evt.delayMs || 0);
+        });
+      }
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bindXmasZaloEvents);
+      else bindXmasZaloEvents();
+    })();
+  </script>
 </body>
 </html>

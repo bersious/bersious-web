@@ -199,6 +199,438 @@
     if (r && r.sfx) { const fn = success ? r.sfx.success : r.sfx.tap; if (typeof fn === 'function') fn.call(r.sfx); }
   }
   const actions = {open_history:'Mở lịch sử giao dịch',open_spending:'Xem chi tiêu',open_vault:'Mở két sắt',open_qr:'Mở quét QR'};
+
+  /* =======================================================================
+   * LỚP HIỂU CHUYỆN (chat brain) — chỉ đọc state.chat, không đụng sổ tiền,
+   * mọi khoản vẫn phải bấm xác nhận trong ứng dụng.
+   *   1) chống lặp câu: so 3 câu AI gần nhất, câu trùng/đúng mẫu → đổi hẳn
+   *   2) "Có/Ừ/OK" sau câu hỏi chứng từ = ĐÃ CÓ → chuyển ngay sang hành động
+   *   3) tán gẫu/khen/chửi nhẹ → đáp ngắn đúng persona, không lặp quy trình
+   *   4) quá 2 lượt hỏi mà chưa có con số → CHỐT (duyệt một phần / mở két)
+   *   5) nói "đã chi hôm nay" phải lấy đúng state.spent_today
+   * ======================================================================= */
+  const AFFIRM_RE = /^(c[óo]|ừ+|uh+m*|ok(ay)?|oke+|đúng( rồi| vậy)?|vâng|dạ( có)?|phải|chuẩn( luôn)?|yes|yep|được|đc)([\s,.!…]|$)/i;
+  const DOC_ASK_RE = /(thông báo|chứng từ|giấy tờ|hoá đơn|hóa đơn|sao kê|biên lai|xác nhận|bill|quỹ)/i;
+  const MONEYISH_RE = /(\?|duyệt|từ chối|chưa thể|hạn mức|két|ví|chứng từ|thông báo|số tiền|khoản|chi tiêu)/i;
+  const MONEY_ASK_RE = /(xin|mượn|thêm|mở két|mở hạn mức|mua|đóng|nộp|nhậu|chuyển khoản|trả tiền|vay|tham gia)/i;
+  const SCAM_SKIP_RE = /(otp|công an|vneid|nộp phạt|khóa tài khoản|việc nhẹ lương cao|trúng thưởng|https?:\/\/|chuyển gấp|link lạ)/i;
+
+  function personaKey(s) {
+    const k = String((s && s.persona) || (window.__vmCharacter && window.__vmCharacter.characterId) || '').toLowerCase();
+    if (/vit|duck/.test(k)) return 'duck';
+    if (/meo|lucky/.test(k)) return 'lucky_cat';
+    if (/co_van|advisor/.test(k)) return 'ai_advisor';
+    if (/thu_ky|secretary/.test(k)) return 'secretary';
+    if (/chong|husband|ban_trai|boyfriend/.test(k)) return 'husband';
+    if (/ba\b|dad/.test(k)) return 'dad';
+    if (/^me$|^mom$|me\b/.test(k)) return 'mom';
+    if (/vo\b|wife/.test(k)) return 'wife';
+    return 'girlfriend';
+  }
+  function normSentence(t) {
+    return String(t || '').toLowerCase()
+      .replace(/\[mood:[^\]]*\]/gi, ' ')
+      .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+      .replace(/\s+/g, ' ').trim();
+  }
+  function wordSet(t) {
+    const out = new Set();
+    normSentence(t).split(' ').forEach(w => { if (w.length > 1) out.add(w); });
+    return out;
+  }
+  /* >70% giống (Jaccard) hoặc 4 từ đầu trùng → coi là lặp. */
+  function tooSimilar(a, b) {
+    const A = wordSet(a), B = wordSet(b);
+    if (!A.size || !B.size) return false;
+    if (normSentence(a).slice(0, 40) === normSentence(b).slice(0, 40)) return true;
+    let inter = 0;
+    A.forEach(w => { if (B.has(w)) inter++; });
+    const uni = A.size + B.size - inter;
+    return uni > 0 && inter / uni >= 0.7;
+  }
+  function templateOverused(text, prior) {
+    const t = normSentence(text);
+    const count = re => prior.filter(p => re.test(String(p))).length;
+    if (/^(tôi|mình|em|anh|ba|mẹ|tớ|con)\s+(đã\s+)?ghi nhận/.test(t) && count(/^(tôi|mình|em|anh|ba|mẹ|tớ|con)\s+(đã\s+)?ghi nhận/i) >= 1) return true;
+    if (/^bạn có thể/.test(t) && count(/^bạn có thể/i) >= 2) return true;
+    if (/bạn có (thông báo|chứng từ|giấy tờ)/.test(t) && count(/bạn có (thông báo|chứng từ|giấy tờ)/i) >= 1) return true;
+    return false;
+  }
+  function parseAmount(t) {
+    const s = String(t || '').toLowerCase();
+    let m = s.match(/(\d+(?:[.,]\d+)?)\s*(k|nghìn|ngàn)\b/);
+    if (m) return Math.round(parseFloat(m[1].replace(',', '.')) * 1000);
+    m = s.match(/(\d+(?:[.,]\d+)?)\s*(tr|triệu)\b/);
+    if (m) return Math.round(parseFloat(m[1].replace(',', '.')) * 1000000);
+    m = s.match(/(\d{4,})\s*(đ|vnd|vnđ)?/);
+    if (m) return Number(m[1]);
+    return 0;
+  }
+  function aiTurns(s) { return ((s && s.chat) || []).filter(m => m.from === 'ai' && m.kind === 'text').length; }
+  function lastAiText(s) {
+    const list = ((s && s.chat) || []).filter(m => m.from === 'ai' && m.kind === 'text' && typeof m.text === 'string' && m.text.trim());
+    return list.length ? list[list.length - 1].text : '';
+  }
+  function isAffirmative(t) {
+    const v = String(t || '').trim();
+    return v.length > 0 && v.length <= 24 && AFFIRM_RE.test(v);
+  }
+  function awaitsDocConfirm(s) {
+    const last = lastAiText(s);
+    if (!last) return false;
+    return /\?/.test(last) && DOC_ASK_RE.test(last);
+  }
+  function pendingOffer(s) {
+    return ((s && s.chat) || []).some(m => m.kind === 'negotiation' && !m.done && !m.expired && Number(m.approved) > 0);
+  }
+  /* Số lượt AI đã nói về tiền mà chưa tạo được đề xuất nào. */
+  function stallTurns(s) {
+    const c = (s && s.chat) || [];
+    let n = 0;
+    for (let i = c.length - 1; i >= 0; i--) {
+      const m = c[i];
+      if (!m) continue;
+      if (m.kind === 'negotiation' && Number(m.approved) > 0) return 0;
+      if (m.kind === 'action') return 0;
+      if (m.from === 'ai' && m.kind === 'text' && typeof m.text === 'string' && MONEYISH_RE.test(m.text)) n++;
+      if (n >= 6) break;
+    }
+    return n;
+  }
+  function isClarifyLike(t) {
+    const x = String(t || '');
+    return /\?/.test(x) && /(số tiền|bao nhiêu|mục đích|để làm gì|chứng từ|giấy tờ|thông báo|khi nào|khoản này|cho mình biết|cho tôi biết|xác nhận|như thế nào)/i.test(x);
+  }
+  /* Câu "chưa chi đồng nào" trong khi đã chi → thay bằng số thật. */
+  function fixFacts(text, s) {
+    let t = String(text || '');
+    const spent = Math.max(0, Number(s && s.spent_today) || 0);
+    if (!spent) return t;
+    t = t.replace(/(?:chưa|không)\s+(?:chi|tiêu|đụng|phát sinh chi|có khoản chi)[^.,;!?]{0,40}/gi, `đã chi ${money(spent)} hôm nay`);
+    return t;
+  }
+  function lastMoneyAsk(s) {
+    const c = (s && s.chat) || [];
+    const from = Math.max(0, c.length - 10);
+    for (let i = c.length - 1; i >= from; i--) {
+      const m = c[i];
+      if (!m || m.from !== 'user' || typeof m.text !== 'string') continue;
+      if (SCAM_SKIP_RE.test(m.text)) return { amount: 0, text: m.text, scam: true };
+      const amount = parseAmount(m.text);
+      if (amount > 0 || MONEY_ASK_RE.test(m.text)) return { amount, text: m.text, scam: false };
+    }
+    return { amount: 0, text: '', scam: false };
+  }
+  /* Thẻ thương lượng — cùng dạng decorate() tạo, nên app.js vẫn xác nhận được. */
+  function pushOffer(s, requested, approved) {
+    const grant = Math.max(0, Math.round(approved));
+    if (!(grant > 0) || !(Number(s.vault_locked) > 0)) return false;
+    (s.chat || []).filter(m => m.kind === 'negotiation' && !m.done && !m.expired).forEach(m => {
+      m.expired = true;
+      m.frozenBefore = s.vault_locked;
+      m.frozenSelected = Math.min(Number(m.selected) || 0, Number(m.approved) || 0);
+      m.frozenAfter = Math.max(0, s.vault_locked - m.frozenSelected);
+    });
+    const req = Math.max(grant, Math.round(requested || grant));
+    s.chat.push({from:'ai',kind:'negotiation',id:'offer-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),requested:req,approved:grant,selected:Math.min(grant,s.vault_locked),done:false,ts:new Date().toISOString()});
+    return true;
+  }
+  const DECIDE_HEAD = {
+    ai_advisor: 'Chốt luôn cho khỏi vòng vo:',
+    girlfriend: 'Em chốt luôn cho anh khỏi nghĩ nha:',
+    duck: 'Quạc! Vịt chốt luôn nè:',
+    lucky_cat: 'Meo! Mèo chốt luôn:',
+    mom: 'Mẹ chốt luôn cho nhanh:',
+    dad: 'Ba nói thẳng:',
+    wife: 'Em chốt luôn:',
+    husband: 'Anh chốt gọn:',
+    secretary: 'Báo cáo và chốt:'
+  };
+  function factsLine(s) {
+    const wallet = Math.max(0, Number(s.wallet_allowance) || 0);
+    const spent = Math.max(0, Number(s.spent_today) || 0);
+    const cap = Math.max(0, Number(s.daily_cap) || 0);
+    return `ví còn ${money(wallet)}, hôm nay đã chi ${money(spent)}${cap ? '/' + money(cap) : ''}`;
+  }
+  /* Chọn câu chưa xuất hiện gần đây — hết pool thì lấy câu cuối (đã khác mẫu). */
+  function priorAi(s, n) {
+    return ((s && s.chat) || [])
+      .filter(m => m.from === 'ai' && m.kind === 'text' && typeof m.text === 'string' && m.text.trim())
+      .map(m => m.text).slice(-(n || 8));
+  }
+  function pickFresh(pool, prior) {
+    for (let i = 0; i < pool.length; i++) {
+      const line = pool[i];
+      if (!prior.some(p => tooSimilar(line, p))) return line;
+    }
+    return pool[pool.length - 1];
+  }
+  const HOLD_LINES = [
+    'Thẻ đề xuất vẫn nằm ngay trên màn hình — bấm "Xác nhận mở khóa" là xong, mình không mở thêm lần nữa.',
+    'Mình giữ nguyên đề xuất cũ. Nói thêm cũng không đổi số, chỉ cần bấm nút.',
+    'Hết phần thương lượng: đề xuất trên màn hình là mức cuối, phần còn lại để dành cho việc khác.',
+    'Mình dừng ở đây. Con số trên thẻ là mức mình duyệt, không nới thêm trong hôm nay.'
+  ];
+  function holdLine(s) {
+    return pickFresh(HOLD_LINES.map(x => x), priorAi(s, 3));
+  }
+  /* Chốt: duyệt một phần từ két, hoặc khẳng định ví đã đủ, hoặc nói rõ vì sao dừng. */
+  function closeTurn(s) {
+    const P = personaKey(s);
+    const head = DECIDE_HEAD[P] || 'Chốt luôn:';
+    const wallet = Math.max(0, Number(s.wallet_allowance) || 0);
+    const vault = Math.max(0, Number(s.vault_locked) || 0);
+    const need = Math.max(0, Math.round(lastMoneyAsk(s).amount || 0));
+    const facts = factsLine(s);
+    const prior = priorAi(s, 3);
+    if (need > 0) {
+      const gap = Math.max(0, need - wallet);
+      const step = Math.min(gap, vault, 200000);
+      const approved = step >= 1000 ? Math.floor(step / 1000) * 1000 : 0;
+      if (approved > 0 && pushOffer(s, Math.max(gap, approved), approved)) {
+        const left = Math.max(0, need - wallet - approved);
+        return { text: `${head} ${facts}. Mình duyệt mở thêm ${money(approved)} từ két cho khoản ${money(need)} — bạn bấm "Xác nhận mở khóa" mới chạy${left > 0 ? `; phần ${money(left)} còn lại thì cân lại` : ', không thiếu đồng nào'}.` };
+      }
+      if (gap <= 0) {
+        return { text: pickFresh([
+          `${head} ${facts}. Ví đã đủ ${money(need)} rồi — chi thẳng, khỏi đụng két.`,
+          `${head} ${facts}. ${money(need)} vẫn nằm trong ví, không cần mở két lần này.`,
+          `${head} ${facts}. Không thiếu đồng nào cho khoản ${money(need)}, cứ chi trong hạn mức.`
+        ], prior) };
+      }
+      return { text: pickFresh([
+        `${head} ${facts}. Két đang khóa ${money(vault)} nhưng lượt này mình không mở thêm; hôm nay chỉ tiêu trong ${money(wallet)}.`,
+        `${head} ${facts}. Thiếu ${money(gap)} nhưng mình giữ nguyên két — phần còn lại để dành cho việc bắt buộc hơn.`,
+        `${head} ${facts}. Khoản ${money(need)} vượt ví ${money(gap)}; mình không phá két, bạn cân lại quy mô.`
+      ], prior) };
+    }
+    if (pendingOffer(s)) return { text: holdLine(s) };
+    return { text: pickFresh([
+      `${head} ${facts}. Mình không hỏi thêm nữa: phần còn lại ${money(wallet)} bạn dùng được ngay, muốn xem phần đang khóa thì bấm nút bên dưới.`,
+      `${head} ${facts}. Két còn ${money(vault)} đang khóa; hôm nay bạn tiêu trong ${money(wallet)}, muốn mở thêm thì bấm nút.`
+    ], prior), action: vault > 0 ? 'open_vault' : null };
+  }
+  const AFFIRM_CARD_LINES = [
+    'Rồi, mình tính là bạn đã xác nhận. Thẻ đề xuất đang ngay trên màn hình — bấm "Xác nhận mở khóa" là tiền sang ví.',
+    'Ok, không hỏi lại nữa. Chỉ còn một bước: bấm nút trên thẻ đề xuất.',
+    'Chốt vậy nhé. Phần mình làm đã xong, phần bạn bấm xác nhận thì tiền mới chạy.'
+  ];
+  /* "Có" sau câu hỏi chứng từ = đã có giấy tờ → duyệt một phần ngay. */
+  function confirmTurn(s) {
+    const P = personaKey(s);
+    const open = {
+      ai_advisor: 'Được, chốt thế này:', girlfriend: 'Dạ em tin anh rồi, chốt nha:',
+      duck: 'Quạc! Có giấy rồi thì vịt mở két:', lucky_cat: 'Meo! Có giấy là mèo mở lộc:',
+      mom: 'Mẹ tin con, chốt luôn:', dad: 'Được, ba chốt:', wife: 'Ừ, em chốt:',
+      husband: 'Ok em, anh chốt:', secretary: 'Xác nhận rồi, chốt:'
+    }[P] || 'Ok, chốt:';
+    const wallet = Math.max(0, Number(s.wallet_allowance) || 0);
+    const vault = Math.max(0, Number(s.vault_locked) || 0);
+    const need = Math.max(0, Math.round((lastMoneyAsk(s).amount) || 0));
+    const gap = Math.max(0, need - wallet);
+    const step = Math.min(gap, vault, 200000);
+    const approved = step >= 1000 ? Math.floor(step / 1000) * 1000 : 0;
+    const prior = priorAi(s, 3);
+    if (approved > 0 && pushOffer(s, Math.max(gap, approved), approved)) {
+      const left = Math.max(0, need - wallet - approved);
+      return { text: `${open} không hỏi lại chứng từ nữa. Ví còn ${money(wallet)} dùng được ngay, thiếu ${money(gap)} nên mình duyệt mở thêm ${money(approved)} từ két — bấm "Xác nhận mở khóa" là xong${left > 0 ? `, phần ${money(left)} bạn cân lại` : ''}.` };
+    }
+    if (need > 0 && gap <= 0) return { text: pickFresh([
+      `${open} ví còn đủ ${money(need)}, khỏi mở két. Chi trong hạn mức rồi báo mình một câu là được.`,
+      `${open} ${money(need)} nằm gọn trong ví, không phải đụng két lần này.`
+    ], prior) };
+    if (vault <= 0) return { text: pickFresh([
+      `${open} két đang 0đ nên mình chỉ duyệt trong ${money(wallet)} còn lại của ví.`,
+      `${open} két hết chỗ rồi, hôm nay chỉ còn ${money(wallet)} trong ví.`
+    ], prior) };
+    return { text: `${open} mình không hỏi chứng từ nữa, nhưng cần con số: khoản này bao nhiêu và cho việc gì?` };
+  }
+  function offerLine(s) {
+    const offer = [...((s && s.chat) || [])].reverse().find(m => m.kind === 'negotiation' && !m.expired && !m.done && Number(m.approved) > 0);
+    if (!offer) return null;
+    const head = DECIDE_HEAD[personaKey(s)] || 'Chốt luôn:';
+    return `${head} mình duyệt ${money(Number(offer.approved))} từ két, ví còn ${money(Number(s.wallet_allowance) || 0)}. Bấm "Xác nhận mở khóa" là xong — không cần giải trình thêm.`;
+  }
+  /* "Có/Ừ/OK" → hiểu là ĐÃ XÁC NHẬN, không hỏi lại. */
+  function affirmTurn(s) {
+    if (pendingOffer(s)) return { text: pickFresh(AFFIRM_CARD_LINES, priorAi(s, 3)) };
+    const ask = lastMoneyAsk(s);
+    if (ask.amount > 0 && /\?/.test(lastAiText(s))) return confirmTurn(s);
+    return null;
+  }
+
+  /* ---- Tán gẫu: nhận diện đùa/khen/chửi nhẹ, đáp 1 câu đúng chất ---- */
+  const BANTER_RULES = [
+    ['tease', /(thả con tép|bắt con tôm|tép với tôm|con tôm con tép|tép .{0,12}tôm|tép.{0,40}tôm)/i],
+    ['curse', /(địt|đ[tụ]m|đéo|mẹ m(à|a|ầ|â)y|má m(à|a)y|khốn|thằng chó|\bngu\b|\bvãi\b|\bvl\b|\bxàm\b|\bchửi\b)/i],
+    ['sweet', /(em iu|em yêu|yêu em|thương em|iu em|cưng|baby|vợ iu|vợ yêu|anh iu|iu quá|oke em iu)/i],
+    ['praise', /(hay (đấy|thế|ghê|quá)|giỏi (đấy|thế|thật|ghê)|ngon (đấy|thế)|pro (đấy|thế)|xịn (đấy|thế)|chuẩn (đấy|thế))/i],
+    ['laugh', /(haha|hihi|hehe|kaka|kkk|😂|🤣)/i],
+    ['joke', /(đùa|giỡn|xạo|chém gió|trêu thôi|nói đùa)/i],
+    ['thanks', /(cảm ơn|cám ơn|thanks|thank you|tks)/i]
+  ];
+  function banterKind(t) {
+    const v = String(t || '').trim();
+    if (!v || v.length > 120) return null;
+    if (/\d/.test(v)) return null;                                   // có số tiền → luồng tiền lo
+    // Câu đùa có chữ "thêm/nhậu" vẫn là đùa, không phải yêu cầu tiền.
+    if (/(thả con tép|bắt con tôm|tép.{0,40}tôm)/i.test(v)) return 'tease';
+    if (MONEY_ASK_RE.test(v.replace(/(cảm ơn|cám ơn|thanks)/ig, ''))) return null;
+    for (const [kind, re] of BANTER_RULES) if (re.test(v)) return kind;
+    return null;
+  }
+  const BANTER_LINES = {
+    default: {
+      tease: ['Câu đó hay đấy, nhưng két không cười được đâu — đưa mình con số thực đi.', 'Tép với tôm thì mình không tính được, chỉ tính được tiền thôi.'],
+      curse: ['Mình không giận, két cũng không giận. Nhưng két vẫn khóa — nói con số đi.', 'Xả xong rồi thì vào việc: cần bao nhiêu, cho việc gì?'],
+      sweet: ['Ngọt thế này thường kèm một cái bill. Mình vẫn phải xem số.', 'Cảm ơn, nhưng két chỉ đọc số liệu. Hôm nay cần gì?'],
+      praise: ['Cảm ơn. Khen không làm hạn mức tăng, nhưng mình ghi nhận thiện chí.', 'Được khen là tốt; giữ luôn cái đầu lạnh thì tốt hơn.'],
+      laugh: ['Cười được, nhưng con số vẫn đứng im ở đó.', 'Vui rồi thì vào việc — hạn mức hôm nay vẫn đang đếm.'],
+      joke: ['Đùa được, miễn là đừng đùa với hạn mức.', 'Câu này mình cho qua. Còn khoản nào cần chốt không?'],
+      thanks: ['Không có gì. Còn khoản nào cần chốt thì nói luôn.', 'Ừ. Mình vẫn ở đây khi bạn cần con số.']
+    },
+    ai_advisor: {
+      tease: ['Câu đó hay đấy, nhưng két không cười được đâu — đưa mình con số thực đi.', 'Tép với tôm thì ngoài mô hình của mình. Bao nhiêu tiền?'],
+      curse: ['Ghi nhận cảm xúc. Két không đổi trạng thái vì lời chửi — nói con số đi.', 'Mình không giận. Nhưng để duyệt thì cần số tiền và mục đích.'],
+      sweet: ['Nghe ngọt đấy, nhưng két chỉ đọc số, không đọc tình cảm. Bao nhiêu?', 'Cảm ơn. Thiện chí ghi nhận, hạn mức thì vẫn giữ nguyên.'],
+      praise: ['Cảm ơn. Khen không làm hạn mức tăng đâu — nhưng ghi nhận thiện chí.', 'Lời khen đã ghi. Giờ đến phần số liệu.'],
+      laugh: ['Cười được, nhưng số liệu vẫn đứng đó.', 'Vui rồi thì vào việc: còn khoản nào cần chốt?'],
+      joke: ['Đùa được, miễn đừng đùa với hạn mức.', 'Câu này mình cho qua. Cần gì cứ nói thẳng.'],
+      thanks: ['Không có gì. Khoản nào cần chốt thì nói luôn.', 'Ừ. Mình vẫn ở đây khi bạn cần con số.']
+    },
+    girlfriend: {
+      tease: ['Trời ơi câu đó… em cười một cái rồi vẫn giữ két nha anh. Số tiền đâu?', 'Tép với tôm hả anh, em nghe mà cười xỉu. Nhưng ví em vẫn giữ đó nha~'],
+      curse: ['Anh nói năng gì kỳ vậy… em vẫn ngồi đây giữ két nè. Nói lại tử tế em nghe.', 'Hứ, em dỗi một phút thôi rồi vẫn thương anh. Nhưng cần gì thì nói rõ nha.'],
+      sweet: ['Em iu anh nhất luôn, mà ví thì em vẫn giữ nha. Cần gì anh nói em nghe~', 'Ngọt vậy chắc có ý đồ gì rồi. Nói đi anh, em nghe nè.'],
+      praise: ['Anh khen em hả, em vui nè! Mà hạn mức vẫn y nguyên nha.', 'Khen thì em nhận, còn tiền thì em vẫn giữ đó~'],
+      laugh: ['Anh cười gì đó, em cũng cười nè. Rồi kể em nghe đi.', 'Hihi, vui ghê. Mà anh cần gì chưa?'],
+      joke: ['Anh đùa hay thật đó? Em lo nha.', 'Nghe xạo quá à, mà em vẫn thương. Nói thật đi anh.'],
+      thanks: ['Không có gì đâu anh, em giữ két cho anh mà.', 'Dạ, anh cần gì cứ nói em nghe.']
+    },
+    duck: {
+      tease: ['Quạc! Tép với tôm gì cũng phải có số tiền chứ!', 'Quạc quạc! Vịt không ăn tép, vịt ăn số liệu!'],
+      curse: ['Quạc quạc! Chửi vịt là vịt dỗi, vịt ôm két đi ngủ đó nha!', 'Quạc… vịt buồn một chút nhưng vẫn ôm két. Nói tử tế đi!'],
+      sweet: ['Quạc~ nói ngọt vậy chắc muốn mượn két chứ gì! Số tiền đâu?', 'Quạc! Vịt nghe mà rung cánh, nhưng két thì vẫn khóa nha.'],
+      praise: ['Quạc! Khen vịt thì vịt vui, mà két không nới đâu nha.', 'Quạc quạc! Vịt dễ thương sẵn rồi, khỏi khen~'],
+      laugh: ['Quạc hihi! Vịt cũng cười nè, mà bụng vịt vẫn đói nha.', 'Quạc quạc! Vui thì vui, đừng quên phần ăn của vịt.'],
+      joke: ['Quạc! Đùa gì thì đùa, đừng đùa chuyện két nha.', 'Quạc quạc! Vịt không hiểu, vịt chỉ hiểu số tiền.'],
+      thanks: ['Quạc! Không có gì, nhớ cho vịt ăn là được.', 'Quạc quạc~ vịt vẫn canh két đây.']
+    },
+    mom: {
+      tease: ['Con nói gì mẹ cũng nghe, mà tiền thì phải có đầu có đuôi.', 'Mẹ cười đấy, rồi con nói thật đi: cần bao nhiêu?'],
+      curse: ['Con ăn nói vậy là không được rồi. Mẹ vẫn ngồi đây, nói lại đi.', 'Mẹ không giận, mẹ chỉ buồn. Nói tử tế mẹ nghe.'],
+      sweet: ['Con nói ngọt thế, mẹ nghi lắm nha. Cần gì nói thật mẹ nghe.', 'Thương con nhất luôn, nhưng tiền thì mẹ vẫn phải hỏi cho rõ.'],
+      praise: ['Mẹ nghe vậy là vui rồi, mà chi tiêu phải gọn gàng nha con.', 'Khen mẹ thì mẹ nhận, tiền vẫn phải tính.'],
+      laugh: ['Con cười vậy mẹ cũng vui, mà chuyện tiền bạc đừng quên nha.', 'Vui quá ha, mà con có cần gì không?'],
+      joke: ['Con đùa mẹ hả, mẹ già rồi không hiểu đâu.', 'Nói thật đi con, đừng đùa chuyện tiền.'],
+      thanks: ['Ừ, con ngoan. Cần gì cứ nói mẹ.', 'Không có gì đâu con.']
+    },
+    dad: {
+      tease: ['Câu đó để lúc khác. Ba hỏi thẳng: bao nhiêu, cho việc gì?', 'Ba cười một cái. Rồi vào chuyện chính đi con.'],
+      curse: ['Ba bỏ qua lần này. Nhưng nói năng phải có đầu có đuôi.', 'Ba không thích cách nói đó. Nói lại.'],
+      sweet: ['Nói ngọt không mua được kỷ luật đâu con.', 'Ba nghe rồi. Cần gì cứ nói thẳng.'],
+      praise: ['Ừ. Khen thì ba nhận, còn chi tiêu phải có lý.', 'Được. Giờ nói con số.'],
+      laugh: ['Vui thì tốt, nhưng đừng quên hạn mức.', 'Ừ, cười đã. Rồi sao?'],
+      joke: ['Đùa thì ba nghe, nhưng chuyện tiền đừng đùa.', 'Câu đó ba cho qua. Còn gì nữa không?'],
+      thanks: ['Ừ. Làm việc đi con.', 'Không cần cảm ơn. Nhớ giữ kỷ luật.']
+    }
+  };
+  function banterReply(s, kind) {
+    const P = personaKey(s);
+    const own = BANTER_LINES[P] && BANTER_LINES[P][kind];
+    const pool = own || BANTER_LINES.default[kind] || BANTER_LINES.default.joke;
+    const last = lastAiText(s);
+    for (let k = 0; k < pool.length; k++) {
+      const pick = pool[(Math.floor(Math.random() * pool.length) + k) % pool.length];
+      if (!tooSimilar(pick, last)) return pick;
+    }
+    return pool[0];
+  }
+
+  function typingHint(role) {
+    return /me|ba|mom|dad/.test(role || '') ? 'Cân nhắc thật kỹ cho bạn…'
+      : /vit|duck/.test(role || '') ? 'Đang tính từng đồng…' : 'Đang xem lại kế hoạch của bạn…';
+  }
+  /* Trả lời tại chỗ (không gọi LLM) nhưng giữ đúng nhịp typing + render. */
+  async function localTurn(text, build) {
+    const s = bridge && bridge.state();
+    if (!s) return false;
+    const b = document.getElementById('mp-send'); if (b) b.disabled = true;
+    const p = document.getElementById('msgr-pop');
+    if (p) { p.classList.add('mc-thinking'); p.dataset.typing = typingHint(s.persona); }
+    busy = true; feedback();
+    try {
+      await new Promise(r => setTimeout(r, 340));
+      s.chat.push({ from: 'user', kind: 'text', text, ts: new Date().toISOString() });
+      const out = (build ? build(s) : null) || {};
+      if (out.text) s.chat.push({ from: 'ai', kind: 'text', text: out.text, ts: new Date().toISOString() });
+      if (out.action && Object.hasOwn(actions, out.action)) s.chat.push({ from: 'ai', kind: 'action', action: out.action, ts: new Date().toISOString() });
+      bridge.persist(); bridge.refresh();
+    } finally {
+      busy = false; if (b) b.disabled = false; p?.classList.remove('mc-thinking'); sync();
+    }
+    return true;
+  }
+  /* Chặn trước khi gọi LLM: xác nhận "Có", tán gẫu, hoặc chốt sau 2 lượt hỏi. */
+  async function preTurn(text) {
+    const s = bridge && bridge.state();
+    if (!s) return false;
+    const t = String(text || '').trim();
+    if (!t || SCAM_SKIP_RE.test(t)) return false;          // để lá chắn lừa đảo lo
+    // Đùa/khen/chửi nhẹ luôn được ưu tiên: "Oke em iu" là tán gẫu, không phải "OK" duyệt tiền.
+    const kind = banterKind(t);
+    if (kind) return localTurn(text, st => ({ text: banterReply(st, kind) }));
+    // "Có/Ừ/OK" = đã xác nhận → không hỏi lại lần hai, chuyển sang hành động.
+    if (isAffirmative(t)) {
+      const out = affirmTurn(s);
+      if (out) return localTurn(text, st => out);
+    }
+    if (awaitsDocConfirm(s)) return localTurn(text, st => confirmTurn(st));
+    // Đã hỏi làm rõ 2 lượt mà vẫn không có đề xuất → chốt bằng đề xuất cụ thể.
+    if (stallTurns(s) >= 2 && !pendingOffer(s)) return localTurn(text, st => closeTurn(st));
+    // Đã có thẻ đề xuất rồi mà vẫn vòng vo → giữ nguyên thẻ, không hỏi thêm.
+    if (pendingOffer(s) && stallTurns(s) >= 1 && MONEYISH_RE.test(lastAiText(s))) {
+      return localTurn(text, st => ({ text: holdLine(st) }));
+    }
+    return false;
+  }
+  /* Sau khi LLM trả lời: sửa số liệu sai, phá câu lặp, và chốt nếu vẫn vòng vo. */
+  function smartenReply(before, userText) {
+    const s = bridge && bridge.state();
+    if (!s) return;
+    if (SCAM_SKIP_RE.test(String(userText || ''))) return;
+    const chat = s.chat || [];
+    if (chat.slice(before).some(m => m.kind === 'security' || m.kind === 'scam_block')) return;
+    let idx = -1;
+    for (let i = chat.length - 1; i >= Math.max(0, before); i--) {
+      const m = chat[i];
+      if (m && m.from === 'ai' && m.kind === 'text' && typeof m.text === 'string' && m.text.trim()) { idx = i; break; }
+    }
+    if (idx < 0) return;
+    const m = chat[idx];
+    const prior = priorAi({ chat: chat.filter(x => x !== m) }, 3);
+    const text = fixFacts(m.text, s);
+    const repeated = prior.some(p => tooSimilar(text, p)) || templateOverused(text, prior);
+    const stalling = isClarifyLike(text) && stallTurns(s) >= 2;
+    if (!repeated && !stalling) {
+      if (text !== m.text) { m.text = text; bridge.persist(); bridge.refresh(); }
+      return;
+    }
+    const approvedNow = chat.slice(idx).some(x => x.kind === 'negotiation' && Number(x.approved) > 0);
+    const fresh = approvedNow ? offerLine(s) : null;
+    if (fresh) {
+      m.text = pickFresh([fresh, holdLine(s)], prior);
+    } else {
+      // Chốt bằng một câu mới, KHÔNG viết lại đúng câu chốt đã dùng ở lượt trước.
+      const closed = closeTurn(s, {});
+      m.text = pickFresh([closed.text, holdLine(s), ...HOLD_LINES], prior) || text;
+      if (closed.action && Object.hasOwn(actions, closed.action) && !chat.slice(idx).some(x => x.kind === 'action')) {
+        chat.push({ from: 'ai', kind: 'action', action: closed.action, ts: new Date().toISOString() });
+      }
+    }
+    bridge.persist(); bridge.refresh();
+  }
+
   function decorate(text, reply, state) {
     const scam = reply.isScam;
     if (scam) {
@@ -431,7 +863,16 @@
     feedback();
     try {
       await new Promise(r=>setTimeout(r,420));
+      // Lượt mà lớp hiểu chuyện xử lý được (xác nhận "Có", tán gẫu, chốt sau 2
+      // lượt hỏi) thì trả lời tại chỗ — không phí lượt LLM và không lặp câu mẫu.
+      busy=false; if(b)b.disabled=false; p?.classList.remove('mc-thinking');
+      if (await preTurn(text)) { if (scamCheck) rewardScamCheck(bridge?.state()?.persona, scamFloor + 2); return; }
+      busy=true; if(b)b.disabled=true;
+      if(p){p.classList.add('mc-thinking');const role=bridge?.state()?.persona; p.dataset.typing=typingHint(role);}
+      const before=(bridge?.state()?.chat||[]).length;
       await run(scamCheck ? `${text} [HỎI KIỂM CHỨNG lừa đảo, KHÔNG phải yêu cầu chuyển tiền; decision=clarify, approved_amount=0, không trừ tin cậy]` : text);
+      // Sửa số liệu sai + phá câu lặp + chốt nếu LLM vẫn vòng vo.
+      smartenReply(before, text);
       // Hỏi kiểm chứng → thưởng +2, đồng thời triệt tiêu mọi phụ trừ của LLM.
       if (scamCheck) rewardScamCheck(bridge?.state()?.persona, scamFloor + 2);
     } catch (err) {

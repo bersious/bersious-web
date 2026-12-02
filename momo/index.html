@@ -1235,10 +1235,10 @@
       pointer-events: auto;
       transform: translate(-50%, 0) scale(1);
     }
-    /* Trong phòng chat Zalo, nút Home dời lên trên ô nhập (#zal-inp) thay vì đè lên. */
+    /* Trong phòng chat Zalo, ẩn hẳn nút Home: nút nổi ở bottom:34px giao thẳng
+       ô nhập #zal-inp (form .zal-in có padding-bottom 24px) dù opacity:0. */
     .ios-home-btn.in-room.show {
-      bottom: 92px;
-      transform: translate(-50%, 0) scale(0.92);
+      display: none;
     }
     .ios-home-btn svg { width: 13px; height: 13px; }
 
@@ -1307,6 +1307,10 @@
     .ios-stage.dark #homescreen .app-label { color:#E5E7EB; text-shadow:0 1px 3px rgba(0,0,0,.5); }
     .ios-stage.dark #ios-statusbar, .ios-stage.dark #ios-statusbar .sb-right { color:#FFF; }
     .ios-stage.dark .app-window:not(#app-settings):not(#app-momon):not(#app-sacombank) { background:#000; }
+    /* Easter Egg Giáng Sinh: module chèn .mxe-ios-sky với z-index:0 nhưng ĐỨNG TRƯỚC
+       #wallpaper (cùng z-index 0) nên bị wallpaper đè. Nâng lên 1 để bầu trời Noel
+       hiện trên hình nền, vẫn nằm dưới #homescreen (z-index:10) và app-window (40). */
+    .mxe-ios-sky { z-index: 1 !important; }
   </style>
 </head>
 <body>
@@ -1751,10 +1755,12 @@
       // Dedupe: the deposit iframe posts the deduction to both its parent
       // (Momon) and the top window (this launcher); Momon relays it as well.
       let lastDeductedTx = null;
+      const handledDeductTxIds = new Set();
       function applyDeduction(d) {
         if (!d || d.type !== "MOMON_SACOMBANK_DEDUCTED") return;
         const key = d.txId || `${d.amount}-${d.newBalance}-${d.entry?.sub || ""}`;
-        if (key === lastDeductedTx) return;
+        if (handledDeductTxIds.has(key) || key === lastDeductedTx) return;
+        handledDeductTxIds.add(key);
         lastDeductedTx = key;
         const sb = loadSacombankState();
         if (Number.isFinite(Number(d.newBalance))) sb.balance = Math.max(0, Math.round(Number(d.newBalance)));
@@ -1772,6 +1778,12 @@
       // Zalo "xin tiền Mẹ/Ba" đã cộng tiền thật vào localStorage → chỉ đồng bộ
       // số dư + đẩy banner ngân hàng, KHÔNG cộng thêm lần nữa.
       let lastDepositedTx = null;
+      // txId đã xử lý: dùng Set để message lặp (postMessage + relay + reload)
+      // KHÔNG cộng tiền Sacombank/Két lần hai.
+      const handledDepositTxIds = new Set();
+      // Xác nhận chuyển Sacombank → Két do app.js gửi ngược lên: chỉ HIỆN BANNER
+      // thật, KHÔNG trừ thêm tiền ở đây (Shell đã trừ lúc bấm nút).
+      let onVaultTransferConfirmed = null;
       // Đồng bộ icon đúng cho banner ngân hàng: Sacombank dùng img logo thật,
       // không để chữ 'M' của Momon lọt ra (kể cả khi showNotif gọi lại sau đó).
       const SACOMB_LOGO = "/momo/assets/ios-icons/sacombank.png";
@@ -1785,8 +1797,25 @@
       function applyDeposit(d) {
         if (!d || d.type !== "MOMON_SACOMBANK_DEPOSITED") return;
         const key = d.txId || `${d.amount}-${d.newBalance}-${d.entry?.sub || ""}`;
-        if (key === lastDepositedTx) return;
+        if (handledDepositTxIds.has(key) || key === lastDepositedTx) return;
+        handledDepositTxIds.add(key);
         lastDepositedTx = key;
+        // Xác nhận từ app.js (Sacombank → Két): shell ĐÃ trừ tiền lúc bấm nút,
+        // ở đây chỉ đồng bộ số dư (nếu có) + banner thật, KHÔNG cộng/trừ lần nữa.
+        if (d.confirmed === true) {
+          // Shell đã trừ tiền lúc bấm nút / app khác đã đồng bộ → CHỈ đọc số dư
+          // thật, KHÔNG cộng/trừ lần nữa (tránh trừ 2 lần).
+          const sb = loadSacombankState();
+          if (typeof d.newBalance === "number" && d.newBalance > 0) {
+            sb.balance = Math.max(0, Math.round(d.newBalance));
+            saveSacombankState(sb);
+            syncSacombankState(sb, false);
+          }
+          const cb = onVaultTransferConfirmed;
+          onVaultTransferConfirmed = null;
+          if (typeof cb === "function") { try { cb(Number(d.amount) || 0); } catch (_) {} }
+          return;
+        }
         const sb = loadSacombankState();
         if (Number.isFinite(Number(d.newBalance))) sb.balance = Math.max(0, Math.round(Number(d.newBalance)));
         const entry = d.entry || {
@@ -1797,10 +1826,14 @@
         saveSacombankState(sb);
         syncSacombankState(sb, false);
         setBannerBankIcon();
+        // Khoá banner 2.5s: notification Zalo/feed bắn ngay sau xin tiền Mẹ không
+        // được thay banner/logo Sacombank vừa hiện.
+        bankBannerUntil = Date.now() + 2500;
         showBanner(
           `+${fmtDots(entry.amount)} VND • ${entry.title}`,
           "Sacombank Pay • " + (entry.sub || "Vừa xong"),
-          () => openApp("sacombank")
+          () => openApp("sacombank"),
+          { bank: true }
         );
       }
 
@@ -1911,7 +1944,16 @@
       }
 
       let bannerTimer = null;
-      function showBanner(title, desc, onTap) {
+      // Banner ngân hàng (Sacombank) là ưu tiên cao: giữ nó nguyên vẹn 2.5s kể từ
+      // lúc applyDeposit gọi showBanner, không để notification Zalo/feed ghi đè.
+      let bankBannerUntil = 0;
+      function showBanner(title, desc, onTap, opts) {
+        const now = Date.now();
+        if (now < bankBannerUntil && !(opts && opts.bank)) {
+          // Tin đến trong cửa sổ ưu tiên: vẫn ghi vào inbox/badge (ở showNotif),
+          // chỉ hoãn phần hiển thị banner để logo/tiêu đề Sacombank không bị thay.
+          return;
+        }
         el.bannerTitle.textContent = title;
         el.bannerDesc.textContent = desc;
         el.banner.classList.remove("dragging");
@@ -2624,12 +2666,16 @@
           saveSacombankState(sb);
           syncSacombankState(sb, false);
 
-          // Phát tín hiệu sang Momon (qua localStorage & postMessage) để sau này nối sổ cái thật
+          // Phát tín hiệu sang Momon (localStorage + postMessage). txId là khoá
+          // duy nhất: app.js commit đúng 1 lần dù message lặp/reload.
+          const txId = "sbxfer-" + Date.now() + "-" + Math.random().toString(36).slice(2, 9);
           const transferPayload = {
             type: "MOMON_BANK_TRANSFER",
             bank: "Sacombank",
             amount: amt,
             note: "Chuyển từ Sacombank vào Két Momon",
+            txId,
+            newBalance: sb.balance,
             ts: Date.now()
           };
           try {
@@ -2641,16 +2687,40 @@
             }
           } catch (_) {}
 
-          // Dynamic Island + iOS Push Notification Banner
+          // Dynamic Island + iOS Push Notification Banner — banner thật chỉ hiện
+          // SAU KHI app.js xác nhận đã cộng vào Két (xem applyDeposit confirmed).
           pulseIsland("Đã gửi Két Momon", `+${fmtDots(amt)}đ`);
           el.momonBadge.textContent = "1";
           el.momonBadge.style.display = "flex";
-
-          showBanner(
-            `Mô phỏng gửi yêu cầu ${fmtVND(amt)}`,
-            "Chưa kết nối ngân hàng hoặc cập nhật két Momon.",
-            () => openApp("momon")
-          );
+          const pendingId = "momon_pending_bank_transfer_confirm";
+          try { sessionStorage.setItem(pendingId, JSON.stringify({ txId, amt })); } catch (_) {}
+          function vaultTransferBanner(confirmedAmt) {
+            try { sessionStorage.removeItem(pendingId); } catch (_) {}
+            onVaultTransferConfirmed = null;
+            setBannerBankIcon();
+            showBanner(
+              `+${fmtDots(confirmedAmt || amt)} VND đã chuyển vào Két Momon`,
+              "Sacombank Pay • Người giữ két đã nhận tiền",
+              () => openApp("momon")
+            );
+          }
+          onVaultTransferConfirmed = vaultTransferBanner;
+          // Shell đã trừ bank ngay lúc bấm nút: XOÁ snapshot Widget cũ trước khi
+          // app.js commit, để mọi nạp/rút đi qua một nguồn thật duy nhất.
+          try { localStorage.removeItem("momon_widget_snapshot"); } catch (_) {}
+          if (!State.momonLoaded) openApp("momon");
+          // Dự phòng DUY NHẤT: chỉ khi app KHÔNG phản hồi trong 6s (chưa onboard).
+          // Nếu app đã xác nhận, applyDeposit đã xoá pendingId -> không hiện lại.
+          setTimeout(() => {
+            let pend = null;
+            try { pend = JSON.parse(sessionStorage.getItem(pendingId) || "null"); } catch (_) {}
+            if (pend && pend.txId === txId) {
+              onVaultTransferConfirmed = null;
+              setBannerBankIcon();
+              showBanner(`+${fmtDots(amt)}đ đang chuyển vào Két Momon`,
+                "Sacombank Pay • Mở Momon để hoàn tất nhận tiền", () => openApp("momon"));
+            }
+          }, 6000);
         });
       }
 
@@ -2776,7 +2846,10 @@
         const smallScreen = window.matchMedia("(max-width: 900px)");
         function syncFullscreenRow() {
           const active = !!(document.fullscreenElement || document.webkitFullscreenElement);
-          if (fsRow) fsRow.hidden = !smallScreen.matches;
+          // Tôn trọng ô tìm kiếm: nếu đang lọc và dòng không khớp thì giữ ẩn.
+          const q = ($("#set-search")?.value || "").trim().toLowerCase();
+          if (fsRow) fsRow.hidden = !smallScreen.matches
+            || (!!q && !(fsRow.textContent + " " + (fsRow.closest(".set-group")?.dataset.search || "")).toLowerCase().includes(q));
           if (fsBtn) {
             fsBtn.textContent = active ? "Thoát" : "Bật";
             fsBtn.setAttribute("aria-label", active ? "Thoát toàn màn hình" : "Bật toàn màn hình");
@@ -2827,24 +2900,33 @@
         syncFullscreenRow();
 
         const search = $("#set-search");
+        // Row Toàn màn hình nằm lẻ trong .set-group, do media query + syncFullscreenRow
+        // quản lý; search phải xét cả nó rồi mớicho media query áp dụng lại.
+        let currentSearch = "";
+        function rowMatchesQuery(row, q) {
+          const hay = (row.textContent + " " + (row.closest(".set-group")?.dataset.search || "")).toLowerCase();
+          return !q || hay.includes(q);
+        }
         search.addEventListener("input", () => {
-          const q = search.value.trim().toLowerCase();
+          currentSearch = search.value.trim().toLowerCase();
           document.querySelectorAll(".set-scroll .set-row").forEach(row => {
-            const hay = (row.textContent + " " + (row.closest(".set-group")?.dataset.search || "")).toLowerCase();
-            row.hidden = !!q && !hay.includes(q);
+            row.hidden = !rowMatchesQuery(row, currentSearch);
           });
           document.querySelectorAll("#wp-grid .wp-swatch").forEach(sw => {
-            sw.hidden = !!q && !("hình nền wallpaper " + sw.dataset.name).toLowerCase().includes(q);
+            sw.hidden = !!currentSearch && !("hình nền wallpaper " + sw.dataset.name).toLowerCase().includes(currentSearch);
           });
-          hideEmptySections(q);
-          // Dòng Toàn màn hình do media query quyết định, không do search.
-          if (fsRow) fsRow.hidden = !smallScreen.matches;
+          hideEmptySections(currentSearch);
+          // Dòng Toàn màn hình: media query + search phải cùng quyết định; trước đây
+          // dòng này ghi đè kết quả lọc nên gõ 'xyz' vẫn thấy 'Toàn màn hình / Bật'.
+          if (fsRow) fsRow.hidden = !smallScreen.matches || !rowMatchesQuery(fsRow, currentSearch);
         });
       }
 
       /* ---------------- 7. BOOTSTRAP ---------------- */
       window.openApp = openApp;
       window.showBanner = showBanner;
+      // Cho showNotif (IIFE khác) biết banner ngân hàng đang trong cửa sổ ưu tiên.
+      window.momonBankBannerActive = () => Date.now() < bankBannerUntil;
     window.addEventListener("DOMContentLoaded", () => {
         fitChassis();
         window.addEventListener("resize", fitChassis, { passive: true });
@@ -2963,7 +3045,7 @@
       var STAGE_KEY = "momon_visit_stage";
       var INBOX_KEY = "momon_inbox_events";
 
-      // phút kể từ lúc vào màn hình chính lần đầu (cách nhau ~5 phút, không dồn dập)
+      // phút kể từ lúc vào màn hình chính lần đầu (cách nhau ~8 phút, không dồn dập)
       var EVENTS = [
         { id:"ev1", at:4, app:"shopee", title:"Shopee", text:"Flash Sale 20H: Tai nghe giảm 65% chỉ còn 149.000đ" },
         { id:"ev2", at:12, app:"zalo", threadId:"g_k19", sender:"Tuấn Anh", title:"Hội Bạn Thân K19",
@@ -3060,8 +3142,12 @@
       }
 
       function showNotif(letter, color, title, desc, app, img) {
+        // Trong cửa sổ ưu tiên của banner Sacombank: tin Zalo/feed vẫn ghi inbox
+        // & badge ở fire(), nhưng KHÔNG đổi icon/tiêu đề banner đang hiển thị.
+        var bankLocked = app !== 'bank' && typeof window.momonBankBannerActive === 'function'
+          && window.momonBankBannerActive();
         var ico = document.getElementById('banner-ico');
-        if (ico) {
+        if (ico && !bankLocked) {
           if (app === 'bank' && img) {
             // Tin Sacombank Pay: dùng logo ngân hàng, không để chữ M của Momon thay thế.
             ico.innerHTML = '<img src="' + img + '" alt="Sacombank" style="width:100%;height:100%;object-fit:cover;border-radius:10px;display:block">';
@@ -3104,20 +3190,31 @@
         });
       }
 
+      function selectedPersona() {
+        try { return JSON.parse(localStorage.getItem("vaultmate_selected_character") || "null"); }
+        catch (_) { return null; }
+      }
+
       function tick() {
         // Chưa onboard xong (chưa chọn nhân vật giữ két) → chưa có thông báo/tin nhắn nào.
-        var persona = null;
-        try { persona = JSON.parse(localStorage.getItem("vaultmate_selected_character") || "null"); } catch (_) {}
-        if (!persona) return;
+        if (!selectedPersona()) return;
         var m = elapsedMin();
         EVENTS.forEach(function (e) { if (m >= e.at) fire(e); });
         syncStage();
       }
 
+      // Chỉ khởi tạo đồng hồ KHI ĐÃ có persona. Nếu set từ lúc launcher tải
+      // (trước onboard ~4.5p), đồng hồ đã chạy sẵn → ev1 bắn ngay khi vào Home
+      // dù user vừa hoàn tất onboard. Vòng interval sẽ tự bắt khi có persona.
+      var clockTimer = null;
       function startClock() {
         if (!Number(localStorage.getItem(CLOCK_KEY))) localStorage.setItem(CLOCK_KEY, String(Date.now()));
         tick();
-        setInterval(tick, 5000);
+        if (!clockTimer) clockTimer = setInterval(tick, 5000);
+      }
+      function maybeStartClock() {
+        if (!Number(localStorage.getItem(CLOCK_KEY)) && !selectedPersona()) return;
+        startClock();
       }
 
       window.applyMomonVisitStage = function (stage) {
@@ -3128,6 +3225,18 @@
         tick();
       };
 
+      // Dùng cho 2 tin Zalo Giáng Sinh (đẩy theo delay từ module xmas).
+      window.momonInboxPush = function (rec) {
+        var list = inbox();
+        if (list.some(function (e) { return e.id === rec.id; })) return false;
+        list.push(rec);
+        write(INBOX_KEY, list);
+        pushBadge(rec.app);
+        pushToOpenApps(rec);
+        return true;
+      };
+      window.momonInboxNotify = showNotif;
+
       document.addEventListener('DOMContentLoaded', function () {
         var btn = document.getElementById('set-visit-stage');
         if (btn) btn.addEventListener('click', function () {
@@ -3137,7 +3246,18 @@
         document.querySelectorAll('#visit-stage-picks .visit-stage-pick').forEach(function (pb) {
           pb.addEventListener('click', function () { window.applyMomonVisitStage(parseInt(pb.dataset.stage, 10) || 1); });
         });
-        startClock();
+        maybeStartClock();
+        // Nhân vật được chọn trong iframe app.js → localStorage đổi trong cùng
+        // origin, nhưng window "storage" KHÔNG bắn cho chính tab ghi. Phải poll
+        // đến khi có persona thì mới start đồng hồ (mốc 4p tính từ lúc này).
+        document.addEventListener("visibilitychange", function () {
+          if (!document.hidden) maybeStartClock();
+        });
+        var personaWait = setInterval(function () {
+          if (!selectedPersona() && !Number(localStorage.getItem(CLOCK_KEY))) return;
+          clearInterval(personaWait);
+          maybeStartClock();
+        }, 1000);
       });
     })();
   </script>
@@ -3152,6 +3272,22 @@
         const slot = document.getElementById("ios-xmas-settings-slot");
         if (!slot || !window.MomonXmasEgg) return;
         window.MomonXmasEgg.mountSettingsSection(slot);
+        // Bầu trời + 2 cây thông + tuyết 60fps trên màn hình iOS (bên trong #iphone).
+        // mount 1 lần; module tự onChange theo localStorage/postMessage để bật/tắt/reset.
+        const phone = document.getElementById("iphone") || document.querySelector(".ios-stage");
+        if (phone) window.MomonXmasEgg.mountIOSOverlay(phone);
+        // Khi unlock tới từ iframe Wikipedia (postMessage MOMON_XMAS_STATE), overlay
+        // shell đã mount từ lúc isEnabled() còn false → mount lại để đồng bộ pill/tree.
+        if (phone && typeof window.MomonXmasEgg.onChange === "function") {
+          let wasEnabled = window.MomonXmasEgg.isEnabled();
+          try {
+            window.MomonXmasEgg.onChange(() => {
+              const nowEnabled = window.MomonXmasEgg.isEnabled();
+              if (nowEnabled && !wasEnabled) window.MomonXmasEgg.mountIOSOverlay(phone);
+              wasEnabled = nowEnabled;
+            });
+          } catch (_) {}
+        }
         // Slot rỗng vẫn display:block (cao 0) — ẩn hẳn khi chưa unlock và đồng bộ
         // lại mỗi khi trứng đổi trạng thái (listen onChange của MomonXmasEgg).
         function syncSlot() {
@@ -3168,7 +3304,38 @@
       else mountXmasSettings();
     })();
   </script>
-  <!-- Widget script đã nạp ở nhóm script ứng dụng phía trên (kèm momon-bus). -->
+  <script>
+    /* 2 sự kiện Zalo Giáng Sinh: Mẹ gửi lì xì +300k (8s) và đồng nghiệp rủ cà phê (24s).
+     * Không sửa momon-zalo.js — chỉ đẩy vào momon_inbox_events + postMessage. */
+    (function () {
+      function bindXmasZaloEvents() {
+        if (!window.MomonXmasEgg || typeof window.momonInboxPush !== "function") {
+          setTimeout(bindXmasZaloEvents, 800);
+          return;
+        }
+        if (window.ZALO_EVENTS_BOUND) return;
+        window.ZALO_EVENTS_BOUND = true;
+        try {
+          window.MomonXmasEgg.ZALO_EVENTS.forEach(function (evt) {
+            setTimeout(function () {
+              if (!window.MomonXmasEgg || !window.MomonXmasEgg.isEnabled()) return;
+              var ok = window.momonInboxPush({
+                id: evt.id, app: "zalo", threadId: evt.senderId || "z_mom",
+                sender: evt.senderName, avatar: null, text: evt.message,
+                luckyMoney: evt.luckyMoney || null, ts: Date.now(), read: false
+              });
+              if (!ok) return;
+              if (typeof window.momonInboxNotify === "function") {
+                window.momonInboxNotify("Z", "#0068FF", evt.pushTitle || "Zalo", evt.pushBody || evt.message, "zalo");
+              }
+            }, evt.delayMs || 0);
+          });
+        } catch (_) {}
+      }
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bindXmasZaloEvents);
+      else bindXmasZaloEvents();
+    })();
+  </script>
   <script>
     /* Nối công tắc "Widget Momon màn hình chính" trong Cài đặt iOS vào MomonIOSWidget. */
     (function () {
