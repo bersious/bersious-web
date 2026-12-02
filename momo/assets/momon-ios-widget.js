@@ -581,11 +581,9 @@
        * 2. SHARED STATE & CROSS-FRAME SYNC
        * ====================================================================== */
       function isEnabled() {
-        // Mặc định TẮT: chỉ hiện sau khi người dùng chủ động bật công tắc (giá trị "1").
-        // Chưa chọn nhân vật giữ két cũng TẮT.
-        var persona = null;
-        try { persona = JSON.parse(localStorage.getItem("vaultmate_selected_character") || "null"); } catch (_) {}
-        if (!persona) return false;
+        // Công tắc do người dùng chủ động bật ("1"). Không chặn theo persona ở đây
+        // để cả Cài đặt iOS lẫn Hồ sơ Tôi đều bật/tắt được; widget tự ẩn khi chưa
+        // có persona ở lớp mount.
         try { return localStorage.getItem(ENABLED_KEY) === "1"; } catch (_) { return false; }
       }
 
@@ -698,6 +696,17 @@
         try { if (window.top && window.top !== window.parent) window.top.postMessage(msg, "*"); } catch (_) {}
         return flag;
       }
+
+      // Nhận lệnh bật/tắt từ shell hoặc iframe khác (cùng origin localStorage
+      // nhưng khác document → storage event không tới, phải dùng postMessage).
+      window.addEventListener("message", (e) => {
+        const d = e && e.data;
+        if (!d || typeof d !== "object") return;
+        if (d.type === "MOMON_IOS_WIDGET_TOGGLE") {
+          try { localStorage.setItem(ENABLED_KEY, d.enabled ? "1" : "0"); } catch (_) {}
+          notifyAll();
+        }
+      });
 
       function setChathead(on) {
         const flag = !!on;

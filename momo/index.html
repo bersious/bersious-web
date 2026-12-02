@@ -3444,6 +3444,16 @@
         btn.addEventListener("click", () => {
           w.setEnabled(!w.isEnabled());
           sync();
+          // Báo cho mọi iframe (Hồ sơ Tôi, app Momon) cùng cập nhật công tắc.
+          try {
+            document.querySelectorAll("iframe").forEach((f) => {
+              try { f.contentWindow.postMessage({ type: "MOMON_IOS_WIDGET_TOGGLE", enabled: !!(w && w.isEnabled()) }, "*"); } catch (_) {}
+            });
+          } catch (_) {}
+        });
+        window.addEventListener("message", (e) => {
+          const d = e && e.data;
+          if (d && d.type === "MOMON_IOS_WIDGET_TOGGLE") sync();
         });
         window.addEventListener("momon-widget-toggle", sync);
         window.addEventListener("storage", sync);
