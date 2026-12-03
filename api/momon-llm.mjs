@@ -6,7 +6,7 @@
    - POST only, strict body/message limits
    - Upstash REST EVAL: atomic per-IP minute limit + global daily cap
    - production fails closed when Redis is unavailable
-   - fixed upstream URL, model pinned to the only permitted model
+   - fixed upstream URL, server-selected model
    - 45s timeout, strict JSON validation with hard amount bounds
    - no scripted persona fallback on model failure (fail closed)
    - upstream errors are redacted; nothing bank-like is executed here. */
@@ -22,7 +22,7 @@ import {
 } from '../lib/momon-policy.mjs';
 
 const UPSTREAM_URL = 'https://api.vilao.ai/v1/chat/completions';
-export const DEFAULT_MODEL = 'claude-haiku-4-5-20251001';
+export const DEFAULT_MODEL = 'fast';
 export const TIMEOUT_MS = 45_000;
 export const MAX_TOKENS = 1400;
 export const MAX_BODY_BYTES = 32_000;
@@ -31,8 +31,7 @@ export const MAX_DAILY_GLOBAL = 500;
 
 /**
  * Resolve upstream credentials/model from env.
- * LLM_REASON_MODEL is deliberately ignored: the verified key only permits the
- * Haiku model, so an operator override must be explicit and well-formed.
+ * LLM_REASON_MODEL is deliberately ignored; only an explicit project model override is used.
  */
 export function resolveUpstreamConfig(env = process.env) {
   const key = String(env.MOMON_VILAO_API_KEY || env.LLM_API_KEY || '').trim();

@@ -538,7 +538,7 @@ test('upstream env resolution: MOMON key wins, LLM_API_KEY is the fallback', () 
   assert.equal(cfg.url, 'https://api.vilao.ai/v1/chat/completions');
   // LLM_REASON_MODEL must never leak into the request model.
   assert.equal(cfg.model, DEFAULT_MODEL);
-  assert.equal(cfg.model, 'claude-haiku-4-5-20251001');
+  assert.equal(cfg.model, 'fast');
 
   assert.equal(resolveUpstreamConfig({ LLM_API_KEY: 'legacy-key' }).key, 'legacy-key');
   assert.equal(resolveUpstreamConfig({}).key, '');
@@ -585,7 +585,7 @@ test('handler authenticates with LLM_API_KEY when MOMON key is absent', async ()
     assert.equal(res.statusCode, 200);
     const upstream = seen.find((s) => s.url.includes('vilao'));
     assert.equal(upstream.init.headers.Authorization, 'Bearer legacy-key');
-    assert.equal(JSON.parse(upstream.init.body).model, 'claude-haiku-4-5-20251001');
+    assert.equal(JSON.parse(upstream.init.body).model, 'fast');
   } finally {
     restore();
     for (const [key, value] of [
@@ -751,7 +751,7 @@ test('normal turn calls Vilao and returns bounded JSON', async () => {
     assert.ok(upstream);
     assert.equal(upstream.url, 'https://api.vilao.ai/v1/chat/completions');
     const payload = JSON.parse(upstream.body);
-    assert.equal(payload.model, 'claude-haiku-4-5-20251001');
+    assert.equal(payload.model, 'fast');
     assert.equal(payload.max_tokens, 1400);
     assert.equal(payload.messages[0].role, 'system');
   } finally {
