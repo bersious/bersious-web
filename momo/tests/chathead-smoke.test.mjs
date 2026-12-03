@@ -54,6 +54,43 @@ const BOOTSTRAP = (state) => {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+test('Launcher drag glides, then Momon takes over at the same position', async () => {
+  const browser = await chromium.launch();
+  try {
+    const context = await newContext(browser);
+    const page = await context.newPage();
+    await installCleanUrlRewrite(page);
+    await page.addInitScript(BOOTSTRAP, STATE);
+    await page.goto(SHELL_URL, { waitUntil: 'domcontentloaded' });
+    const shell = page.locator('#shell-chat');
+    await shell.waitFor({ state: 'visible' });
+    const b = await shell.boundingBox();
+    const x = b.x + b.width / 2, y = b.y + b.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - 210, y - 60, { steps: 10 });
+    const dragged = await shell.boundingBox();
+    await page.mouse.up();
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('momon_chathead_position') || 'null')?.x === 0);
+    const settled = await shell.boundingBox();
+    assert.ok(settled.x < dragged.x - 15, 'release glides to the left edge');
+    await page.evaluate(() => window.openApp('momon'));
+    const app = page.frameLocator('#momon-iframe');
+    await app.locator('#chathead').waitFor({ state: 'attached' });
+    const frame = page.frames().find(f => /\/momo\/app(?:\.html)?\?/.test(f.url()));
+    assert.ok(frame);
+    await frame.waitForFunction(() => window.MomonChatHeadState?.get().ready);
+    await frame.evaluate(() => window.show('s-home'));
+    const inner = app.locator('#chathead');
+    await inner.waitFor({ state: 'visible', timeout: 15000 });
+    await shell.waitFor({ state: 'hidden' });
+    await sleep(650);
+    const inside = await inner.boundingBox();
+    assert.ok(Math.abs(inside.x - settled.x) < 3 && Math.abs(inside.y - settled.y) < 3,
+      `handoff: shell ${settled.x},${settled.y}; app ${inside.x},${inside.y}`);
+  } finally { await browser.close(); }
+});
+
 /** Poll a page-side predicate until truthy or timeout. Returns last value. */
 async function waitUntil(page, fn, arg, timeout = 9000) {
   const deadline = Date.now() + timeout;

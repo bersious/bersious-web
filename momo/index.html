@@ -1321,7 +1321,7 @@
       55% { opacity: 1; scale: 1.35; }
       100% { opacity: 1; scale: 1; }
     }
-    .shell-chat:active { cursor: grabbing; transform: scale(0.92); }
+    .shell-chat:active { cursor: grabbing; }
     @keyframes shellChatIn {
       0%   { opacity: 0; transform: scale(0.45) translateY(16px); }
       65%  { opacity: 1; transform: scale(1.06) translateY(-2px); }
@@ -1923,6 +1923,7 @@
     </div>
   </div>
 
+  <script src="/momo/assets/chathead-motion.js"></script>
   <script>
     /**
      * =========================================================================
@@ -2609,19 +2610,25 @@
       }
       // Vị trí bong bóng khi chưa có iframe: mặc định góc phải, ngang tầm giữa màn hình;
       // kéo tay sẽ ghi đè vào đây (đơn vị là px trong không gian #iphone 393×852).
-      let fbPos = null;
+      let fbPos = null, fbStopSpring = () => {};
       try {
-        const saved = JSON.parse(localStorage.getItem("momon_shell_chat_pos") || "null");
+        const saved = JSON.parse(localStorage.getItem("momon_chathead_position") || "null");
         if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) fbPos = { x: saved.x, y: saved.y };
       } catch (_) {}
+      function fbGeometry() {
+        const win = el.windows.momon;
+        return {width: win.clientWidth || el.iphone.clientWidth || 393,
+          height: win.clientHeight || el.iphone.clientHeight - 82 || 770, size: 56};
+      }
       function fbDefaultPos() {
         if (fbPos) return fbPos;
-        const w = el.iphone.offsetWidth || 393, h = el.iphone.offsetHeight || 852;
-        return { x: Math.max(8, w - 56 - 16), y: Math.round(h * 0.42) };
+        const {width,height,size} = fbGeometry();
+        return {x: width - size, y: (height - size) / 2};
       }
       function fbSavePos() {
         if (!fbPos) return;
-        try { localStorage.setItem("momon_shell_chat_pos", JSON.stringify(fbPos)); } catch (_) {}
+        const {width,size} = fbGeometry();
+        try { localStorage.setItem("momon_chathead_position", JSON.stringify({...fbPos, side: fbPos.x + size/2 < width/2 ? "left" : "right"})); } catch (_) {}
       }
       function fallbackChatState() {
         const ch = savedCharacter();
@@ -2633,8 +2640,8 @@
           : '<img src="/momo/assets/momon-logo.png" alt="Momon" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';
         const pos = fbDefaultPos();
         return {
-          baseX: pos.x, baseY: pos.y,
-          size: 56, x: 0, y: 0, hidden: false, dragging: false, open: false,
+          baseX: 0, baseY: 0,
+          size: 56, x: pos.x, y: pos.y, hidden: false, dragging: false, open: false,
           avatar: avatar,
           badge: "", teaser: "", previewLayout: null, name: name, ready: true,
           fallback: true
@@ -2653,22 +2660,20 @@
         // Trả về bridge thật khi có; các thao tác drag/open trong chế độ fallback
         // được xử lý ngay tại đây (không đợi iframe load).
         const real = chatBridge();
-        if (real) return real;
-        let fbDragOrigin = null;
+        if (real && !shellChatState().fallback) return real;
         return {
-          dragStart() { fbDragOrigin = fbDefaultPos(); },
+          dragStart() { fbStopSpring(); },
           dragMove(x, y) {
-            if (Number.isFinite(x) && Number.isFinite(y)) {
-              const base = fbDragOrigin || fbDefaultPos();
-              const w = el.iphone.offsetWidth || 393, h = el.iphone.offsetHeight || 852;
-              fbPos = {
-                x: Math.max(-20, Math.min(w - 36, Math.round(base.x + x))),
-                y: Math.max(-20, Math.min(h - 36, Math.round(base.y + y)))
-              };
-              fbSavePos();
-            }
+            const {width,height,size} = fbGeometry();
+            const {right,bottom} = MomonChatHeadMotion.bounds(width,height,size,true);
+            fbPos = {x:Math.max(0,Math.min(right,x)), y:Math.max(64,Math.min(bottom,y))};
+            fbSavePos();
           },
-          dragRelease() { fbDragOrigin = null; },
+          dragEnd() {},
+          dragRelease(vx, vy, refresh) {
+            fbStopSpring = MomonChatHeadMotion.release({...fbDefaultPos(), ...fbGeometry(), vx, vy,
+              paint(x,y) { fbPos = {x,y}; refresh(); }, done: fbSavePos });
+          },
           open() {}, close() {}
         };
       }
@@ -2715,7 +2720,7 @@
         const shellAvatar = state.size * (40 / 56);
         const avatarNode = b.querySelector(".shell-chat-av");
         avatarNode.style.width = shellAvatar + "px"; avatarNode.style.height = shellAvatar + "px";
-        b.style.scale = state.dragging ? "1.06" : "1";
+        b.style.scale = b.dataset.dragScale || "1";
         b.style.left = (left + state.baseX + (state.x || 0)) + "px";
         b.style.top = (top + state.baseY + (state.y || 0)) + "px";
         b.classList.toggle("shell-chat-dodge", shellOverlayObscuresChat());
@@ -2759,8 +2764,15 @@
           if (!doc || doc.__shellChatOverlayObserver) return;
           const root = doc.documentElement;
           if (!root) return;
-          const refresh = () => requestAnimationFrame(syncShellChat);
-          const observer = new MutationObserver(refresh);
+          let pending = false;
+          const refresh = () => {
+            if (pending) return;
+            pending = true;
+            requestAnimationFrame(() => { pending = false; syncShellChat(); });
+          };
+          const observer = new MutationObserver(records => {
+            if (records.some(({target}) => !target.closest?.('#shell-chat'))) refresh();
+          });
           observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "hidden", "style"] });
           doc.__shellChatOverlayObserver = observer;
           refresh();
@@ -2853,7 +2865,7 @@
         b.addEventListener("pointerdown", e => {
           if (activePointer !== null || e.button !== 0) return;
           bridge = shellChatBridge();
-          activePointer=e.pointerId;sx=lx=e.clientX;sy=ly=e.clientY;last=performance.now();vx=vy=0;moved=false;bridge.dragStart();
+          activePointer=e.pointerId;b.dataset.dragScale=".94";sx=lx=e.clientX;sy=ly=e.clientY;last=performance.now();vx=vy=0;moved=false;bridge.dragStart();
           const state = shellChatState(); ox = state.x || 0; oy = state.y || 0;
           moved = false;
           b.setPointerCapture(e.pointerId);
@@ -2862,22 +2874,25 @@
           if (e.pointerId !== activePointer) return;
           const scale = el.iphone.getBoundingClientRect().width / el.iphone.offsetWidth || 1;
           const dx = (e.clientX - sx) / scale, dy = (e.clientY - sy) / scale;
-          if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
+          if (Math.hypot(dx, dy) > 6) moved = true;
           const now=performance.now(),dt=Math.max(8,now-last);
           vx=.65*vx+.35*(e.clientX-lx)/scale/dt*1000;vy=.65*vy+.35*(e.clientY-ly)/scale/dt*1000;
           lx=e.clientX;ly=e.clientY;last=now;
-          if (moved) { bridge.dragMove(ox+dx,oy+dy); syncShellChat(); }
+          if (moved) { b.dataset.dragScale="1.06"; bridge.dragMove(ox+dx,oy+dy); syncShellChat(); }
         });
-        b.addEventListener("pointercancel", () => { if(activePointer!==null)bridge.dragRelease(); activePointer = null; });
-        b.addEventListener("lostpointercapture", () => { if(activePointer!==null)bridge.dragRelease(); activePointer = null; });
-        b.addEventListener("pointerup", e => {
+        function finish(e, cancelled = false) {
           if (e.pointerId !== activePointer) return;
-          activePointer = null;
-          // pointerup consumes this tap; the implicit release fires lostpointercapture
-          // for the same pointer and must not run dragRelease/open a second time.
-          if (moved) { if(performance.now()-last>90)vx=vy=0;bridge.dragRelease(vx,vy);return; }
-          bridge.dragRelease(0,0);
-        });
+          activePointer = null; b.dataset.dragScale = "";
+          if (moved) {
+            if (cancelled || performance.now()-last>90) vx=vy=0;
+            bridge.dragRelease(vx,vy,syncShellChat);
+          } else bridge.dragEnd();
+          if (cancelled) moved = true;
+          syncShellChat();
+        }
+        b.addEventListener("pointercancel", e => finish(e,true));
+        b.addEventListener("lostpointercapture", e => finish(e,true));
+        b.addEventListener("pointerup", e => finish(e));
         syncShellChat();
       }
       // Mirror the same live state (including persona/badge) even during proactive messages.

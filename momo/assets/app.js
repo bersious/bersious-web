@@ -2368,30 +2368,26 @@ function chRest() {
 function chSavePosition() {
   try { localStorage.setItem("momon_chathead_position", JSON.stringify({x:CH.restX,y:CH.restY,side:CH.side})); } catch (_) {}
 }
-let chSpringFrame = 0;
+let chStopSpring = () => {};
 function chDragStart() {
-  cancelAnimationFrame(chSpringFrame); CH.springing = false; CH.dragging = true;
+  chStopSpring(); CH.springing = false; CH.dragging = true;
   const el = $("#chathead"); el.classList.add("dragging"); el.style.scale = ".94";
 }
 function chDragMove(x,y) { chPlace(x,y,false); $("#chathead").style.scale = "1.06"; }
-function chDragRelease(vx=0, vy=0) {
-  const el = $("#chathead"); CH.dragging = false; el.classList.remove("dragging"); el.style.scale = "";
-  const w = el.offsetWidth, phw = $("#phone").clientWidth, phh = $("#phone").clientHeight;
-  const projected = CH.x + Math.max(-140,Math.min(140,vx*.16));
-  const tx = projected + w/2 < phw/2 ? 0 : phw-w;
-  const ty = Math.max(64, Math.min(phh-w-96, CH.y + Math.max(-70,Math.min(70,vy*.10))));
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { chPlace(tx,ty,false); chSavePosition(); return; }
-  // Damped spring: direct drag has zero lag; velocity is carried only into release.
-  CH.springing = true; let last=performance.now(), elapsed=0;
-  vx=Math.max(-1800,Math.min(1800,vx)); vy=Math.max(-1800,Math.min(1800,vy));
-  function step(now) {
-    const dt=Math.min((now-last)/1000,.025);last=now;elapsed+=dt;
-    vx += ((tx-CH.x)*240-vx*25)*dt; vy += ((ty-CH.y)*240-vy*25)*dt;
-    chPlace(CH.x+vx*dt,CH.y+vy*dt,false);
-    if (elapsed<1.2 && (Math.hypot(tx-CH.x,ty-CH.y)>.3 || Math.hypot(vx,vy)>3)) chSpringFrame=requestAnimationFrame(step);
-    else {CH.springing=false;chPlace(tx,ty,false);chSavePosition();}
-  }
-  chSpringFrame=requestAnimationFrame(step);
+function chDragEnd() {
+  CH.dragging = false;
+  const el = $("#chathead"); el.classList.remove("dragging"); el.style.scale = "";
+}
+function chDragRelease(vx=0, vy=0, refresh=()=>{}) {
+  chDragEnd();
+  const phone = $("#phone");
+  CH.springing = true;
+  chStopSpring = window.MomonChatHeadMotion.release({
+    x: CH.x, y: CH.y, vx, vy, width: phone.clientWidth, height: phone.clientHeight,
+    size: $("#chathead").offsetWidth || 56,
+    paint(x,y) { chPlace(x,y,false); refresh(); },
+    done() { CH.springing = false; chSavePosition(); }
+  });
 }
 (function chatHeadEngine() {
   const el=$("#chathead");if(!el)return;
@@ -2508,7 +2504,7 @@ function chBuildPopover() {
 function chTogglePopover() { CH.open ? chClosePopover() : chOpenPopover(); }
 function chOpenPopover() {
   clearTimeout(chatCloseTimer);
-  cancelAnimationFrame(chSpringFrame); CH.springing=false; CH.dragging=false;
+  chStopSpring(); CH.springing=false; chDragEnd();
   if (!S) { vmChatEmptyState(); return; }
   setTimeout(vmChatEmptyState, 60);
   chBuildPopover();
@@ -2564,7 +2560,7 @@ window.MomonChatHeadState = {
       name: S?.persona_name || "người giữ két", ready: !!S && !S._fresh && !!S.persona};
   },
   place(x, y) { if (Number.isFinite(x) && Number.isFinite(y) && !CH.open) chPlace(x, y, false); },
-  dragStart: chDragStart, dragMove: chDragMove, dragRelease: chDragRelease,
+  dragStart: chDragStart, dragMove: chDragMove, dragEnd: chDragEnd, dragRelease: chDragRelease,
   open: () => chOpenPopover(),
   close: () => chClosePopover(true)
 };
