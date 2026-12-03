@@ -2665,6 +2665,7 @@
         const state = shellChatState();
         // Widget "Bóng chat" có thể tắt bong bóng nổi riêng (momon_chathead_enabled === '0').
         const chatheadOff = localStorage.getItem("momon_chathead_enabled") === "0";
+        const hasPersona = !!savedCharacter();
         // App con (Zalo/Facebook/Notes/Shopee...) không set State.activeApp,
         // nên chỉ ẩn bubble khi thực sự mở app Momon hoặc chat đang mở.
         const childAppOpen = (window.IOSAppsPack && window.IOSAppsPack.isOpen()) || (window.MomonZalo && window.MomonZalo.isOpen()) || (window.MomonFacebook && window.MomonFacebook.isOpen()) || (window.MomonNotes && window.MomonNotes.isOpen());
@@ -2677,10 +2678,12 @@
         const otherAppOpen = remainingAppOpen ? false : (!!State.activeApp && State.activeApp !== "momon"
           && State.activeApp !== "wikipedia" && State.activeApp !== "notes"
           && State.activeApp !== "sacombank");
-        // Bubble vẫn hiện trên app con để người dùng bấm mở chat trực tiếp.
-        // Khi đang ở app con, iframe Momon thường nằm ở màn login (state.hidden=true);
-        // bỏ qua cờ đó để bong bóng không biến mất khỏi app con.
-        b.hidden = chatheadOff || !State.shellChat || otherAppOpen || state.open || (state.hidden && !remainingAppOpen);
+        const momonFront = (!!State.activeApp && State.activeApp === "momon")
+          || el.windows.momon.classList.contains("open")
+          || el.windows.momon.classList.contains("shell-chat-open");
+        // Bubble chỉ hiện ở Home và app con; khi Momon đang mở thì #chathead
+        // trong iframe đã đảm nhiệm, bong bóng shell phải ẩn hẳn (tránh 2 cái chồng nhau).
+        b.hidden = !hasPersona || momonFront || chatheadOff || !State.shellChat || otherAppOpen || state.open || (state.hidden && !remainingAppOpen);
         const left = el.windows.momon.offsetLeft + el.momonIframe.offsetLeft;
         const top = el.windows.momon.offsetTop + el.momonIframe.offsetTop;
         // Shell and app share the same local (unscaled) coordinate space of #iphone:
@@ -2864,7 +2867,11 @@
         // QUAN TRỌNG: chưa chọn nhân vật giữ két (chưa onboard xong) thì TUYỆT ĐỐI không hiện bong bóng.
         const hasPersona = !!savedCharacter();
         const activeAppId = State.activeApp;
-        const momonOpen = (!!activeAppId && !REMAINING_APPS.has(activeAppId) && !["wikipedia","notes","sacombank"].includes(activeAppId)) || el.windows.momon.classList.contains("shell-chat-open");
+        // Chỉ ẩn khi cửa sổ Momon đang thực sự mở (class .open hoặc đang mở chat overlay).
+        // KHÔNG dùng .ready vì sau lần mở đầu .ready luôn bám trên #app-momon dù đã về Home.
+        const momonOpen = (!!activeAppId && !REMAINING_APPS.has(activeAppId) && !["wikipedia","notes","sacombank"].includes(activeAppId))
+          || el.windows.momon.classList.contains("open")
+          || el.windows.momon.classList.contains("shell-chat-open");
         if (!momonOpen && hasPersona) {
           const bridge = chatBridge();
           const state = bridge && bridge.get();
