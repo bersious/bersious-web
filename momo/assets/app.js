@@ -2496,6 +2496,8 @@ function chBuildPopover() {
       <div class="quick" id="mp-quick"></div>
       <div class="composer"><input id="mp-input" placeholder="Nhắn tin"><button class="like" id="mp-send" aria-label="Gửi"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></button></div>
     </div>`;
+  // The panel may live in the parent document, outside this SVG sprite.
+  inlineChatIcons(pop);
   (chatHost || $("#phone")).appendChild(pop);
   window.MomonChat?.mount({
     ui: chatHost || document, state: () => S, mood: currentMood, open: () => CH.open, persist: persistLedger,
@@ -2547,6 +2549,14 @@ function chBuildPopover() {
   $("#mp-input").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); send($("#mp-input").value); } };
 }
 function chTogglePopover() { CH.open ? chClosePopover() : chOpenPopover(); }
+function inlineChatIcons(root) {
+  root.querySelectorAll('use[href^="#i-"]').forEach(use => {
+    const symbol = document.getElementById(use.getAttribute("href").slice(1));
+    if (!symbol) return;
+    use.parentElement.setAttribute("viewBox", symbol.getAttribute("viewBox"));
+    use.replaceWith(...Array.from(symbol.children, node => node.cloneNode(true)));
+  });
+}
 function chOpenPopover(host, context = "") {
   if (parent !== window && document.documentElement.classList.contains("in-ios-shell")) {
     if (!host || host !== parent.document.getElementById("messenger-chat-root")) return notifyShellChat("MOMON_OPEN_CHAT");
@@ -2594,6 +2604,7 @@ function chOpenPopover(host, context = "") {
     chip.onclick = () => send(context);
     $("#mp-quick").prepend(chip);
   }
+  inlineChatIcons($("#mp-quick"));
   renderChat();
   renderMomonSendError();
   notifyShellChat();

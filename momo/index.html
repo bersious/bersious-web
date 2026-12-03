@@ -1274,7 +1274,7 @@
     #app-momon.shell-chat-open .momon-iframe { background: transparent; }
     #messenger-chat-root { position:absolute; inset:0; z-index:126; pointer-events:none; }
     #messenger-chat-root > .shell-chat { pointer-events:auto; }
-    #messenger-chat-root.chat-docked > .shell-chat { left:auto !important; right:10px; top:58px !important; transform:none !important; }
+    #messenger-chat-root.chat-docked > .shell-chat { transform:translate3d(calc(var(--chat-width) - 100% - 10px), 58px, 0) !important; }
     #ch-dismiss { position:absolute; left:50%; bottom:26px; translate:-50% 0; width:64px; height:64px; border-radius:50%; display:grid; place-items:center; color:white; background:#30223caa; opacity:0; pointer-events:none; transition:opacity .18s; font-size:26px; }
     #ch-dismiss.show { opacity:1; }
     #ch-dismiss.near { background:#b92352; }
@@ -1285,6 +1285,7 @@
     /* Floating chat bubble that lives on the iOS home screen */
     .shell-chat {
       position: absolute;
+      left: 0; top: 0;
       width: 56px;
       height: 56px;
       border-radius: 50%;
@@ -1956,7 +1957,7 @@
 
       // Đổi đường dẫn này nếu bạn đặt file ios-shell.html cùng cấp với index.html
       const CONFIG = {
-        momonUrl: "/momo/app.html?ios_shell=1&v=bubble-clean1",
+        momonUrl: "/momo/app.html?ios_shell=1&v=bubble-edge2",
         defaultSacombankBalance: 15500000
       };
 
@@ -2660,13 +2661,11 @@
         const rawName = ch && (ch.name || ch.nickname || ch.characterName);
         const name = rawName || "Momon";
         // Chưa chọn nhân vật: dùng logo Momon (file chắc chắn tồn tại), không hiện chữ cái.
-        const avatar = rawName
-          ? '<span class="shell-chat-av-fb">' + String(rawName).trim().charAt(0).toUpperCase() + '</span>'
-          : '<img src="/momo/assets/momon-logo.png" alt="Momon" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';
+        const avatar = '<img src="/momo/assets/momon-logo.png" alt="Momon" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';
         const pos = fbDefaultPos();
         return {
           baseX: 0, baseY: 0,
-          size: 56, x: pos.x, y: pos.y, hidden: false, dragging: false, open: false,
+          size: 56, x: pos.x, y: pos.y, hidden: false, dragging: !!fbDragging, springing: !!fbSpringing, open: false,
           avatar: avatar,
           badge: "", teaser: "", previewLayout: null, name: name, ready: true,
           fallback: true
@@ -2681,23 +2680,25 @@
           return s;
         } catch (_) { return fallbackChatState(); }
       }
+      let fbDragging = false, fbSpringing = false;
       function shellChatBridge() {
         // Trả về bridge thật khi có; các thao tác drag/open trong chế độ fallback
         // được xử lý ngay tại đây (không đợi iframe load).
         const real = chatBridge();
         if (real && !shellChatState().fallback) return real;
         return {
-          dragStart() { fbStopSpring(); },
+          dragStart() { fbStopSpring(); fbSpringing = false; fbDragging = true; },
           dragMove(x, y) {
             const {width,height,size} = fbGeometry();
             const {right,bottom} = MomonChatHeadMotion.bounds(width,height,size,true);
             fbPos = {x:Math.max(0,Math.min(right,x)), y:Math.max(64,Math.min(bottom,y))};
             fbSavePos();
           },
-          dragEnd() {},
+          dragEnd() { fbDragging = false; },
           dragRelease(vx, vy, refresh) {
+            fbDragging = false; fbSpringing = true;
             fbStopSpring = MomonChatHeadMotion.release({...fbDefaultPos(), ...fbGeometry(), vx, vy,
-              paint(x,y) { fbPos = {x,y}; refresh(); }, done: fbSavePos });
+              paint(x,y) { fbPos = {x,y}; refresh(); }, done() { fbSpringing = false; fbSavePos(); refresh(); } });
           },
           open() {}, close() {}
         };
@@ -2764,20 +2765,21 @@
           b.classList.remove("shell-chat-dodge");
           return;
         }
-        const left = el.windows.momon.offsetLeft + el.momonIframe.offsetLeft;
-        const top = el.windows.momon.offsetTop + el.momonIframe.offsetTop;
-        // Shell and app share the same local (unscaled) coordinate space of #iphone:
-        // the parent transform scales both surfaces together, so no division here.
-        b.style.width = state.size + "px"; b.style.height = state.size + "px";
-        const shellAvatar = state.size * (40 / 56);
+        const width = root.clientWidth, height = root.clientHeight;
+        const edge = 10, right = Math.max(edge, width - state.size - edge);
+        const moving = state.dragging || state.springing;
+        const rawX = state.baseX + (state.x || 0);
+        const x = moving ? Math.max(0, Math.min(rawX, width - state.size))
+          : rawX + state.size / 2 < width / 2 ? edge : right;
+        const dodge = !state.open && !moving && shellOverlayObscuresChat();
+        const y = Math.max(58, Math.min(state.baseY + (state.y || 0) - (dodge ? 88 : 0), height - state.size - (state.dragging ? 20 : 96)));
+        root.style.setProperty("--chat-width", width + "px");
+        b.style.width = b.style.height = state.size + "px";
         const avatarNode = b.querySelector(".shell-chat-av");
-        avatarNode.style.width = shellAvatar + "px"; avatarNode.style.height = shellAvatar + "px";
+        avatarNode.style.width = avatarNode.style.height = state.size * (40 / 56) + "px";
         b.style.scale = b.dataset.dragScale || "1";
-        b.style.left = (left + state.baseX + (state.x || 0)) + "px";
-        b.style.top = (top + state.baseY + (state.y || 0)) + "px";
-        b.classList.toggle("shell-chat-dodge", shellOverlayObscuresChat());
-        if (b.classList.contains("shell-chat-dodge")) b.style.transform = "translate3d(-76px, -88px, 0)";
-        else b.style.transform = "";
+        b.style.transitionDuration = moving ? "0s" : "";
+        b.style.transform = `translate3d(${x}px, ${y}px, 0)`;
         if (avatarNode.innerHTML !== state.avatar) avatarNode.innerHTML = state.avatar;
         const badge = b.querySelector(".shell-chat-dot");
         const prevBadge = b.dataset.lastBadge || "";
