@@ -2589,10 +2589,10 @@
         const ch = savedCharacter();
         const rawName = ch && (ch.name || ch.nickname || ch.characterName);
         const name = rawName || "Momon";
-        // Chưa chọn nhân vật giữ két: dùng logo Momon, không hiện chữ cái tên (trước đây ra chữ "C").
+        // Chưa chọn nhân vật: dùng logo Momon (file chắc chắn tồn tại), không hiện chữ cái.
         const avatar = rawName
-          ? '<span style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:20px;line-height:1;color:#A50064;font-weight:800">' + String(rawName).trim().charAt(0).toUpperCase() + '</span>'
-          : '<img src="/momo/assets/momon-logo-64.png" alt="Momon" style="width:100%;height:100%;object-fit:cover" onerror="this.onerror=null;this.src=\'/momo/assets/momon-logo.png\'">';
+          ? '<span class="shell-chat-av-fb">' + String(rawName).trim().charAt(0).toUpperCase() + '</span>'
+          : '<img src="/momo/assets/momon-logo.png" alt="Momon" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';
         const pos = fbDefaultPos();
         return {
           baseX: pos.x, baseY: pos.y,
@@ -2607,17 +2607,7 @@
         if (!bridge) return fallbackChatState();
         try {
           const s = bridge.get();
-          if (!s) return fallbackChatState();
-          if (!s.ready) {
-            const fb = fallbackChatState();
-            return Object.assign(fb, {
-              x: s.x || 0, y: s.y || 0,
-              size: s.size || fb.size,
-              baseX: s.baseX ?? fb.baseX, baseY: s.baseY ?? fb.baseY,
-              dragging: !!s.dragging, open: !!s.open,
-              hidden: !!s.hidden
-            });
-          }
+          if (!s || !s.ready) return fallbackChatState();
           return s;
         } catch (_) { return fallbackChatState(); }
       }
@@ -2922,7 +2912,16 @@
           try {
             el.momonIframe.contentWindow.postMessage({ type: "MOMON_CHATHEAD_TOGGLE", enabled: on }, location.origin);
           } catch (_) {}
-          if (on && !State.activeApp && State.shellChat) mountShellChat();
+          if (on && !State.activeApp && State.shellChat) {
+            // Bật lại: bỏ cờ tắt và hiện ngay, không chờ vòng lặp 350ms
+            // (trước đây bong bóng kẹt ở trạng thái ẩn -> test/tay người thấy không hiện lại).
+            el.windows.momon.classList.remove("widget-chat-off");
+            const nb = document.getElementById("shell-chat");
+            if (nb) nb.hidden = false;
+            mountShellChat();
+            const nb2 = document.getElementById("shell-chat");
+            if (nb2) nb2.hidden = false;
+          }
         }
         if (event.data && event.data.type === "MOMON_WIDGET_SYNC_STATE" && event.data.snapshot) {
           try { window.MomonIOSWidget?.updateSnapshot(event.data.snapshot); } catch (_) {}
