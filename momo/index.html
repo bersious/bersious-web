@@ -1289,8 +1289,11 @@
       touch-action: none;
       cursor: grab;
       transition: transform 0.28s cubic-bezier(0.22, 1.25, 0.36, 1), opacity 0.22s ease;
-      animation: shellChatIn 0.42s cubic-bezier(0.22, 1.25, 0.36, 1), shellChatBreathe 3.8s ease-in-out 0.5s infinite;
+      animation: shellChatBreathe 3.8s ease-in-out 0.5s infinite;
     }
+    /* shellChatIn chỉ chạy khi bong bóng thực sự được mount mới (lớp .shell-chat-in),
+       không chạy lại mỗi lần hidden=false -> hết cảnh chớp/nhảy khi mở Shopee, TikTok... */
+    .shell-chat.shell-chat-in { animation: shellChatIn 0.42s cubic-bezier(0.22, 1.25, 0.36, 1), shellChatBreathe 3.8s ease-in-out 0.5s infinite; }
     .shell-chat:active { cursor: grabbing; transform: scale(0.92); }
     @keyframes shellChatIn {
       0%   { opacity: 0; transform: scale(0.45) translateY(16px); }
@@ -1310,7 +1313,7 @@
     .shell-chat-preview.right::after{left:-6px;border-bottom:1px solid #eee6f2;border-left:1px solid #eee6f2}
     @keyframes shellPreviewLeft{0%{opacity:0;transform:translateX(10px) scale(.86)}100%{opacity:1;transform:translateX(0) scale(1)}}
     @keyframes shellPreviewRight{0%{opacity:0;transform:translateX(-10px) scale(.86)}100%{opacity:1;transform:translateX(0) scale(1)}}
-    @media(prefers-reduced-motion:reduce){.shell-chat,.shell-chat-preview{animation:none}}
+    @media(prefers-reduced-motion:reduce){.shell-chat,.shell-chat.shell-chat-in,.shell-chat-preview{animation:none}}
 
     .shell-chat-dot[hidden] { display: none; }
     .shell-chat-av svg { width:100%; height:100%; pointer-events:none; }
@@ -2671,6 +2674,8 @@
         b.classList.toggle("shell-chat-dodge", shellOverlayObscuresChat());
         if (b.classList.contains("shell-chat-dodge")) b.style.transform = "translate3d(-76px, -88px, 0)";
         else b.style.transform = "";
+        // Hết hiệu ứng chớp: bỏ lớp chạy-một-lần sau khi animation vào xong.
+        if (b.classList.contains("shell-chat-in")) setTimeout(() => b.classList.remove("shell-chat-in"), 460);
         if (avatarNode.innerHTML !== state.avatar) avatarNode.innerHTML = state.avatar;
         const badge = b.querySelector(".shell-chat-dot");
         badge.hidden = !state.badge; badge.textContent = state.badge;
@@ -2722,7 +2727,7 @@
       function mountShellChat() {
         if (document.getElementById("shell-chat")) { syncShellChat(); return; }
         const b = document.createElement("button");
-        b.type = "button"; b.id = "shell-chat"; b.className = "shell-chat";
+        b.type = "button"; b.id = "shell-chat"; b.className = "shell-chat shell-chat-in";
         b.addEventListener("dragstart", e => e.preventDefault());
         b.innerHTML = '<span class="shell-chat-av"></span><span class="shell-chat-dot" hidden></span><span class="shell-chat-preview" hidden><span></span></span>';
         el.iphone.appendChild(b);
