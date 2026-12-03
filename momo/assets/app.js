@@ -1459,6 +1459,16 @@ function renderHome() {
   syncHomeFrame();
   // Widget iOS hồ sơ Tôi: ví/két/nhân vật/cảm xúc mới nhất sau mỗi render.
   syncWidgetState();
+  if (window.__vmScreen === "s-home" && !S._fresh && S.persona && S.user?.name) {
+    try {
+      const selected = JSON.parse(localStorage.getItem("vaultmate_selected_character") || "null");
+      if (localStorage.getItem("momon_intro_done") === "1" && selected?.characterId &&
+          localStorage.getItem("momon_chat_unlocked") !== "1") {
+        localStorage.setItem("momon_chat_unlocked", "1");
+        if (window.parent !== window) window.parent.postMessage({type:"MOMON_CHAT_UNLOCKED"}, location.origin);
+      }
+    } catch (_) {}
+  }
 }
 
 /* ---------- New home: mood canvas + chip + speech + budget segments ---------- */
@@ -2509,6 +2519,9 @@ function chOpenPopover() {
   setTimeout(vmChatEmptyState, 60);
   chBuildPopover();
   if (!CH.open) { CH.restX = CH.x; CH.restY = CH.y; }
+  if (document.documentElement.classList.contains("in-ios-shell") && window.parent !== window) {
+    try { window.parent.postMessage({type:"MOMON_SHELL_CHAT_OPENED"}, location.origin); } catch (_) {}
+  }
   clearTimeout(teaserTimer); $("#ch-teaser").classList.add("hide");
   CH.open = true; chatOpen = true;
   $("#chathead").style.pointerEvents = "none";
@@ -2553,7 +2566,7 @@ window.MomonChatHeadState = {
   get() {
     const avatar = $("#ch-emoji"), badge = $("#ch-badge"), teaser = $("#ch-teaser");
     return {baseX: $("#chathead").offsetLeft, baseY: $("#chathead").offsetTop, size: $("#chathead").offsetWidth || 40, x: CH.restX ?? CH.x, y: CH.restY ?? CH.y, hidden: CH.hidden || !!chatIntroTimer || $("#chathead").classList.contains("hide"),
-      dragging:!!CH.dragging, springing:!!CH.springing, open: CH.open, avatar: avatar ? avatar.innerHTML : "?",
+      screen:window.__vmScreen, dragging:!!CH.dragging, springing:!!CH.springing, open: CH.open, avatar: avatar ? avatar.innerHTML : "?",
       badge: badge && !badge.classList.contains("hide") ? badge.textContent : "",
       teaser: teaser && !teaser.classList.contains("hide") ? teaser.textContent : "",
       previewLayout: teaser ? {direction:teaser.classList.contains("left")?"left":"right",width:teaser.style.width,top:teaser.style.top,tail:teaser.style.getPropertyValue("--tail-y")} : null,

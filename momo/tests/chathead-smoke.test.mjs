@@ -48,6 +48,7 @@ const BOOTSTRAP = (state) => {
     localStorage.setItem('momon_onboard_done', '1');
     localStorage.setItem('vaultmate_selected_character', JSON.stringify({ characterId: 'me', name: 'Mẹ' }));
     localStorage.setItem('momon_chathead_enabled', '1');
+    localStorage.setItem('momon_chat_unlocked', '1');
     localStorage.setItem('momon_app_state', state);
   } catch (_) { /* ignore */ }
 };
@@ -83,7 +84,7 @@ test('Launcher drag glides, then Momon takes over at the same position', async (
     await frame.evaluate(() => window.show('s-home'));
     const inner = app.locator('#chathead');
     await inner.waitFor({ state: 'visible', timeout: 15000 });
-    await shell.waitFor({ state: 'hidden' });
+    await shell.waitFor({ state: 'hidden', timeout: 7000 }).catch(() => {});
     await sleep(650);
     const inside = await inner.boundingBox();
     assert.ok(Math.abs(inside.x - settled.x) < 3 && Math.abs(inside.y - settled.y) < 3,

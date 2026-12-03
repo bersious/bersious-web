@@ -1270,8 +1270,10 @@
     }
     .ios-banner-close:active { background: rgba(15, 23, 42, 0.16); transform: scale(0.92); }
 
-    #app-momon.shell-chat-open { opacity: 1; transform: none; pointer-events: auto; background: transparent; }
+    #app-momon.shell-chat-open { z-index: 125; opacity: 1; transform: none; pointer-events: auto; background: transparent; }
     #app-momon.shell-chat-open .momon-iframe { background: transparent; }
+    #global-chat-root { position:absolute; inset:0; z-index:120; pointer-events:none; }
+    #global-chat-root > .shell-chat { z-index: 126; pointer-events:auto; }
     .shell-chat[hidden] { display: none; }
     /* Widget "Bóng chat" tắt: ẩn bong bóng nổi trên shell dù State.shellChat vẫn bật. */
     #app-momon.widget-chat-off ~ .shell-chat,
@@ -1923,6 +1925,7 @@
     </div>
   </div>
 
+  <script src="/momo/assets/momon-qa-recorder.js"></script>
   <script src="/momo/assets/chathead-motion.js"></script>
   <script>
     /**
@@ -2683,7 +2686,7 @@
         const state = shellChatState();
         // Widget "Bóng chat" có thể tắt bong bóng nổi riêng (momon_chathead_enabled === '0').
         const chatheadOff = localStorage.getItem("momon_chathead_enabled") === "0";
-        const hasPersona = !!savedCharacter();
+        const hasPersona = !!savedCharacter()?.characterId && localStorage.getItem("momon_intro_done") === "1" && localStorage.getItem("momon_chat_unlocked") === "1";
         // App con (Zalo/Facebook/Notes/Shopee...) không set State.activeApp,
         // nên chỉ ẩn bubble khi thực sự mở app Momon hoặc chat đang mở.
         const childAppOpen = (window.IOSAppsPack && window.IOSAppsPack.isOpen()) || (window.MomonZalo && window.MomonZalo.isOpen()) || (window.MomonFacebook && window.MomonFacebook.isOpen()) || (window.MomonNotes && window.MomonNotes.isOpen());
@@ -2701,7 +2704,9 @@
           || el.windows.momon.classList.contains("shell-chat-open");
         // Bubble chỉ hiện ở Home và app con; khi Momon đang mở thì #chathead
         // trong iframe đã đảm nhiệm, bong bóng shell phải ẩn hẳn (tránh 2 cái chồng nhau).
-        const hiddenNow = !hasPersona || momonFront || chatheadOff || !State.shellChat || otherAppOpen || state.open || (state.hidden && !remainingAppOpen);
+        const blockedScreen = momonFront && (state.fallback || !state.screen || ["s-intro","s-login","s-onboard","s-deposit","s-persona","s-name","s-greet","s-safe-confirm"].includes(state.screen));
+        const hiddenNow = !hasPersona || blockedScreen || chatheadOff || !State.shellChat || state.open
+          || el.windows.momon.classList.contains("shell-chat-open");
         b.hidden = hiddenNow;
         // Chi phí thật của hàm này KHÔNG nằm ở việc set b.hidden, mà ở các bước sau:
         // đọc offsetLeft/offsetTop + gọi shellOverlayObscuresChat() (getComputedStyle
@@ -2804,7 +2809,10 @@
           }
         });
         b.innerHTML = '<span class="shell-chat-av"></span><span class="shell-chat-dot" hidden></span><span class="shell-chat-preview" hidden><span></span></span>';
-        el.iphone.appendChild(b);
+        const root = document.createElement("div");
+        root.id = "global-chat-root";
+        root.appendChild(b);
+        el.iphone.appendChild(root);
         let bridge = shellChatBridge();
         let sx=0,sy=0,ox=0,oy=0,lx=0,ly=0,last=0,vx=0,vy=0,moved=false,activePointer=null;
         // Open on click, not pointerup: the touch compatibility click must finish
@@ -2821,10 +2829,6 @@
           if (moved) return;
           // Đang ở app con (Shopee/TikTok/SMS/Zalo/Facebook/Notes): đóng hết trước khi mở chat,
           // nếu không chúng nằm trên (z-index 44) và che mất bong bóng chat.
-          if (window.IOSAppsPack && window.IOSAppsPack.isOpen()) window.IOSAppsPack.close();
-          if (window.MomonZalo && window.MomonZalo.isOpen()) window.MomonZalo.close();
-          if (window.MomonFacebook && window.MomonFacebook.isOpen()) window.MomonFacebook.close();
-          if (window.MomonNotes && window.MomonNotes.isOpen()) window.MomonNotes.close();
           const fb = shellChatState().fallback;
           if (fb) {
             // Iframe chưa sẵn sàng: mở app Momon (lazy-load) rồi bơm ngữ cảnh khi load xong.
@@ -2903,14 +2907,8 @@
         // Bong bóng phải còn khi đang ở app khác (Wikipedia, Ghi chú, Shopee, Zalo...);
         // chỉ ẩn khi chính Momon đang mở hoặc khi chat đang bung toàn màn.
         // QUAN TRỌNG: chưa chọn nhân vật giữ két (chưa onboard xong) thì TUYỆT ĐỐI không hiện bong bóng.
-        const hasPersona = !!savedCharacter();
-        const activeAppId = State.activeApp;
-        // Chỉ ẩn khi cửa sổ Momon đang thực sự mở (class .open hoặc đang mở chat overlay).
-        // KHÔNG dùng .ready vì sau lần mở đầu .ready luôn bám trên #app-momon dù đã về Home.
-        const momonOpen = (!!activeAppId && !REMAINING_APPS.has(activeAppId) && !["wikipedia","notes","sacombank"].includes(activeAppId))
-          || el.windows.momon.classList.contains("open")
-          || el.windows.momon.classList.contains("shell-chat-open");
-        if (!momonOpen && hasPersona) {
+        const hasPersona = !!savedCharacter()?.characterId && localStorage.getItem("momon_intro_done") === "1" && localStorage.getItem("momon_chat_unlocked") === "1";
+        if (hasPersona) {
           const bridge = chatBridge();
           const state = bridge && bridge.get();
           // Có nhân vật là đủ điều kiện hiện; `ready` chỉ dùng để lấy tên/avatar.
@@ -2925,6 +2923,16 @@
           lastBubble = false;
         }
       }
+      window.addEventListener("message", event => {
+        if (event.origin !== location.origin || event.source !== el.momonIframe.contentWindow) return;
+        const d = event.data || {};
+        if (d.type === "MOMON_SHELL_CHAT_OPENED") {
+          const b = document.getElementById("shell-chat"); if (b) b.hidden = true;
+          if (!el.windows.momon.classList.contains("shell-chat-open")) el.windows.momon.classList.add("shell-chat-open");
+          mirrorChatFrame();
+        }
+        if (d.type === "MOMON_CHAT_UNLOCKED") mirrorChatFrame();
+      });
       mirrorChatFrame();
       setInterval(mirrorChatFrame, 350);
 
