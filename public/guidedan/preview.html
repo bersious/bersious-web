@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>MOMON — Hướng dẫn sử dụng | MoMo Tech Contest 2026</title>
+<link rel="stylesheet" href="font-local.css">
+<style>
+:root{
+  --plum:#1E0A26; --dark:#A50064; --magenta:#D82D8B; --violet:#7C3AED;
+  --gold:#F5B82E; --emerald:#10B981; --paper:#FFF9FC; --line:#F3D5E5;
+  --ink:#2A1424; --muted:#93788A;
+}
+@page { size: A4 portrait; margin: 0; }
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:210mm;height:297mm;margin:0;padding:0;overflow:hidden;
+  font-family:'Be Vietnam Pro',Arial,sans-serif;color:var(--ink);
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;background:var(--paper)}
+.sheet{position:relative;width:210mm;height:297mm;padding:8mm 9mm;overflow:hidden;
+  background:var(--paper);
+  background-image:radial-gradient(circle at 98% 34%, rgba(216,45,139,.045), transparent 26%),
+                   radial-gradient(circle at 2% 80%, rgba(124,58,237,.04), transparent 22%)}
+.sheet::before{content:'';position:absolute;inset:3mm;border:.2mm solid #FBE6F0;border-radius:4mm;pointer-events:none}
+
+/* ---------- HERO ---------- */
+.hero{position:relative;height:68mm;border-radius:8mm;padding:7mm 9mm;display:flex;gap:6mm;overflow:hidden;
+  background:linear-gradient(120deg,#1E0A26 0%,#4A0E38 54%,#A50064 100%);color:#fff;
+  box-shadow:0 4mm 12mm rgba(30,10,38,.14)}
+.hero::before{content:'';position:absolute;width:70mm;height:70mm;right:34mm;top:-42mm;border-radius:50%;
+  background:radial-gradient(circle,rgba(245,184,46,.22),transparent 68%)}
+.hero::after{content:'';position:absolute;width:48mm;height:48mm;left:-18mm;bottom:-32mm;border-radius:50%;
+  background:radial-gradient(circle,rgba(216,45,139,.3),transparent 70%)}
+.hero-left{position:relative;z-index:2;flex:1;min-width:0;display:flex;flex-direction:column}
+.badge{display:inline-flex;align-items:center;gap:2mm;width:max-content;padding:1.5mm 3mm;border-radius:99px;
+  background:rgba(255,255,255,.08);border:.25mm solid rgba(245,184,46,.5);
+  font-size:7.2pt;font-weight:700;letter-spacing:.07em;color:#FFE9B8}
+.badge .dot{width:1.4mm;height:1.4mm;border-radius:50%;background:var(--gold)}
+h1{font-size:35pt;line-height:1;font-weight:800;letter-spacing:-.04em;margin-top:5mm}
+h1 .gold{color:var(--gold)}
+.tagline{font-size:12pt;font-weight:600;margin-top:2mm;color:#FFE3F2;letter-spacing:-.01em}
+.desc{font-size:8.6pt;line-height:1.55;margin-top:3mm;max-width:100mm;color:rgba(255,255,255,.78)}
+.hero-tags{display:flex;gap:2mm;margin-top:auto;padding-top:3mm;flex-wrap:wrap}
+.hero-tags span{font-size:7pt;font-weight:600;padding:1mm 2.2mm;border-radius:99px;
+  background:rgba(255,255,255,.08);border:.2mm solid rgba(255,255,255,.16)}
+.mascot{position:absolute;right:62mm;bottom:-1mm;width:31mm;height:31mm;opacity:.95;z-index:1}
+.access{position:relative;z-index:3;width:68mm;flex:0 0 68mm;background:#fff;border-radius:5mm;
+  padding:3.5mm 4mm;box-shadow:0 3mm 10mm rgba(10,0,18,.28);border:.35mm solid var(--gold);
+  display:flex;flex-direction:column;gap:1.4mm;overflow:hidden}
+.access-head{display:flex;align-items:center;gap:2mm}
+.access-head svg{width:4.2mm;height:4.2mm;color:var(--dark)}
+.access-head b{font-size:8.8pt;font-weight:800;color:var(--dark);letter-spacing:-.01em}
+.kv .k{font-size:6.6pt;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.kv .v{font-size:9.4pt;font-weight:800;color:var(--plum);line-height:1.25}
+.kv .v.link{font-size:8pt;color:var(--magenta);word-break:break-all;margin-top:.6mm}
+.kv .v code{font-family:'Be Vietnam Pro',monospace;background:#FDF0F7;padding:.3mm 1.6mm;border-radius:2px;
+  border:.2mm solid var(--line);font-weight:800;color:var(--dark)}
+.cred{display:grid;grid-template-columns:1fr 1fr;gap:2mm;margin-top:.5mm}
+.qr-row{display:flex;align-items:center;gap:2.5mm;margin-top:auto;padding-top:1.2mm;border-top:.25mm dashed var(--line)}
+.qr-box{width:16mm;height:16mm;flex:0 0 16mm;padding:.7mm;border:.25mm solid var(--line);border-radius:2mm;background:#fff}
+#qrcode svg{display:block;width:100%!important;height:100%!important}
+.qr-note{font-size:6.8pt;line-height:1.45;color:var(--muted)}
+.qr-note b{color:var(--dark);font-weight:800;display:block;margin-bottom:.5mm}
+
+/* ---------- JOURNEY ---------- */
+.section{margin-top:9mm}
+.sec-head{display:flex;align-items:center;gap:2.5mm;margin-bottom:3.5mm}
+.sec-num{width:6mm;height:6mm;border-radius:2mm;background:var(--dark);color:#fff;display:grid;place-items:center;
+  font-size:8pt;font-weight:800}
+.sec-head h2{font-size:13pt;font-weight:800;color:var(--plum);letter-spacing:-.02em}
+.sec-head .hint{margin-left:auto;font-size:7.2pt;font-weight:700;color:var(--magenta);
+  background:#FCEAF4;border-radius:99px;padding:1mm 2.6mm}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:2.8mm}
+.step{position:relative;background:#fff;border:.25mm solid var(--line);border-radius:3mm;padding:3.4mm 3mm 3mm;
+  min-height:88mm;display:flex;flex-direction:column;box-shadow:0 1mm 3mm rgba(80,10,55,.04)}
+.step::before{content:'';position:absolute;left:3mm;right:3mm;top:0;height:.9mm;border-radius:0 0 2mm 2mm;
+  background:linear-gradient(90deg,var(--magenta),var(--violet))}
+.step:nth-child(2)::before{background:linear-gradient(90deg,var(--violet),var(--dark))}
+.step:nth-child(3)::before{background:linear-gradient(90deg,var(--gold),var(--magenta))}
+.step:nth-child(4)::before{background:linear-gradient(90deg,var(--emerald),var(--violet))}
+.step:nth-child(5)::before{background:linear-gradient(90deg,var(--dark),var(--gold))}
+.step .num{font-size:16pt;font-weight:800;line-height:1;color:#F3D5E5;letter-spacing:-.05em}
+.step h3{font-size:9pt;font-weight:800;line-height:1.3;margin-top:1.8mm;color:var(--plum)}
+.step p{font-size:7.8pt;line-height:1.5;margin-top:2mm;color:#6A5262;flex:1}
+.step p b{color:var(--dark);font-weight:800}
+.step p .chip{display:inline-block;background:#FDF0F7;border:.2mm solid var(--line);border-radius:2px;
+  padding:0 1mm;font-weight:700;color:var(--dark)}
+.step .foot{margin-top:2.5mm;padding-top:2mm;border-top:.2mm solid #FBE9F2;font-size:6.7pt;font-weight:700;
+  color:var(--magenta);display:flex;align-items:center;gap:1mm}
+.step .foot svg{width:3mm;height:3mm;flex:0 0 3mm}
+
+/* ---------- ARCH ---------- */
+.arch{display:grid;grid-template-columns:1fr 1fr;gap:3.2mm;margin-top:1mm}
+.card{background:#fff;border:.25mm solid var(--line);border-radius:3mm;padding:4mm 4.5mm;min-height:64mm;
+  position:relative;overflow:hidden}
+.card::after{content:'';position:absolute;width:24mm;height:24mm;right:-8mm;bottom:-10mm;border-radius:50%;
+  background:radial-gradient(circle,rgba(216,45,139,.08),transparent 70%)}
+.card .label{font-size:6.6pt;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--magenta)}
+.card h3{font-size:10.5pt;font-weight:800;margin-top:1.2mm;color:var(--plum)}
+.card p{font-size:7.9pt;line-height:1.55;margin-top:2mm;color:#6A5262;max-width:82mm}
+.pill-row{display:flex;gap:1.6mm;margin-top:2.6mm;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:1mm;font-size:6.8pt;font-weight:700;padding:1mm 2mm;border-radius:99px;
+  background:#FDF0F7;border:.2mm solid var(--line);color:var(--dark)}
+.pill em{font-style:normal;color:var(--emerald);font-weight:800}
+.showcase{margin-top:2.4mm;font-size:7pt;font-weight:700;color:var(--magenta)}
+.showcase span{color:var(--muted);font-weight:500}
+
+/* ---------- FOOTER ---------- */
+.footer{position:absolute;left:9mm;right:9mm;bottom:8mm;height:17mm;border-radius:3mm;
+  background:linear-gradient(100deg,#1E0A26,#4A0E38 65%,#A50064);color:#fff;
+  display:flex;align-items:center;gap:4mm;padding:2.8mm 4.5mm;overflow:hidden}
+.footer .reset-ico{width:7.5mm;height:7.5mm;flex:0 0 7.5mm;border-radius:2mm;display:grid;place-items:center;
+  background:rgba(245,184,46,.15);border:.25mm solid rgba(245,184,46,.5);color:var(--gold)}
+.footer .reset-ico svg{width:4.6mm;height:4.6mm}
+.footer .txt{flex:1;min-width:0}
+.footer .txt b{font-size:7.8pt;font-weight:800;color:#FFE9B8}
+.footer .txt p{font-size:7pt;line-height:1.5;margin-top:.8mm;color:rgba(255,255,255,.85)}
+.footer .txt code{font-family:'Be Vietnam Pro',monospace;color:var(--gold);font-weight:700}
+.footer .brand{text-align:right;flex:0 0 44mm;line-height:1.6}
+.footer .brand b{display:block;font-size:8pt;font-weight:800}
+.footer .brand span{font-size:6.6pt;color:rgba(255,255,255,.68)}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <header class="hero">
+    <div class="hero-left">
+      <span class="badge"><span class="dot"></span>MOMO TECH CONTEST 2026 • HƯỚNG DẪN SỬ DỤNG SẢN PHẨM</span>
+      <h1>MO<span class="gold">MON</span></h1>
+      <p class="tagline">Trợ lý AI Giữ Tiền Hộ &amp; Bảo Vệ Giao Dịch</p>
+      <p class="desc">Persona-driven AI Agent trong hệ sinh thái iOS Sandbox liên thông 10+ ứng dụng.</p>
+      <div class="hero-tags"><span>Persona AI</span><span>Hybrid AI 0ms</span><span>AI Shield</span></div>
+    </div>
+
+    <svg class="mascot" viewBox="0 0 100 100" aria-hidden="true">
+      <defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F5B82E"/><stop offset="1" stop-color="#D82D8B"/></linearGradient></defs>
+      <ellipse cx="50" cy="93" rx="27" ry="4" fill="#000" opacity=".22"/>
+      <path d="M18 44 C18 20 34 10 50 10 C66 10 82 20 82 44 L82 64 C82 84 68 92 50 92 C32 92 18 84 18 64 Z" fill="url(#mg)"/>
+      <path d="M26 30 Q18 14 32 20 Q38 22 40 28" fill="#F5B82E"/><path d="M74 30 Q82 14 68 20 Q62 22 60 28" fill="#F5B82E"/>
+      <ellipse cx="50" cy="72" rx="21" ry="16" fill="#FFF3F9"/>
+      <circle cx="39" cy="49" r="4.2" fill="#1E0A26"/><circle cx="61" cy="49" r="4.2" fill="#1E0A26"/>
+      <circle cx="40.3" cy="47.7" r="1.4" fill="#fff"/><circle cx="62.3" cy="47.7" r="1.4" fill="#fff"/>
+      <ellipse cx="30" cy="58" rx="4" ry="2.3" fill="#FF8CBF" opacity=".75"/><ellipse cx="70" cy="58" rx="4" ry="2.3" fill="#FF8CBF" opacity=".75"/>
+      <path d="M43 59 Q50 66 57 59" fill="none" stroke="#1E0A26" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M50 10 Q50 2 58 4" fill="none" stroke="#F5B82E" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="58" cy="4" r="3.2" fill="#F5B82E"/>
+    </svg>
+
+    <div class="access">
+      <div class="access-head">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <b>TRUY CẬP &amp; TÀI KHOẢN DÙNG THỬ</b>
+      </div>
+      <div class="kv"><span class="k">Link trải nghiệm</span><a class="v link" href="https://bersious.io.vn/momo">https://bersious.io.vn/momo</a></div>
+      <div class="cred">
+        <div class="kv"><span class="k">Tên đăng nhập</span><div class="v"><code>admin</code></div></div>
+        <div class="kv"><span class="k">Mật khẩu</span><div class="v"><code>12345</code></div></div>
+      </div>
+      <div class="qr-row">
+        <div class="qr-box"><div id="qrcode"></div></div>
+        <div class="qr-note"><b>Quét để mở ngay</b>trên điện thoại — trỏ đúng link dùng thử.</div>
+      </div>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="sec-head"><span class="sec-num">02</span><h2>Lộ trình trải nghiệm tính năng cốt lõi</h2><span class="hint">~ 2 PHÚT</span></div>
+    <div class="steps">
+      <article class="step">
+        <span class="num">01</span><h3>Chọn người giữ két</h3>
+        <p>Đăng nhập <b>admin / 12345</b>, chọn 1 trong 5 nhân vật → kích hoạt <b>Bong bóng Chat</b> nổi xuyên ứng dụng.</p>
+        <div class="foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>Bắt đầu tại bersious.io.vn/momo</div>
+      </article>
+      <article class="step">
+        <span class="num">02</span><h3>3 ngăn &amp; thương lượng két</h3>
+        <p><b>1.700.000đ = Ví 200.000đ + Két 1.500.000đ + Heo 0đ</b>. Chat xin mở két → duyệt; đòi chốt đơn bốc đồng → từ chối; phá két → <b>Dỗi 30 ngày</b>.</p>
+        <div class="foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>Thử cả 3 nhánh hội thoại</div>
+      </article>
+      <article class="step">
+        <span class="num">03</span><h3>Bỏ ống &amp; đập Heo</h3>
+        <p>Trích tiền dư bỏ ống, gõ <b>3 nhịp</b> để đập heo. Sau đó khóa <b>90 ngày</b> — bấm <span class="chip">Tua nhanh 90 ngày (Demo)</span> để kiểm chứng.</p>
+        <div class="foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>Chu kỳ 1 lần / 90 ngày</div>
+      </article>
+      <article class="step">
+        <span class="num">04</span><h3>Lá chắn AI Shield</h3>
+        <p>Dán câu <i>“Nhận thưởng 50 triệu — Chuyển gấp phí xác minh”</i> vào <b>Quét QR</b> / <b>Chuyển tiền</b> → thẻ cảnh báo 3 rủi ro kèm xác nhận 1 chạm.</p>
+        <div class="foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>Chống lừa đảo trước khi chạm</div>
+      </article>
+      <article class="step">
+        <span class="num">05</span><h3>dAIary &amp; bí mật Sandbox</h3>
+        <p>Xem nhật ký cảm xúc trên <b>dAIary</b>, xuất <span class="chip">.md</span> trong Cài đặt iOS. Mở <b>Wikipedia</b>, chạm 3 nhịp vào bài Giáng Sinh → lì xì Zalo <b>+300.000đ</b>.</p>
+        <div class="foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>Easter egg đáng thử nhất</div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" style="margin-top:9mm">
+    <div class="sec-head"><span class="sec-num">03</span><h2>Kiến trúc &amp; môi trường kiểm thử</h2></div>
+    <div class="arch">
+      <div class="card">
+        <span class="label">Hybrid AI • 0ms • Offline-ready</span>
+        <h3>Momon Core + AWS Bedrock</h3>
+        <p><b>Momon Core</b> xử lý tức thì trên trình duyệt, kể cả khi mất mạng. <b>AWS Bedrock</b> lo suy luận ngữ cảnh sâu — đổi chế độ trong tab <b>Tôi</b>.</p>
+        <div class="pill-row"><span class="pill">Tức thì <em>0ms</em></span><span class="pill">Offline-ready</span><span class="pill">Cloud fallback</span></div>
+      </div>
+      <div class="card">
+        <span class="label">iOS Sandbox • 10+ apps</span>
+        <h3>Hệ sinh thái liên thông</h3>
+        <p><b>Zalo, Sacombank, Grab, Wikipedia, Safari…</b> đồng bộ số dư thời gian thực qua <span class="chip">postMessage</span> &amp; <span class="chip">localStorage</span>.</p>
+        <div class="showcase">Showcase: <span>https://bersious.io.vn/pmomo</span></div>
+        <div class="pill-row" style="margin-top:1.8mm"><span class="pill">Sync realtime</span><span class="pill">Cross-app state</span></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="reset-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></div>
+    <div class="txt"><b>Làm mới dữ liệu kiểm thử</b><p>Cài đặt iOS → <code>Đặt lại dữ liệu Momon (Reset App)</code> để về trạng thái ban đầu.</p></div>
+    <div class="brand"><b>Momon • MoMo Tech Contest 2026</b><span>bersious.io.vn/momo</span></div>
+  </footer>
+</div>
+<script src="qrcode-generator.js"></script>
+<script>
+  var qr = qrcode(0, 'M');
+  qr.addData('https://bersious.io.vn/momo');
+  qr.make();
+  document.getElementById('qrcode').innerHTML = qr.createSvgTag(4, 0);
+  var svg = document.querySelector('#qrcode svg');
+  if (svg) { svg.setAttribute('width','100%'); svg.setAttribute('height','100%'); }
+</script>
+</body>
+</html>
