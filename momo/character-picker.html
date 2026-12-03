@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Momon — Trợ lý giữ két thông minh</title>
+  <title>MoMo VaultMate — Chọn người giữ két</title>
 
   <!-- Google Fonts: Be Vietnam Pro -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -15,7 +15,6 @@
 
   <!-- GSAP 3 for 60fps Duolingo-style Skeletal Rigging & Carousel Physics -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="/momo/assets/character-registry.js?v=20261201anim"></script>
 
   <script>
     tailwind.config = {
@@ -255,28 +254,13 @@
       opacity: 0.72;
     }
   </style>
-
-  <!-- PICKER_VIEWPORT_FIT — append-only: full-bleed app-height + CTA ghim đáy -->
-  <style id="picker-viewport-fit">
-    @media (max-width: 540px){
-      .picker-shell{
-        height:var(--app-height,100dvh) !important;
-        max-height:var(--app-height,100dvh) !important;
-        border-radius:0 !important;
-      }
-      #btn-confirm-char{
-        position:sticky;bottom:0;
-        padding-bottom:calc(14px + env(safe-area-inset-bottom,8px));
-      }
-    }
-  </style>
 </head>
 <body>
 
   <!-- Subtle Desktop Preview Hint -->
   <div class="desktop-badge">
     <span class="w-2 h-2 rounded-full bg-momo animate-pulse"></span>
-    <span>Momon • 10 Linh vật Vector GSAP 3</span>
+    <span>MoMo VaultMate • 10 Linh vật Vector GSAP 3</span>
   </div>
 
   <!-- ==================== MAIN MOBILE VIEWPORT SHELL ==================== -->
@@ -394,16 +378,16 @@
         <!-- 4 Live Emotion Test Pills -->
         <div class="grid grid-cols-4 gap-1.5" role="tablist" aria-label="Thử biểu cảm nhân vật">
           <button type="button" data-mood="happy" class="mood-pill is-active py-1.5 px-1 rounded-full bg-white/80 border border-white text-[11px] font-bold text-slate-700 shadow-xs active:scale-95">
-            Vui vẻ
+            😄 Vui vẻ
           </button>
           <button type="button" data-mood="warning" class="mood-pill py-1.5 px-1 rounded-full bg-white/80 border border-white text-[11px] font-bold text-slate-700 shadow-xs active:scale-95">
-            Nhắc nhở
+            🧐 Nhắc nhở
           </button>
           <button type="button" data-mood="angry" class="mood-pill py-1.5 px-1 rounded-full bg-white/80 border border-white text-[11px] font-bold text-slate-700 shadow-xs active:scale-95">
-            Giận dỗi
+            😠 Giận dỗi
           </button>
           <button type="button" data-mood="crying" class="mood-pill py-1.5 px-1 rounded-full bg-white/80 border border-white text-[11px] font-bold text-slate-700 shadow-xs active:scale-95">
-            Khóc lóc
+            😭 Khóc lóc
           </button>
         </div>
 
@@ -439,7 +423,7 @@
               <div class="min-w-0">
                 <div id="sync-vault-name" class="text-[11px] font-extrabold text-slate-800 truncate">Bạn Gái</div>
                 <div class="text-[10px] font-semibold text-purple-700 truncate flex items-center gap-0.5">
-                  <span></span> Khung két sắt
+                  <span>🔒</span> Khung két sắt
                 </div>
               </div>
             </div>
@@ -479,7 +463,325 @@
 
   </div>
 
+  <script src="/momo/assets/vaultmate-characters.js"></script>
   <script>
+    /**
+     * =========================================================================
+     * MODULE 1: REUSABLE 10-CHARACTER VECTOR SKIN REGISTRY
+     * Exposed on window.VaultMateCharacters for Home, Vault & Chat Heads reuse.
+     * Unified ViewBox: 0 0 220 220 (Every character shares exact rig classes).
+     * =========================================================================
+     */
+    /* Character registry extracted to /momo/assets/vaultmate-characters.js */
+
+
+    /**
+     * =========================================================================
+     * MODULE 2: SHARED DUOLINGO-STYLE GSAP 3 SKELETAL RIG ENGINE
+     * Works identically across all 10 vector characters using unified class hooks.
+     * =========================================================================
+     */
+    class VaultCharacterRig {
+      constructor(svgEl) {
+        this.svg = svgEl;
+        this.mood = 'happy';
+        this.loops = [];
+        this.blinkTimer = null;
+        this.talkTimer = null;
+        this.isTalking = false;
+
+        const q = (sel) => this.svg.querySelector(sel);
+        const qa = (sel) => Array.from(this.svg.querySelectorAll(sel));
+
+        this.el = {
+          shadow: q('.rig-shadow'),
+          root: q('.rig-root'),
+          head: q('.rig-head'),
+          hairBack: q('.rig-hair-back'),
+          accessory: q('.rig-accessory'),
+          armL: q('.rig-arm-l'),
+          armR: q('.rig-arm-r'),
+          blush: q('.rig-blush'),
+          angryFlush: q('.rig-angry-flush'),
+          eyesNormal: q('.eyes-normal'),
+          eyesHappy: q('.eyes-happy'),
+          eyesCrying: q('.eyes-crying'),
+          pupilL: q('.pupil-l'),
+          pupilR: q('.pupil-r'),
+          eyelidL: q('.eyelid-l'),
+          eyelidR: q('.eyelid-r'),
+          browsWarning: q('.brows-warning'),
+          browsAngry: q('.brows-angry'),
+          browsCrying: q('.brows-crying'),
+          mouths: {
+            smile: q('.mouth-smile'),
+            happy: q('.mouth-happy'),
+            warning: q('.mouth-warning'),
+            angry: q('.mouth-angry'),
+            crying: q('.mouth-crying'),
+            talk1: q('.mouth-talk1'),
+            talk2: q('.mouth-talk2'),
+          },
+          fxHappy: q('.fx-happy'),
+          fxWarning: q('.fx-warning'),
+          fxAngry: q('.fx-angry'),
+          tears1: qa('.tear-drop-1'),
+          tears2: qa('.tear-drop-2'),
+          steams: qa('.fx-steam'),
+        };
+
+        if (this.el.eyelidL && this.el.eyelidR) {
+          gsap.set([this.el.eyelidL, this.el.eyelidR], { scaleY: 0, transformOrigin: 'top center' });
+        }
+        this.scheduleBlink();
+      }
+
+      clearLoops() {
+        this.loops.forEach(t => t && t.kill());
+        this.loops = [];
+        gsap.killTweensOf([
+          this.el.root, this.el.head, this.el.accessory, this.el.hairBack, this.el.shadow,
+          this.el.armL, this.el.armR, this.el.fxHappy, this.el.fxWarning, this.el.fxAngry,
+          ...this.el.tears1, ...this.el.tears2, ...this.el.steams
+        ].filter(Boolean));
+      }
+
+      setMouth(key) {
+        Object.entries(this.el.mouths).forEach(([k, node]) => {
+          if (node) gsap.set(node, { opacity: k === key ? 1 : 0 });
+        });
+      }
+
+      getRestingMouth(mood = this.mood) {
+        if (mood === 'happy') return 'happy';
+        if (mood === 'warning') return 'warning';
+        if (mood === 'angry') return 'angry';
+        if (mood === 'crying') return 'crying';
+        return 'smile';
+      }
+
+      scheduleBlink() {
+        clearTimeout(this.blinkTimer);
+        const delay = 2800 + Math.random() * 2100;
+        this.blinkTimer = setTimeout(() => {
+          if (['warning', 'angry'].includes(this.mood) && this.el.eyelidL) {
+            const tl = gsap.timeline();
+            tl.to([this.el.eyelidL, this.el.eyelidR], { scaleY: 1, duration: 0.055, ease: 'power2.in' })
+              .to([this.el.eyelidL, this.el.eyelidR], { scaleY: 0, duration: 0.085, ease: 'power2.out' });
+          }
+          this.scheduleBlink();
+        }, delay);
+      }
+
+      lookAt(dx, dy) {
+        if (!['warning', 'angry'].includes(this.mood) || !this.el.pupilL) return;
+        const cx = Math.max(-3.8, Math.min(3.8, dx));
+        const cy = Math.max(-3.0, Math.min(3.0, dy));
+        gsap.to([this.el.pupilL, this.el.pupilR], { x: cx, y: cy, duration: 0.22, ease: 'power2.out', overwrite: 'auto' });
+      }
+
+      playEntrancePop() {
+        gsap.fromTo(this.el.root,
+          { scaleX: 0.86, scaleY: 1.14, y: 10, svgOrigin: '110 194' },
+          { scaleX: 1, scaleY: 1, y: 0, svgOrigin: '110 194', duration: 0.5, ease: 'elastic.out(1.05, 0.5)' }
+        );
+      }
+
+      tapReaction() {
+        gsap.fromTo(this.el.root,
+          { scaleX: 1.13, scaleY: 0.88, svgOrigin: '110 194' },
+          { scaleX: 1, scaleY: 1, svgOrigin: '110 194', duration: 0.48, ease: 'elastic.out(1.15, 0.42)' }
+        );
+        if (this.el.accessory) {
+          gsap.fromTo(this.el.accessory,
+            { rotation: -12, svgOrigin: '110 56' },
+            { rotation: 0, svgOrigin: '110 56', duration: 0.58, ease: 'elastic.out(1.2, 0.35)' }
+          );
+        }
+      }
+
+      celebrate() {
+        gsap.fromTo(this.el.root,
+          { y: 0, scaleY: 0.92, scaleX: 1.08, svgOrigin: '110 194' },
+          { y: -16, scaleY: 1.06, scaleX: 0.95, svgOrigin: '110 194', duration: 0.24, yoyo: true, repeat: 3, ease: 'power2.out' }
+        );
+      }
+
+      startLipSync() {
+        clearInterval(this.talkTimer);
+        this.isTalking = true;
+        const frames = ['talk1', 'talk2', 'smile', 'talk1'];
+        let i = 0;
+        this.talkTimer = setInterval(() => {
+          this.setMouth(frames[i % frames.length]);
+          i++;
+        }, 88);
+      }
+
+      stopLipSync() {
+        clearInterval(this.talkTimer);
+        this.isTalking = false;
+        this.setMouth(this.getRestingMouth(this.mood));
+      }
+
+      setMood(mood) {
+        this.mood = mood;
+        this.clearLoops();
+
+        // Clean baseline reset
+        gsap.to(this.el.root, { x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0, svgOrigin: '110 194', duration: 0.22 });
+        gsap.to(this.el.head, { x: 0, y: 0, rotation: 0, svgOrigin: '110 144', duration: 0.22 });
+        gsap.to(this.el.armL, { rotation: 0, svgOrigin: '82 152', duration: 0.22 });
+        gsap.to(this.el.armR, { rotation: 0, svgOrigin: '138 152', duration: 0.22 });
+        if (this.el.accessory) gsap.to(this.el.accessory, { rotation: 0, y: 0, svgOrigin: '110 56', duration: 0.22 });
+        if (this.el.shadow) gsap.to(this.el.shadow, { scaleX: 1, opacity: 0.14, svgOrigin: '110 197', duration: 0.22 });
+        if (this.el.angryFlush) gsap.to(this.el.angryFlush, { opacity: 0, duration: 0.2 });
+
+        gsap.set([
+          this.el.eyesNormal, this.el.eyesHappy, this.el.eyesCrying,
+          this.el.browsWarning, this.el.browsAngry, this.el.browsCrying,
+          this.el.fxHappy, this.el.fxWarning, this.el.fxAngry
+        ].filter(Boolean), { opacity: 0 });
+
+        if (!this.isTalking) {
+          this.setMouth(this.getRestingMouth(mood));
+        }
+
+        if (mood === 'happy') this._enterHappy();
+        else if (mood === 'warning') this._enterWarning();
+        else if (mood === 'angry') this._enterAngry();
+        else if (mood === 'crying') this._enterCrying();
+      }
+
+      _enterHappy() {
+        gsap.set(this.el.eyesHappy, { opacity: 1 });
+        gsap.to(this.el.blush, { opacity: 0.56, duration: 0.25 });
+
+        // Bouncy Duolingo hop & breathe loop
+        const hop = gsap.timeline({ repeat: -1 });
+        hop.to(this.el.root, { y: -9, scaleY: 1.045, scaleX: 0.965, svgOrigin: '110 194', duration: 0.34, ease: 'power2.out' })
+           .to(this.el.root, { y: 1.5, scaleY: 0.955, scaleX: 1.045, svgOrigin: '110 194', duration: 0.26, ease: 'power2.in' })
+           .to(this.el.root, { y: 0, scaleY: 1, scaleX: 1, svgOrigin: '110 194', duration: 0.24, ease: 'elastic.out(1, 0.5)' })
+           .to({}, { duration: 0.5 });
+        this.loops.push(hop);
+
+        if (this.el.shadow) {
+          const sh = gsap.timeline({ repeat: -1 });
+          sh.to(this.el.shadow, { scaleX: 0.82, opacity: 0.09, svgOrigin: '110 197', duration: 0.34 })
+            .to(this.el.shadow, { scaleX: 1.06, opacity: 0.18, svgOrigin: '110 197', duration: 0.26 })
+            .to(this.el.shadow, { scaleX: 1, opacity: 0.14, svgOrigin: '110 197', duration: 0.74 });
+          this.loops.push(sh);
+        }
+
+        // Joyful raised waving arms
+        this.loops.push(
+          gsap.fromTo(this.el.armL, { rotation: 34, svgOrigin: '82 152' }, { rotation: 58, svgOrigin: '82 152', duration: 0.38, repeat: -1, yoyo: true, ease: 'sine.inOut' }),
+          gsap.fromTo(this.el.armR, { rotation: -34, svgOrigin: '138 152' }, { rotation: -58, svgOrigin: '138 152', duration: 0.38, repeat: -1, yoyo: true, ease: 'sine.inOut' }),
+          gsap.fromTo(this.el.head, { rotation: -3.2, svgOrigin: '110 144' }, { rotation: 3.2, svgOrigin: '110 144', duration: 0.76, repeat: -1, yoyo: true, ease: 'sine.inOut' })
+        );
+
+        if (this.el.accessory) {
+          this.loops.push(
+            gsap.fromTo(this.el.accessory, { rotation: -5, svgOrigin: '110 56' }, { rotation: 5, svgOrigin: '110 56', duration: 0.76, delay: 0.14, repeat: -1, yoyo: true, ease: 'sine.inOut' })
+          );
+        }
+
+        if (this.el.fxHappy) {
+          gsap.set(this.el.fxHappy, { opacity: 1 });
+          this.loops.push(
+            gsap.fromTo(this.el.fxHappy, { scale: 0.88, svgOrigin: '110 85' }, { scale: 1.08, svgOrigin: '110 85', duration: 0.48, repeat: -1, yoyo: true, ease: 'sine.inOut' })
+          );
+        }
+      }
+
+      _enterWarning() {
+        gsap.set([this.el.eyesNormal, this.el.browsWarning], { opacity: 1 });
+        gsap.to(this.el.blush, { opacity: 0.24, duration: 0.25 });
+        gsap.to([this.el.pupilL, this.el.pupilR], { x: 2.8, y: -1, duration: 0.25 });
+
+        // Skeptical tilted head + one arm raised near chin/hip
+        gsap.to(this.el.armL, { rotation: -12, svgOrigin: '82 152', duration: 0.32 });
+        gsap.to(this.el.armR, { rotation: -42, svgOrigin: '138 152', duration: 0.35, ease: 'back.out(1.4)' });
+
+        this.loops.push(
+          gsap.to(this.el.root, { scaleY: 1.022, y: -1.5, svgOrigin: '110 194', duration: 1.35, repeat: -1, yoyo: true, ease: 'sine.inOut' }),
+          gsap.fromTo(this.el.head, { rotation: 3.5, svgOrigin: '110 144' }, { rotation: 7, svgOrigin: '110 144', duration: 1.35, repeat: -1, yoyo: true, ease: 'sine.inOut' })
+        );
+
+        if (this.el.fxWarning) {
+          const sw = gsap.timeline({ repeat: -1 });
+          sw.fromTo(this.el.fxWarning, { y: -6, opacity: 0, scale: 0.7, svgOrigin: '157 79' }, { y: 0, opacity: 1, scale: 1, duration: 0.28, ease: 'back.out(2)' })
+            .to(this.el.fxWarning, { y: 14, opacity: 0, duration: 0.88, ease: 'power1.in' })
+            .to({}, { duration: 0.55 });
+          this.loops.push(sw);
+        }
+      }
+
+      _enterAngry() {
+        gsap.set([this.el.eyesNormal, this.el.browsAngry], { opacity: 1 });
+        gsap.to(this.el.angryFlush, { opacity: 1, duration: 0.25 });
+        gsap.to(this.el.blush, { opacity: 0.65, duration: 0.25 });
+        gsap.to([this.el.pupilL, this.el.pupilR], { x: 0, y: 0, duration: 0.15 });
+
+        // Tense arms braced outward
+        gsap.to(this.el.armL, { rotation: 18, svgOrigin: '82 152', duration: 0.24 });
+        gsap.to(this.el.armR, { rotation: -18, svgOrigin: '138 152', duration: 0.24 });
+
+        // Rapid angry stomp + head tremble
+        const stomp = gsap.timeline({ repeat: -1 });
+        stomp.to(this.el.root, { y: -6, scaleY: 1.04, svgOrigin: '110 194', duration: 0.14, ease: 'power2.out' })
+             .to(this.el.root, { y: 2, scaleY: 0.93, scaleX: 1.05, svgOrigin: '110 194', duration: 0.11, ease: 'power3.in' })
+             .to(this.el.root, { y: 0, scaleY: 1, scaleX: 1, svgOrigin: '110 194', duration: 0.15 })
+             .to({}, { duration: 0.36 });
+        this.loops.push(stomp);
+
+        this.loops.push(
+          gsap.to(this.el.head, { x: 1.6, duration: 0.075, repeat: -1, yoyo: true, ease: 'none' })
+        );
+
+        if (this.el.fxAngry) {
+          gsap.set(this.el.fxAngry, { opacity: 1 });
+          this.loops.push(
+            gsap.fromTo(this.el.fxAngry, { scale: 0.86, svgOrigin: '154 58' }, { scale: 1.15, svgOrigin: '154 58', duration: 0.24, repeat: -1, yoyo: true }),
+            gsap.fromTo(this.el.steams, { y: 5, scale: 0.5, opacity: 0.9, transformOrigin: 'center center' }, { y: -15, scale: 1.25, opacity: 0, duration: 0.62, stagger: 0.2, repeat: -1, ease: 'power1.out' })
+          );
+        }
+      }
+
+      _enterCrying() {
+        gsap.set([this.el.eyesCrying, this.el.browsCrying], { opacity: 1 });
+        gsap.to(this.el.blush, { opacity: 0.45, duration: 0.25 });
+
+        // Drooping head + shivering sob motion
+        gsap.to(this.el.head, { y: 5.5, rotation: -3.5, svgOrigin: '110 144', duration: 0.34 });
+        this.loops.push(
+          gsap.to(this.el.root, { y: 2.5, scaleY: 0.975, svgOrigin: '110 194', duration: 0.22, repeat: -1, yoyo: true, ease: 'sine.inOut' })
+        );
+
+        // Arms raised wiping tears gently
+        gsap.to(this.el.armL, { rotation: 62, svgOrigin: '82 152', duration: 0.32, ease: 'back.out(1.4)' });
+        gsap.to(this.el.armR, { rotation: -62, svgOrigin: '138 152', duration: 0.32, ease: 'back.out(1.4)' });
+        this.loops.push(
+          gsap.to(this.el.armL, { rotation: 70, svgOrigin: '82 152', duration: 0.24, delay: 0.32, repeat: -1, yoyo: true }),
+          gsap.to(this.el.armR, { rotation: -70, svgOrigin: '138 152', duration: 0.24, delay: 0.32, repeat: -1, yoyo: true })
+        );
+
+        // Continuous falling vector tears
+        this.loops.push(
+          gsap.fromTo(this.el.tears1, { y: 0, opacity: 1 }, { y: 25, opacity: 0, duration: 0.54, repeat: -1, ease: 'power1.in' }),
+          gsap.fromTo(this.el.tears2, { y: -10, opacity: 0.9 }, { y: 17, opacity: 0, duration: 0.54, delay: 0.27, repeat: -1, ease: 'power1.in' })
+        );
+      }
+
+      destroy() {
+        clearTimeout(this.blinkTimer);
+        clearInterval(this.talkTimer);
+        this.clearLoops();
+      }
+    }
+
+    window.VaultCharacterRig = VaultCharacterRig;
+
     /**
      * =========================================================================
      * MODULE 3: INTERACTIVE SWIPE CAROUSEL, AMBIENT MOOD ENGINE & LIVE SYNC UI
@@ -768,7 +1070,7 @@
 
         // Attach 60fps GSAP Skeletal Rig to Center Character
         const activeSvg = el.slotActive.querySelector('svg');
-        State.activeRig = new window.MomonCharacterRig(activeSvg);
+        State.activeRig = new VaultCharacterRig(activeSvg);
         State.activeRig.setMood(State.mood);
         State.activeRig.playEntrancePop();
 

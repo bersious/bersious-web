@@ -2032,8 +2032,8 @@
       <div class="container">
         <div class="carousel-head">
           <div>
-            <p class="eyebrow" data-i18n="s5_eye">04 · HỆ SINH THÁI NHÂN VẬT</p>
-            <h2 class="wow-split" style="margin-bottom:0;" data-split-vi="Năm cá tính |đồng hành giữ két" data-split-en="Five companion |vault personalities"></h2>
+            <p class="eyebrow" data-i18n="s5_eye">04 · HỆ SINH THÁI 10 NHÂN VẬT</p>
+            <h2 class="wow-split" style="margin-bottom:0;" data-split-vi="Mười cá tính |đồng hành giữ két" data-split-en="Ten companions |one vault"></h2>
           </div>
 
           <div class="carousel-nav">
@@ -2046,74 +2046,9 @@
           </div>
         </div>
 
-        <div class="carousel-track" id="persona-carousel" tabindex="0" role="region" aria-label="Danh sách nhân vật Momon">
-          <!-- Card 1: Pre-populated with Official Momon Mascot SVG as Reference! -->
-          <article class="persona-card" data-tilt>
-            <span class="tilt-glow" aria-hidden="true"></span>
-            <!-- AGENT_SLOT: persona-1 | Pre-populated with official Momon SVG; replace if custom PNG needed (1:1) -->
-            <span class="persona-quote" data-quote>Ơ kìa, định chốt đơn gì đó hả? Nhìn hạn mức kìa nha anh!</span>
-            <div class="persona-stage" data-slot="persona-1" id="carousel-momon-slot"></div>
-            <div>
-              <h3 class="persona-name">Momon · Bạn Gái</h3>
-              <p class="persona-role" data-i18n="pr1">Nhẹ nhàng nhắc nhở, tinh tế và dễ thương — linh vật chính thức của Momon.</p>
-            </div>
-          </article>
-
-          <!-- Card 2 -->
-          <article class="persona-card" data-tilt>
-            <span class="tilt-glow" aria-hidden="true"></span>
-            <!-- AGENT_SLOT: persona-2 | Drop "Vợ" character PNG or app card (1:1, 600x600) -->
-            <span class="persona-quote" data-quote>Để mẹ nhắc ăn cơm đã… rồi mẹ gửi thêm lì xì cho nha con!</span>
-            <div class="persona-stage">
-              <img class="persona-brand-logo" src="/momo/assets/momon-logo.png" alt="Logo Momon" />
-            </div>
-            <div>
-              <h3 class="persona-name">Vợ</h3>
-              <p class="persona-role" data-i18n="pr2">Nóc nhà giữ két nghiêm khắc, soi kỹ mọi đơn hàng săn sale đêm khuya.</p>
-            </div>
-          </article>
-
-          <!-- Card 3 -->
-          <article class="persona-card" data-tilt>
-            <span class="tilt-glow" aria-hidden="true"></span>
-            <!-- AGENT_SLOT: persona-3 | Drop "Mẹ" character PNG or app card (1:1, 600x600) -->
-            <span class="persona-quote" data-quote>Đang giữ két nghiêm khắc đây. Giải trình khoản chi lạ đi đã!</span>
-            <div class="persona-stage">
-              <img class="persona-brand-logo" src="/momo/assets/momon-logo.png" alt="Logo Momon" />
-            </div>
-            <div>
-              <h3 class="persona-name">Mẹ</h3>
-              <p class="persona-role" data-i18n="pr3">Ân cần nhắc ăn uống đầy đủ và hay gửi lì xì bất ngờ qua Zalo.</p>
-            </div>
-          </article>
-
-          <!-- Card 4 -->
-          <article class="persona-card" data-tilt>
-            <span class="tilt-glow" aria-hidden="true"></span>
-            <!-- AGENT_SLOT: persona-4 | Drop "Cố vấn AI" character PNG or app card (1:1, 600x600) -->
-            <span class="persona-quote" data-quote>Chỉ số kháng chi tiêu bốc đồng tăng 42% — giữ thêm 23 ngày nữa nhé.</span>
-            <div class="persona-stage">
-              <img class="persona-brand-logo" src="/momo/assets/momon-logo.png" alt="Logo Momon" />
-            </div>
-            <div>
-              <h3 class="persona-name">Cố vấn AI</h3>
-              <p class="persona-role" data-i18n="pr4">Phân tích dữ liệu kỷ luật, cảnh báo khung giờ dễ yếu lòng.</p>
-            </div>
-          </article>
-
-          <!-- Card 5 -->
-          <article class="persona-card" data-tilt>
-            <span class="tilt-glow" aria-hidden="true"></span>
-            <!-- AGENT_SLOT: persona-5 | Drop "Con Vịt" character PNG or app card (1:1, 600x600) -->
-            <span class="persona-quote" data-quote>Quạc quạc! Định phá két lần nữa à? Tôi nhớ mặt quán đó rồi đó nha!</span>
-            <div class="persona-stage">
-              <img class="persona-brand-logo" src="/momo/assets/momon-logo.png" alt="Logo Momon" />
-            </div>
-            <div>
-              <h3 class="persona-name">Con Vịt</h3>
-              <p class="persona-role" data-i18n="pr5">Khó tính nhưng cà khịa cực duyên mỗi khi bạn định phá két.</p>
-            </div>
-          </article>
+        <div class="carousel-track" id="persona-carousel" tabindex="0" role="region" aria-label="Danh sách 10 nhân vật Momon">
+          <!-- 10 vector mascots rendered from /momo/assets/vaultmate-characters.js (single source of truth) -->
+        </div>
         </div>
       </div>
     </section>
@@ -2237,6 +2172,28 @@
   </footer>
 
   <!-- ==================== 9. FLOATING AGENT HANDOFF CONTROLS ==================== -->
+  <script src="/momo/assets/vaultmate-characters.js"></script>
+  <script>
+    /* Persona carousel is generated from the shared 10-character vector registry. */
+    (() => {
+      const build = () => {
+        const track = document.getElementById("persona-carousel");
+        if (!track || !window.VaultMateCharacters) return;
+        track.innerHTML = window.VaultMateCharacters.list.map((c, i) => `
+          <article class="persona-card" data-tilt data-char="${c.id}">
+            <span class="tilt-glow" aria-hidden="true"></span>
+            <span class="persona-quote" data-quote>${c.dialogues.happy[0]}</span>
+            <div class="persona-stage">${window.VaultMateCharacters.renderSVG(c.id, { instanceKey: "pm" + i, mood: "happy" })}</div>
+            <div>
+              <h3 class="persona-name">${c.name}</h3>
+              <p class="persona-role">${c.desc}</p>
+            </div>
+          </article>`).join("");
+      };
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
+      else build();
+    })();
+  </script>
   <script>
     /**
      * ============================================================================
