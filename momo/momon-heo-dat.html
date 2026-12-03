@@ -398,18 +398,13 @@
           </div>
 
           <!-- Clean 2-Tab Segmented Source Selector -->
-          <div class="grid grid-cols-2 p-1 rounded-[14px] bg-surface border border-line/80 gap-1" role="tablist">
+          <div class="grid grid-cols-1 p-1 rounded-[14px] bg-surface border border-line/80 gap-1" role="tablist">
             <button id="tab-src-daily" type="button" data-source="daily" role="tab" aria-selected="true"
                     class="src-tab py-2 px-2 rounded-[10px] bg-white text-ink-900 shadow-2xs text-center transition-all cursor-pointer">
               <div class="text-[11.5px] font-bold leading-snug truncate">Ví Hôm Nay</div>
               <div id="val-daily" class="text-[11.5px] font-semibold text-momo-primary tabular-nums mt-0.5">200.000đ</div>
             </button>
 
-            <button id="tab-src-safe" type="button" data-source="safe" role="tab" aria-selected="false"
-                    class="src-tab py-2 px-2 rounded-[10px] text-ink-500 text-center transition-all cursor-pointer">
-              <div class="text-[11.5px] font-semibold leading-snug truncate">Két Sắt</div>
-              <div id="val-safe" class="text-[11.5px] font-semibold text-ink-500 tabular-nums mt-0.5">1.500.000đ</div>
-            </button>
           </div>
 
           <!-- 4 Crisp Quick-Amount Chips -->
@@ -706,7 +701,6 @@
       const hosted = parent !== window;
       let ready = !hosted;
       let state = hosted ? createDefaultState() : loadState();
-      let selectedSource = "daily";      // 'daily' | 'safe'
       let smashDestination = "safe";     // 'safe' | 'daily'
       let feedLocked = false;
       let smashTaps = 0;
@@ -1310,7 +1304,6 @@
       function renderAll() {
         animateValue("val-total", "total", getTotal());
         animateValue("val-daily", "daily", state.daily);
-        animateValue("val-safe", "safe", state.safe);
         animateValue("val-piggy", "piggy", state.piggyBalance);
 
         // Subtle studio growth as piggy fills (up to +7% around 500k)
@@ -1339,8 +1332,8 @@
         if (!ready || feedLocked) return;
         const input = document.getElementById("feed-amount-input");
         const amount = parseVnd(input.value);
-        const sourceBalance = selectedSource === "daily" ? state.daily : state.safe;
-        const sourceName = selectedSource === "daily" ? "Ví Hôm Nay" : "Két Sắt";
+        const sourceBalance = state.daily;
+        const sourceName = "Ví Hôm Nay";
 
         if (amount <= 0) {
           setFeedError("Vui lòng nhập số tiền lớn hơn 0đ.");
@@ -1355,11 +1348,7 @@
         setFeedError("");
 
         const beforeTotal = getTotal();
-        if (selectedSource === "daily") {
-          state.daily = Math.round(state.daily - amount);
-        } else {
-          state.safe = Math.round(state.safe - amount);
-        }
+        state.daily -= amount;
         state.piggyBalance = Math.round(state.piggyBalance + amount);
 
         // Enforce strict invariant: daily + safe + piggyBalance === beforeTotal
@@ -1553,36 +1542,12 @@
           playTone(1046, 0.08, "sine", 0.035);
         });
 
-        // Segmented Source Tabs
-        document.querySelectorAll(".src-tab").forEach((tab) => {
-          tab.addEventListener("click", () => {
-            selectedSource = tab.dataset.source;
-            document.querySelectorAll(".src-tab").forEach((t) => {
-              const active = t.dataset.source === selectedSource;
-              t.setAttribute("aria-selected", String(active));
-              t.className = active
-                ? "src-tab py-2 px-2 rounded-[10px] bg-white text-ink-900 shadow-2xs text-center transition-all cursor-pointer"
-                : "src-tab py-2 px-2 rounded-[10px] text-ink-500 text-center transition-all cursor-pointer";
-              const title = t.querySelector("div:first-child");
-              const amt = t.querySelector("div:last-child");
-              title.className = active
-                ? "text-[11.5px] font-bold leading-snug truncate"
-                : "text-[11.5px] font-semibold leading-snug truncate";
-              amt.className = active
-                ? "text-[11.5px] font-semibold text-momo-primary tabular-nums mt-0.5"
-                : "text-[11.5px] font-semibold text-ink-500 tabular-nums mt-0.5";
-            });
-            setFeedError("");
-            document.querySelectorAll(".amt-chip").forEach((c) => c.classList.remove("is-selected"));
-          });
-        });
-
         // Quick-Amount Chips
         const inputEl = document.getElementById("feed-amount-input");
         document.getElementById("quick-chips").addEventListener("click", (e) => {
           const chip = e.target.closest("[data-chip]");
           if (!chip) return;
-          const avail = selectedSource === "daily" ? state.daily : state.safe;
+          const avail = state.daily;
           const val = chip.dataset.chip === "all" ? avail : Number(chip.dataset.chip);
 
           if (avail <= 0) {

@@ -4583,7 +4583,7 @@ window.addEventListener("message", (e) => {
       if (!tx || typeof tx.id !== "string" || S.history.some(h=>h.id === tx.id)) return reject();
       const delta = next.map((x,i)=>x-before[i]);
       const amount = Math.abs(delta[2]);
-      const feed = tx.type === "feed" && delta[2] > 0;
+      const feed = tx.type === "feed" && delta[2] > 0 && delta[1] === 0;
       const smash = tx.type === "smash" && !locked && before[2] > 0 && next[2] === 0;
       if ((!feed && !smash) || amount !== tx.amount || !((delta[0] === -delta[2] && delta[1] === 0) || (delta[1] === -delta[2] && delta[0] === 0))) return reject();
       const bucket = delta[0] ? "Ví Hôm Nay" : "Két Sắt";
