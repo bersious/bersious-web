@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="25 5 170 155">
+  <style>@media(prefers-reduced-motion:no-preference){.eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.2s ease-in-out infinite}@keyframes blink{0%,91%,96%,100%{transform:scaleY(1)}94%{transform:scaleY(.07)}}}</style>
+  <defs><linearGradient id="hair" x2="0" y2="1"><stop stop-color="#F472B6"/><stop offset="1" stop-color="#BE185D"/></linearGradient></defs>
+  <g fill="#BE185D"><circle cx="54" cy="126" r="19"/><circle cx="166" cy="126" r="19"/></g>
+  <path d="M50 74C50 48 68 38 92 38H128C152 38 170 48 170 74V128C170 139 161 144 150 144H70C59 144 50 139 50 128Z" fill="url(#hair)"/>
+  <g fill="#F9B4B4"><circle cx="65" cy="116" r="10.5"/><circle cx="155" cy="116" r="10.5"/></g><g fill="#EA818E"><circle cx="66" cy="116" r="4.5"/><circle cx="154" cy="116" r="4.5"/></g><rect x="66" y="64" width="88" height="76" rx="22" fill="#F9B4B4"/>
+  <g fill="#FB7185" opacity=".5"><ellipse cx="79" cy="120" rx="8.5" ry="4.8"/><ellipse cx="141" cy="120" rx="8.5" ry="4.8"/></g>
+  <g class="eyes"><g fill="white"><circle cx="91" cy="105" r="13.5"/><circle cx="129" cy="105" r="13.5"/></g><g fill="#3B0764"><circle cx="91" cy="105" r="7.4"/><circle cx="129" cy="105" r="7.4"/></g><g fill="white"><circle cx="93.5" cy="102.5" r="2.3"/><circle cx="131.5" cy="102.5" r="2.3"/></g></g>
+  <path d="M103 123Q110 130 117 123" fill="none" stroke="#3B0764" stroke-width="2.9" stroke-linecap="round"/>
+  <path d="M65 77V59C65 44 76 38 92 38H128C144 38 155 44 155 59V77H143L137 65 130 77Z" fill="url(#hair)"/><path d="M73 71V60C73 51 79 47 87 47" fill="none" stroke="#FCE7F3" stroke-width="2.6" stroke-linecap="round" opacity=".6"/>
+  <path d="M110 40C96 40 88 30 88 18C99 18 107 22 110 31Z" fill="#34D399"/><path d="M110 40C124 40 132 30 132 18C121 18 113 22 110 31Z" fill="#14B8A6"/><ellipse cx="110" cy="34" rx="6" ry="4" fill="#6EE7B7"/>
+</svg>
