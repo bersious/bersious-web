@@ -659,11 +659,19 @@
       box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.5), 0 0 20px rgba(236, 72, 153, 0.15);
     }
 
-    .gallery-item-momon { overflow:hidden; background:radial-gradient(ellipse at top left,#d82d8b18,transparent 65%),var(--surface); }
+    .gallery-item-momon {
+      overflow:hidden; color:#fff7fb; border-color:#d670a0;
+      background:radial-gradient(circle at 100% 0%,transparent 38px,#ffffff17 39px 40px,transparent 41px 50px,#ffffff12 51px 52px,transparent 53px),linear-gradient(125deg,#a72368,#862052 65%,#691740);
+    }
+    .gallery-item-momon .gallery-title { color:#fff7fb; }
+    .gallery-item-momon .gallery-desc, .gallery-item-momon .gallery-event { color:#ffe3ef; }
+    .momon-footer { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:16px; }
+    .gallery-item-momon .gallery-launch { position:static; margin-left:auto; opacity:1; transform:none; background:#ffe1ef; color:#671039; box-shadow:0 2px 5px #420b2526; white-space:nowrap; }
+    .gallery-item-momon:is(:hover,:focus-visible) .gallery-launch { background:#fff4f9; }
     .gallery-item-momon .momon-icon { position:relative; width:56px; height:52px; display:grid; place-items:center; background:#fdedf5; border-radius:16px; }
     .momon-icon img { position:relative; z-index:1; }
     .momon-icon i { pointer-events:none; position:absolute; top:40%; left:50%; width:9px; height:9px; border-radius:50%; background:#ffd567; border:2px solid #e99622; box-shadow:inset 1px 1px #fff0ad; opacity:0; }
-    .gallery-item-momon .momon-tag { color:#f9a8d4; background:#d82d8b1f; }
+    .gallery-item-momon .momon-tag { color:#ffedf6; background:#680e413d; margin:0; align-self:center; }
     .gallery-item-momon:focus-visible { outline:2px solid #f9a8d4; outline-offset:3px; }
     @media(prefers-reduced-motion:no-preference) {
       .gallery-item-momon:is(:hover,:focus-visible) .momon-icon img { animation:momon-nod .6s ease-out; }
@@ -1654,18 +1662,6 @@
             <span class="launch-text">Read Paper</span>
           </span>
         </a>
-        <a class="gallery-item gallery-item-momon" href="/pmomo">
-          <div>
-            <div class="gallery-icon momon-icon" aria-hidden="true">
-              <img src="/assets/momon-gallery.svg" alt="" width="52" height="48">
-              <i style="--dx:-36px;--dy:-18px"></i><i style="--dx:-19px;--dy:-34px;--delay:45ms"></i><i style="--dx:12px;--dy:-36px;--delay:75ms"></i><i style="--dx:38px;--dy:-24px"></i><i style="--dx:54px;--dy:-9px;--delay:55ms"></i>
-            </div>
-            <div class="gallery-title">Momon</div>
-            <div class="gallery-event">MoMo TechDay 2026</div>
-            <div class="gallery-desc" data-i18n="momon-desc">Meet the keeper who reminds you to pause before an impulse buy or a suspicious transfer.</div>
-          </div>
-          <span class="gallery-tag momon-tag">Fintech · AI</span>
-        </a>
         <a class="gallery-item gallery-item-nasa" href="/nasa" data-project-slug="nasa-space-apps">
           <div>
             <div class="gallery-icon">
@@ -1680,6 +1676,21 @@
             <span class="launch-pulse" style="background:#fff"></span>
             <span class="launch-text">Open Brief</span>
           </span>
+        </a>
+        <a class="gallery-item gallery-item-momon" href="/pmomo">
+          <div>
+            <div class="gallery-icon momon-icon" aria-hidden="true">
+              <img src="/assets/momon-gallery.svg" alt="" width="52" height="48">
+              <i style="--dx:-36px;--dy:-18px"></i><i style="--dx:-19px;--dy:-34px;--delay:45ms"></i><i style="--dx:12px;--dy:-36px;--delay:75ms"></i><i style="--dx:38px;--dy:-24px"></i><i style="--dx:54px;--dy:-9px;--delay:55ms"></i>
+            </div>
+            <div class="gallery-title">Momon</div>
+            <div class="gallery-event">MoMo TechDay 2026</div>
+            <div class="gallery-desc" data-i18n="momon-desc">Meet the keeper who reminds you to pause before an impulse buy or a suspicious transfer.</div>
+          </div>
+          <div class="momon-footer">
+            <span class="gallery-tag momon-tag">Fintech · AI</span>
+            <span class="gallery-launch"><span class="launch-text" data-i18n="momon-demo">Trải nghiệm demo</span><span aria-hidden="true">↗</span></span>
+          </div>
         </a>
         <!-- [LƯU Ý: KHÔNG ĐƯỢC XÓA Ô NÀY] Ô dự án tiếp theo 'soon' luôn được giữ lại cố định làm placeholder cho các dự án tương lai của bersious. Lần sau thêm dự án mới thì thêm lên trước ô này, tuyệt đối không xóa hoặc đè ô này. -->
         <div class="gallery-item gallery-item-mystery">
@@ -1907,6 +1918,7 @@
         'proj-4-event': 'Meta AI Hackathon 2026',
         'proj-4-desc': 'Facebook for the Soul — Immortalizing our presence for eternity.',
         'proj-4-tag': 'research',
+        'momon-demo': 'Try the demo',
         'momon-desc': 'Meet the keeper who reminds you to pause before an impulse buy or a suspicious transfer.',
         'proj-5-title': 'Next Project',
         'proj-5-desc': 'Will be completed and updated in the near future.',
@@ -1955,6 +1967,7 @@
         'proj-4-event': 'Meta AI Hackathon 2026',
         'proj-4-desc': 'Facebook for the Soul — Immortalizing our presence for eternity.',
         'proj-4-tag': 'nghiên cứu',
+        'momon-demo': 'Trải nghiệm demo',
         'momon-desc': 'Gặp người giữ két nhắc bạn chậm lại trước khi chốt đơn ngẫu hứng hay chuyển tiền cho người lạ.',
         'proj-5-title': 'Dự án tiếp theo',
         'proj-5-desc': 'Sẽ hoàn thiện và cập nhật trong tương lai gần.',
