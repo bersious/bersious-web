@@ -47,6 +47,7 @@
     }
   ],
   "rewrites": [
+    { "source": "/api/momon-llm", "destination": "/api/momon-llm.mjs" },
     {
       "source": "/api/session",
       "destination": "/api/momo-session?path=session"

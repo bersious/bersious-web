@@ -3336,8 +3336,8 @@ async function performMomonRequest(text, event) {
         messages:(S.chat || []).filter(m => m.kind === "text" && typeof m.text === "string")
           .slice(-12).map(m => ({role:m.from === "user" ? "user" : "assistant", content:m.text.slice(0,1200)}))})
     });
-    const result = await response.json();
-    if (!response.ok || typeof result.text !== "string") {
+    const result = await response.json().catch(() => null);
+    if (!response.ok || typeof result?.text !== "string" || !result.text.trim()) {
       const errors = {
         upstream_error:"Máy chủ chưa kết nối được dịch vụ AI. Tin nhắn chưa được gửi thành công; chưa có tiền nào được chuyển.",
         upstream_not_configured:"Máy chủ chưa được cấu hình kết nối AI.",
@@ -3346,7 +3346,7 @@ async function performMomonRequest(text, event) {
         minute:"Bạn đang gửi quá nhanh. Vui lòng chờ một phút.",
         daily:"Ứng dụng đã chạm giới hạn trò chuyện hôm nay."
       };
-      throw new Error(errors[result.error] || "Chưa gửi được tin nhắn. Vui lòng thử lại.");
+      throw new Error(errors[result?.error] || "Chưa gửi được tin nhắn. Vui lòng thử lại.");
     }
     return result;
   } finally { momonRequestBusy = false; }
