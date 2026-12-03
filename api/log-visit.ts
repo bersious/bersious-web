@@ -94,7 +94,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       stalkerVisits: Number(partial.stalkerVisits || 0),
     };
 
-    const pipeCommands: (string | number)[] = [
+    const pipeCommands: string[] = [
       'LPUSH',
       'visitors:log',
       JSON.stringify(entry),

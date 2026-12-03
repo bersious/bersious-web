@@ -4,5 +4,10 @@
   "private": true,
   "dependencies": {
     "@vercel/blob": "^2.8.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@vercel/node": "^5.0.0",
+    "typescript": "^5.7.0"
   }
 }
