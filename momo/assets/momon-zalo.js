@@ -366,7 +366,9 @@
      events.forEach(ev=>{
        if(!ev||ev.app!=="zalo"||seen.indexOf(ev.id)>=0)return;
        seen.push(ev.id); changed=true;
-       let t=THREADS.find(x=>x.id===ev.threadId);
+       // The holiday event uses a persona ID, not a Zalo conversation ID.
+       const threadId=ev.id==="xmas_mom_gift"?"z_mom":ev.threadId;
+       let t=THREADS.find(x=>x.id===threadId);
        if(!t){
          t={id:ev.threadId,name:ev.sender||ev.title||"Cuộc trò chuyện",initials:(ev.sender||"C").slice(0,2).toUpperCase(),
             bg:"#0EA5E9",avatar:SOCIAL+"av-tuyendung.jpg",time:"Vừa xong",unread:true,preview:ev.text||"",messages:[]};
