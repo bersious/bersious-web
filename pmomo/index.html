@@ -1469,8 +1469,9 @@
       position: relative !important;
       inset: auto !important;
       width: auto !important;
-      height: 100% !important;
+      height: auto !important;
       max-width: 100%;
+      max-height: 100%;
       object-fit: contain !important;
       object-position: center bottom;
       border-radius: 14px 14px 0 0;
@@ -1963,54 +1964,46 @@
         <h2 class="wow-split" data-split-vi="Thiết kế cho |tương tác mượt mà" data-split-en="Engineered for |effortless interaction"></h2>
 
         <div class="bento-grid">
-          <!-- Card 1 (Wide 7-col) -->
+          <!-- Card 1 (Wide 7-col) — Heo Đất -->
           <article class="bento-card span-7 reveal" data-tilt style="--i:0;">
             <span class="tilt-glow" aria-hidden="true"></span>
             <div class="bento-head">
-              <div class="bento-tag">HYBRID AI ENGINE</div>
-              <h3 data-i18n="b1_t">Momon Core (0ms) + AWS Bedrock Auto-Fallback</h3>
-              <p data-i18n="b1_d">Phản hồi tức thì ngay trên trình duyệt khi rớt mạng, đồng thời kết nối AWS Bedrock Cloud cho thương lượng chuyên sâu.</p>
+              <div class="bento-tag">HEO ĐẤT</div>
+              <h3 data-i18n="b1_t">Heo Đất — ngăn tiết kiệm thứ ba của cùng một quỹ</h3>
+              <p data-i18n="b1_d">Bỏ tiền lẻ từ Ví Hôm Nay vào heo, đập heo là tiền chảy về Két Sắt. Khoá 90 ngày để giữ kỷ luật, hoặc mở sớm khi thật cần.</p>
             </div>
-            <!-- AGENT_SLOT: feature-hybrid-ai | Drop architecture diagram or Hybrid AI screenshot (16:10) -->
-            <div class="bento-media" style="--shot:url('/pmomo/assets/feature-hybrid-ai.webp')">
-              <img src="/pmomo/assets/feature-hybrid-ai.webp" alt="Chọn Momon Core 0ms và AWS Bedrock" />
+            <div class="bento-media" style="--shot:url('/pmomo/assets/feature-heo-dat.png')">
+              <img src="/pmomo/assets/feature-heo-dat.png" alt="Màn hình Heo Đất Momon" />
             </div>
           </article>
 
-          <!-- Card 2 (5-col) -->
+          <!-- Card 2 (5-col) — Chatbox -->
           <article class="bento-card span-5 reveal" data-tilt style="--i:1;">
             <span class="tilt-glow" aria-hidden="true"></span>
             <div class="bento-head">
-              <div class="bento-tag">AGENT MEMORY</div>
-              <h3 data-i18n="b2_t">Sổ nhật ký dAIary &amp; Telemetry</h3>
-              <p data-i18n="b2_d">Ghi nhận khung giờ hay yếu lòng, mở khóa tâm sự ở Uy tín ≥ 80% và xuất tệp Markdown.</p>
+              <div class="bento-tag">CHATBOX XUYÊN APP</div>
+              <h3 data-i18n="b2_t">Bong bóng chat nổi, gọi Momon ở bất kỳ đâu</h3>
+              <p data-i18n="b2_d">Kéo thả bong bóng quanh màn hình, hít mép điện thoại, mở ra là nhắn được ngay — không cần thoát app đang dùng.</p>
             </div>
-            <!-- AGENT_SLOT: feature-daiary | Drop dAIary page & Telemetry screenshot (16:10) -->
-            <div class="bento-media" style="--shot:url('/pmomo/assets/feature-daiary.webp')">
-              <img src="/pmomo/assets/feature-daiary.webp" alt="Thông số Agent và xuất Markdown" />
+            <div class="bento-media" style="--shot:url('/pmomo/assets/screen-2-chat.webp')">
+              <img src="/pmomo/assets/screen-2-chat.webp" alt="Bong bóng chat nổi của Momon" />
             </div>
-            <div class="daiary-toggle" id="daiary-toggle" role="group" aria-label="Đổi góc nhìn dAIary">
-              <button type="button" class="active" data-view="emotion">Cảm xúc</button>
-              <button type="button" data-view="tech">Agent / Memory</button>
-            </div>
-            <div class="daiary-preview" id="daiary-preview">Cuối ngày, Vợ tự viết: “Hôm nay là ngày thứ bảy liên tiếp giữ nguyên Két Sắt…”</div>
           </article>
 
-          <!-- Card 3 (6-col) -->
+          <!-- Card 3 (6-col) — iOS ecosystem -->
           <article class="bento-card span-6 reveal" data-tilt style="--i:2;">
             <span class="tilt-glow" aria-hidden="true"></span>
             <div class="bento-head">
-              <div class="bento-tag">IOS SANDBOX</div>
+              <div class="bento-tag">HỆ SINH THÁI IOS</div>
               <h3 data-i18n="b3_t">Hệ sinh thái 10+ ứng dụng liên thông</h3>
               <p data-i18n="b3_d">Zalo, Sacombank, Grab, Wikipedia, Ghi chú, Camera hoạt động đồng bộ cùng Momon.</p>
             </div>
-            <!-- AGENT_SLOT: feature-ios-sandbox | Drop iOS home / cross-app screenshot (16:10) -->
             <div class="bento-media" style="--shot:url('/pmomo/assets/feature-ios-sandbox.webp')">
               <img src="/pmomo/assets/feature-ios-sandbox.webp" alt="Màn hình iOS 10+ ứng dụng" />
             </div>
           </article>
 
-          <!-- Card 4 (6-col) -->
+          <!-- Card 4 (6-col) — Easter egg -->
           <article class="bento-card span-6 reveal" data-tilt style="--i:3;">
             <span class="tilt-glow" aria-hidden="true"></span>
             <div class="bento-head">
@@ -2018,7 +2011,6 @@
               <h3 data-i18n="b4_t">Bí mật Nhà Giáng Sinh &amp; Lì xì +300K</h3>
               <p data-i18n="b4_d">Lần theo manh mối từ Ghi chú → Wikipedia để mở khóa khung cảnh tuyết rơi và tin nhắn Zalo.</p>
             </div>
-            <!-- AGENT_SLOT: feature-xmas-egg | Drop Christmas House & Zalo +300K screenshot (16:10) -->
             <div class="bento-media" style="--shot:url('/pmomo/assets/feature-xmas-egg.webp')">
               <img src="/pmomo/assets/feature-xmas-egg.webp" alt="Nhà Giáng Sinh và lì xì Zalo 300k" />
             </div>
@@ -2065,8 +2057,8 @@
             <p class="stat-desc" data-i18n="m1">Tiền chính chủ nằm trọn trong ví người dùng với bất biến Ví + Két.</p>
           </div>
           <div class="stat-card reveal" style="--i:1;">
-            <div class="stat-val"><span data-wow-to="0">0</span>ms</div>
-            <p class="stat-desc" data-i18n="m2">Độ trễ cục bộ với Momon Core, hoạt động ổn định cả khi mất mạng.</p>
+            <div class="stat-val"><span data-wow-to="3">0</span> <span style="font-size:22px;" data-i18n="m_units">Ngăn</span></div>
+            <p class="stat-desc" data-i18n="m2">Ví Hôm Nay, Két Sắt và Heo Đất — ba ngăn của cùng một quỹ, tổng không đổi.</p>
           </div>
           <div class="stat-card reveal" style="--i:2;">
             <div class="stat-val"><span data-wow-to="10">0</span>+</div>
@@ -2096,10 +2088,10 @@
 
           <details class="faq-item">
             <summary>
-              <span data-i18n="f2_q">Kiến trúc Hybrid AI hoạt động thế nào khi mất mạng?</span>
+              <span data-i18n="f2_q">Heo Đất khác gì Két Sắt?</span>
               <span class="faq-plus" aria-hidden="true">+</span>
             </summary>
-            <div class="faq-content" data-i18n="f2_a">Momon Core chạy cục bộ 0ms làm mặc định. Khi bật AWS Bedrock Cloud mà rớt mạng, hệ thống tự động fallback mượt về Momon Core, không báo lỗi đỏ hay treo khung chat.</div>
+            <div class="faq-content" data-i18n="f2_a">Heo Đất là ngăn tiết kiệm vặt: bạn bỏ tiền lẻ từ Ví Hôm Nay vào heo, đập heo thì tiền chảy về Két Sắt. Heo có thể khoá 90 ngày để giữ kỷ luật, và vẫn mở sớm được khi bạn thật sự cần.</div>
           </details>
 
           <details class="faq-item">
@@ -2251,8 +2243,8 @@
           st3_t: "Lá chắn AI Shield", st3_d: "Soi rủi ro mã QR và tin nhắn giục chuyển gấp theo thời gian thực; cảnh báo sắc gọn, thao tác xác nhận 1 chạm.",
           st4_t: "Nhật ký dAIary", st4_d: "Agent tự tổng kết thói quen cuối ngày thành trang nhật ký cảm xúc và lưu trữ bộ nhớ dài hạn xuất được ra Markdown.",
           s4_eye: "03 · KIẾN TRÚC & TÍNH NĂNG NỔI BẬT",
-          b1_t: "Momon Core (0ms) + AWS Bedrock Auto-Fallback", b1_d: "Phản hồi tức thì ngay trên trình duyệt khi rớt mạng, đồng thời kết nối AWS Bedrock Cloud cho thương lượng chuyên sâu.",
-          b2_t: "Sổ nhật ký dAIary & Telemetry", b2_d: "Ghi nhận khung giờ hay yếu lòng, mở khóa tâm sự ở Uy tín ≥ 80% và xuất tệp Markdown.",
+          b1_t: "Heo Đất — ngăn tiết kiệm thứ ba của cùng một quỹ", b1_d: "Bỏ tiền lẻ từ Ví Hôm Nay vào heo, đập heo là tiền chảy về Két Sắt. Khoá 90 ngày để giữ kỷ luật, hoặc mở sớm khi thật cần.",
+          b2_t: "Bong bóng chat nổi, gọi Momon ở bất kỳ đâu", b2_d: "Kéo thả bong bóng quanh màn hình, hít mép điện thoại, mở ra là nhắn được ngay — không cần thoát app đang dùng.",
           b3_t: "Hệ sinh thái 10+ ứng dụng liên thông", b3_d: "Zalo, Sacombank, Grab, Wikipedia, Ghi chú, Camera hoạt động đồng bộ cùng Momon.",
           b4_t: "Bí mật Nhà Giáng Sinh & Lì xì +300K", b4_d: "Lần theo manh mối từ Ghi chú → Wikipedia để mở khóa khung cảnh tuyết rơi và tin nhắn Zalo.",
           s5_eye: "04 · HỆ SINH THÁI NHÂN VẬT",
@@ -2263,12 +2255,12 @@
           pr5: "Khó tính nhưng cà khịa cực duyên mỗi khi bạn định phá két.",
           s6_eye: "05 · CHỈ SỐ CỐT LÕI",
           m1: "Tiền chính chủ nằm trọn trong ví người dùng với bất biến Ví + Két.",
-          m2: "Độ trễ cục bộ với Momon Core, hoạt động ổn định cả khi mất mạng.",
+          m2: "Ví Hôm Nay, Két Sắt và Heo Đất — ba ngăn của cùng một quỹ, tổng không đổi.", m_units: "Ngăn",
           m3: "Ứng dụng iOS mô phỏng liên thông cùng Bong bóng Chat toàn cục.",
           m_days: "Ngày", m4: "Hiệu ứng Dỗi kỷ luật khi phá két vô cớ — lực cản tâm lý thực thụ.",
           s7_eye: "06 · HỎI ĐÁP NHANH",
           f1_q: "Tiền có bị chuyển cho AI giữ không?", f1_a: "Không. Tiền nằm 100% chính chủ trong tài khoản của bạn. Két Sắt chỉ là cơ chế cam kết tâm lý và bạn luôn có quyền phá két khẩn cấp bất cứ lúc nào.",
-          f2_q: "Kiến trúc Hybrid AI hoạt động thế nào khi mất mạng?", f2_a: "Momon Core chạy cục bộ 0ms làm mặc định. Khi bật AWS Bedrock Cloud mà rớt mạng, hệ thống tự động fallback mượt về Momon Core, không báo lỗi đỏ hay treo khung chat.",
+          f2_q: "Heo Đất khác gì Két Sắt?", f2_a: "Heo Đất là ngăn tiết kiệm vặt: bạn bỏ tiền lẻ từ Ví Hôm Nay vào heo, đập heo thì tiền chảy về Két Sắt. Heo có thể khoá 90 ngày để giữ kỷ luật, và vẫn mở sớm được khi bạn thật sự cần.",
           f3_q: "AI Shield có làm phiền khi quét QR quán bình thường không?", f3_a: "Không. Giao dịch mới bình thường chỉ nhắc 1 dòng gọn gàng và xác nhận 1 chạm; chỉ khi gặp mẫu giục chuyển gấp hoặc tài khoản bị báo cáo mới bật Khiên đỏ 3 gạch đầu dòng.",
           f4_q: "Làm sao để tìm thấy Easter Egg Giáng Sinh?", f4_a: "Mở ứng dụng Ghi chú trên màn hình chính iOS để đọc manh mối, vào Wikipedia mở bài chi tiêu dịp Giáng sinh và chạm 3 nhịp vào quả trứng ẩn cuối bài.",
           cta_desc: "Mở trực tiếp trên trình duyệt, không cần cài đặt. Toàn bộ dữ liệu giao dịch được mô phỏng an toàn.",
@@ -2294,8 +2286,8 @@
           st3_t: "AI Shield Protection", st3_d: "Real-time scam detection for urgent transfer traps and suspicious QR codes with 1-tap actions.",
           st4_t: "dAIary Journal", st4_d: "Automated daily behavioral reflection paired with long-term Markdown Agent memory.",
           s4_eye: "03 · ARCHITECTURE & HIGHLIGHTS",
-          b1_t: "Momon Core (0ms) + AWS Bedrock Auto-Fallback", b1_d: "Zero-latency offline local engine paired with AWS Bedrock Cloud for deep negotiation.",
-          b2_t: "dAIary Journal & Telemetry", b2_d: "Tracks vulnerable spending hours, unlocks deeper notes at Trust ≥ 80%, and exports .md memory.",
+          b1_t: "Piggy Bank — a third pocket of the same fund", b1_d: "Drop spare change from Today Wallet into the piggy; smash it and the money flows to the Vault. Lock it for 90 days, or open early when you really need it.",
+          b2_t: "A floating chat bubble, reachable anywhere", b2_d: "Drag the bubble around the screen, snap it to the edge, and start chatting without leaving the app you are in.",
           b3_t: "10+ Synced iOS Sandbox Apps", b3_d: "Zalo, Sacombank, Grab, Wikipedia, Notes, and Camera working seamlessly with Momon.",
           b4_t: "Christmas House & +300K Easter Egg", b4_d: "Follow the clue from Notes to Wikipedia to unlock snowfall, holiday theme, and a Zalo surprise.",
           s5_eye: "04 · COMPANION PERSONAS",
@@ -2306,12 +2298,12 @@
           pr5: "Grumpy yet hilariously witty whenever you try to break the vault.",
           s6_eye: "05 · CORE METRICS",
           m1: "Self-custody inside your wallet with strict Daily + Vault ledger invariant.",
-          m2: "Instant local latency with Momon Core, working seamlessly offline.",
+          m2: "Today Wallet, Vault and Piggy Bank — three pockets of one fund; the total never changes.", m_units: "Pockets",
           m3: "Simulated iOS apps synced with the persistent Global Chat Bubble.",
           m_days: "Days", m4: "Discipline sulk effect when breaking the vault unnecessarily.",
           s7_eye: "06 · QUICK FAQ",
           f1_q: "Does the AI actually hold my money?", f1_a: "Never. 100% of your funds stay in your own account. The Vault is purely a behavioral commitment device with emergency unlock always available.",
-          f2_q: "How does Hybrid AI work offline?", f2_a: "Momon Core runs locally at 0ms by default. If AWS Bedrock Cloud loses connectivity, it falls back seamlessly without freezing.",
+          f2_q: "How is the Piggy Bank different from the Vault?", f2_a: "The Piggy Bank is the small-change pocket: you drop spare change from Today Wallet into it, and smashing it sends the money to the Vault. It can be locked for 90 days to build discipline, and you can still open it early when you truly need to.",
           f3_q: "Does AI Shield interrupt normal QR payments?", f3_a: "No. Normal new merchants pass with a crisp 1-line note and 1-tap confirm; the red shield activates only for scam signals.",
           f4_q: "How do I find the Christmas Easter Egg?", f4_a: "Read the clue in the iOS Notes app, open the holiday spending article in Wikipedia, and tap the hidden egg 3 times.",
           cta_desc: "Runs directly in the browser with zero setup and safe simulated balances.",
