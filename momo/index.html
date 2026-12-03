@@ -594,6 +594,8 @@
       pointer-events: none;
       transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.36s ease;
     }
+    #app-momon.ready .momon-splash,
+    #app-momon.ready .momon-splash * { animation: none !important; }
     #app-momon.ready .momon-splash {
       opacity: 0;
       visibility: hidden;
@@ -1500,6 +1502,17 @@
        #wallpaper (cùng z-index 0) nên bị wallpaper đè. Nâng lên 1 để bầu trời Noel
        hiện trên hình nền, vẫn nằm dưới #homescreen (z-index:10) và app-window (40). */
     .mxe-ios-sky { z-index: 1 !important; }
+    /* Hiệu ứng Giáng Sinh là trang trí nền: khi một app đang mở (Momon/Shopee/…),
+       cả màn hình bị app che kín nên 28 animation lấp lánh bên dưới chỉ tốn CPU.
+       Tạm dừng chúng trong lúc đó — đóng app là chúng chạy lại y nguyên. */
+    .ios-stage:has(.app-window.open) .mxe-ios-aurora,
+    .ios-stage:has(.app-window.open) .mxe-ios-sky circle,
+    .ios-stage:has(.app-window.open) .mxe-ios-tree *,
+    .ios-stage:has(.iap-win.open) .mxe-ios-aurora,
+    .ios-stage:has(.iap-win.open) .mxe-ios-sky circle,
+    .ios-stage:has(.iap-win.open) .mxe-ios-tree * {
+      animation-play-state: paused !important;
+    }
   </style>
 </head>
 <body>
@@ -2683,7 +2696,17 @@
           || el.windows.momon.classList.contains("shell-chat-open");
         // Bubble chỉ hiện ở Home và app con; khi Momon đang mở thì #chathead
         // trong iframe đã đảm nhiệm, bong bóng shell phải ẩn hẳn (tránh 2 cái chồng nhau).
-        b.hidden = !hasPersona || momonFront || chatheadOff || !State.shellChat || otherAppOpen || state.open || (state.hidden && !remainingAppOpen);
+        const hiddenNow = !hasPersona || momonFront || chatheadOff || !State.shellChat || otherAppOpen || state.open || (state.hidden && !remainingAppOpen);
+        b.hidden = hiddenNow;
+        // Chi phí thật của hàm này KHÔNG nằm ở việc set b.hidden, mà ở các bước sau:
+        // đọc offsetLeft/offsetTop + gọi shellOverlayObscuresChat() (getComputedStyle
+        // trên mọi overlay) → mỗi lần chạy là một lần ép reflow toàn trang.
+        // Khi bong bóng đang ẩn (Momon đang mở, chưa chọn nhân vật, hoặc chat đang bung)
+        // thì mọi phép đo layout đó là vô nghĩa → thoát sớm để không đốt khung hình.
+        if (hiddenNow) {
+          b.classList.remove("shell-chat-dodge");
+          return;
+        }
         const left = el.windows.momon.offsetLeft + el.momonIframe.offsetLeft;
         const top = el.windows.momon.offsetTop + el.momonIframe.offsetTop;
         // Shell and app share the same local (unscaled) coordinate space of #iphone:
