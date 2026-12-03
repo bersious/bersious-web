@@ -1,0 +1,3076 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Momon | Trợ Lý AI Giữ Két &amp; Chống Lừa Đảo — /pmomo</title>
+  <meta name="description" content="Momon — Trợ lý AI quản lý tài chính hành vi &amp; chống lừa đảo. Human centered · AI powered." />
+  <meta name="theme-color" content="#A50064" />
+
+  <link rel="icon" type="image/png" href="assets/momon-logo-64.png" />
+  <link rel="apple-touch-icon" href="assets/momon-logo-64.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Momon | Trợ Lý AI Giữ Két & Chống Lừa Đảo" />
+  <meta property="og:description" content="Momon — trợ lý AI quản lý tài chính hành vi & chống lừa đảo ngay trong ví điện tử. Human centered · AI powered." />
+  <meta property="og:image" content="assets/screen-1-home.webp" />
+  <meta property="og:url" content="https://bersious.io.vn/pmomo" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Momon | Trợ Lý AI Giữ Két & Chống Lừa Đảo" />
+  <meta name="twitter:image" content="assets/screen-1-home.webp" />
+
+
+  <!-- Google Fonts: Be Vietnam Pro & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+     * 1. TOKENS & EDITORIAL RESET (MOMO TECHDAY 2026 DESIGN SYSTEM)
+     * ========================================================================= */
+    :root {
+      --momo-primary: #A50064;
+      --momo-magenta: #D82D8B;
+      --momo-pink: #FF7EB6;
+      --blush-50: #FFF5F9;
+      --blush-100: #FAF6F8;
+      --surface-white: #FFFFFF;
+      --ink-900: #1F0A1B;
+      --ink-600: #5C4357;
+      --ink-400: #9C8397;
+      --stage-dark: #150612;
+      --stage-mid: #2C0723;
+      --stage-plum: #3A0A2A;
+      --line-light: rgba(31, 10, 27, 0.09);
+      --line-dark: rgba(255, 255, 255, 0.12);
+      --safe-green: #10B981;
+      --gold: #F59E0B;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --container: 1200px;
+      --hp: 0;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+      background-color: var(--stage-dark);
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink-900);
+      background-color: var(--surface-white);
+      line-height: 1.55;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-display { font-family: "Space Grotesk", "Be Vietnam Pro", sans-serif; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+    .container {
+      width: 100%;
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* =========================================================================
+     * 2. SCROLL PROGRESS & SMART GLASS STICKY HEADER
+     * ========================================================================= */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, var(--momo-magenta) 0%, var(--momo-pink) 100%);
+      transform-origin: left center;
+      transform: scaleX(0);
+      z-index: 150;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 120;
+      padding: 18px 0;
+      border-bottom: 1px solid transparent;
+      transition: padding 0.3s var(--ease-out), background 0.3s var(--ease-out), border-color 0.3s ease;
+    }
+    .site-header.scrolled {
+      padding: 11px 0;
+      background: rgba(21, 6, 18, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom-color: var(--line-dark);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: #FFFFFF;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--momo-magenta), var(--momo-primary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px -6px rgba(216, 45, 139, 0.65);
+      flex-shrink: 0;
+    }
+    .brand-name {
+      font-family: "Space Grotesk", "Be Vietnam Pro", sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand-sep {
+      width: 1px;
+      height: 16px;
+      background: rgba(255, 255, 255, 0.22);
+    }
+    .brand-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.68);
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .site-nav a {
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.78);
+      transition: color 0.18s ease, background 0.18s ease;
+    }
+    .site-nav a:hover {
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 12px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.5);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .lang-switch:hover {
+      border-color: rgba(255, 255, 255, 0.36);
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .lang-switch .is-active { color: #FFFFFF; }
+
+    /* Magnetic & Editorial Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      line-height: 1.28;
+      white-space: nowrap;
+      transition: transform 0.22s var(--ease-out), background 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+      will-change: transform;
+    }
+    .btn-sm { padding: 9px 18px; font-size: 13px; }
+    .btn-lg { padding: 14px 28px; font-size: 15px; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--momo-magenta) 0%, var(--momo-primary) 100%);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 12px 28px -10px rgba(216, 45, 139, 0.72);
+    }
+    .btn-primary:hover {
+      filter: brightness(1.07);
+      box-shadow: 0 16px 34px -8px rgba(216, 45, 139, 0.85);
+    }
+    .btn-outline-light {
+      background: rgba(255, 255, 255, 0.05);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+    .btn-outline-light:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+    .btn-white {
+      background: #FFFFFF;
+      color: var(--momo-primary);
+      box-shadow: 0 14px 32px -10px rgba(21, 6, 18, 0.4);
+    }
+    .btn-white:hover { background: var(--blush-50); }
+
+    .nav-toggle {
+      display: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .nav-toggle span {
+      width: 18px;
+      height: 2px;
+      background: #FFFFFF;
+      border-radius: 2px;
+    }
+    .mobile-drawer {
+      display: none;
+      position: fixed;
+      top: 68px;
+      left: 16px;
+      right: 16px;
+      z-index: 118;
+      background: rgba(21, 6, 18, 0.96);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--line-dark);
+      border-radius: 20px;
+      padding: 14px;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.6);
+    }
+    .mobile-drawer.open { display: flex; }
+    .mobile-drawer a {
+      padding: 11px 14px;
+      border-radius: 12px;
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-weight: 600;
+    }
+    .mobile-drawer a:hover { background: rgba(255, 255, 255, 0.08); }
+
+    /* =========================================================================
+     * 3. HERO STAGE WITH SCROLL/POINTER PARALLAX & OFFICIAL MOMON MASCOT RIG
+     * ========================================================================= */
+    .hero {
+      position: relative;
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      padding: 116px 0 64px;
+      color: #FFFFFF;
+      background:
+        radial-gradient(ellipse 68% 62% at 76% 42%, rgba(216, 45, 139, 0.32) 0%, transparent 66%),
+        radial-gradient(ellipse 52% 50% at 14% 22%, rgba(165, 0, 100, 0.34) 0%, transparent 68%),
+        linear-gradient(155deg, #160512 0%, #27071E 54%, #3A0A2A 100%);
+      overflow: hidden;
+    }
+
+    /* Clean Geometric Light Arcs (Parallax driven by --hp) */
+    .hero-arcs {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      transform: translate3d(0, calc(var(--hp, 0) * 48px), 0);
+      will-change: transform;
+    }
+    .hero-arc {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 126, 182, 0.14);
+    }
+    .hero-arc.a1 { width: 740px; height: 740px; top: -180px; right: -140px; }
+    .hero-arc.a2 { width: 520px; height: 520px; top: -70px; right: -30px; border-style: dashed; border-color: rgba(255, 255, 255, 0.1); }
+    .hero-arc.a3 { width: 640px; height: 640px; bottom: -320px; left: -180px; border-color: rgba(216, 45, 139, 0.15); }
+
+    .wow-floaters {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .wow-floater {
+      position: absolute;
+      fill: #FFFFFF;
+      opacity: 0.12;
+      animation: starDrift 8s ease-in-out infinite;
+    }
+    .wow-floater.pink { fill: var(--momo-pink); opacity: 0.22; }
+    @keyframes starDrift {
+      0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+      50% { transform: translateY(-16px) scale(1.1) rotate(22deg); }
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      align-items: center;
+      gap: 44px;
+    }
+
+    /* Masked Word-by-Word Reveal Headline (h1.words) */
+    h1.words {
+      font-size: clamp(38px, 5vw, 64px);
+      font-weight: 800;
+      line-height: 1.28;
+      letter-spacing: -0.028em;
+      margin: 0 0 18px;
+    }
+    h1.words .hl {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: bottom;
+      padding: 2px 0 6px;
+      margin-bottom: -6px;
+    }
+    h1.words .wi {
+      display: inline-block;
+      transform: translateY(112%);
+      opacity: 0;
+      transition: transform 0.78s var(--ease-out), opacity 0.6s ease;
+      transition-delay: calc(var(--i) * 85ms);
+    }
+    h1.words.in .wi {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    h1.words .accent {
+      background: linear-gradient(95deg, #FF99C8 0%, #FFFFFF 48%, #FF6BA9 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-slogan {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #FFB3D6;
+      margin: 0 0 22px;
+    }
+    .slogan-star {
+      width: 14px;
+      height: 14px;
+      display: inline-flex;
+    }
+
+    .hero-tagline {
+      font-size: 16.5px;
+      line-height: 1.66;
+      color: rgba(255, 255, 255, 0.78);
+      max-width: 540px;
+      margin: 0 0 32px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 44px;
+    }
+
+    /* 3-Step Hero Journey Strip */
+    .hero-journey {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      list-style: none;
+      padding: 22px 0 0;
+      margin: 0;
+      border-top: 1px solid var(--line-dark);
+    }
+    .jn-link {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      transition: background 0.22s ease, border-color 0.22s ease, transform 0.22s var(--ease-out);
+    }
+    .jn-link:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 126, 182, 0.36);
+      transform: translateY(-2px);
+    }
+    .jn-dot-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--momo-pink);
+    }
+    .jn-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--momo-magenta);
+      box-shadow: 0 0 0 4px rgba(216, 45, 139, 0.22);
+    }
+    .jn-title { font-size: 14px; font-weight: 700; color: #FFFFFF; }
+    .jn-meta { font-size: 11.5px; color: rgba(255, 255, 255, 0.58); }
+
+    /* =========================================================================
+     * 4. OFFICIAL MOMON MASCOT RIG STAGE & ANIMATIONS
+     * ========================================================================= */
+    .hero-mascot-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      transform: translate3d(0, calc(var(--hp, 0) * -28px), 0);
+      will-change: transform;
+    }
+
+    .mascot-speech {
+      position: relative;
+      z-index: 8;
+      background: #FFFFFF;
+      color: var(--ink-900);
+      padding: 12px 20px;
+      border-radius: 18px;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      max-width: 340px;
+      text-align: center;
+      box-shadow: 0 18px 38px rgba(10, 2, 12, 0.34);
+      margin-bottom: 4px;
+      transition: transform 0.28s var(--ease-spring), opacity 0.25s ease;
+    }
+    .mascot-speech::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -7px;
+      transform: translateX(-50%) rotate(45deg);
+      width: 14px;
+      height: 14px;
+      background: #FFFFFF;
+      border-radius: 2px;
+    }
+
+    .mascot-parallax-stage {
+      position: relative;
+      width: min(100%, 410px);
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      perspective: 900px;
+    }
+
+    .mascot-aura-disc {
+      position: absolute;
+      width: 318px;
+      height: 318px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 224, 240, 0.96) 0%, rgba(253, 232, 245, 0.72) 58%, rgba(216, 45, 139, 0.08) 100%);
+      box-shadow: 0 28px 70px -16px rgba(216, 45, 139, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+      pointer-events: none;
+    }
+    .mascot-orbit-ring {
+      position: absolute;
+      width: 382px;
+      height: 382px;
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 179, 214, 0.32);
+      pointer-events: none;
+      animation: orbitSpin 36s linear infinite;
+    }
+    @keyframes orbitSpin { to { transform: rotate(360deg); } }
+
+    .momon-mascot-wrap {
+      position: relative;
+      z-index: 4;
+      width: 326px;
+      height: 326px;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+    .momon-mascot-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    /* Official Mascot GPU Animations */
+    .momon-body-float {
+      animation: momonHover 3.4s ease-in-out infinite;
+      transform-origin: 140px 150px;
+    }
+    .momon-ground-shadow {
+      animation: momonShadowSync 3.4s ease-in-out infinite;
+      transform-origin: 140px 256px;
+    }
+    .momon-sprout-group {
+      animation: momonSproutWiggle 3.1s ease-in-out infinite;
+      transform-origin: 140px 44px;
+    }
+    .momon-sparkle-l {
+      animation: momonSparkPulse 2.4s ease-in-out infinite;
+      transform-origin: 62px 118px;
+    }
+    .momon-sparkle-r {
+      animation: momonSparkPulse 2.4s ease-in-out infinite 1.1s;
+      transform-origin: 218px 118px;
+    }
+
+    @keyframes momonHover {
+      0%, 100% { transform: translate3d(0, 0px, 0); }
+      50% { transform: translate3d(0, -11px, 0); }
+    }
+    @keyframes momonShadowSync {
+      0%, 100% { transform: scaleX(1) scaleY(1); opacity: 0.72; }
+      50% { transform: scaleX(0.84) scaleY(0.82); opacity: 0.44; }
+    }
+    @keyframes momonSproutWiggle {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(4deg); }
+    }
+    @keyframes momonSparkPulse {
+      0%, 100% { transform: scale(0.86) rotate(0deg); opacity: 0.76; }
+      50% { transform: scale(1.18) rotate(20deg); opacity: 1; }
+    }
+
+    /* Squash-and-Stretch Click Bounce */
+    .momon-mascot-wrap.is-boing {
+      animation: momonBoing 0.56s var(--ease-out);
+    }
+    @keyframes momonBoing {
+      0%   { transform: scale(1, 1) translateY(0); }
+      22%  { transform: scale(1.11, 0.89) translateY(8px); }
+      52%  { transform: scale(0.93, 1.09) translateY(-16px); }
+      78%  { transform: scale(1.03, 0.97) translateY(2px); }
+      100% { transform: scale(1, 1) translateY(0); }
+    }
+
+    /* Burst Sparkles on Mascot Click */
+    .burst-dot {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 10px;
+      height: 10px;
+      pointer-events: none;
+      z-index: 9;
+      animation: burstFly 0.7s var(--ease-out) forwards;
+    }
+    @keyframes burstFly {
+      0%   { transform: translate(-50%, -50%) scale(0.4) rotate(0deg); opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(1.1) rotate(90deg); opacity: 0; }
+    }
+
+    .mood-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 8px;
+      position: relative;
+      z-index: 6;
+    }
+    .mood-pill {
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      transition: all 0.2s var(--ease-out);
+    }
+    .mood-pill:hover { background: rgba(255, 255, 255, 0.14); color: #FFFFFF; }
+    .mood-pill.active {
+      background: #FFFFFF;
+      color: var(--momo-primary);
+      border-color: #FFFFFF;
+    }
+
+    /* =========================================================================
+     * 5. SHARED SECTIONS & SCROLL-TRIGGERED SPLIT-WORD HEADINGS (.wow-split)
+     * ========================================================================= */
+    .section {
+      position: relative;
+      padding: 108px 0;
+      overflow: hidden;
+    }
+    .section-white { background: var(--surface-white); color: var(--ink-900); }
+    .section-blush { background: var(--blush-50); color: var(--ink-900); }
+
+    .eyebrow {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--momo-primary);
+      margin: 0 0 12px;
+    }
+
+    .wow-split {
+      font-size: clamp(30px, 3.8vw, 46px);
+      font-weight: 800;
+      line-height: 1.28;
+      letter-spacing: -0.024em;
+      margin: 0 0 20px;
+    }
+    .wow-split .w {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: bottom;
+      padding: 2px 0 5px;
+      margin-bottom: -5px;
+    }
+    .wow-split .w > span {
+      display: inline-block;
+      transform: translateY(108%);
+      opacity: 0;
+      transition: transform 0.68s var(--ease-out), opacity 0.55s ease;
+      transition-delay: calc(var(--w) * 55ms);
+    }
+    .wow-split.wow-in .w > span {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    .wow-split .sig { color: var(--momo-magenta); }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.68s var(--ease-out), transform 0.68s var(--ease-out);
+      transition-delay: calc(var(--i, 0) * 80ms);
+    }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+
+    /* =========================================================================
+     * 6. SECTION CHALLENGE — SCROLL-SCRUBBED WORD REVEAL & 3 PILLAR CARDS
+     * ========================================================================= */
+    .challenge-art {
+      position: absolute;
+      right: -32px;
+      top: 64px;
+      width: 280px;
+      height: 280px;
+      opacity: 0.14;
+      pointer-events: none;
+      transform: translate3d(0, calc(var(--cp, 0) * 60px), 0) rotate(calc(var(--cp, 0) * 14deg));
+      will-change: transform;
+    }
+
+    .manifesto-lead {
+      font-size: clamp(22px, 2.6vw, 32px);
+      font-weight: 700;
+      line-height: 1.56;
+      max-width: 920px;
+      margin: 0 0 58px;
+      color: var(--ink-900);
+    }
+    .manifesto-lead .rw {
+      opacity: 0.16;
+      transition: opacity 0.24s ease, color 0.24s ease;
+    }
+    .manifesto-lead .rw.on { opacity: 1; }
+    .manifesto-lead .rw.on.em { color: var(--momo-primary); }
+
+    .pillar-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .pillar-card {
+      position: relative;
+      background: var(--blush-100);
+      border: 1px solid var(--line-light);
+      border-radius: 24px;
+      padding: 30px 26px;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+    .pillar-card:hover {
+      background: #FFFFFF;
+      border-color: rgba(216, 45, 139, 0.34);
+      box-shadow: 0 22px 46px -22px rgba(165, 0, 100, 0.24);
+    }
+    .pillar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .pillar-num {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--momo-primary);
+      background: var(--blush-50);
+      border: 1px solid rgba(165, 0, 100, 0.14);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .pillar-ico {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: #FFFFFF;
+      border: 1px solid var(--line-light);
+      color: var(--momo-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pillar-card h3 {
+      margin: 0 0 10px;
+      font-size: 19px;
+      font-weight: 800;
+    }
+    .pillar-card p {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.64;
+      color: var(--ink-600);
+    }
+
+    /* =========================================================================
+     * 7. VELVETY STAGE SHOWCASE (VOLUMETRIC BEAMS + IPHONE SLOTS + GUIDE SPOTLIGHT)
+     * ========================================================================= */
+    .theme-stage {
+      background: var(--stage-dark);
+      color: #FFFFFF;
+    }
+    .stage-beams {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .stage-beams span {
+      position: absolute;
+      top: -15%;
+      width: 24%;
+      height: 120%;
+      background: linear-gradient(180deg, rgba(216, 45, 139, 0.2) 0%, rgba(165, 0, 100, 0.06) 50%, transparent 82%);
+      filter: blur(32px);
+      animation: beamSway 10s ease-in-out infinite alternate;
+    }
+    .stage-beams span:nth-child(1) { left: 10%; transform: rotate(15deg); }
+    .stage-beams span:nth-child(2) { left: 40%; width: 20%; background: linear-gradient(180deg, rgba(255, 126, 182, 0.14) 0%, transparent 78%); animation-delay: -3s; }
+    .stage-beams span:nth-child(3) { right: 10%; transform: rotate(-15deg); animation-delay: -6s; }
+    @keyframes beamSway {
+      0%   { opacity: 0.7; transform: rotate(12deg) translateX(-14px); }
+      100% { opacity: 1;   transform: rotate(18deg) translateX(14px); }
+    }
+
+    .stage-floor {
+      position: absolute;
+      left: 50%;
+      bottom: -140px;
+      transform: translateX(-50%) perspective(520px) rotateX(68deg);
+      width: 1400px;
+      height: 360px;
+      background-image:
+        linear-gradient(rgba(255, 126, 182, 0.16) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 126, 182, 0.16) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 60% 70% at 50% 45%, #000 10%, transparent 76%);
+      -webkit-mask-image: radial-gradient(ellipse 60% 70% at 50% 45%, #000 10%, transparent 76%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .stage-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 48px;
+      align-items: center;
+      margin-top: 44px;
+    }
+
+    .stage-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .stage-step-btn {
+      width: 100%;
+      text-align: left;
+      padding: 18px 20px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.24s ease, border-color 0.24s ease, transform 0.24s var(--ease-out);
+    }
+    .stage-step-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+    .stage-step-btn.active {
+      background: rgba(216, 45, 139, 0.18);
+      border-color: rgba(255, 126, 182, 0.58);
+      transform: translateX(4px);
+    }
+    .step-num {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .stage-step-btn.active .step-num {
+      background: var(--momo-magenta);
+      color: #FFFFFF;
+    }
+    .stage-step-btn h3 {
+      margin: 0 0 4px;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+    .stage-step-btn p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.54;
+      color: rgba(255, 255, 255, 0.68);
+    }
+    .step-bar {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 2.5px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--momo-magenta), var(--momo-pink));
+    }
+    .stage-step-btn.active .step-bar {
+      animation: stepAutoFill 5.5s linear forwards;
+    }
+    .stage-steps.is-paused .stage-step-btn.active .step-bar {
+      animation: none;
+      width: 100%;
+    }
+    @keyframes stepAutoFill { from { width: 0%; } to { width: 100%; } }
+
+    /* Right: Sleek iPhone 15 Pro Frame + 4 Data Slots + Moving Spotlight Target */
+    .phone-stage-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+    .phone-rings {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .phone-rings span {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 126, 182, 0.16);
+    }
+    .phone-rings span:nth-child(1) { width: 390px; height: 390px; }
+    .phone-rings span:nth-child(2) { width: 490px; height: 490px; border-style: dashed; opacity: 0.55; }
+
+    .iphone-bezel {
+      position: relative;
+      z-index: 3;
+      width: 306px;
+      aspect-ratio: 393 / 820;
+      border-radius: 48px;
+      padding: 11px;
+      background: linear-gradient(145deg, #3A2234, #180C16 55%, #2B1726);
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 36px 80px -16px rgba(0, 0, 0, 0.78);
+    }
+    .iphone-island {
+      position: absolute;
+      top: 19px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 86px;
+      height: 24px;
+      border-radius: 99px;
+      background: #090408;
+      z-index: 15;
+    }
+    .iphone-viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 38px;
+      overflow: hidden;
+      background: #FFF7FB;
+    }
+    .phone-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: scale(1.03);
+      pointer-events: none;
+      transition: opacity 0.45s var(--ease-out), transform 0.45s var(--ease-out);
+      display: flex;
+    }
+    .phone-slide.active {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+
+    /* Animated Glowing Spotlight Target Box (guide-spot) */
+    .guide-spot {
+      position: absolute;
+      z-index: 14;
+      left: var(--sx, 10%);
+      top: var(--sy, 16%);
+      width: var(--sw, 80%);
+      height: var(--sh, 18%);
+      border-radius: 18px;
+      border: 2.5px solid #FF5EA8;
+      background: rgba(216, 45, 139, 0.12);
+      box-shadow: 0 0 0 5px rgba(255, 94, 168, 0.2), 0 0 28px rgba(216, 45, 139, 0.45);
+      pointer-events: none;
+      transition: left 0.55s var(--ease-out), top 0.55s var(--ease-out), width 0.55s var(--ease-out), height 0.55s var(--ease-out);
+    }
+    .guide-spot::after {
+      content: "";
+      position: absolute;
+      inset: -8px;
+      border-radius: 24px;
+      border: 2px solid rgba(255, 126, 182, 0.7);
+      animation: spotPulse 1.8s var(--ease-out) infinite;
+    }
+    @keyframes spotPulse {
+      0%   { transform: scale(0.96); opacity: 0.85; }
+      100% { transform: scale(1.1);  opacity: 0; }
+    }
+
+    /* =========================================================================
+     * 8. 3D CURSOR-TRACKING TILT & SHIMMER BENTO GRID (data-tilt)
+     * ========================================================================= */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 20px;
+      margin-top: 38px;
+    }
+    .bento-card {
+      position: relative;
+      background: #FFFFFF;
+      border: 1px solid var(--line-light);
+      border-radius: 26px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .bento-card.span-7 { grid-column: span 7; }
+    .bento-card.span-5 { grid-column: span 5; }
+    .bento-card.span-6 { grid-column: span 6; }
+
+    /* Radial Cursor Glow Shimmer */
+    .tilt-glow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.28s ease;
+      background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(216, 45, 139, 0.13), transparent 62%);
+      z-index: 1;
+    }
+    [data-tilt]:hover .tilt-glow { opacity: 1; }
+    [data-tilt]:hover {
+      border-color: rgba(216, 45, 139, 0.36);
+      box-shadow: 0 24px 48px -24px rgba(165, 0, 100, 0.22);
+    }
+
+    .bento-head {
+      position: relative;
+      z-index: 2;
+    }
+    .bento-tag {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--momo-primary);
+      margin-bottom: 6px;
+    }
+    .bento-head h3 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .bento-head p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-600);
+      line-height: 1.56;
+    }
+
+    /* =========================================================================
+     * 9. DRAG-TO-SCROLL SNAP CAROUSEL (5 PERSONA / SCREENSHOT CUTOUT CARDS)
+     * ========================================================================= */
+    .carousel-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+    .carousel-nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .carousel-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 1px solid var(--line-light);
+      color: var(--ink-900);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s var(--ease-out);
+    }
+    .carousel-btn:hover {
+      background: var(--momo-primary);
+      border-color: var(--momo-primary);
+      color: #FFFFFF;
+      transform: scale(1.05);
+    }
+
+    .carousel-track {
+      display: flex;
+      gap: 20px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding: 6px 4px 20px;
+      cursor: grab;
+      scrollbar-width: none;
+    }
+    .carousel-track::-webkit-scrollbar { display: none; }
+    .carousel-track.is-dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+
+    .persona-card {
+      flex: 0 0 286px;
+      scroll-snap-align: start;
+      background: #FFFFFF;
+      border: 1px solid var(--line-light);
+      border-radius: 26px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.24s ease, box-shadow 0.24s ease;
+    }
+    .persona-stage {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 20px;
+      background: var(--blush-50);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .persona-name {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ink-900);
+    }
+    .persona-role {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--ink-600);
+      line-height: 1.5;
+    }
+
+    /* =========================================================================
+     * 10. METRICS COUNT-UP, SMOOTH FAQ ACCORDION & PULSING CTA BAND
+     * ========================================================================= */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-top: 36px;
+    }
+    .stat-card {
+      background: #FFFFFF;
+      border: 1px solid var(--line-light);
+      border-radius: 24px;
+      padding: 28px 24px;
+    }
+    .stat-val {
+      font-family: "Space Grotesk", "Be Vietnam Pro", sans-serif;
+      font-size: clamp(38px, 4.2vw, 54px);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      color: var(--momo-primary);
+      margin-bottom: 10px;
+    }
+    .stat-desc {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-600);
+      line-height: 1.55;
+    }
+
+    /* Smooth Height-Animated FAQ */
+    .faq-list {
+      max-width: 840px;
+      margin: 36px auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .faq-item {
+      background: var(--blush-100);
+      border: 1px solid var(--line-light);
+      border-radius: 20px;
+      overflow: hidden;
+      transition: background 0.22s ease, border-color 0.22s ease;
+    }
+    .faq-item[open] {
+      background: #FFFFFF;
+      border-color: rgba(216, 45, 139, 0.34);
+    }
+    .faq-item summary {
+      padding: 21px 24px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-plus {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--blush-50);
+      color: var(--momo-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.26s var(--ease-out), background 0.2s ease, color 0.2s ease;
+    }
+    .faq-item[open] .faq-plus {
+      transform: rotate(45deg);
+      background: var(--momo-primary);
+      color: #FFFFFF;
+    }
+    .faq-content {
+      overflow: hidden;
+      padding: 0 24px 22px;
+      font-size: 14.5px;
+      line-height: 1.68;
+      color: var(--ink-600);
+    }
+
+    /* Pulsing CTA Band (cta-rings + wow-twinkles) */
+    .cta-band {
+      position: relative;
+      padding: 108px 0;
+      color: #FFFFFF;
+      text-align: center;
+      background: linear-gradient(145deg, #A50064 0%, #6D0044 55%, #1F0618 100%);
+      overflow: hidden;
+    }
+    .cta-rings {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .cta-rings span {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      animation: ctaRingPulse 7s ease-in-out infinite;
+    }
+    .cta-rings span:nth-child(1) { width: 320px; height: 320px; }
+    .cta-rings span:nth-child(2) { width: 540px; height: 540px; animation-delay: 1.4s; }
+    .cta-rings span:nth-child(3) { width: 780px; height: 780px; animation-delay: 2.8s; }
+    @keyframes ctaRingPulse {
+      0%, 100% { transform: scale(0.96); opacity: 0.45; }
+      50%      { transform: scale(1.04); opacity: 0.9; }
+    }
+
+    .wow-twinkles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .wow-tw {
+      position: absolute;
+      fill: #FFFFFF;
+      opacity: 0;
+      animation: twBlink var(--d, 4s) ease-in-out infinite var(--dl, 0s);
+    }
+    @keyframes twBlink {
+      0%, 100% { opacity: 0.08; transform: scale(0.75) rotate(0deg); }
+      50%      { opacity: 0.72; transform: scale(1.15) rotate(35deg); }
+    }
+
+    .site-footer {
+      background: var(--stage-dark);
+      color: rgba(255, 255, 255, 0.66);
+      padding: 46px 0 96px;
+      border-top: 1px solid var(--line-dark);
+      font-size: 13.5px;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+
+    /* =========================================================================
+     * 11. AGENT HANDOFF SLOT SYSTEM (data-slot="..." & BLUEPRINT TOGGLE)
+     * ========================================================================= */
+    .slot-box {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      background: linear-gradient(145deg, #FFF7FB 0%, #F7EDF5 100%);
+      color: var(--ink-600);
+      transition: all 0.25s ease;
+    }
+    .slot-box.is-dark {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.06), rgba(216, 45, 139, 0.08));
+      color: rgba(255, 255, 255, 0.76);
+    }
+    .slot-box img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Blueprint Dashed Mode (Toggled by html.slot-mode-on) */
+    html.slot-mode-never .slot-box {
+      border: 2px dashed rgba(216, 45, 139, 0.45);
+      background-image:
+        linear-gradient(rgba(216, 45, 139, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(216, 45, 139, 0.045) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    html.always-faded .slot-box {
+      border: 1px solid var(--line-light);
+    }
+    html.always-faded .slot-badge,
+    html:not(.slot-mode-on) .slot-dim {
+      opacity: 0;
+      transform: scale(0.95);
+      pointer-events: none;
+    }
+
+    .slot-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(165, 0, 100, 0.12);
+      border: 1px solid rgba(165, 0, 100, 0.26);
+      font-family: "Space Grotesk", monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--momo-primary);
+      margin-bottom: 8px;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .slot-box.is-dark .slot-badge {
+      background: rgba(255, 126, 182, 0.16);
+      border-color: rgba(255, 126, 182, 0.4);
+      color: #FFB3D6;
+    }
+    .slot-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-900);
+      margin: 0 0 4px;
+    }
+    .slot-box.is-dark .slot-title { color: #FFFFFF; }
+    .slot-dim {
+      font-family: "Space Grotesk", monospace;
+      font-size: 11.5px;
+      opacity: 0.78;
+      transition: opacity 0.22s ease;
+    }
+
+    .bento-media {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    /* Floating Blueprint & Mascot Test Pill (Bottom-Right) */
+    .handoff-pill {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 140;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 9px;
+      border-radius: 999px;
+      background: rgba(21, 6, 18, 0.9);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 126, 182, 0.34);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+      color: #FFFFFF;
+    }
+    .hp-btn {
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: rgba(255, 255, 255, 0.86);
+      background: rgba(255, 255, 255, 0.08);
+      transition: all 0.18s ease;
+    }
+    .hp-btn:hover { background: rgba(255, 255, 255, 0.16); color: #FFFFFF; }
+    .hp-btn.is-on {
+      background: var(--momo-magenta);
+      color: #FFFFFF;
+    }
+
+
+    /* =========================================================================
+     * 12. NÂNG CẤP UI/UX — SIMULATOR / SCROLL MASCOT / DAIARY TOGGLE /
+     *     PERSONA QUOTES / XMAS EGG + QR MODAL
+     * ========================================================================= */
+    /* --- 1) Két Sắt Mini-Simulator --- */
+    .vault-sim {
+      margin-top: 26px; padding: 20px 22px; border-radius: 22px;
+      background: linear-gradient(145deg,#FFF5F9,#FFFFFF);
+      border: 1px solid rgba(216,45,139,.16);
+      box-shadow: 0 18px 40px -28px rgba(165,0,100,.45);
+    }
+    .vault-sim-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+    .vault-sim-title { font-size:14px; font-weight:800; color:var(--ink-900); margin:0; }
+    .vault-sim-sub { font-size:12px; color:var(--ink-600); margin:2px 0 0; }
+    .vault-bals { display:flex; gap:10px; flex-wrap:wrap; }
+    .vault-bal { flex:1 1 180px; padding:12px 16px; border-radius:15px; background:#FFFFFF; border:1px solid var(--line-light); }
+    .vault-bal small { display:block; font-size:11px; font-weight:700; color:var(--ink-400); text-transform:uppercase; letter-spacing:.06em; }
+    .vault-bal b { display:block; font-family:"Space Grotesk",sans-serif; font-size:24px; color:var(--momo-primary); font-variant-numeric:tabular-nums; line-height:1.25; }
+    .vault-bal.total b { color:var(--ink-900); }
+    .vault-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+    .vault-btn {
+      padding:11px 18px; border-radius:999px; font-size:13px; font-weight:700;
+      background:var(--momo-primary); color:#FFF; border:1px solid transparent;
+      transition:transform .22s var(--ease-out),filter .2s ease;
+    }
+    .vault-btn:hover { transform:translateY(-2px); filter:brightness(1.06); }
+    .vault-btn.alt { background:#FFF; color:var(--momo-primary); border-color:rgba(165,0,100,.28); }
+    .vault-reply { margin:12px 0 0; font-size:13.5px; font-weight:700; color:var(--ink-600); min-height:20px; }
+    .vault-reply.flash { animation:replyPop .45s var(--ease-out); }
+    @keyframes replyPop { 0%{transform:scale(.96);opacity:.35} 60%{transform:scale(1.03)} 100%{transform:scale(1);opacity:1} }
+
+    /* --- 2) Scroll-reactive mini mascot --- */
+    .scroll-mascot {
+      position:fixed; right:18px; bottom:96px; z-index:130;
+      width:74px; height:74px; border-radius:50%; overflow:hidden;
+      background:radial-gradient(circle,#FFF0F7 0%,#FFD9E8 70%,rgba(216,45,139,.1) 100%);
+      box-shadow:0 12px 30px -10px rgba(165,0,100,.48);
+      border:2px solid #FFF; cursor:pointer;
+      opacity:0; transform:scale(.6) translateY(12px);
+      transition:opacity .4s var(--ease-out),transform .5s var(--ease-spring);
+      pointer-events:none;
+    }
+    .scroll-mascot.show { opacity:1; transform:scale(1) translateY(0); pointer-events:auto; }
+    .scroll-mascot .momon-mascot-svg { width:100%; height:100%; transform:scale(1.28) translateY(8%); }
+    .scroll-mascot::after { content:attr(data-mood-label); position:absolute; bottom:-20px; left:50%; transform:translateX(-50%); font-size:10px; font-weight:800; color:var(--momo-primary); white-space:nowrap; }
+
+    /* --- 3) dAIary emotion ↔ technical toggle --- */
+    .daiary-toggle { display:inline-flex; gap:4px; padding:5px; border-radius:999px; background:rgba(216,45,139,.09); border:1px solid rgba(216,45,139,.16); margin:18px 0 0; }
+    .daiary-toggle button { padding:8px 16px; border-radius:999px; font-size:12.5px; font-weight:700; color:var(--ink-600); transition:all .22s var(--ease-out); }
+    .daiary-toggle button.active { background:var(--momo-primary); color:#FFF; box-shadow:0 8px 18px -8px rgba(165,0,100,.7); }
+    .daiary-preview { margin-top:14px; padding:18px 20px; border-radius:18px; background:var(--blush-50); border:1px solid var(--line-light); font-size:13.5px; line-height:1.65; color:var(--ink-600); min-height:86px; }
+    .daiary-preview code { display:block; font-family:"Space Grotesk",monospace; font-size:12.5px; color:var(--momo-primary); background:rgba(255,255,255,.75); padding:8px 12px; border-radius:9px; margin-top:8px; white-space:pre-wrap; word-break:break-word; }
+    .daiary-preview.flash { animation:replyPop .4s var(--ease-out); }
+
+    /* --- 4) Persona interactive quote bubble --- */
+    .persona-card { cursor:pointer; }
+    .persona-quote {
+      position:absolute; left:14px; right:14px; bottom:14px; z-index:5;
+      padding:10px 14px; border-radius:14px; background:var(--ink-900); color:#FFF;
+      font-size:12.5px; font-weight:600; line-height:1.5;
+      box-shadow:0 12px 26px -10px rgba(0,0,0,.55);
+      opacity:0; transform:translateY(10px); pointer-events:none;
+      transition:opacity .28s var(--ease-out),transform .32s var(--ease-out);
+    }
+    .persona-card.speaking .persona-quote { opacity:1; transform:translateY(0); }
+    .persona-card[data-tilt]:hover { border-color:rgba(216,45,139,.34); }
+
+    /* --- 5) Christmas 3-tap + snow + QR modal --- */
+    .xmas-gift {
+      position:fixed; left:18px; bottom:18px; z-index:135;
+      width:46px; height:46px; border-radius:14px;
+      background:linear-gradient(145deg,#DC2626,#991B1B); color:#FFF;
+      display:flex; align-items:center; justify-content:center;
+      box-shadow:0 12px 26px -8px rgba(153,27,27,.7);
+      border:1px solid rgba(255,255,255,.25);
+      transition:transform .22s var(--ease-spring);
+    }
+    .xmas-gift:hover { transform:translateY(-3px) rotate(-8deg); }
+    .xmas-gift.tap { animation:giftTap .32s var(--ease-spring); }
+    @keyframes giftTap { 0%{transform:scale(1)} 45%{transform:scale(.86) rotate(10deg)} 100%{transform:scale(1)} }
+    #snow-layer { position:fixed; inset:0; z-index:138; pointer-events:none; opacity:0; transition:opacity .8s ease; }
+    #snow-layer.on { opacity:1; }
+    .snowflake { position:absolute; top:-12px; color:#FFF; opacity:.85; animation:snowFall linear infinite; }
+    @keyframes snowFall { 0%{transform:translateY(-10px) rotate(0);opacity:0} 10%{opacity:.9} 100%{transform:translateY(105vh) rotate(360deg);opacity:0} }
+    html.xmas-on .hero {
+      background:
+        radial-gradient(ellipse 70% 60% at 76% 40%,rgba(220,38,38,.42) 0%,transparent 66%),
+        radial-gradient(ellipse 55% 50% at 14% 22%,rgba(4,120,87,.42) 0%,transparent 68%),
+        linear-gradient(155deg,#0B241B 0%,#123526 54%,#3A0A2A 100%) !important;
+    }
+    html.xmas-on .btn-primary { background:linear-gradient(135deg,#DC2626,#991B1B) !important; }
+    html.xmas-on .momo-pink, html.xmas-on .hero-slogan { color:#FFD1D1 !important; }
+    .qr-modal { position:fixed; inset:0; z-index:200; display:none; align-items:center; justify-content:center; padding:20px; background:rgba(11,2,10,.74); backdrop-filter:blur(8px); }
+    .qr-modal.open { display:flex; }
+    .qr-card { width:min(100%,380px); background:#FFF; border-radius:26px; padding:28px; text-align:center; box-shadow:0 32px 80px rgba(0,0,0,.55); animation:replyPop .4s var(--ease-out); }
+    .qr-card h3 { margin:0 0 6px; font-size:20px; font-weight:800; color:var(--ink-900); }
+    .qr-card p { margin:0 0 18px; font-size:13px; color:var(--ink-600); }
+    .qr-card img { width:220px; height:220px; object-fit:contain; border-radius:14px; border:1px solid var(--line-light); }
+    .qr-card a.qr-open { display:inline-block; margin-top:16px; padding:11px 20px; border-radius:999px; background:var(--momo-primary); color:#FFF; font-size:13px; font-weight:700; }
+    .qr-card button.qr-close { display:block; margin:14px auto 0; font-size:12px; font-weight:700; color:var(--ink-400); }
+    .qr-card button.qr-close:hover { color:var(--momo-primary); }
+
+    /* =========================================================================
+     * 13. RESPONSIVE & REDUCED MOTION
+     * ========================================================================= */
+    @media (max-width: 1024px) {
+      .hero-grid, .stage-layout { grid-template-columns: 1fr; text-align: center; }
+      .hero-tagline { margin-left: auto; margin-right: auto; }
+      .hero-actions { justify-content: center; }
+      .stage-steps { text-align: left; }
+      .bento-card.span-7, .bento-card.span-5, .bento-card.span-6 { grid-column: span 12; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .site-nav, .header-cta-desktop, .brand-sep, .brand-sub { display: none; }
+      .nav-toggle { display: flex; }
+      .pillar-grid { grid-template-columns: 1fr; }
+      .hero-journey { grid-template-columns: 1fr; text-align: left; }
+      .section { padding: 78px 0; }
+      .carousel-head { flex-direction: column; align-items: flex-start; }
+      .handoff-pill { right: 12px; bottom: 12px; left: 12px; justify-content: center; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .reveal, .wow-split .w > span, h1.words .wi { opacity: 1 !important; transform: none !important; }
+      .manifesto-lead .rw { opacity: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Scroll Progress Bar -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- ==================== 1. SMART GLASS STICKY HEADER ==================== -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#hero" aria-label="Momon">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.5L20 5.8V11.6C20 16.5 16.6 20.3 12 21.8C7.4 20.3 4 16.5 4 11.6V5.8L12 2.5Z" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M12 15C12 15 9 13 9 10.9C9 9.9 9.7 9.1 10.7 9.1C11.3 9.1 11.7 9.5 12 10C12.3 9.5 12.7 9.1 13.3 9.1C14.3 9.1 15 9.9 15 10.9C15 13 12 15 12 15Z" fill="#FFFFFF"/>
+          </svg>
+        </span>
+        <span class="brand-name">MOMON</span>
+        <span class="brand-sep" aria-hidden="true"></span>
+        <span class="brand-sub">MoMo Tech Contest 2026</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Điều hướng chính">
+        <a href="#challenge" data-i18n="nav_story">Câu chuyện</a>
+        <a href="#stage" data-i18n="nav_stage">Trải nghiệm</a>
+        <a href="#features" data-i18n="nav_bento">Tính năng</a>
+        <a href="#personas" data-i18n="nav_cast">Nhân vật</a>
+        <a href="#metrics" data-i18n="nav_metrics">Chỉ số</a>
+        <a href="#faq" data-i18n="nav_faq">Hỏi đáp</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="lang-switch" id="lang-switch" aria-label="Switch language">
+          <span id="lang-en">EN</span>
+          <span>|</span>
+          <span id="lang-vi" class="is-active">VI</span>
+        </button>
+        <a class="btn btn-primary btn-sm header-cta-desktop" data-magnetic href="https://bersious.io.vn/momo" target="_blank" rel="noopener noreferrer" data-i18n="nav_cta">Mở App Dùng Thử</a>
+        <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Mở menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="mobile-drawer" id="mobile-drawer" aria-label="Menu di động">
+    <a href="#challenge" data-i18n="nav_story">Câu chuyện</a>
+    <a href="#stage" data-i18n="nav_stage">Trải nghiệm</a>
+    <a href="#features" data-i18n="nav_bento">Tính năng</a>
+    <a href="#personas" data-i18n="nav_cast">Nhân vật</a>
+    <a href="#metrics" data-i18n="nav_metrics">Chỉ số</a>
+    <a href="#faq" data-i18n="nav_faq">Hỏi đáp</a>
+    <a class="btn btn-primary btn-sm" style="margin-top:8px;" href="https://bersious.io.vn/momo" target="_blank" rel="noopener noreferrer" data-i18n="nav_cta">Mở App Dùng Thử</a>
+  </nav>
+
+  <main id="main">
+    <!-- ==================== 2. HERO STAGE WITH PARALLAX & OFFICIAL MASCOT ==================== -->
+    <section class="hero" id="hero" data-section="hero">
+      <div class="hero-arcs" aria-hidden="true">
+        <span class="hero-arc a1"></span>
+        <span class="hero-arc a2"></span>
+        <span class="hero-arc a3"></span>
+      </div>
+
+      <div class="wow-floaters" aria-hidden="true">
+        <svg class="wow-floater" style="top:15%;left:7%;width:18px;" viewBox="0 0 24 24"><path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4Z"/></svg>
+        <svg class="wow-floater pink" style="top:24%;left:48%;width:24px;animation-delay:1.4s;" viewBox="0 0 24 24"><path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4Z"/></svg>
+        <svg class="wow-floater" style="bottom:18%;right:8%;width:20px;animation-delay:2.8s;" viewBox="0 0 24 24"><path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4Z"/></svg>
+      </div>
+
+      <div class="container">
+        <div class="hero-grid">
+          <!-- Left Copy -->
+          <div>
+            <p class="hero-slogan">
+              <span>Human centered</span>
+              <span class="slogan-star" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="#FF7EB6"><path d="M12 0L14.8 9.2L24 12L14.8 14.8L12 24L9.2 14.8L0 12L9.2 9.2Z"/></svg>
+              </span>
+              <span>AI powered</span>
+            </p>
+
+            <h1 class="words" id="hero-title">
+              <span class="hl"><span class="wi" style="--i:0;" data-i18n="h1_a">Có</span></span>
+              <span class="hl"><span class="wi" style="--i:1;" data-i18n="h1_b">người</span></span>
+              <span class="hl"><span class="wi accent" style="--i:2;" data-i18n="h1_c">giữ</span></span>
+              <span class="hl"><span class="wi accent" style="--i:3;" data-i18n="h1_d">tiền</span></span>
+              <span class="hl"><span class="wi accent" style="--i:4;" data-i18n="h1_e">hộ,</span></span>
+              <br />
+              <span class="hl"><span class="wi" style="--i:5;" data-i18n="h1_f">tự</span></span>
+              <span class="hl"><span class="wi" style="--i:6;" data-i18n="h1_g">khắc</span></span>
+              <span class="hl"><span class="wi accent" style="--i:7;" data-i18n="h1_h">dư</span></span>
+              <span class="hl"><span class="wi accent" style="--i:8;" data-i18n="h1_i">tiền</span></span>
+              <span class="hl"><span class="wi" style="--i:9;" data-i18n="h1_j">hơn.</span></span>
+            </h1>
+
+            <p class="hero-tagline" data-i18n="hero_desc">
+              Momon là trợ lý AI quản lý tài chính hành vi và chống lừa đảo ngay trong ví điện tử. Tiền vẫn nằm 100% chính chủ trong ví của bạn — Momon chỉ giữ “chìa khóa tâm lý” giúp bạn dừng kịp lúc.
+            </p>
+
+            <div class="hero-actions">
+              <a class="btn btn-primary btn-lg" data-magnetic href="https://bersious.io.vn/momo" target="_blank" rel="noopener noreferrer">
+                <span data-i18n="hero_cta1">Trải nghiệm Momon ngay</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+              </a>
+              <a class="btn btn-outline-light btn-lg" href="#stage" data-i18n="hero_cta2">Khám phá tính năng ↓</a>
+            </div>
+
+            <ol class="hero-journey" aria-label="Hành trình tính năng Momon">
+              <li>
+                <a class="jn-link" href="#stage" data-jump-step="0">
+                  <span class="jn-dot-row"><span class="jn-dot"></span><span>01</span></span>
+                  <span class="jn-title" data-i18n="jn1_t">Ví &amp; Két Sắt</span>
+                  <span class="jn-meta" data-i18n="jn1_m">Sổ cái 2 ngăn bất biến</span>
+                </a>
+              </li>
+              <li>
+                <a class="jn-link" href="#stage" data-jump-step="2">
+                  <span class="jn-dot-row"><span class="jn-dot"></span><span>02</span></span>
+                  <span class="jn-title">AI Shield</span>
+                  <span class="jn-meta" data-i18n="jn2_m">Chặn QR rủi ro 1 chạm</span>
+                </a>
+              </li>
+              <li>
+                <a class="jn-link" href="#stage" data-jump-step="3">
+                  <span class="jn-dot-row"><span class="jn-dot"></span><span>03</span></span>
+                  <span class="jn-title">dAIary</span>
+                  <span class="jn-meta" data-i18n="jn3_m">Nhật ký &amp; bộ nhớ Agent</span>
+                </a>
+              </li>
+            </ol>
+
+            <!-- Interactive Vault Mini-Simulator -->
+            <div class="vault-sim" id="vault-sim">
+              <div class="vault-sim-head">
+                <div>
+                  <p class="vault-sim-title">Thử nghiệm Két Sắt tương tác</p>
+                  <p class="vault-sim-sub">Tổng số dư luôn giữ nguyên 1.700.000đ — chỉ chuyển giữa 2 ngăn.</p>
+                </div>
+                <span class="pillar-num" aria-hidden="true">LIVE</span>
+              </div>
+              <div class="vault-bals">
+                <div class="vault-bal"><small>Ví Hôm Nay</small><b class="tabular" id="v-bal-daily">200.000đ</b></div>
+                <div class="vault-bal"><small>Két Sắt</small><b class="tabular" id="v-bal-vault">1.500.000đ</b></div>
+                <div class="vault-bal total"><small>Tổng (bất biến)</small><b class="tabular" id="v-bal-total">1.700.000đ</b></div>
+              </div>
+              <div class="vault-actions">
+                <button type="button" class="vault-btn" data-vault="100000" data-mood="wink">Xin 100k đổ xăng</button>
+                <button type="button" class="vault-btn alt" data-vault="350000" data-mood="sulk">Xin 350k săn sale đêm</button>
+              </div>
+              <p class="vault-reply" id="vault-reply" aria-live="polite">Momon đang giữ két cho bạn… thử bấm một nút ở trên nhé!</p>
+            </div>
+          </div>
+
+          <!-- Right Official Momon Mascot 3D Parallax Stage -->
+          <div class="hero-mascot-col">
+            <div class="mascot-speech" id="mascot-speech">Chào bạn! Hôm nay để Momon giữ két hộ nha!</div>
+
+            <div class="mascot-parallax-stage" id="hero-mascot-stage" title="Bấm vào Momon để tương tác">
+              <div class="mascot-aura-disc"></div>
+              <div class="mascot-orbit-ring"></div>
+              <!-- Official Momon Mascot injected by window.renderMomonMascot() -->
+              <div class="momon-mascot-wrap" id="hero-mascot-mount"></div>
+            </div>
+
+            <div class="mood-bar" id="hero-mood-bar" role="group" aria-label="Đổi biểu cảm linh vật Momon">
+              <button type="button" class="mood-pill active" data-mood="joy" data-i18n="md_joy">Vui vẻ (Chính)</button>
+              <button type="button" class="mood-pill" data-mood="wink" data-i18n="md_wink">Nháy mắt</button>
+              <button type="button" class="mood-pill" data-mood="sulk" data-i18n="md_sulk">Dỗi 30 ngày</button>
+              <button type="button" class="mood-pill" data-mood="shield" data-i18n="md_shield">Lá chắn AI</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. SCROLL-SCRUBBED MANIFESTO & 3 PILLAR CARDS ==================== -->
+    <section class="section section-white" id="challenge" data-section="challenge">
+      <!-- Parallax Decorative Momon Watermark -->
+      <div class="challenge-art" id="challenge-art" aria-hidden="true"></div>
+
+      <div class="container">
+        <p class="eyebrow" data-i18n="s2_eye">01 · BÀI TOÁN HÀNH VI</p>
+        <h2 class="wow-split" data-split-vi="Tại sao cần |người giữ tiền hộ?" data-split-en="Why a |vault guardian?"></h2>
+
+        <!-- Scroll-scrubbed word-by-word reveal (.rw) -->
+        <p class="manifesto-lead" id="manifesto-words"></p>
+
+        <ol class="pillar-grid">
+          <li class="pillar-card reveal" data-tilt style="--i:0;">
+            <span class="tilt-glow" aria-hidden="true"></span>
+            <div class="pillar-top">
+              <span class="pillar-num">01</span>
+              <span class="pillar-ico" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="3"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
+            </div>
+            <h3 data-i18n="p1_t">Cam kết 2 ngăn ví</h3>
+            <p data-i18n="p1_d">Bảo toàn tuyệt đối: Ví Hôm Nay + Két Sắt = Tổng số dư. Vượt hạn mức cần thương lượng với nhân vật; phá két vô cớ bật trạng thái Dỗi 30 ngày.</p>
+          </li>
+
+          <li class="pillar-card reveal" data-tilt style="--i:1;">
+            <span class="tilt-glow" aria-hidden="true"></span>
+            <div class="pillar-top">
+              <span class="pillar-num">02</span>
+              <span class="pillar-ico" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              </span>
+            </div>
+            <h3 data-i18n="p2_t">Nhật ký dAIary</h3>
+            <p data-i18n="p2_d">Cuối ngày nhân vật tự viết nhật ký phản tư về thói quen chi tiêu, mở khóa tâm sự khi Uy tín ≥ 80% và cho phép xuất bộ nhớ Agent ra tệp Markdown.</p>
+          </li>
+
+          <li class="pillar-card reveal" data-tilt style="--i:2;">
+            <span class="tilt-glow" aria-hidden="true"></span>
+            <div class="pillar-top">
+              <span class="pillar-num">03</span>
+              <span class="pillar-ico" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+              </span>
+            </div>
+            <h3 data-i18n="p3_t">Lá chắn AI Shield</h3>
+            <p data-i18n="p3_d">Phân tầng rủi ro khi quét QR và chuyển tiền. Quán mới bình thường xác nhận 1 chạm; chỉ bật khiên đỏ 3 gạch đầu dòng khi phát hiện dấu hiệu lừa đảo.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ==================== 4. VELVETY STAGE SHOWCASE (PHONE SLOTS + MOVING SPOTLIGHT) ==================== -->
+    <section class="section theme-stage" id="stage" data-section="stage">
+      <div class="stage-beams" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="stage-floor" aria-hidden="true"></div>
+
+      <div class="container">
+        <p class="eyebrow" style="color:#FF7EB6;" data-i18n="s3_eye">02 · SÂN KHẤU TRẢI NGHIỆM</p>
+        <h2 class="wow-split" style="color:#FFFFFF;" data-split-vi="Bốn điểm chạm |cốt lõi của Momon" data-split-en="Four core |Momon touchpoints"></h2>
+
+        <div class="stage-layout">
+          <!-- Left: 4 Interactive Steps -->
+          <div class="stage-steps" id="stage-steps">
+            <button type="button" class="stage-step-btn active" data-step="0">
+              <span class="step-num">01</span>
+              <div>
+                <h3 data-i18n="st1_t">Ví Hôm Nay &amp; Két Sắt</h3>
+                <p data-i18n="st1_d">Chia tách ngân sách tiêu trong ngày và quỹ khóa an toàn; mọi giao dịch mở két giữ nguyên bất biến tổng số dư.</p>
+              </div>
+              <span class="step-bar" aria-hidden="true"></span>
+            </button>
+
+            <button type="button" class="stage-step-btn" data-step="1">
+              <span class="step-num">02</span>
+              <div>
+                <h3 data-i18n="st2_t">Bong bóng Chat xuyên app</h3>
+                <p data-i18n="st2_d">Cơ chế Chat Head chuẩn Messenger nổi xuyên suốt Grab, Zalo, Wikipedia, tự đổi gợi ý câu hỏi theo ngữ cảnh đang mở.</p>
+              </div>
+              <span class="step-bar" aria-hidden="true"></span>
+            </button>
+
+            <button type="button" class="stage-step-btn" data-step="2">
+              <span class="step-num">03</span>
+              <div>
+                <h3 data-i18n="st3_t">Lá chắn AI Shield</h3>
+                <p data-i18n="st3_d">Soi rủi ro mã QR và tin nhắn giục chuyển gấp theo thời gian thực; cảnh báo sắc gọn, thao tác xác nhận 1 chạm.</p>
+              </div>
+              <span class="step-bar" aria-hidden="true"></span>
+            </button>
+
+            <button type="button" class="stage-step-btn" data-step="3">
+              <span class="step-num">04</span>
+              <div>
+                <h3 data-i18n="st4_t">Nhật ký dAIary</h3>
+                <p data-i18n="st4_d">Agent tự tổng kết thói quen cuối ngày thành trang nhật ký cảm xúc và lưu trữ bộ nhớ dài hạn xuất được ra Markdown.</p>
+              </div>
+              <span class="step-bar" aria-hidden="true"></span>
+            </button>
+          </div>
+
+          <!-- Right: iPhone 15 Pro Bezel + 4 Agent Drop-In Media Slots + Gliding Spotlight -->
+          <div class="phone-stage-col">
+            <div class="phone-rings" aria-hidden="true"><span></span><span></span></div>
+
+            <div class="iphone-bezel">
+              <div class="iphone-island" aria-hidden="true"></div>
+              <div class="iphone-viewport">
+                <!-- Animated Spotlight Target Box (glides to each step's coordinates) -->
+                <div class="guide-spot" id="guide-spot" aria-hidden="true"></div>
+
+                <!-- AGENT_SLOT: phone-screen-1 | Replace inner markup with <img src="..." alt="Ví Hôm Nay & Két Sắt"> (393x852) -->
+                <div class="phone-slide active" data-phone-slide="0">
+                  <img src="assets/screen-1-home.webp" alt="Màn hình Ví Hôm Nay và Két Sắt" />
+                </div>
+
+                <!-- AGENT_SLOT: phone-screen-2 | Replace inner markup with <img src="..." alt="Bong bóng Chat Messenger xuyên app"> (393x852) -->
+                <div class="phone-slide" data-phone-slide="1">
+                  <img src="assets/screen-2-chat.webp" alt="Cửa sổ Agent Momon tư vấn" />
+                </div>
+
+                <!-- AGENT_SLOT: phone-screen-3 | Replace inner markup with <img src="..." alt="Cảnh báo AI Shield khi quét QR"> (393x852) -->
+                <div class="phone-slide" data-phone-slide="2">
+                  <img src="assets/screen-3-shield.webp" alt="Lá chắn AI Shield quét QR" />
+                </div>
+
+                <!-- AGENT_SLOT: phone-screen-4 | Replace inner markup with <img src="..." alt="Nhật ký phản tư dAIary"> (393x852) -->
+                <div class="phone-slide" data-phone-slide="3">
+                  <img src="assets/screen-4-daiary.webp" alt="Nhật ký dAIary" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 3D TILT & SHIMMER BENTO ARCHITECTURE GRID ==================== -->
+    <section class="section section-blush" id="features" data-section="features">
+      <div class="container">
+        <p class="eyebrow" data-i18n="s4_eye">03 · KIẾN TRÚC &amp; TÍNH NĂNG NỔI BẬT</p>
+        <h2 class="wow-split" data-split-vi="Thiết kế cho |tương tác mượt mà" data-split-en="Engineered for |effortless interaction"></h2>
+
+        <div class="bento-grid">
+          <!-- Card 1 (Wide 7-col) -->
+          <article class="bento-card span-7 reveal" data-tilt style="--i:0;">
+            <span class="tilt-glow" aria-hidden="true"></span>
+            <div class="bento-head">
+              <div class="bento-tag">HYBRID AI ENGINE</div>
+              <h3 data-i18n="b1_t">Momon Core (0ms) + AWS Bedrock Auto-Fallback</h3>
+              <p data-i18n="b1_d">Phản hồi tức thì ngay trên trình duyệt khi rớt mạng, đồng thời kết nối AWS Bedrock Cloud cho thương lượng chuyên sâu.</p>
+            </div>
+            <!-- AGENT_SLOT: feature-hybrid-ai | Drop architecture diagram or Hybrid AI screenshot (16:10) -->
+            <div class="bento-media">
+              <img src="assets/feature-hybrid-ai.webp" alt="Chọn Momon Core 0ms và AWS Bedrock" />
+            </div>
+          </article>
+
+          <!-- Card 2 (5-col) -->
+          <article class="bento-card span-5 reveal" data-tilt style="--i:1;">
+            <span class="tilt-glow" aria-hidden="true"></span>
+            <div class="bento-head">
+              <div class="bento-tag">AGENT MEMORY</div>
+              <h3 data-i18n="b2_t">Sổ nhật ký dAIary &amp; Telemetry</h3>
+              <p data-i18n="b2_d">Ghi nhận khung giờ hay yếu lòng, mở khóa tâm sự ở Uy tín ≥ 80% và xuất tệp Markdown.</p>
+            </div>
+            <!-- AGENT_SLOT: feature-daiary | Drop dAIary page & Telemetry screenshot (16:10) -->
+            <div class="bento-media">
+              <img src="assets/feature-daiary.webp" alt="Thông số Agent và xuất Markdown" />
+            </div>
+            <div class="daiary-toggle" id="daiary-toggle" role="group" aria-label="Đổi góc nhìn dAIary">
+              <button type="button" class="active" data-view="emotion">Cảm xúc</button>
+              <button type="button" data-view="tech">Agent / Memory</button>
+            </div>
+            <div class="daiary-preview" id="daiary-preview">Cuối ngày, Vợ tự viết: “Hôm nay là ngày thứ bảy liên tiếp giữ nguyên Két Sắt…”</div>
+          </article>
+
+          <!-- Card 3 (6-col) -->
+          <article class="bento-card span-6 reveal" data-tilt style="--i:2;">
+            <span class="tilt-glow" aria-hidden="true"></span>
+            <div class="bento-head">
+              <div class="bento-tag">IOS SANDBOX</div>
+              <h3 data-i18n="b3_t">Hệ sinh thái 10+ ứng dụng liên thông</h3>
+              <p data-i18n="b3_d">Zalo, Sacombank, Grab, Wikipedia, Ghi chú, Camera hoạt động đồng bộ cùng Momon.</p>
+            </div>
+            <!-- AGENT_SLOT: feature-ios-sandbox | Drop iOS home / cross-app screenshot (16:10) -->
+            <div class="bento-media">
+              <img src="assets/feature-ios-sandbox.webp" alt="Màn hình iOS 10+ ứng dụng" />
+            </div>
+          </article>
+
+          <!-- Card 4 (6-col) -->
+          <article class="bento-card span-6 reveal" data-tilt style="--i:3;">
+            <span class="tilt-glow" aria-hidden="true"></span>
+            <div class="bento-head">
+              <div class="bento-tag">EASTER EGG</div>
+              <h3 data-i18n="b4_t">Bí mật Nhà Giáng Sinh &amp; Lì xì +300K</h3>
+              <p data-i18n="b4_d">Lần theo manh mối từ Ghi chú → Wikipedia để mở khóa khung cảnh tuyết rơi và tin nhắn Zalo.</p>
+            </div>
+            <!-- AGENT_SLOT: feature-xmas-egg | Drop Christmas House & Zalo +300K screenshot (16:10) -->
+            <div class="bento-media">
+              <img src="assets/feature-xmas-egg.webp" alt="Nhà Giáng Sinh và lì xì Zalo 300k" />
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. DRAG-TO-SCROLL SNAP PERSONA CAROUSEL ==================== -->
+    <section class="section section-white" id="personas" data-section="personas">
+      <div class="container">
+        <div class="carousel-head">
+          <div>
+            <p class="eyebrow" data-i18n="s5_eye">04 · HỆ SINH THÁI NHÂN VẬT</p>
+            <h2 class="wow-split" style="margin-bottom:0;" data-split-vi="Năm cá tính |đồng hành giữ két" data-split-en="Five companion |vault personalities"></h2>
+          </div>
+
+          <div class="carousel-nav">
+            <button type="button" class="carousel-btn" id="car-prev" aria-label="Trước">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button type="button" class="carousel-btn" id="car-next" aria-label="Sau">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="carousel-track" id="persona-carousel" tabindex="0" role="region" aria-label="Danh sách nhân vật Momon">
+          <!-- Card 1: Pre-populated with Official Momon Mascot SVG as Reference! -->
+          <article class="persona-card" data-tilt>
+            <span class="tilt-glow" aria-hidden="true"></span>
+            <!-- AGENT_SLOT: persona-1 | Pre-populated with official Momon SVG; replace if custom PNG needed (1:1) -->
+            <span class="persona-quote" data-quote>Ơ kìa, định chốt đơn gì đó hả? Nhìn hạn mức kìa nha anh!</span>
+            <div class="persona-stage" data-slot="persona-1" id="carousel-momon-slot"></div>
+            <div>
+              <h3 class="persona-name">Momon · Bạn Gái</h3>
+              <p class="persona-role" data-i18n="pr1">Nhẹ nhàng nhắc nhở, tinh tế và dễ thương — linh vật chính thức của Momon.</p>
+            </div>
+          </article>
+
+          <!-- Card 2 -->
+          <article class="persona-card" data-tilt>
+            <span class="tilt-glow" aria-hidden="true"></span>
+            <!-- AGENT_SLOT: persona-2 | Drop "Vợ" character PNG or app card (1:1, 600x600) -->
+            <span class="persona-quote" data-quote>Để mẹ nhắc ăn cơm đã… rồi mẹ gửi thêm lì xì cho nha con!</span>
+            <div class="persona-stage">
+              <img src="assets/persona-2.webp" alt="Nhân vật Momon 2" />
+            </div>
+            <div>
+              <h3 class="persona-name">Vợ</h3>
+              <p class="persona-role" data-i18n="pr2">Nóc nhà giữ két nghiêm khắc, soi kỹ mọi đơn hàng săn sale đêm khuya.</p>
+            </div>
+          </article>
+
+          <!-- Card 3 -->
+          <article class="persona-card" data-tilt>
+            <span class="tilt-glow" aria-hidden="true"></span>
+            <!-- AGENT_SLOT: persona-3 | Drop "Mẹ" character PNG or app card (1:1, 600x600) -->
+            <span class="persona-quote" data-quote>Đang giữ két nghiêm khắc đây. Giải trình khoản chi lạ đi đã!</span>
+            <div class="persona-stage">
+              <img src="assets/persona-3.webp" alt="Nhân vật Momon 3" />
+            </div>
+            <div>
+              <h3 class="persona-name">Mẹ</h3>
+              <p class="persona-role" data-i18n="pr3">Ân cần nhắc ăn uống đầy đủ và hay gửi lì xì bất ngờ qua Zalo.</p>
+            </div>
+          </article>
+
+          <!-- Card 4 -->
+          <article class="persona-card" data-tilt>
+            <span class="tilt-glow" aria-hidden="true"></span>
+            <!-- AGENT_SLOT: persona-4 | Drop "Cố vấn AI" character PNG or app card (1:1, 600x600) -->
+            <span class="persona-quote" data-quote>Chỉ số kháng chi tiêu bốc đồng tăng 42% — giữ thêm 23 ngày nữa nhé.</span>
+            <div class="persona-stage">
+              <img src="assets/persona-4.webp" alt="Nhân vật Momon 4" />
+            </div>
+            <div>
+              <h3 class="persona-name">Cố vấn AI</h3>
+              <p class="persona-role" data-i18n="pr4">Phân tích dữ liệu kỷ luật, cảnh báo khung giờ dễ yếu lòng.</p>
+            </div>
+          </article>
+
+          <!-- Card 5 -->
+          <article class="persona-card" data-tilt>
+            <span class="tilt-glow" aria-hidden="true"></span>
+            <!-- AGENT_SLOT: persona-5 | Drop "Con Vịt" character PNG or app card (1:1, 600x600) -->
+            <span class="persona-quote" data-quote>Quạc quạc! Định phá két lần nữa à? Tôi nhớ mặt quán đó rồi đó nha!</span>
+            <div class="persona-stage">
+              <img src="assets/persona-5.webp" alt="Nhân vật Momon 5" />
+            </div>
+            <div>
+              <h3 class="persona-name">Con Vịt</h3>
+              <p class="persona-role" data-i18n="pr5">Khó tính nhưng cà khịa cực duyên mỗi khi bạn định phá két.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. COUNT-UP METRICS & SMOOTH FAQ ==================== -->
+    <section class="section section-blush" id="metrics" data-section="metrics">
+      <div class="container">
+        <p class="eyebrow" data-i18n="s6_eye">05 · CHỈ SỐ CỐT LÕI</p>
+        <h2 class="wow-split" data-split-vi="Con số biết nói |từ bản trình diễn" data-split-en="Key metrics |by design"></h2>
+
+        <div class="stats-grid tabular">
+          <div class="stat-card reveal" style="--i:0;">
+            <div class="stat-val"><span data-wow-to="100">0</span>%</div>
+            <p class="stat-desc" data-i18n="m1">Tiền chính chủ nằm trọn trong ví người dùng với bất biến Ví + Két.</p>
+          </div>
+          <div class="stat-card reveal" style="--i:1;">
+            <div class="stat-val"><span data-wow-to="0">0</span>ms</div>
+            <p class="stat-desc" data-i18n="m2">Độ trễ cục bộ với Momon Core, hoạt động ổn định cả khi mất mạng.</p>
+          </div>
+          <div class="stat-card reveal" style="--i:2;">
+            <div class="stat-val"><span data-wow-to="10">0</span>+</div>
+            <p class="stat-desc" data-i18n="m3">Ứng dụng iOS mô phỏng liên thông cùng Bong bóng Chat toàn cục.</p>
+          </div>
+          <div class="stat-card reveal" style="--i:3;">
+            <div class="stat-val"><span data-wow-to="30">0</span> <span style="font-size:22px;" data-i18n="m_days">Ngày</span></div>
+            <p class="stat-desc" data-i18n="m4">Hiệu ứng Dỗi kỷ luật khi phá két vô cớ — lực cản tâm lý thực thụ.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-white" id="faq" data-section="faq">
+      <div class="container">
+        <p class="eyebrow" style="text-align:center;" data-i18n="s7_eye">06 · HỎI ĐÁP NHANH</p>
+        <h2 class="wow-split" style="text-align:center;" data-split-vi="Câu hỏi |thường gặp" data-split-en="Frequently |asked questions"></h2>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>
+              <span data-i18n="f1_q">Tiền có bị chuyển cho AI giữ không?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-content" data-i18n="f1_a">Không. Tiền nằm 100% chính chủ trong tài khoản của bạn. Két Sắt chỉ là cơ chế cam kết tâm lý và bạn luôn có quyền phá két khẩn cấp bất cứ lúc nào.</div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span data-i18n="f2_q">Kiến trúc Hybrid AI hoạt động thế nào khi mất mạng?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-content" data-i18n="f2_a">Momon Core chạy cục bộ 0ms làm mặc định. Khi bật AWS Bedrock Cloud mà rớt mạng, hệ thống tự động fallback mượt về Momon Core, không báo lỗi đỏ hay treo khung chat.</div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span data-i18n="f3_q">AI Shield có làm phiền khi quét QR quán bình thường không?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-content" data-i18n="f3_a">Không. Giao dịch mới bình thường chỉ nhắc 1 dòng gọn gàng và xác nhận 1 chạm; chỉ khi gặp mẫu giục chuyển gấp hoặc tài khoản bị báo cáo mới bật Khiên đỏ 3 gạch đầu dòng.</div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span data-i18n="f4_q">Làm sao để tìm thấy Easter Egg Giáng Sinh?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-content" data-i18n="f4_a">Mở ứng dụng Ghi chú trên màn hình chính iOS để đọc manh mối, vào Wikipedia mở bài chi tiêu dịp Giáng sinh và chạm 3 nhịp vào quả trứng ẩn cuối bài.</div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. PULSING CTA BAND ==================== -->
+    <section class="cta-band" id="cta" data-section="cta">
+      <div class="cta-rings" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="wow-twinkles" id="cta-twinkles" aria-hidden="true"></div>
+
+      <div class="container">
+        <div class="reveal" style="max-width:680px;margin:0 auto;">
+          <p class="hero-slogan" style="justify-content:center;margin-bottom:16px;">
+            <span>Human centered</span>
+            <span class="slogan-star" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="#FFD1E6"><path d="M12 0L14.8 9.2L24 12L14.8 14.8L12 24L9.2 14.8L0 12L9.2 9.2Z"/></svg>
+            </span>
+            <span>AI powered</span>
+          </p>
+
+          <h2 class="wow-split" style="color:#FFFFFF;margin-bottom:14px;" data-split-vi="Sẵn sàng trải nghiệm |Momon?" data-split-en="Ready to try |Momon?"></h2>
+          <p style="margin:0 0 30px;font-size:16px;color:rgba(255,255,255,0.82);" data-i18n="cta_desc">
+            Mở trực tiếp trên trình duyệt, không cần cài đặt. Toàn bộ dữ liệu giao dịch được mô phỏng an toàn.
+          </p>
+
+          <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;">
+            <a class="btn btn-white btn-lg" data-magnetic href="https://bersious.io.vn/momo" target="_blank" rel="noopener noreferrer">
+              <span data-i18n="cta_btn">Mở bersious.io.vn/momo</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+            </a>
+            <button type="button" class="btn btn-outline-light btn-lg" id="qr-open">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 19h2v2h-2z"/></svg>
+              Quét QR mở trên điện thoại
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong style="color:#FFFFFF;">MOMON</strong> · Built by bersious · MoMo Tech Contest 2026
+        <div style="font-size:12px;margin-top:4px;opacity:0.75;" data-i18n="footer_note">
+          Hệ sinh thái ứng dụng và dữ liệu tài chính được mô phỏng phục vụ trình diễn sản phẩm.
+        </div>
+      </div>
+      <div style="display:flex;gap:18px;font-weight:600;">
+        <a href="https://bersious.io.vn/momo" target="_blank" rel="noopener noreferrer" style="color:#FF7EB6;">bersious.io.vn/momo ↗</a>
+        <a href="#hero" style="color:#FFFFFF;">↑ Top</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== 9. FLOATING AGENT HANDOFF CONTROLS ==================== -->
+  <script>
+    /**
+     * ============================================================================
+     * MOMON LANDING PAGE FRAMEWORK
+     * Sections:
+     *   1. OFFICIAL MOMON MASCOT SVG GENERATOR (window.renderMomonMascot)
+     *   2. BILINGUAL I18N & SPLIT-WORD HEADINGS
+     *   3. ADVANCED FX ENGINE (Scroll Progress, Parallax --hp/--cp, Scrubbed .rw,
+     *      Stage Spotlight Guide, 3D Tilt & Shimmer, Magnetic CTA, Drag Carousel,
+     *      Count-Up, Smooth FAQ, Twinkles)
+     *   4. AGENT HANDOFF CONTROLS (Slot Mode Toggle & window.MomonFX API)
+     * ============================================================================
+     */
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+       * 1. OFFICIAL MOMON MASCOT RIG (ZERO BLACK OUTLINES — EXACT FLAT VECTOR)
+       * ======================================================================== */
+      let mascotUidCounter = 0;
+
+      function buildOfficialMomonSVG(uid, mood = "joy") {
+        // Exact color tokens from the official Momon reference character
+        const hairGrad = `${uid}_hair`;
+        const bangGrad = `${uid}_bang`;
+        const overallGrad = `${uid}_ovr`;
+
+        // Eye expressions (default 'joy' = exact thick dark-purple ^ ^ arches)
+        let eyesMarkup = "";
+        if (mood === "wink") {
+          eyesMarkup = `
+            <path d="M 103 136 C 107 118, 129 118, 133 136" fill="none" stroke="#3C165C" stroke-width="7.5" stroke-linecap="round"/>
+            <ellipse cx="162" cy="129" rx="10.5" ry="12" fill="#3C165C"/>
+            <circle cx="158.5" cy="124.5" r="3.6" fill="#FFFFFF"/>
+            <circle cx="165" cy="133" r="1.8" fill="#FFFFFF"/>
+          `;
+        } else if (mood === "sulk") {
+          eyesMarkup = `
+            <ellipse cx="118" cy="130" rx="10" ry="10.5" fill="#3C165C"/>
+            <circle cx="115" cy="126.5" r="3.2" fill="#FFFFFF"/>
+            <ellipse cx="162" cy="130" rx="10" ry="10.5" fill="#3C165C"/>
+            <circle cx="159" cy="126.5" r="3.2" fill="#FFFFFF"/>
+            <path d="M 104 114 L 131 121" fill="none" stroke="#3C165C" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M 176 114 L 149 121" fill="none" stroke="#3C165C" stroke-width="5.5" stroke-linecap="round"/>
+          `;
+        } else {
+          // Official 'joy' & 'shield' joyful ^ ^ arches
+          eyesMarkup = `
+            <path d="M 103 136 C 107 118, 129 118, 133 136" fill="none" stroke="#3C165C" stroke-width="7.5" stroke-linecap="round"/>
+            <path d="M 147 136 C 151 118, 173 118, 177 136" fill="none" stroke="#3C165C" stroke-width="7.5" stroke-linecap="round"/>
+          `;
+        }
+
+        // Mouth expressions (default 'joy' = exact D-shaped laugh + 1 centered white tooth + coral tongue)
+        let mouthMarkup = "";
+        if (mood === "sulk") {
+          mouthMarkup = `
+            <path d="M 131 159 Q 140 151 149 159" fill="none" stroke="#3C165C" stroke-width="5.5" stroke-linecap="round"/>
+          `;
+        } else {
+          mouthMarkup = `
+            <path d="M 121 146 H 159 C 159 169, 150 175, 140 175 C 130 175, 121 169, 121 146 Z" fill="#3C165C"/>
+            <rect x="133.5" y="146" width="13" height="8.5" rx="2.6" fill="#FFFFFF"/>
+            <ellipse cx="140" cy="168.5" rx="11.5" ry="5.5" fill="#F25E7C"/>
+          `;
+        }
+
+        // Optional clean AI Shield prop floating beside character in 'shield' mood
+        const shieldProp = mood === "shield" ? `
+          <g transform="translate(188, 158)">
+            <path d="M 28 0 L 54 10 V 34 C 54 53 42 64 28 72 C 14 64 2 53 2 34 V 10 Z" fill="#D82D8B"/>
+            <path d="M 28 7 L 47 14.5 V 33 C 47 48 38 57 28 63 C 18 57 9 48 9 33 V 14.5 Z" fill="#FF7EB6" opacity="0.34"/>
+            <path d="M 19 35 L 25.5 41.5 L 38 28" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+        ` : "";
+
+        // Optional cute lock badge in 'sulk' mood
+        const sulkProp = mood === "sulk" ? `
+          <g transform="translate(194, 158)">
+            <path d="M 14 18 V 11 C 14 3 34 3 34 11 V 18" fill="none" stroke="#F8FAFC" stroke-width="5" stroke-linecap="round"/>
+            <rect x="5" y="17" width="38" height="30" rx="9" fill="#EF4444"/>
+            <text x="24" y="37" text-anchor="middle" fill="#FFFFFF" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">30d</text>
+          </g>
+        ` : "";
+
+        return `
+          <svg class="momon-mascot-svg" viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Linh vật Momon chính thức">
+            <defs>
+              <linearGradient id="${hairGrad}" x1="0.3" y1="0" x2="0.6" y2="1">
+                <stop offset="0%" stop-color="#F254A0"/>
+                <stop offset="56%" stop-color="#D61F7A"/>
+                <stop offset="100%" stop-color="#B0105D"/>
+              </linearGradient>
+              <linearGradient id="${bangGrad}" x1="0.2" y1="0" x2="0.5" y2="1">
+                <stop offset="0%" stop-color="#EB3D93"/>
+                <stop offset="100%" stop-color="#BC1263"/>
+              </linearGradient>
+              <linearGradient id="${overallGrad}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#834BFF"/>
+                <stop offset="100%" stop-color="#6735E6"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Soft Lavender-Grey Ground Shadow (synced with hover float) -->
+            <ellipse class="momon-ground-shadow" cx="140" cy="256" rx="44" ry="8" fill="#D9C7DF"/>
+
+            <!-- Floating Character Body Group -->
+            <g class="momon-body-float">
+
+              <!-- 1. Arms Stretched Wide Outward (White Long Sleeves + Round Peach Hands) -->
+              <g>
+                <path d="M 108 192 L 64 176" stroke="#FFFFFF" stroke-width="19" stroke-linecap="round"/>
+                <circle cx="58" cy="174" r="12.5" fill="#FCC0C2"/>
+                <path d="M 172 192 L 216 176" stroke="#FFFFFF" stroke-width="19" stroke-linecap="round"/>
+                <circle cx="222" cy="174" r="12.5" fill="#FCC0C2"/>
+              </g>
+
+              <!-- 2. Legs, White Socks & Pill Dark-Purple Shoes -->
+              <g>
+                <rect x="120" y="224" width="12" height="10" rx="4" fill="#FCC0C2"/>
+                <rect x="148" y="224" width="12" height="10" rx="4" fill="#FCC0C2"/>
+                <rect x="120" y="229" width="12" height="10" fill="#FFFFFF"/>
+                <rect x="148" y="229" width="12" height="10" fill="#FFFFFF"/>
+                <rect x="111" y="237" width="25" height="11" rx="5.5" fill="#492185"/>
+                <rect x="144" y="237" width="25" height="11" rx="5.5" fill="#492185"/>
+              </g>
+
+              <!-- 3. White Shirt Torso + Violet-Purple Bib Overalls -->
+              <g>
+                <rect x="104" y="176" width="72" height="40" rx="12" fill="#FFFFFF"/>
+                <!-- Bib Overall Main Body -->
+                <path d="M 102 198 H 178 V 214 C 178 226 168 232 154 232 H 126 C 112 232 102 226 102 214 Z" fill="url(#${overallGrad})"/>
+                <!-- Vertical Straps -->
+                <rect x="112" y="177" width="13" height="26" rx="2" fill="url(#${overallGrad})"/>
+                <rect x="155" y="177" width="13" height="26" rx="2" fill="url(#${overallGrad})"/>
+                <!-- Two Pale-Lavender Round Buttons -->
+                <circle cx="118.5" cy="203" r="5" fill="#E6DCFF"/>
+                <circle cx="161.5" cy="203" r="5" fill="#E6DCFF"/>
+                <!-- Small Front Pocket -->
+                <rect x="130" y="208" width="20" height="16" rx="5.5" fill="#6632E0"/>
+                <path d="M 133 211 H 147" stroke="#9B72FF" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+              </g>
+
+              <!-- 4. Head Group (Interactive Pointer Parallax Target) -->
+              <g class="momon-head-track">
+                <!-- Diagonal Thin Magenta Hairpin Sticks -->
+                <line x1="76" y1="74" x2="54" y2="59" stroke="#DB2777" stroke-width="4.5" stroke-linecap="round"/>
+                <line x1="204" y1="79" x2="227" y2="69" stroke="#DB2777" stroke-width="4.5" stroke-linecap="round"/>
+
+                <!-- Two Lower Side Buns/Puffs (Deep Magenta) -->
+                <circle cx="67" cy="156" r="24" fill="#B3105B"/>
+                <circle cx="213" cy="156" r="24" fill="#B3105B"/>
+
+                <!-- Wide Squircle Bob Hair (Rich Vertical MoMo Magenta Gradient) -->
+                <path d="M 67 98 C 67 56, 94 42, 140 42 C 186 42, 213 56, 213 98 L 214 152 C 214 174, 198 183, 174 183 L 106 183 C 82 183, 66 174, 66 152 Z" fill="url(#${hairGrad})"/>
+
+                <!-- Glossy Top-Left Pastel-Pink Highlight Arc -->
+                <path d="M 96 63 C 102 55, 114 52, 126 52" fill="none" stroke="#F9B4D5" stroke-width="4.5" stroke-linecap="round" opacity="0.68"/>
+
+                <!-- Top Bright Mint-Teal Sprout Leaves & Oval Knot -->
+                <g class="momon-sprout-group">
+                  <path d="M 139 45 C 122 45, 108 30, 111 12 C 128 11, 140 24, 140 42 Z" fill="#22E59E"/>
+                  <path d="M 141 45 C 158 45, 172 32, 171 15 C 154 14, 141 26, 140 42 Z" fill="#14B88E"/>
+                  <ellipse cx="140" cy="40" rx="9.5" ry="6" fill="#99F6D8"/>
+                </g>
+
+                <!-- Side Semicircular Ears + Inner Curve -->
+                <circle cx="88" cy="138" r="13" fill="#FCC0C2"/>
+                <path d="M 88 133 C 83 135, 83 141, 88 143" fill="none" stroke="#EA979D" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="192" cy="138" r="13" fill="#FCC0C2"/>
+                <path d="M 192 133 C 197 135, 197 141, 192 143" fill="none" stroke="#EA979D" stroke-width="3" stroke-linecap="round"/>
+
+                <!-- Warm Peach-Pink Rounded-Square Face -->
+                <rect x="88" y="88" width="104" height="88" rx="28" fill="#FCC0C2"/>
+
+                <!-- Straight Bangs with Iconic Right-Side Triangular V-Notch (~72% across) -->
+                <path d="M 86 96 L 86 72 C 86 52, 106 44, 140 44 C 174 44, 194 52, 194 72 L 194 99 L 179 99 L 171 83 L 162 98 Z" fill="url(#${bangGrad})"/>
+
+                <!-- Inner Face Features (Parallax shifts slightly more for 3D depth) -->
+                <g class="momon-face-track">
+                  <!-- Soft Coral-Pink Horizontal Blush Ovals -->
+                  <ellipse cx="105" cy="149" rx="12" ry="6.5" fill="#F68295" opacity="0.8"/>
+                  <ellipse cx="175" cy="149" rx="12" ry="6.5" fill="#F68295" opacity="0.8"/>
+
+                  <!-- Eyes & Mouth -->
+                  ${eyesMarkup}
+                  ${mouthMarkup}
+                </g>
+
+                <!-- Tiny Soft-Pink Heart Near Right Hairpin -->
+                <path transform="translate(205, 86) scale(0.55) rotate(12)" d="M 0 3 C 0 -4 -10 -5 -10 2 C -10 8 0 14 0 14 C 0 14 10 8 10 2 C 10 -5 0 -4 0 3 Z" fill="#F472B6" opacity="0.85"/>
+
+                <!-- Left 4-Point Pink Sparkle & Right 4-Point Golden-Yellow Sparkle -->
+                <path class="momon-sparkle-l" d="M 62 108 Q 62 118 71 118 Q 62 118 62 128 Q 62 118 53 118 Q 62 118 62 108 Z" fill="#F43F8E"/>
+                <path class="momon-sparkle-r" d="M 218 105 Q 218 118 230 118 Q 218 118 218 131 Q 218 118 206 118 Q 218 118 218 105 Z" fill="#F59E0B"/>
+              </g>
+
+              ${shieldProp}
+              ${sulkProp}
+            </g>
+          </svg>
+        `;
+      }
+
+      /**
+       * Reusable Mascot Generator API
+       * @param {HTMLElement|string} container
+       * @param {{ mood?: 'joy'|'wink'|'sulk'|'shield' }} options
+       */
+      window.renderMomonMascot = function renderMomonMascot(container, options = {}) {
+        const host = typeof container === "string" ? document.querySelector(container) : container;
+        if (!host) return null;
+        const uid = `momon_${++mascotUidCounter}`;
+        const mood = options.mood || "joy";
+        host.dataset.momonUid = uid;
+        host.dataset.momonMood = mood;
+        host.innerHTML = buildOfficialMomonSVG(uid, mood);
+        return host.querySelector("svg");
+      };
+
+      /* ========================================================================
+       * 2. BILINGUAL I18N, MANIFESTO & SPLIT-WORD HEADINGS
+       * ======================================================================== */
+      const I18N = {
+        vi: {
+          nav_story: "Câu chuyện", nav_stage: "Trải nghiệm", nav_bento: "Tính năng", nav_cast: "Nhân vật", nav_metrics: "Chỉ số", nav_faq: "Hỏi đáp",
+          nav_cta: "Mở App Dùng Thử",
+          h1_a: "Có", h1_b: "người", h1_c: "giữ", h1_d: "tiền", h1_e: "hộ,",
+          h1_f: "tự", h1_g: "khắc", h1_h: "dư", h1_i: "tiền", h1_j: "hơn.",
+          hero_desc: "Momon là trợ lý AI quản lý tài chính hành vi và chống lừa đảo ngay trong ví điện tử. Tiền vẫn nằm 100% chính chủ trong ví của bạn — Momon chỉ giữ “chìa khóa tâm lý” giúp bạn dừng kịp lúc.",
+          hero_cta1: "Trải nghiệm Momon ngay", hero_cta2: "Khám phá tính năng ↓",
+          jn1_t: "Ví & Két Sắt", jn1_m: "Sổ cái 2 ngăn bất biến", jn2_m: "Chặn QR rủi ro 1 chạm", jn3_m: "Nhật ký & bộ nhớ Agent",
+          md_joy: "Vui vẻ (Chính)", md_wink: "Nháy mắt", md_sulk: "Dỗi 30 ngày", md_shield: "Lá chắn AI",
+          s2_eye: "01 · BÀI TOÁN HÀNH VI",
+          p1_t: "Cam kết 2 ngăn ví", p1_d: "Bảo toàn tuyệt đối: Ví Hôm Nay + Két Sắt = Tổng số dư. Vượt hạn mức cần thương lượng với nhân vật; phá két vô cớ bật trạng thái Dỗi 30 ngày.",
+          p2_t: "Nhật ký dAIary", p2_d: "Cuối ngày nhân vật tự viết nhật ký phản tư về thói quen chi tiêu, mở khóa tâm sự khi Uy tín ≥ 80% và cho phép xuất bộ nhớ Agent ra tệp Markdown.",
+          p3_t: "Lá chắn AI Shield", p3_d: "Phân tầng rủi ro khi quét QR và chuyển tiền. Quán mới bình thường xác nhận 1 chạm; chỉ bật khiên đỏ 3 gạch đầu dòng khi phát hiện dấu hiệu lừa đảo.",
+          s3_eye: "02 · SÂN KHẤU TRẢI NGHIỆM",
+          st1_t: "Ví Hôm Nay & Két Sắt", st1_d: "Chia tách ngân sách tiêu trong ngày và quỹ khóa an toàn; mọi giao dịch mở két giữ nguyên bất biến tổng số dư.",
+          st2_t: "Bong bóng Chat xuyên app", st2_d: "Cơ chế Chat Head chuẩn Messenger nổi xuyên suốt Grab, Zalo, Wikipedia, tự đổi gợi ý câu hỏi theo ngữ cảnh đang mở.",
+          st3_t: "Lá chắn AI Shield", st3_d: "Soi rủi ro mã QR và tin nhắn giục chuyển gấp theo thời gian thực; cảnh báo sắc gọn, thao tác xác nhận 1 chạm.",
+          st4_t: "Nhật ký dAIary", st4_d: "Agent tự tổng kết thói quen cuối ngày thành trang nhật ký cảm xúc và lưu trữ bộ nhớ dài hạn xuất được ra Markdown.",
+          s4_eye: "03 · KIẾN TRÚC & TÍNH NĂNG NỔI BẬT",
+          b1_t: "Momon Core (0ms) + AWS Bedrock Auto-Fallback", b1_d: "Phản hồi tức thì ngay trên trình duyệt khi rớt mạng, đồng thời kết nối AWS Bedrock Cloud cho thương lượng chuyên sâu.",
+          b2_t: "Sổ nhật ký dAIary & Telemetry", b2_d: "Ghi nhận khung giờ hay yếu lòng, mở khóa tâm sự ở Uy tín ≥ 80% và xuất tệp Markdown.",
+          b3_t: "Hệ sinh thái 10+ ứng dụng liên thông", b3_d: "Zalo, Sacombank, Grab, Wikipedia, Ghi chú, Camera hoạt động đồng bộ cùng Momon.",
+          b4_t: "Bí mật Nhà Giáng Sinh & Lì xì +300K", b4_d: "Lần theo manh mối từ Ghi chú → Wikipedia để mở khóa khung cảnh tuyết rơi và tin nhắn Zalo.",
+          s5_eye: "04 · HỆ SINH THÁI NHÂN VẬT",
+          pr1: "Nhẹ nhàng nhắc nhở, tinh tế và dễ thương — linh vật chính thức của Momon.",
+          pr2: "Nóc nhà giữ két nghiêm khắc, soi kỹ mọi đơn hàng săn sale đêm khuya.",
+          pr3: "Ân cần nhắc ăn uống đầy đủ và hay gửi lì xì bất ngờ qua Zalo.",
+          pr4: "Phân tích dữ liệu kỷ luật, cảnh báo khung giờ dễ yếu lòng.",
+          pr5: "Khó tính nhưng cà khịa cực duyên mỗi khi bạn định phá két.",
+          s6_eye: "05 · CHỈ SỐ CỐT LÕI",
+          m1: "Tiền chính chủ nằm trọn trong ví người dùng với bất biến Ví + Két.",
+          m2: "Độ trễ cục bộ với Momon Core, hoạt động ổn định cả khi mất mạng.",
+          m3: "Ứng dụng iOS mô phỏng liên thông cùng Bong bóng Chat toàn cục.",
+          m_days: "Ngày", m4: "Hiệu ứng Dỗi kỷ luật khi phá két vô cớ — lực cản tâm lý thực thụ.",
+          s7_eye: "06 · HỎI ĐÁP NHANH",
+          f1_q: "Tiền có bị chuyển cho AI giữ không?", f1_a: "Không. Tiền nằm 100% chính chủ trong tài khoản của bạn. Két Sắt chỉ là cơ chế cam kết tâm lý và bạn luôn có quyền phá két khẩn cấp bất cứ lúc nào.",
+          f2_q: "Kiến trúc Hybrid AI hoạt động thế nào khi mất mạng?", f2_a: "Momon Core chạy cục bộ 0ms làm mặc định. Khi bật AWS Bedrock Cloud mà rớt mạng, hệ thống tự động fallback mượt về Momon Core, không báo lỗi đỏ hay treo khung chat.",
+          f3_q: "AI Shield có làm phiền khi quét QR quán bình thường không?", f3_a: "Không. Giao dịch mới bình thường chỉ nhắc 1 dòng gọn gàng và xác nhận 1 chạm; chỉ khi gặp mẫu giục chuyển gấp hoặc tài khoản bị báo cáo mới bật Khiên đỏ 3 gạch đầu dòng.",
+          f4_q: "Làm sao để tìm thấy Easter Egg Giáng Sinh?", f4_a: "Mở ứng dụng Ghi chú trên màn hình chính iOS để đọc manh mối, vào Wikipedia mở bài chi tiêu dịp Giáng sinh và chạm 3 nhịp vào quả trứng ẩn cuối bài.",
+          cta_desc: "Mở trực tiếp trên trình duyệt, không cần cài đặt. Toàn bộ dữ liệu giao dịch được mô phỏng an toàn.",
+          cta_btn: "Mở bersious.io.vn/momo",
+          footer_note: "Hệ sinh thái ứng dụng và dữ liệu tài chính được mô phỏng phục vụ trình diễn sản phẩm."
+        },
+        en: {
+          nav_story: "Story", nav_stage: "Showcase", nav_bento: "Features", nav_cast: "Personas", nav_metrics: "Metrics", nav_faq: "FAQ",
+          nav_cta: "Launch Demo",
+          h1_a: "With", h1_b: "someone", h1_c: "guarding", h1_d: "your", h1_e: "vault,",
+          h1_f: "saving", h1_g: "becomes", h1_h: "truly", h1_i: "natural", h1_j: "daily.",
+          hero_desc: "Momon is a behavioral finance and anti-scam AI companion built right into your e-wallet. 100% of your funds stay in your own account—Momon holds the psychological key to help you pause in time.",
+          hero_cta1: "Try Momon Live", hero_cta2: "Explore Features ↓",
+          jn1_t: "Daily & Vault", jn1_m: "Invariant 2-bucket ledger", jn2_m: "1-tap QR risk shield", jn3_m: "Reflective Agent memory",
+          md_joy: "Joy (Official)", md_wink: "Wink", md_sulk: "30d Sulk", md_shield: "AI Shield",
+          s2_eye: "01 · BEHAVIORAL INSIGHT",
+          p1_t: "2-Bucket Commitment", p1_d: "Strict invariant: Daily Wallet + Vault = Total Balance. Exceeding limits requires persuading your companion; breaking the vault triggers 30-Day Sulk.",
+          p2_t: "Reflective dAIary", p2_d: "Your companion writes an evening diary on your spending habits, unlocks secret notes at Trust ≥ 80%, and exports Agent memory to Markdown.",
+          p3_t: "AI Shield", p3_d: "Tiered QR and transfer protection. Normal new merchants pass in 1 tap; red 3-bullet shield triggers only on real scam signals.",
+          s3_eye: "02 · INTERACTIVE STAGE",
+          st1_t: "Daily Wallet & Vault", st1_d: "Separate daily allowance from locked savings while preserving an exact total balance invariant.",
+          st2_t: "Cross-App Chat Bubble", st2_d: "Messenger-style Chat Head floating across Grab, Zalo, and Wikipedia with context-aware quick replies.",
+          st3_t: "AI Shield Protection", st3_d: "Real-time scam detection for urgent transfer traps and suspicious QR codes with 1-tap actions.",
+          st4_t: "dAIary Journal", st4_d: "Automated daily behavioral reflection paired with long-term Markdown Agent memory.",
+          s4_eye: "03 · ARCHITECTURE & HIGHLIGHTS",
+          b1_t: "Momon Core (0ms) + AWS Bedrock Auto-Fallback", b1_d: "Zero-latency offline local engine paired with AWS Bedrock Cloud for deep negotiation.",
+          b2_t: "dAIary Journal & Telemetry", b2_d: "Tracks vulnerable spending hours, unlocks deeper notes at Trust ≥ 80%, and exports .md memory.",
+          b3_t: "10+ Synced iOS Sandbox Apps", b3_d: "Zalo, Sacombank, Grab, Wikipedia, Notes, and Camera working seamlessly with Momon.",
+          b4_t: "Christmas House & +300K Easter Egg", b4_d: "Follow the clue from Notes to Wikipedia to unlock snowfall, holiday theme, and a Zalo surprise.",
+          s5_eye: "04 · COMPANION PERSONAS",
+          pr1: "Warm, thoughtful, and encouraging—the official Momon mascot.",
+          pr2: "Strict household vault guardian watching every late-night flash sale.",
+          pr3: "Caring reminder to eat well, plus surprise lucky money on Zalo.",
+          pr4: "Data-driven discipline coach flagging impulsive spending hours.",
+          pr5: "Grumpy yet hilariously witty whenever you try to break the vault.",
+          s6_eye: "05 · CORE METRICS",
+          m1: "Self-custody inside your wallet with strict Daily + Vault ledger invariant.",
+          m2: "Instant local latency with Momon Core, working seamlessly offline.",
+          m3: "Simulated iOS apps synced with the persistent Global Chat Bubble.",
+          m_days: "Days", m4: "Discipline sulk effect when breaking the vault unnecessarily.",
+          s7_eye: "06 · QUICK FAQ",
+          f1_q: "Does the AI actually hold my money?", f1_a: "Never. 100% of your funds stay in your own account. The Vault is purely a behavioral commitment device with emergency unlock always available.",
+          f2_q: "How does Hybrid AI work offline?", f2_a: "Momon Core runs locally at 0ms by default. If AWS Bedrock Cloud loses connectivity, it falls back seamlessly without freezing.",
+          f3_q: "Does AI Shield interrupt normal QR payments?", f3_a: "No. Normal new merchants pass with a crisp 1-line note and 1-tap confirm; the red shield activates only for scam signals.",
+          f4_q: "How do I find the Christmas Easter Egg?", f4_a: "Read the clue in the iOS Notes app, open the holiday spending article in Wikipedia, and tap the hidden egg 3 times.",
+          cta_desc: "Runs directly in the browser with zero setup and safe simulated balances.",
+          cta_btn: "Open bersious.io.vn/momo",
+          footer_note: "Simulated iOS ecosystem and financial data created for interactive product demonstration."
+        }
+      };
+
+      const MANIFESTO = {
+        vi: "Đầu tháng lương về, mùng 10 cạn ví — không phải vì thiếu kiến thức, mà vì chi tiêu luôn đi theo cảm xúc. Biểu đồ thống kê chỉ nhắc bạn sau khi tiền đã mất. Momon đặt bên cạnh bạn một 'người giữ tiền hộ' ngay trong ví: 100% tiền vẫn là chính chủ, nhưng mỗi quyết định tiêu hoang hay chuyển nhầm đều có một nhịp dừng tỉnh táo.",
+        en: "Payday arrives on the 1st, empty wallet by the 10th—not from lack of knowledge, but because spending follows emotion. Traditional charts only report after money is gone. Momon places a guardian right inside your wallet: 100% self-custody, yet every impulsive buy or risky transfer gets a mindful pause."
+      };
+      const EM_WORDS = new Set(["Momon", "'người", "giữ", "tiền", "hộ'", "100%", "chính", "chủ,", "nhịp", "dừng", "tỉnh", "táo.", "guardian", "self-custody,", "mindful", "pause."]);
+
+      const MASCOT_LINES = {
+        vi: {
+          joy: [
+            "Chào bạn! Hôm nay để Momon giữ két hộ nha!",
+            "100% tiền vẫn là của bạn, mình chỉ giữ chìa khóa tâm lý thôi!",
+            "Ví Hôm Nay + Két Sắt luôn khớp từng đồng một đó~"
+          ],
+          wink: ["Có lý do chính đáng như đổ xăng hay mua thuốc thì Momon duyệt liền!"],
+          sulk: ["Phá két đi săn sale nữa là Momon dỗi 30 ngày thật đó nha!"],
+          shield: ["Khoan bấm chuyển! Để Lá chắn AI soi kỹ mã QR này đã!"]
+        },
+        en: {
+          joy: [
+            "Hi! Let Momon guard your vault today!",
+            "100% of your funds stay yours—I just hold the psychological key!",
+            "Daily Wallet + Vault always stays strictly invariant~"
+          ],
+          wink: ["Need gas or medicine? Persuade me and I'll unlock the vault right away!"],
+          sulk: ["Break the vault for another flash sale and I'm sulking for 30 days!"],
+          shield: ["Hold on! Let AI Shield inspect this QR code first!"]
+        }
+      };
+
+      let curLang = "vi";
+      let curMood = "joy";
+      let speechCycleIdx = 0;
+      let manifestoSpans = [];
+
+      function buildSplitHeadings() {
+        document.querySelectorAll(".wow-split").forEach((el) => {
+          const raw = el.getAttribute(`data-split-${curLang}`) || el.textContent;
+          const parts = raw.split("|");
+          let wIdx = 0;
+          el.innerHTML = parts.map((segment, segIdx) => {
+            const isSig = segIdx === 1;
+            return segment.trim().split(/\s+/).map((word) => (
+              `<span class="w"><span class="${isSig ? "sig" : ""}" style="--w:${wIdx++};">${word}</span></span>`
+            )).join(" ");
+          }).join(" ");
+        });
+      }
+
+      function buildManifestoWords() {
+        const host = document.getElementById("manifesto-words");
+        host.innerHTML = MANIFESTO[curLang].split(" ").map((w) => (
+          `<span class="rw${EM_WORDS.has(w) ? " em" : ""}">${w}</span>`
+        )).join(" ");
+        manifestoSpans = Array.from(host.querySelectorAll(".rw"));
+        updateScrollPhysics();
+      }
+
+      function applyLanguage(lang) {
+        curLang = lang;
+        document.getElementById("lang-vi").classList.toggle("is-active", lang === "vi");
+        document.getElementById("lang-en").classList.toggle("is-active", lang === "en");
+        document.querySelectorAll("[data-i18n]").forEach((node) => {
+          const key = node.getAttribute("data-i18n");
+          if (I18N[lang][key]) node.textContent = I18N[lang][key];
+        });
+        buildSplitHeadings();
+        buildManifestoWords();
+        updateMascotSpeech();
+      }
+
+      /* ========================================================================
+       * 3. HERO MASCOT INTERACTION & PUBLIC window.MomonFX API
+       * ======================================================================== */
+      function updateMascotSpeech() {
+        const list = MASCOT_LINES[curLang][curMood] || MASCOT_LINES[curLang].joy;
+        const text = list[speechCycleIdx % list.length];
+        document.getElementById("mascot-speech").textContent = text;
+      }
+
+      function spawnMascotSparkleBurst() {
+        const stage = document.getElementById("hero-mascot-stage");
+        const colors = ["#F43F8E", "#F59E0B", "#22E59E", "#834BFF", "#FFFFFF"];
+        for (let i = 0; i < 8; i++) {
+          const dot = document.createElement("span");
+          dot.className = "burst-dot";
+          const angle = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.35;
+          const dist = 110 + Math.random() * 56;
+          dot.style.setProperty("--bx", `${Math.cos(angle) * dist}px`);
+          dot.style.setProperty("--by", `${Math.sin(angle) * dist}px`);
+          dot.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="${colors[i % colors.length]}"><path d="M12 0L15 9L24 12L15 15L12 24L9 15L0 12L9 9Z"/></svg>`;
+          stage.appendChild(dot);
+          setTimeout(() => dot.remove(), 750);
+        }
+      }
+
+      function triggerMascotBounce() {
+        const wrap = document.getElementById("hero-mascot-mount");
+        wrap.classList.remove("is-boing");
+        void wrap.offsetWidth;
+        wrap.classList.add("is-boing");
+        spawnMascotSparkleBurst();
+      }
+
+      function setMascotMood(mood) {
+        if (!["joy", "wink", "sulk", "shield"].includes(mood)) mood = "joy";
+        curMood = mood;
+        speechCycleIdx = 0;
+        window.renderMomonMascot("#hero-mascot-mount", { mood });
+        document.querySelectorAll("#hero-mood-bar .mood-pill").forEach((b) => {
+          b.classList.toggle("active", b.dataset.mood === mood);
+        });
+        updateMascotSpeech();
+        triggerMascotBounce();
+      }
+
+      function initMascotParallaxAndClick() {
+        const stage = document.getElementById("hero-mascot-stage");
+        const mount = document.getElementById("hero-mascot-mount");
+
+        stage.addEventListener("pointermove", (e) => {
+          const r = stage.getBoundingClientRect();
+          const nx = (e.clientX - r.left) / r.width - 0.5;
+          const ny = (e.clientY - r.top) / r.height - 0.5;
+          mount.style.transform = `rotateY(${nx * 14}deg) rotateX(${-ny * 12}deg)`;
+          const head = mount.querySelector(".momon-head-track");
+          const face = mount.querySelector(".momon-face-track");
+          if (head) head.setAttribute("transform", `translate(${(nx * 7).toFixed(1)}, ${(ny * 6).toFixed(1)})`);
+          if (face) face.setAttribute("transform", `translate(${(nx * 5).toFixed(1)}, ${(ny * 4).toFixed(1)})`);
+        });
+
+        stage.addEventListener("pointerleave", () => {
+          mount.style.transform = "";
+          const head = mount.querySelector(".momon-head-track");
+          const face = mount.querySelector(".momon-face-track");
+          if (head) head.removeAttribute("transform");
+          if (face) face.removeAttribute("transform");
+        });
+
+        stage.addEventListener("click", () => {
+          speechCycleIdx++;
+          updateMascotSpeech();
+          triggerMascotBounce();
+        });
+      }
+
+      /* ========================================================================
+       * 4. ADVANCED FX ENGINE (SCROLL, STAGE SPOTLIGHT, 3D TILT, MAGNETIC, CAROUSEL)
+       * ======================================================================== */
+      const SPOTLIGHT_COORDS = [
+        { sx: "8%",  sy: "16%", sw: "84%", sh: "24%" }, // 01: Daily Wallet & Safe top balance card
+        { sx: "66%", sy: "48%", sw: "28%", sh: "14%" }, // 02: Floating Messenger Bubble right edge
+        { sx: "8%",  sy: "28%", sw: "84%", sh: "36%" }, // 03: AI Shield red warning card center
+        { sx: "8%",  sy: "64%", sw: "84%", sh: "22%" }  // 04: dAIary unlocked note & export action
+      ];
+
+      let activeStageStep = 0;
+      let stageAutoTimer = null;
+
+      function setStageStep(idx, manual = false) {
+        activeStageStep = idx % 4;
+        const stepsWrap = document.getElementById("stage-steps");
+        if (manual) {
+          stepsWrap.classList.add("is-paused");
+          clearInterval(stageAutoTimer);
+        }
+
+        document.querySelectorAll(".stage-step-btn").forEach((b) => {
+          b.classList.toggle("active", Number(b.dataset.step) === activeStageStep);
+        });
+        document.querySelectorAll("[data-phone-slide]").forEach((s) => {
+          s.classList.toggle("active", Number(s.dataset.phoneSlide) === activeStageStep);
+        });
+
+        const spot = document.getElementById("guide-spot");
+        const c = SPOTLIGHT_COORDS[activeStageStep];
+        spot.style.setProperty("--sx", c.sx);
+        spot.style.setProperty("--sy", c.sy);
+        spot.style.setProperty("--sw", c.sw);
+        spot.style.setProperty("--sh", c.sh);
+      }
+
+      /* Scroll Physics Loop (rAF throttled) */
+      let scrollTicking = false;
+      function updateScrollPhysics() {
+        const y = window.scrollY;
+        const vh = window.innerHeight;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+
+        // 1. Top Progress Bar & Sticky Header
+        document.getElementById("scroll-progress").style.transform = `scaleX(${Math.min(1, y / maxScroll)})`;
+        document.getElementById("site-header").classList.toggle("scrolled", y > 24);
+
+        // 2. Hero Parallax Progress (--hp: 0..1)
+        const hero = document.getElementById("hero");
+        const hp = Math.max(0, Math.min(1, y / Math.max(1, hero.offsetHeight)));
+        hero.style.setProperty("--hp", hp.toFixed(4));
+
+        // 3. Challenge Manifesto Scroll-Scrubbed Words (.rw) & Watermark Parallax (--cp)
+        const ch = document.getElementById("challenge");
+        const rect = ch.getBoundingClientRect();
+        const cp = Math.max(-0.5, Math.min(0.5, (vh * 0.5 - rect.top) / Math.max(1, rect.height) - 0.5));
+        document.getElementById("challenge-art").style.setProperty("--cp", cp.toFixed(3));
+
+        const scrub = Math.max(0, Math.min(1, (vh * 0.78 - rect.top) / (rect.height * 0.52)));
+        const litCount = Math.floor(scrub * manifestoSpans.length);
+        for (let i = 0; i < manifestoSpans.length; i++) {
+          manifestoSpans[i].classList.toggle("on", i < litCount);
+        }
+      }
+
+      function onScroll() {
+        if (!scrollTicking) {
+          scrollTicking = true;
+          requestAnimationFrame(() => {
+            updateScrollPhysics();
+            scrollTicking = false;
+          });
+        }
+      }
+
+      /* 3D Cursor-Tracking Tilt & Border-Shimmer ([data-tilt]) */
+      function initTiltCards() {
+        document.querySelectorAll("[data-tilt]").forEach((card) => {
+          card.addEventListener("pointermove", (e) => {
+            const r = card.getBoundingClientRect();
+            const px = (e.clientX - r.left) / r.width;
+            const py = (e.clientY - r.top) / r.height;
+            const rx = (0.5 - py) * 7;
+            const ry = (px - 0.5) * 7;
+            card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
+            card.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+            card.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+          });
+          card.addEventListener("pointerleave", () => {
+            card.style.transform = "";
+          });
+        });
+      }
+
+      /* Magnetic Primary CTA Buttons ([data-magnetic]) */
+      function initMagneticButtons() {
+        document.querySelectorAll("[data-magnetic]").forEach((btn) => {
+          btn.addEventListener("pointermove", (e) => {
+            const r = btn.getBoundingClientRect();
+            const dx = (e.clientX - (r.left + r.width / 2)) * 0.16;
+            const dy = (e.clientY - (r.top + r.height / 2)) * 0.16;
+            btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+          });
+          btn.addEventListener("pointerleave", () => { btn.style.transform = ""; });
+        });
+      }
+
+      /* Horizontal Drag-to-Scroll Snap Carousel */
+      function initCarousel() {
+        const track = document.getElementById("persona-carousel");
+        const prev = document.getElementById("car-prev");
+        const next = document.getElementById("car-next");
+
+        prev.addEventListener("click", () => track.scrollBy({ left: -310, behavior: "smooth" }));
+        next.addEventListener("click", () => track.scrollBy({ left: 310, behavior: "smooth" }));
+
+        let isDown = false, startX = 0, startScroll = 0;
+        track.addEventListener("pointerdown", (e) => {
+          if (e.pointerType === "touch") return;
+          isDown = true;
+          startX = e.pageX;
+          startScroll = track.scrollLeft;
+          track.classList.add("is-dragging");
+          track.setPointerCapture(e.pointerId);
+        });
+        track.addEventListener("pointermove", (e) => {
+          if (!isDown) return;
+          track.scrollLeft = startScroll - (e.pageX - startX) * 1.2;
+        });
+        const stopDrag = () => { isDown = false; track.classList.remove("is-dragging"); };
+        track.addEventListener("pointerup", stopDrag);
+        track.addEventListener("pointercancel", stopDrag);
+      }
+
+      /* Smooth Height-Animated FAQ Accordion */
+      function initSmoothFAQ() {
+        document.querySelectorAll(".faq-item").forEach((details) => {
+          const summary = details.querySelector("summary");
+          const content = details.querySelector(".faq-content");
+          summary.addEventListener("click", (e) => {
+            e.preventDefault();
+            if (details.open) {
+              const anim = content.animate(
+                [{ height: `${content.offsetHeight}px`, opacity: 1 }, { height: "0px", opacity: 0 }],
+                { duration: 240, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+              );
+              anim.onfinish = () => { details.open = false; };
+            } else {
+              details.open = true;
+              const targetH = content.offsetHeight;
+              content.animate(
+                [{ height: "0px", opacity: 0 }, { height: `${targetH}px`, opacity: 1 }],
+                { duration: 280, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+              );
+            }
+          });
+        });
+      }
+
+      /* CTA Twinkle Sparkles */
+      function initCTATwinkles() {
+        const host = document.getElementById("cta-twinkles");
+        const coords = [
+          [12, 22, 16, 3.6, -0.4], [24, 72, 20, 4.4, -1.8], [84, 24, 18, 3.8, -1.1],
+          [78, 76, 22, 4.8, -2.5], [46, 16, 14, 4.1, -0.9], [64, 86, 16, 3.4, -2.1],
+          [92, 54, 15, 4.6, -1.4], [8, 56, 14, 3.9, -2.8]
+        ];
+        host.innerHTML = coords.map(([l, t, s, d, dl]) => (
+          `<svg class="wow-tw" style="left:${l}%;top:${t}%;width:${s}px;height:${s}px;--d:${d}s;--dl:${dl}s;" viewBox="0 0 24 24"><path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4Z"/></svg>`
+        )).join("");
+      }
+
+      /* Public FX Controller */
+      window.MomonFX = {
+        setMascotMood,
+        setStageStep,
+        toggleSlotBlueprint(force) {
+          const on = force != null ? !!force : !document.documentElement.classList.contains("slot-mode-on");
+          document.documentElement.classList.toggle("slot-mode-on", on);
+          const btn = document.getElementById("btn-toggle-slots");
+          if (btn) btn.classList.toggle("is-on", on);
+          const st = document.getElementById("slot-toggle-text");
+          if (st) st.textContent = `Nhãn Slot: ${on ? "BẬT" : "TẮT"}`;
+        }
+      };
+
+      /* ========================================================================
+       * 5. BOOTSTRAP
+       * ======================================================================== */
+      window.addEventListener("DOMContentLoaded", () => {
+        // 1. Mount Official Momon Mascots (Hero, Watermark & Carousel Card 1)
+        window.renderMomonMascot("#hero-mascot-mount", { mood: "joy" });
+        window.renderMomonMascot("#challenge-art", { mood: "joy" });
+        window.renderMomonMascot("#carousel-momon-slot", { mood: "joy" });
+
+        // 2. Build Split Headings & Manifesto
+        buildSplitHeadings();
+        buildManifestoWords();
+
+        // Trigger Hero Word Reveal cleanly
+        requestAnimationFrame(() => {
+          document.getElementById("hero-title").classList.add("in");
+        });
+
+
+        /* ====================================================================
+         * NÂNG CẤP UI/UX — 5 tính năng tương tác
+         * ==================================================================== */
+
+        /* ---- 1) Vault Mini-Simulator (giữ tổng 1.700.000đ) ---- */
+        const VAULT_TOTAL = 1700000;
+        let vaultDaily = 200000;
+        const fmtV = n => n.toLocaleString('vi-VN') + 'đ';
+        function paintVault() {
+          document.getElementById('v-bal-daily').textContent = fmtV(vaultDaily);
+          document.getElementById('v-bal-vault').textContent = fmtV(VAULT_TOTAL - vaultDaily);
+          document.getElementById('v-bal-total').textContent = fmtV(VAULT_TOTAL);
+        }
+        function vaultReply(msg) {
+          const el = document.getElementById('vault-reply');
+          el.textContent = msg;
+          el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+        }
+        function initVaultSim() {
+          document.querySelectorAll('[data-vault]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const amt = Number(btn.dataset.vault) || 0;
+              const mood = btn.dataset.mood || 'joy';
+              if (vaultDaily + amt > VAULT_TOTAL) { vaultReply('Két Sắt không đủ để chuyển — tổng phải giữ nguyên 1.700.000đ nhé!'); setMascotMood('sulk'); return; }
+              vaultDaily += amt;
+              paintVault();
+              if (mood === 'sulk') {
+                setMascotMood('sulk');
+                vaultReply('350k săn sale đêm? Momon dỗi 30 ngày thật đó nha! Đã khóa két…');
+              } else {
+                setMascotMood('wink');
+                vaultReply('100k đổ xăng — lý do chính đáng, Momon duyệt liền! Đã chuyển sang Ví Hôm Nay.');
+              }
+            });
+          });
+          paintVault();
+        }
+
+        /* ---- 2) Scroll-reactive mini mascot ---- */
+        const SCROLL_MOODS = [
+          { until: 0.18, mood: 'joy',    label: 'Vui vẻ' },
+          { until: 0.42, mood: 'wink',   label: 'Nháy mắt' },
+          { until: 0.68, mood: 'shield', label: 'Lá chắn' },
+          { until: 1.01, mood: 'sulk',   label: 'Dỗi' }
+        ];
+        let lastScrollMood = '';
+        function initScrollMascot() {
+          const mini = document.getElementById('scroll-mascot');
+          window.renderMomonMascot(mini, { mood: 'joy' });
+          mini.addEventListener('click', () => { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+          const onScrollMini = () => {
+            const y = window.scrollY;
+            const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+            const p = y / max;
+            mini.classList.toggle('show', y > window.innerHeight * 0.6);
+            const seg = SCROLL_MOODS.find(s => p < s.until) || SCROLL_MOODS[SCROLL_MOODS.length - 1];
+            if (seg.mood !== lastScrollMood) {
+              lastScrollMood = seg.mood;
+              window.renderMomonMascot(mini, { mood: seg.mood });
+              mini.dataset.moodLabel = seg.label;
+              mini.setAttribute('data-mood-label', seg.label);
+            }
+          };
+          window.addEventListener('scroll', onScrollMini, { passive: true });
+          onScrollMini();
+        }
+
+        /* ---- 3) dAIary emotion ↔ technical toggle ---- */
+        const DAIARY_VIEWS = {
+          emotion: 'Cuối ngày, Vợ tự viết: “Hôm nay là ngày thứ bảy liên tiếp chồng giữ nguyên Két Sắt mà không đụng nút mở khẩn cấp. Bữa trưa chỉ 38.000đ…”.',
+          tech: 'Bộ nhớ dài hạn Agent — tệp xuất ra:',
+          techCode: '{\n  "character": "vo",\n  "trust_score": 0.70,\n  "vault_locked": 1500000,\n  "allowance": 200000,\n  "impulse_resistance_index": +0.42,\n  "known_merchants": 12,\n  "export": "vo_daiary.md"\n}'
+        };
+        function initDaiaryToggle() {
+          const wrap = document.getElementById('daiary-toggle');
+          const prev = document.getElementById('daiary-preview');
+          if (!wrap || !prev) return;
+          wrap.querySelectorAll('button').forEach(b => {
+            b.addEventListener('click', () => {
+              wrap.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+              const v = b.dataset.view;
+              if (v === 'tech') prev.innerHTML = DAIARY_VIEWS.tech + '<code>' + DAIARY_VIEWS.techCode + '</code>';
+              else prev.textContent = DAIARY_VIEWS.emotion;
+              prev.classList.remove('flash'); void prev.offsetWidth; prev.classList.add('flash');
+            });
+          });
+        }
+
+        /* ---- 4) Persona interactive quotes ---- */
+        function initPersonaQuotes() {
+          document.querySelectorAll('.persona-card').forEach(card => {
+            const q = card.querySelector('[data-quote]');
+            if (!q) return;
+            card.addEventListener('click', (e) => {
+              if (e.target.closest('a,button')) return;
+              const wasOn = card.classList.contains('speaking');
+              document.querySelectorAll('.persona-card.speaking').forEach(c => c.classList.remove('speaking'));
+              if (!wasOn) { card.classList.add('speaking'); clearTimeout(card._qt); card._qt = setTimeout(() => card.classList.remove('speaking'), 4200); }
+            });
+          });
+        }
+
+        /* ---- 5) Christmas 3-tap + snow + QR modal ---- */
+        let xmasTaps = 0, xmasOn = false;
+        function spawnSnow() {
+          const layer = document.getElementById('snow-layer');
+          if (layer.childElementCount) return;
+          const flakes = ['❄','❅','❆','•'];
+          for (let i = 0; i < 46; i++) {
+            const f = document.createElement('span');
+            f.className = 'snowflake';
+            f.textContent = flakes[i % flakes.length];
+            f.style.left = Math.random() * 100 + '%';
+            f.style.fontSize = (10 + Math.random() * 16) + 'px';
+            f.style.animationDuration = (5 + Math.random() * 7) + 's';
+            f.style.animationDelay = (-Math.random() * 8) + 's';
+            layer.appendChild(f);
+          }
+          layer.classList.add('on');
+        }
+        function toggleXmas() {
+          xmasOn = !xmasOn;
+          document.documentElement.classList.toggle('xmas-on', xmasOn);
+          if (xmasOn) { spawnSnow(); document.querySelector('.hero-slogan span').textContent = 'Merry Momon'; }
+        }
+        function initXmasAndQR() {
+          const gift = document.getElementById('xmas-gift');
+          gift.addEventListener('click', () => {
+            xmasTaps++;
+            gift.classList.remove('tap'); void gift.offsetWidth; gift.classList.add('tap');
+            if (xmasTaps >= 3) { toggleXmas(); xmasTaps = 0; gift.title = 'Đã mở Giáng Sinh! Bấm tiếp để tắt.'; }
+            else gift.title = 'Còn ' + (3 - xmasTaps) + ' lần nữa…';
+          });
+          const modal = document.getElementById('qr-modal');
+          document.getElementById('qr-open').addEventListener('click', () => modal.classList.add('open'));
+          document.getElementById('qr-close').addEventListener('click', () => modal.classList.remove('open'));
+          modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+          document.addEventListener('keydown', (e) => { if (e.key === 'Escape') modal.classList.remove('open'); });
+        }
+
+        // Khởi tạo 5 module nâng cấp
+        initVaultSim();
+        initScrollMascot();
+        initDaiaryToggle();
+        initPersonaQuotes();
+        initXmasAndQR();
+
+        // 3. Init All Interactive Modules
+        initMascotParallaxAndClick();
+        initTiltCards();
+        initMagneticButtons();
+        initCarousel();
+        initSmoothFAQ();
+        initCTATwinkles();
+
+        // Stage Step Selection + Auto-Advance
+        setStageStep(0, false);
+        stageAutoTimer = setInterval(() => setStageStep(activeStageStep + 1, false), 5500);
+        document.getElementById("stage-steps").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-step]");
+          if (btn) setStageStep(Number(btn.dataset.step), true);
+        });
+        document.querySelectorAll("[data-jump-step]").forEach((link) => {
+          link.addEventListener("click", () => setStageStep(Number(link.dataset.jumpStep), true));
+        });
+
+        // Mood Bar
+        document.getElementById("hero-mood-bar").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-mood]");
+          if (btn) setMascotMood(btn.dataset.mood);
+        });
+
+        // Language Toggle
+        document.getElementById("lang-switch").addEventListener("click", () => {
+          applyLanguage(curLang === "vi" ? "en" : "vi");
+        });
+
+        // Mobile Nav Drawer
+        const drawer = document.getElementById("mobile-drawer");
+        document.getElementById("nav-toggle").addEventListener("click", () => drawer.classList.toggle("open"));
+        drawer.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => drawer.classList.remove("open")));
+
+        // Agent Handoff Floating Toolbar
+        const slotBtn = document.getElementById("btn-toggle-slots");
+        if (slotBtn) slotBtn.addEventListener("click", () => window.MomonFX.toggleSlotBlueprint());
+        const moodOrder = ["joy", "wink", "sulk", "shield"];
+        const testMascotBtn = document.getElementById("btn-test-mascot");
+        if (testMascotBtn) testMascotBtn.addEventListener("click", () => {
+          const next = moodOrder[(moodOrder.indexOf(curMood) + 1) % moodOrder.length];
+          setMascotMood(next);
+          document.getElementById("hero").scrollIntoView({ behavior: "smooth" });
+        });
+
+        // IntersectionObservers for .reveal, .wow-split, and [data-wow-to] count-up
+        const revealObs = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add(entry.target.classList.contains("wow-split") ? "wow-in" : "in");
+            revealObs.unobserve(entry.target);
+          });
+        }, { threshold: 0.16 });
+        document.querySelectorAll(".reveal, .wow-split").forEach((node) => revealObs.observe(node));
+
+        const countObs = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const node = entry.target;
+            const to = Number(node.dataset.wowTo) || 0;
+            const start = performance.now();
+            function tick(now) {
+              const p = Math.min(1, (now - start) / 1000);
+              node.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
+              if (p < 1) requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+            countObs.unobserve(node);
+          });
+        }, { threshold: 0.4 });
+        document.querySelectorAll("[data-wow-to]").forEach((node) => countObs.observe(node));
+
+        window.addEventListener("scroll", onScroll, { passive: true });
+        updateScrollPhysics();
+      });
+    })();
+  </script>
+
+  <!-- Nâng cấp: scroll mascot, xmas gift, snow, QR modal -->
+  <div class="scroll-mascot" id="scroll-mascot" role="img" aria-label="Momon theo dõi cuộn trang"></div>
+  <button type="button" class="xmas-gift" id="xmas-gift" aria-label="Bấm 3 lần để mở Easter Egg Giáng Sinh" title="Bấm 3 lần…">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18"/><path d="M12 8c-3 0-5-2-5-4 3 0 5 2 5 4zm0 0c3 0 5-2 5-4-3 0-5 2-5 4z"/></svg>
+  </button>
+  <div id="snow-layer" aria-hidden="true"></div>
+  <div class="qr-modal" id="qr-modal" role="dialog" aria-modal="true" aria-label="Mã QR mở Momon App">
+    <div class="qr-card">
+      <h3>Quét QR mở Momon App</h3>
+      <p>Mở camera điện thoại, quét mã này để truy cập <b>bersious.io.vn/momo</b>.</p>
+      <img src="assets/qr-momon.png" alt="Mã QR trỏ tới bersious.io.vn/momo" />
+      <div><a class="qr-open" href="https://bersious.io.vn/momo" target="_blank" rel="noopener noreferrer">Mở liên kết →</a></div>
+      <button type="button" class="qr-close" id="qr-close">Đóng</button>
+    </div>
+  </div>
+</body>
+</html>
