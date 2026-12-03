@@ -133,15 +133,20 @@
       color: #FFFFFF;
     }
     .brand-mark {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, var(--momo-magenta), var(--momo-primary));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 8px 20px -6px rgba(216, 45, 139, 0.65);
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+      border-radius: 10px;
+      filter: drop-shadow(0 6px 14px rgba(216, 45, 139, 0.45));
       flex-shrink: 0;
+    }
+    .brand-tm {
+      font-size: 9px;
+      font-weight: 600;
+      vertical-align: super;
+      letter-spacing: 0;
+      margin-left: 2px;
+      opacity: 0.75;
     }
     .brand-name {
       font-family: "Space Grotesk", "Be Vietnam Pro", sans-serif;
@@ -218,6 +223,41 @@
     .btn-sm { padding: 9px 18px; font-size: 13px; }
     .btn-lg { padding: 14px 28px; font-size: 15px; }
 
+    /* One dominant entry point to the interactive prototype. */
+    .try-momo-cta {
+      position: relative;
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-height: 62px;
+      padding: 17px 34px !important;
+      border-radius: 18px !important;
+      font-size: 17px !important;
+      font-weight: 800 !important;
+      letter-spacing: -0.01em;
+      background: linear-gradient(135deg, #FF2E97 0%, #D81B7D 52%, #A50064 100%) !important;
+      box-shadow: 0 18px 36px -12px rgba(165, 0, 100, 0.78), 0 0 0 4px rgba(255,255,255,0.10) !important;
+      animation: momo-cta-glow 2.8s ease-in-out infinite;
+    }
+    .try-momo-cta::before {
+      content: "";
+      position: absolute;
+      inset: -7px;
+      border: 1.5px solid rgba(255, 92, 180, 0.55);
+      border-radius: 24px;
+      pointer-events: none;
+    }
+    .try-momo-cta svg { width: 20px; height: 20px; }
+    .try-momo-cta:hover { transform: translateY(-2px); }
+    @keyframes momo-cta-glow {
+      0%,100% { box-shadow: 0 18px 36px -12px rgba(165,0,100,.78), 0 0 0 4px rgba(255,255,255,.10); }
+      50% { box-shadow: 0 22px 44px -10px rgba(216,45,139,.9), 0 0 0 7px rgba(255,92,180,.14); }
+    }
+    @media (max-width: 560px) {
+      .try-momo-cta { width: 100%; min-height: 58px; font-size: 16px !important; }
+    }
+    @media (prefers-reduced-motion: reduce) { .try-momo-cta { animation: none; } }
     .btn-primary {
       background: linear-gradient(135deg, var(--momo-magenta) 0%, var(--momo-primary) 100%);
       color: #FFFFFF;
@@ -1152,6 +1192,9 @@
       overflow: hidden;
       position: relative;
     }
+    .persona-stage .persona-brand-logo { width: 72%; height: 72%; object-fit: contain; }
+    .brand-slogan { color: var(--momo-primary); font-weight: 800; margin: 0 0 10px; }
+    .momon-mascot-svg { object-fit: contain; }
     .persona-name {
       margin: 0;
       font-size: 17px;
@@ -1404,6 +1447,35 @@
       aspect-ratio: 16 / 10;
       border-radius: 18px;
       overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      background: #FBE6F1;
+    }
+    /* Blurred same-shot backdrop fills the wide frame so the tall phone capture never floats in dead space. */
+    .bento-media::before {
+      content: "";
+      position: absolute;
+      inset: -8%;
+      background-image: var(--shot);
+      background-size: cover;
+      background-position: center;
+      filter: blur(22px) saturate(1.25) brightness(1.04);
+      opacity: 0.7;
+      z-index: 0;
+    }
+    /* App screenshots are tall phone captures: show them whole, never crop content. */
+    .bento-media img {
+      position: relative !important;
+      inset: auto !important;
+      width: auto !important;
+      height: 100% !important;
+      max-width: 100%;
+      object-fit: contain !important;
+      object-position: center bottom;
+      border-radius: 14px 14px 0 0;
+      box-shadow: 0 10px 30px -10px rgba(24, 27, 37, 0.45);
+      z-index: 1;
     }
 
     /* Floating Blueprint & Mascot Test Pill (Bottom-Right) */
@@ -1586,13 +1658,8 @@
   <header class="site-header" id="site-header">
     <div class="container header-inner">
       <a class="brand" href="#hero" aria-label="Momon">
-        <span class="brand-mark" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-            <path d="M12 2.5L20 5.8V11.6C20 16.5 16.6 20.3 12 21.8C7.4 20.3 4 16.5 4 11.6V5.8L12 2.5Z" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M12 15C12 15 9 13 9 10.9C9 9.9 9.7 9.1 10.7 9.1C11.3 9.1 11.7 9.5 12 10C12.3 9.5 12.7 9.1 13.3 9.1C14.3 9.1 15 9.9 15 10.9C15 13 12 15 12 15Z" fill="#FFFFFF"/>
-          </svg>
-        </span>
-        <span class="brand-name">MOMON</span>
+        <img class="brand-mark" src="/momo/assets/momon-logo.png" alt="Logo Momon" width="38" height="38" />
+        <span class="brand-name">MOMON<span class="brand-tm">®</span></span>
         <span class="brand-sep" aria-hidden="true"></span>
         <span class="brand-sub">MoMo Tech Contest 2026</span>
       </a>
@@ -1612,7 +1679,7 @@
           <span>|</span>
           <span id="lang-vi" class="is-active">VI</span>
         </button>
-        <a class="btn btn-primary btn-sm header-cta-desktop" data-magnetic href="https://bersious.io.vn/momo" target="_blank" rel="noopener noreferrer" data-i18n="nav_cta">Mở App Dùng Thử</a>
+        <a class="btn btn-primary btn-sm try-momo-cta header-cta-desktop" data-magnetic href="https://bersious.io.vn/momo" target="_blank" rel="noopener noreferrer" data-i18n="nav_cta">Mở App Dùng Thử</a>
         <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Mở menu">
           <span></span><span></span><span></span>
         </button>
@@ -1627,7 +1694,7 @@
     <a href="#personas" data-i18n="nav_cast">Nhân vật</a>
     <a href="#metrics" data-i18n="nav_metrics">Chỉ số</a>
     <a href="#faq" data-i18n="nav_faq">Hỏi đáp</a>
-    <a class="btn btn-primary btn-sm" style="margin-top:8px;" href="https://bersious.io.vn/momo" target="_blank" rel="noopener noreferrer" data-i18n="nav_cta">Mở App Dùng Thử</a>
+    <a class="btn btn-primary btn-sm try-momo-cta" style="margin-top:8px;" href="https://bersious.io.vn/momo" target="_blank" rel="noopener noreferrer" data-i18n="nav_cta">Mở App Dùng Thử</a>
   </nav>
 
   <main id="main">
@@ -1671,13 +1738,14 @@
               <span class="hl"><span class="wi" style="--i:9;" data-i18n="h1_j">hơn.</span></span>
             </h1>
 
+            <p class="brand-slogan">Momon “người thân” giữ ví - tinh túy chi tiêu</p>
             <p class="hero-tagline" data-i18n="hero_desc">
               Momon là trợ lý AI quản lý tài chính hành vi và chống lừa đảo ngay trong ví điện tử. Tiền vẫn nằm 100% chính chủ trong ví của bạn — Momon chỉ giữ “chìa khóa tâm lý” giúp bạn dừng kịp lúc.
             </p>
 
             <div class="hero-actions">
-              <a class="btn btn-primary btn-lg" data-magnetic href="https://bersious.io.vn/momo" target="_blank" rel="noopener noreferrer">
-                <span data-i18n="hero_cta1">Trải nghiệm Momon ngay</span>
+              <a class="btn btn-primary btn-lg try-momo-cta" data-magnetic href="https://bersious.io.vn/momo" target="_blank" rel="noopener noreferrer" aria-label="Dùng thử Momon ngay">
+                <span data-i18n="hero_cta1">DÙNG THỬ MOMON NGAY →</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
               </a>
               <a class="btn btn-outline-light btn-lg" href="#stage" data-i18n="hero_cta2">Khám phá tính năng ↓</a>
@@ -1904,7 +1972,7 @@
               <p data-i18n="b1_d">Phản hồi tức thì ngay trên trình duyệt khi rớt mạng, đồng thời kết nối AWS Bedrock Cloud cho thương lượng chuyên sâu.</p>
             </div>
             <!-- AGENT_SLOT: feature-hybrid-ai | Drop architecture diagram or Hybrid AI screenshot (16:10) -->
-            <div class="bento-media">
+            <div class="bento-media" style="--shot:url('/pmomo/assets/feature-hybrid-ai.webp')">
               <img src="/pmomo/assets/feature-hybrid-ai.webp" alt="Chọn Momon Core 0ms và AWS Bedrock" />
             </div>
           </article>
@@ -1918,7 +1986,7 @@
               <p data-i18n="b2_d">Ghi nhận khung giờ hay yếu lòng, mở khóa tâm sự ở Uy tín ≥ 80% và xuất tệp Markdown.</p>
             </div>
             <!-- AGENT_SLOT: feature-daiary | Drop dAIary page & Telemetry screenshot (16:10) -->
-            <div class="bento-media">
+            <div class="bento-media" style="--shot:url('/pmomo/assets/feature-daiary.webp')">
               <img src="/pmomo/assets/feature-daiary.webp" alt="Thông số Agent và xuất Markdown" />
             </div>
             <div class="daiary-toggle" id="daiary-toggle" role="group" aria-label="Đổi góc nhìn dAIary">
@@ -1937,7 +2005,7 @@
               <p data-i18n="b3_d">Zalo, Sacombank, Grab, Wikipedia, Ghi chú, Camera hoạt động đồng bộ cùng Momon.</p>
             </div>
             <!-- AGENT_SLOT: feature-ios-sandbox | Drop iOS home / cross-app screenshot (16:10) -->
-            <div class="bento-media">
+            <div class="bento-media" style="--shot:url('/pmomo/assets/feature-ios-sandbox.webp')">
               <img src="/pmomo/assets/feature-ios-sandbox.webp" alt="Màn hình iOS 10+ ứng dụng" />
             </div>
           </article>
@@ -1951,7 +2019,7 @@
               <p data-i18n="b4_d">Lần theo manh mối từ Ghi chú → Wikipedia để mở khóa khung cảnh tuyết rơi và tin nhắn Zalo.</p>
             </div>
             <!-- AGENT_SLOT: feature-xmas-egg | Drop Christmas House & Zalo +300K screenshot (16:10) -->
-            <div class="bento-media">
+            <div class="bento-media" style="--shot:url('/pmomo/assets/feature-xmas-egg.webp')">
               <img src="/pmomo/assets/feature-xmas-egg.webp" alt="Nhà Giáng Sinh và lì xì Zalo 300k" />
             </div>
           </article>
@@ -1997,7 +2065,7 @@
             <!-- AGENT_SLOT: persona-2 | Drop "Vợ" character PNG or app card (1:1, 600x600) -->
             <span class="persona-quote" data-quote>Để mẹ nhắc ăn cơm đã… rồi mẹ gửi thêm lì xì cho nha con!</span>
             <div class="persona-stage">
-              <img src="/pmomo/assets/persona-2.webp" alt="Nhân vật Momon 2" />
+              <img class="persona-brand-logo" src="/momo/assets/momon-logo.png" alt="Logo Momon" />
             </div>
             <div>
               <h3 class="persona-name">Vợ</h3>
@@ -2011,7 +2079,7 @@
             <!-- AGENT_SLOT: persona-3 | Drop "Mẹ" character PNG or app card (1:1, 600x600) -->
             <span class="persona-quote" data-quote>Đang giữ két nghiêm khắc đây. Giải trình khoản chi lạ đi đã!</span>
             <div class="persona-stage">
-              <img src="/pmomo/assets/persona-3.webp" alt="Nhân vật Momon 3" />
+              <img class="persona-brand-logo" src="/momo/assets/momon-logo.png" alt="Logo Momon" />
             </div>
             <div>
               <h3 class="persona-name">Mẹ</h3>
@@ -2025,7 +2093,7 @@
             <!-- AGENT_SLOT: persona-4 | Drop "Cố vấn AI" character PNG or app card (1:1, 600x600) -->
             <span class="persona-quote" data-quote>Chỉ số kháng chi tiêu bốc đồng tăng 42% — giữ thêm 23 ngày nữa nhé.</span>
             <div class="persona-stage">
-              <img src="/pmomo/assets/persona-4.webp" alt="Nhân vật Momon 4" />
+              <img class="persona-brand-logo" src="/momo/assets/momon-logo.png" alt="Logo Momon" />
             </div>
             <div>
               <h3 class="persona-name">Cố vấn AI</h3>
@@ -2039,7 +2107,7 @@
             <!-- AGENT_SLOT: persona-5 | Drop "Con Vịt" character PNG or app card (1:1, 600x600) -->
             <span class="persona-quote" data-quote>Quạc quạc! Định phá két lần nữa à? Tôi nhớ mặt quán đó rồi đó nha!</span>
             <div class="persona-stage">
-              <img src="/pmomo/assets/persona-5.webp" alt="Nhân vật Momon 5" />
+              <img class="persona-brand-logo" src="/momo/assets/momon-logo.png" alt="Logo Momon" />
             </div>
             <div>
               <h3 class="persona-name">Con Vịt</h3>
@@ -2139,7 +2207,7 @@
           </p>
 
           <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;">
-            <a class="btn btn-white btn-lg" data-magnetic href="https://bersious.io.vn/momo" target="_blank" rel="noopener noreferrer">
+            <a class="btn btn-white btn-lg try-momo-cta" data-magnetic href="https://bersious.io.vn/momo" target="_blank" rel="noopener noreferrer">
               <span data-i18n="cta_btn">Mở bersious.io.vn/momo</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
             </a>
@@ -2188,205 +2256,19 @@
       /* ========================================================================
        * 1. OFFICIAL MOMON MASCOT RIG (ZERO BLACK OUTLINES — EXACT FLAT VECTOR)
        * ======================================================================== */
-      let mascotUidCounter = 0;
-
-      function buildOfficialMomonSVG(uid, mood = "joy") {
-        // Exact color tokens from the official Momon reference character
-        const hairGrad = `${uid}_hair`;
-        const bangGrad = `${uid}_bang`;
-        const overallGrad = `${uid}_ovr`;
-
-        // Eye expressions (default 'joy' = exact thick dark-purple ^ ^ arches)
-        let eyesMarkup = "";
-        if (mood === "wink") {
-          eyesMarkup = `
-            <path d="M 103 136 C 107 118, 129 118, 133 136" fill="none" stroke="#3C165C" stroke-width="7.5" stroke-linecap="round"/>
-            <ellipse cx="162" cy="129" rx="10.5" ry="12" fill="#3C165C"/>
-            <circle cx="158.5" cy="124.5" r="3.6" fill="#FFFFFF"/>
-            <circle cx="165" cy="133" r="1.8" fill="#FFFFFF"/>
-          `;
-        } else if (mood === "sulk") {
-          eyesMarkup = `
-            <ellipse cx="118" cy="130" rx="10" ry="10.5" fill="#3C165C"/>
-            <circle cx="115" cy="126.5" r="3.2" fill="#FFFFFF"/>
-            <ellipse cx="162" cy="130" rx="10" ry="10.5" fill="#3C165C"/>
-            <circle cx="159" cy="126.5" r="3.2" fill="#FFFFFF"/>
-            <path d="M 104 114 L 131 121" fill="none" stroke="#3C165C" stroke-width="5.5" stroke-linecap="round"/>
-            <path d="M 176 114 L 149 121" fill="none" stroke="#3C165C" stroke-width="5.5" stroke-linecap="round"/>
-          `;
-        } else {
-          // Official 'joy' & 'shield' joyful ^ ^ arches
-          eyesMarkup = `
-            <path d="M 103 136 C 107 118, 129 118, 133 136" fill="none" stroke="#3C165C" stroke-width="7.5" stroke-linecap="round"/>
-            <path d="M 147 136 C 151 118, 173 118, 177 136" fill="none" stroke="#3C165C" stroke-width="7.5" stroke-linecap="round"/>
-          `;
-        }
-
-        // Mouth expressions (default 'joy' = exact D-shaped laugh + 1 centered white tooth + coral tongue)
-        let mouthMarkup = "";
-        if (mood === "sulk") {
-          mouthMarkup = `
-            <path d="M 131 159 Q 140 151 149 159" fill="none" stroke="#3C165C" stroke-width="5.5" stroke-linecap="round"/>
-          `;
-        } else {
-          mouthMarkup = `
-            <path d="M 121 146 H 159 C 159 169, 150 175, 140 175 C 130 175, 121 169, 121 146 Z" fill="#3C165C"/>
-            <rect x="133.5" y="146" width="13" height="8.5" rx="2.6" fill="#FFFFFF"/>
-            <ellipse cx="140" cy="168.5" rx="11.5" ry="5.5" fill="#F25E7C"/>
-          `;
-        }
-
-        // Optional clean AI Shield prop floating beside character in 'shield' mood
-        const shieldProp = mood === "shield" ? `
-          <g transform="translate(188, 158)">
-            <path d="M 28 0 L 54 10 V 34 C 54 53 42 64 28 72 C 14 64 2 53 2 34 V 10 Z" fill="#D82D8B"/>
-            <path d="M 28 7 L 47 14.5 V 33 C 47 48 38 57 28 63 C 18 57 9 48 9 33 V 14.5 Z" fill="#FF7EB6" opacity="0.34"/>
-            <path d="M 19 35 L 25.5 41.5 L 38 28" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-          </g>
-        ` : "";
-
-        // Optional cute lock badge in 'sulk' mood
-        const sulkProp = mood === "sulk" ? `
-          <g transform="translate(194, 158)">
-            <path d="M 14 18 V 11 C 14 3 34 3 34 11 V 18" fill="none" stroke="#F8FAFC" stroke-width="5" stroke-linecap="round"/>
-            <rect x="5" y="17" width="38" height="30" rx="9" fill="#EF4444"/>
-            <text x="24" y="37" text-anchor="middle" fill="#FFFFFF" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">30d</text>
-          </g>
-        ` : "";
-
-        return `
-          <svg class="momon-mascot-svg" viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Linh vật Momon chính thức">
-            <defs>
-              <linearGradient id="${hairGrad}" x1="0.3" y1="0" x2="0.6" y2="1">
-                <stop offset="0%" stop-color="#F254A0"/>
-                <stop offset="56%" stop-color="#D61F7A"/>
-                <stop offset="100%" stop-color="#B0105D"/>
-              </linearGradient>
-              <linearGradient id="${bangGrad}" x1="0.2" y1="0" x2="0.5" y2="1">
-                <stop offset="0%" stop-color="#EB3D93"/>
-                <stop offset="100%" stop-color="#BC1263"/>
-              </linearGradient>
-              <linearGradient id="${overallGrad}" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#834BFF"/>
-                <stop offset="100%" stop-color="#6735E6"/>
-              </linearGradient>
-            </defs>
-
-            <!-- Soft Lavender-Grey Ground Shadow (synced with hover float) -->
-            <ellipse class="momon-ground-shadow" cx="140" cy="256" rx="44" ry="8" fill="#D9C7DF"/>
-
-            <!-- Floating Character Body Group -->
-            <g class="momon-body-float">
-
-              <!-- 1. Arms Stretched Wide Outward (White Long Sleeves + Round Peach Hands) -->
-              <g>
-                <path d="M 108 192 L 64 176" stroke="#FFFFFF" stroke-width="19" stroke-linecap="round"/>
-                <circle cx="58" cy="174" r="12.5" fill="#FCC0C2"/>
-                <path d="M 172 192 L 216 176" stroke="#FFFFFF" stroke-width="19" stroke-linecap="round"/>
-                <circle cx="222" cy="174" r="12.5" fill="#FCC0C2"/>
-              </g>
-
-              <!-- 2. Legs, White Socks & Pill Dark-Purple Shoes -->
-              <g>
-                <rect x="120" y="224" width="12" height="10" rx="4" fill="#FCC0C2"/>
-                <rect x="148" y="224" width="12" height="10" rx="4" fill="#FCC0C2"/>
-                <rect x="120" y="229" width="12" height="10" fill="#FFFFFF"/>
-                <rect x="148" y="229" width="12" height="10" fill="#FFFFFF"/>
-                <rect x="111" y="237" width="25" height="11" rx="5.5" fill="#492185"/>
-                <rect x="144" y="237" width="25" height="11" rx="5.5" fill="#492185"/>
-              </g>
-
-              <!-- 3. White Shirt Torso + Violet-Purple Bib Overalls -->
-              <g>
-                <rect x="104" y="176" width="72" height="40" rx="12" fill="#FFFFFF"/>
-                <!-- Bib Overall Main Body -->
-                <path d="M 102 198 H 178 V 214 C 178 226 168 232 154 232 H 126 C 112 232 102 226 102 214 Z" fill="url(#${overallGrad})"/>
-                <!-- Vertical Straps -->
-                <rect x="112" y="177" width="13" height="26" rx="2" fill="url(#${overallGrad})"/>
-                <rect x="155" y="177" width="13" height="26" rx="2" fill="url(#${overallGrad})"/>
-                <!-- Two Pale-Lavender Round Buttons -->
-                <circle cx="118.5" cy="203" r="5" fill="#E6DCFF"/>
-                <circle cx="161.5" cy="203" r="5" fill="#E6DCFF"/>
-                <!-- Small Front Pocket -->
-                <rect x="130" y="208" width="20" height="16" rx="5.5" fill="#6632E0"/>
-                <path d="M 133 211 H 147" stroke="#9B72FF" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
-              </g>
-
-              <!-- 4. Head Group (Interactive Pointer Parallax Target) -->
-              <g class="momon-head-track">
-                <!-- Diagonal Thin Magenta Hairpin Sticks -->
-                <line x1="76" y1="74" x2="54" y2="59" stroke="#DB2777" stroke-width="4.5" stroke-linecap="round"/>
-                <line x1="204" y1="79" x2="227" y2="69" stroke="#DB2777" stroke-width="4.5" stroke-linecap="round"/>
-
-                <!-- Two Lower Side Buns/Puffs (Deep Magenta) -->
-                <circle cx="67" cy="156" r="24" fill="#B3105B"/>
-                <circle cx="213" cy="156" r="24" fill="#B3105B"/>
-
-                <!-- Wide Squircle Bob Hair (Rich Vertical MoMo Magenta Gradient) -->
-                <path d="M 67 98 C 67 56, 94 42, 140 42 C 186 42, 213 56, 213 98 L 214 152 C 214 174, 198 183, 174 183 L 106 183 C 82 183, 66 174, 66 152 Z" fill="url(#${hairGrad})"/>
-
-                <!-- Glossy Top-Left Pastel-Pink Highlight Arc -->
-                <path d="M 96 63 C 102 55, 114 52, 126 52" fill="none" stroke="#F9B4D5" stroke-width="4.5" stroke-linecap="round" opacity="0.68"/>
-
-                <!-- Top Bright Mint-Teal Sprout Leaves & Oval Knot -->
-                <g class="momon-sprout-group">
-                  <path d="M 139 45 C 122 45, 108 30, 111 12 C 128 11, 140 24, 140 42 Z" fill="#22E59E"/>
-                  <path d="M 141 45 C 158 45, 172 32, 171 15 C 154 14, 141 26, 140 42 Z" fill="#14B88E"/>
-                  <ellipse cx="140" cy="40" rx="9.5" ry="6" fill="#99F6D8"/>
-                </g>
-
-                <!-- Side Semicircular Ears + Inner Curve -->
-                <circle cx="88" cy="138" r="13" fill="#FCC0C2"/>
-                <path d="M 88 133 C 83 135, 83 141, 88 143" fill="none" stroke="#EA979D" stroke-width="3" stroke-linecap="round"/>
-                <circle cx="192" cy="138" r="13" fill="#FCC0C2"/>
-                <path d="M 192 133 C 197 135, 197 141, 192 143" fill="none" stroke="#EA979D" stroke-width="3" stroke-linecap="round"/>
-
-                <!-- Warm Peach-Pink Rounded-Square Face -->
-                <rect x="88" y="88" width="104" height="88" rx="28" fill="#FCC0C2"/>
-
-                <!-- Straight Bangs with Iconic Right-Side Triangular V-Notch (~72% across) -->
-                <path d="M 86 96 L 86 72 C 86 52, 106 44, 140 44 C 174 44, 194 52, 194 72 L 194 99 L 179 99 L 171 83 L 162 98 Z" fill="url(#${bangGrad})"/>
-
-                <!-- Inner Face Features (Parallax shifts slightly more for 3D depth) -->
-                <g class="momon-face-track">
-                  <!-- Soft Coral-Pink Horizontal Blush Ovals -->
-                  <ellipse cx="105" cy="149" rx="12" ry="6.5" fill="#F68295" opacity="0.8"/>
-                  <ellipse cx="175" cy="149" rx="12" ry="6.5" fill="#F68295" opacity="0.8"/>
-
-                  <!-- Eyes & Mouth -->
-                  ${eyesMarkup}
-                  ${mouthMarkup}
-                </g>
-
-                <!-- Tiny Soft-Pink Heart Near Right Hairpin -->
-                <path transform="translate(205, 86) scale(0.55) rotate(12)" d="M 0 3 C 0 -4 -10 -5 -10 2 C -10 8 0 14 0 14 C 0 14 10 8 10 2 C 10 -5 0 -4 0 3 Z" fill="#F472B6" opacity="0.85"/>
-
-                <!-- Left 4-Point Pink Sparkle & Right 4-Point Golden-Yellow Sparkle -->
-                <path class="momon-sparkle-l" d="M 62 108 Q 62 118 71 118 Q 62 118 62 128 Q 62 118 53 118 Q 62 118 62 108 Z" fill="#F43F8E"/>
-                <path class="momon-sparkle-r" d="M 218 105 Q 218 118 230 118 Q 218 118 218 131 Q 218 118 206 118 Q 218 118 218 105 Z" fill="#F59E0B"/>
-              </g>
-
-              ${shieldProp}
-              ${sulkProp}
-            </g>
-          </svg>
-        `;
-      }
-
-      /**
-       * Reusable Mascot Generator API
-       * @param {HTMLElement|string} container
-       * @param {{ mood?: 'joy'|'wink'|'sulk'|'shield' }} options
-       */
-      window.renderMomonMascot = function renderMomonMascot(container, options = {}) {
+      window.renderMomonMascot = function renderMomonMascot(container, { mood = "joy" } = {}) {
         const host = typeof container === "string" ? document.querySelector(container) : container;
         if (!host) return null;
-        const uid = `momon_${++mascotUidCounter}`;
-        const mood = options.mood || "joy";
-        host.dataset.momonUid = uid;
         host.dataset.momonMood = mood;
-        host.innerHTML = buildOfficialMomonSVG(uid, mood);
-        return host.querySelector("svg");
+        let img = host.querySelector("img");
+        if (!img) {
+          img = document.createElement("img");
+          img.className = "momon-mascot-svg persona-brand-logo";
+          img.src = "/momo/assets/momon-logo.png";
+          img.alt = "Logo Momon";
+          host.replaceChildren(img);
+        }
+        return img;
       };
 
       /* ========================================================================
@@ -2399,7 +2281,7 @@
           h1_a: "Có", h1_b: "người", h1_c: "giữ", h1_d: "tiền", h1_e: "hộ,",
           h1_f: "tự", h1_g: "khắc", h1_h: "dư", h1_i: "tiền", h1_j: "hơn.",
           hero_desc: "Momon là trợ lý AI quản lý tài chính hành vi và chống lừa đảo ngay trong ví điện tử. Tiền vẫn nằm 100% chính chủ trong ví của bạn — Momon chỉ giữ “chìa khóa tâm lý” giúp bạn dừng kịp lúc.",
-          hero_cta1: "Trải nghiệm Momon ngay", hero_cta2: "Khám phá tính năng ↓",
+          hero_cta1: "DÙNG THỬ MOMON NGAY →", hero_cta2: "Khám phá tính năng ↓",
           jn1_t: "Ví & Két Sắt", jn1_m: "Sổ cái 2 ngăn bất biến", jn2_m: "Chặn QR rủi ro 1 chạm", jn3_m: "Nhật ký & bộ nhớ Agent",
           md_joy: "Vui vẻ (Chính)", md_wink: "Nháy mắt", md_sulk: "Dỗi 30 ngày", md_shield: "Lá chắn AI",
           s2_eye: "01 · BÀI TOÁN HÀNH VI",
@@ -2442,7 +2324,7 @@
           h1_a: "With", h1_b: "someone", h1_c: "guarding", h1_d: "your", h1_e: "vault,",
           h1_f: "saving", h1_g: "becomes", h1_h: "truly", h1_i: "natural", h1_j: "daily.",
           hero_desc: "Momon is a behavioral finance and anti-scam AI companion built right into your e-wallet. 100% of your funds stay in your own account—Momon holds the psychological key to help you pause in time.",
-          hero_cta1: "Try Momon Live", hero_cta2: "Explore Features ↓",
+          hero_cta1: "TRY MOMON NOW →", hero_cta2: "Explore Features ↓",
           jn1_t: "Daily & Vault", jn1_m: "Invariant 2-bucket ledger", jn2_m: "1-tap QR risk shield", jn3_m: "Reflective Agent memory",
           md_joy: "Joy (Official)", md_wink: "Wink", md_sulk: "30d Sulk", md_shield: "AI Shield",
           s2_eye: "01 · BEHAVIORAL INSIGHT",
