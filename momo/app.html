@@ -126,6 +126,7 @@ html.in-ios-shell .stage{display:block;width:100vw;height:var(--app-height,100dv
 html.in-ios-shell .phone{position:relative!important;left:auto!important;top:auto!important;margin:0!important;width:100vw!important;height:100%!important;min-height:0!important;max-height:none!important;max-width:none!important;transform:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 html.in-ios-shell #phone>.island,html.in-ios-shell #phone>.statusbar,html.in-ios-shell #phone>.home-indicator{display:none!important}
 html.in-ios-shell .phone > .screen{inset:0!important;height:100%!important;min-height:0!important}
+html.in-ios-shell #chathead{top:0;left:0;visibility:hidden!important;pointer-events:none!important}
 html.shell-chat-mode body,html.shell-chat-mode .phone{background:transparent!important}
 html.shell-chat-mode .phone > .screen{visibility:hidden!important}
 html.shell-chat-mode #msgr-popover{visibility:visible!important}
@@ -584,16 +585,10 @@ html.shell-chat-mode #msgr-popover .msgr-pop-scrim{background:rgba(15,23,42,.35)
           <div style="position:absolute;top:-13px;left:14px;display:flex;align-items:center;gap:5px;background:#2563EB;color:#fff;font-size:11px;font-weight:700;padding:6px 11px;border-radius:999px;box-shadow:0 4px 12px rgba(37,99,235,.25)"><span aria-hidden="true">&#10022;</span> Bảo mật bởi AI</div>
           <div style="border-radius:14px;padding:14px;background:linear-gradient(120deg,#FCE7F3 0%,#FDEEF8 45%,#EDE9FE 100%);position:relative;overflow:hidden;margin-bottom:16px">
             <div aria-hidden="true" style="position:absolute;inset:-40% -30%;background:repeating-linear-gradient(135deg,rgba(216,45,139,.07) 0px,rgba(216,45,139,.07) 10px,transparent 10px,transparent 22px);pointer-events:none"></div>
-            <b style="position:relative;display:block;font-size:13.5px;line-height:1.5;color:#A50064">Nhập chính xác câu sau để tiếp tục</b>
+            <b style="position:relative;display:block;font-size:13.5px;line-height:1.5;color:#A50064">Kiểm tra các dấu hiệu rủi ro trước khi chuyển</b>
           </div>
-          <p id="sc-phrase" style="font-size:14px;line-height:1.65;font-weight:600;color:#0F172A;margin-bottom:16px">Tôi đã đọc <b>CẢNH BÁO</b> của Momon, nhưng <b>KHÔNG MUỐN</b> dừng lại. Tôi <b>TỰ QUYẾT ĐỊNH</b> giao dịch này, nếu có rủi ro tôi chấp nhận <b>MẤT TOÀN BỘ SỐ TIỀN</b>.</p>
-          <label for="sc-input" style="display:block;font-size:12px;font-weight:600;color:#667085;margin-bottom:6px">Nội dung xác nhận *</label>
-          <div style="position:relative">
-            <textarea id="sc-input" maxlength="150" rows="4" autocomplete="off" spellcheck="false" placeholder="Tôi đã đọc CẢNH..." style="width:100%;resize:none;border:1.5px solid #E4E7EC;border-radius:12px;padding:12px 12px 26px;font:inherit;font-size:13px;line-height:1.55;color:#0F172A;outline:none;background:#fff"></textarea>
-            <span id="sc-count" style="position:absolute;right:12px;bottom:9px;font-size:11px;color:#98A2B3">0/150</span>
-          </div>
-          <p id="sc-error" class="hide" style="font-size:11.5px;color:#A50064;margin-top:6px">Chưa khớp chính xác, hãy đọc lại câu in đậm</p>
-          <button type="button" id="sc-continue" disabled style="width:100%;margin-top:16px;padding:13px;border-radius:14px;background:#E4E7EC;color:#98A2B3;font-size:14px;font-weight:700;cursor:not-allowed;transition:background .18s,color .18s">Tôi hiểu rủi ro, tiếp tục</button>
+          <ul id="sc-reasons"></ul>
+          <button type="button" id="sc-continue" class="btn primary" style="width:100%">Tôi hiểu rủi ro, tiếp tục</button>
           <button type="button" id="sc-cancel" style="width:100%;margin-top:10px;padding:12px;border-radius:14px;border:1px solid #2563EB;background:#fff;color:#2563EB;font-size:14px;font-weight:700">Hủy giao dịch</button>
           <p style="text-align:center;font-size:11px;color:#60A5FA;line-height:1.5;margin-top:14px">Momon đang nỗ lực bảo vệ bạn khỏi rủi ro bị lừa đảo</p>
         </div>
@@ -702,17 +697,17 @@ html.shell-chat-mode #msgr-popover .msgr-pop-scrim{background:rgba(15,23,42,.35)
 <script src="/momo/assets/character-registry.js?v=20261201r1"></script>
 <script src="/momo/assets/emotion-engine.js?v=20261201r1"></script>
 <script src="/momo/assets/momon-bedrock-bridge.js?v=20261202cloud"></script>
-<script src="/momo/assets/momon-chat.js?v=20261202cloud1"></script>
+<script src="/momo/assets/momon-chat.js?v=portal1"></script>
 <script src="/momo/assets/momon-qa-recorder.js"></script>
 <script src="/momo/assets/chathead-motion.js"></script>
-<script src="/momo/assets/app.js?v=chat-unlock1"></script>
+<script src="/momo/assets/app.js?v=portal1"></script>
 <script src="/momo/assets/screens-polish.js?v=20261201r1"></script>
 <script src="/momo/assets/vaultmate-fx.js?v=20261201r1"></script>
 <script src="/momo/assets/vault-break-fx.js?v=20261201r1"></script>
 <!-- COACH: phải chạy SAU app.js để wrap show() và giữ id #gr-go cũ -->
 <script src="/momo/assets/coach.js?v=20261201r1"></script>
 <script src="/momo/assets/momon-loop.js?v=20261201loop2"></script>
-<script src="/momo/assets/momon-realism.js?v=20261130pro"></script>
+<script src="/momo/assets/momon-realism.js?v=bubble-clean1"></script>
 <script src="/momo/assets/momon-vault-ui.js?v=20261201vault"></script>
 <!-- OB_GLASS_V2: onboard input formatting + live allocation (không đụng app.js) -->
 <script>

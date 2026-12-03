@@ -53,6 +53,7 @@
         : '<svg class="ic" aria-hidden="true"><use href="#i-shield-check"/></svg> An toàn';
       shield.classList.toggle("danger", scam);
     }
+    if (card.dataset.qr === "1") return;
     if (next) {
       next.textContent = scam ? "Giao dịch đã bị chặn" : "Chuyển tiền";
       next.classList.toggle("disabled", scam);
@@ -63,7 +64,7 @@
   });
   wrap(window, "setP2PAmount", function (a) {
     const card = $("#p2p-card"), next = $("#p2p-next");
-    if (!card || !next || !card.classList.contains("warn")) return;
+    if (!card || !next || card.dataset.qr === "1" || !card.classList.contains("warn")) return;
     next.textContent = "Giao dịch đã bị chặn";
     next.classList.add("disabled");
     next.disabled = true;

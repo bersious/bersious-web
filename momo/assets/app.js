@@ -25,8 +25,9 @@ function customCatIcon(id) {
 }
 const catIco = (id) => ico(customCatIcon(id) || CAT_ICO[id] || "banknote");
 
-const $ = (s) => document.querySelector(s);
-const $$ = (s) => [...document.querySelectorAll(s)];
+let chatHost = null;
+const $ = (s) => document.querySelector(s) || chatHost?.querySelector(s) || null;
+const $$ = (s) => [...document.querySelectorAll(s), ...(chatHost?.querySelectorAll(s) || [])];
 // Cables exposed for non-code UI hooks (e.g. static tiles the legacy renderer
 // cannot see). app.js remains the single owner of every screen/sheet mutation.
 window.VaultMateApp = {
@@ -284,7 +285,7 @@ function vmCharSvgOrNull() {
 /* Trạng thái chưa chọn nhân vật: dấu ? SVG tím trên nền hồng phấn. */
 const VM_QUESTION_SVG = '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="#FCE7F3"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.8" stroke="#7C3AED" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17" r="1.4" fill="#7C3AED"/></svg>';
 function vmChatEmptyState() {
-  const box = document.querySelector("#mp-body") || document.querySelector("#m-body");
+  const box = $("#mp-body") || document.querySelector("#m-body");
   if (!box || (window.__vmCharacter && window.__vmCharacter.characterId)) return;
   if (box.querySelector(".vm-empty-keeper")) return;
   const d = document.createElement("div");
@@ -808,6 +809,17 @@ function setChatHeadVisible(visible) {
   }
 }
 
+function syncMessengerLedger() {
+  if (!S || parent === window) return;
+  const snapshot = { type: "MOMON_STATE_SYNC", state: S };
+  parent.postMessage(snapshot, location.origin);
+}
+function notifyShellChat(type = "MOMON_CHAT_STATE") {
+  if (parent !== window) {
+    parent.postMessage({type}, location.origin);
+  }
+}
+
 function show(id) {
   window.__vmScreen = id;
   $$(".screen").forEach((s) => s.classList.add("hide"));
@@ -840,7 +852,9 @@ function show(id) {
     const pop = $("#msgr-popover");
     if (pop) pop.classList.add("hide");
     chatOpen = false; CH.open = false;
+    notifyShellChat("MOMON_SHELL_CHAT_CLOSE");
   }
+  notifyShellChat();
 }
 
 /* ---------------- onboarding ---------------- */
@@ -1257,7 +1271,7 @@ $$("[data-back]").forEach((b) => (b.onclick = () => {
     }
     return;
   }
-  show(target);
+  window.MomonNav.back(target);
 }));
 
 async function start(payload) {
@@ -1459,12 +1473,14 @@ function renderHome() {
   syncHomeFrame();
   // Widget iOS hồ sơ Tôi: ví/két/nhân vật/cảm xúc mới nhất sau mỗi render.
   syncWidgetState();
+  notifyShellChat();
   if (window.__vmScreen === "s-home" && !S._fresh && S.persona && S.user?.name) {
     try {
       const selected = JSON.parse(localStorage.getItem("vaultmate_selected_character") || "null");
       if (localStorage.getItem("momon_intro_done") === "1" && selected?.characterId &&
-          localStorage.getItem("momon_chat_unlocked") !== "1") {
-        localStorage.setItem("momon_chat_unlocked", "1");
+          localStorage.getItem("momon_home_entered") !== "1") {
+        localStorage.setItem("momon_onboarded", "1");
+        localStorage.setItem("momon_home_entered", "1");
         if (window.parent !== window) window.parent.postMessage({type:"MOMON_CHAT_UNLOCKED"}, location.origin);
       }
     } catch (_) {}
@@ -1722,6 +1738,10 @@ function headCenter() {
 }
 
 function openChat() {
+  if (document.documentElement.classList.contains("in-ios-shell") && parent !== window) {
+    notifyShellChat("MOMON_OPEN_CHAT");
+    return;
+  }
   chOpenPopover();
 }
 function openChatLegacy() {
@@ -1747,6 +1767,20 @@ function closeChat() { chClosePopover(); }
 // homeChrome); guard so a cached index.html without it can't throw at load.
 { const ask = $("#ask-open"); if (ask) ask.onclick = openChat; }
 
+function streamLastBubble() {
+  const body = $("#mp-body");
+  if (!body) return;
+  const last = [...body.querySelectorAll(".bub.ai:not(.typing)")].pop();
+  if (!last || last.dataset.streamed === "1") return;
+  last.dataset.streamed = "1";
+  const node = [...last.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
+  if (!node || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const full = node.textContent;
+  if (full.length < 12) return;
+  let i = 0; node.textContent = "";
+  const step = () => { node.textContent = full.slice(0, ++i); body.scrollTop = body.scrollHeight; if (i < full.length && last.isConnected) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
 function renderChat() {
   const st = ensureState();
   renderChatHUD();
@@ -1777,6 +1811,7 @@ function renderChat() {
     return `<div class="bub ${m.from === "ai" ? "ai" : "me"}">${window.MomonChat ? MomonChat.escape(m.text) : m.text}</div>`;
   }).join("");
   ["#m-body", "#mp-body"].forEach(sel => { const b = $(sel); if (b) { b.className = "chat-body"; b.innerHTML = html; b.scrollTop = b.scrollHeight; } });
+  streamLastBubble();
   // Merchant inquiry là hỏi ĐƯƠNG SỐ, phải mở ngay phòng chat để 6 chip hiện ra
   // (nếu không chathead chỉ nháy đỏ, user không thấy gì khi đang ở #s-receipt).
   if (st.pendingMerchantInquiry && typeof CH !== "undefined" && !CH.open && !chatOpen) {
@@ -1845,7 +1880,7 @@ async function send(text) {
 }
 let momonSendError = null;
 function renderMomonSendError() {
-  document.querySelectorAll('[data-chat-error]').forEach(e => e.remove());
+  $$ ('[data-chat-error]').forEach(e => e.remove());
   if (!momonSendError) return;
   const body = CH.open ? $("#mp-body") : $("#m-body");
   if (!body) return;
@@ -2400,7 +2435,7 @@ function chDragRelease(vx=0, vy=0, refresh=()=>{}) {
   });
 }
 (function chatHeadEngine() {
-  const el=$("#chathead");if(!el)return;
+  const el=$("#chathead");if(!el || document.documentElement.classList.contains("in-ios-shell"))return;
   let pointer=null,sx=0,sy=0,ox=0,oy=0,lx=0,ly=0,last=0,vx=0,vy=0,moved=false;
   el.addEventListener("pointerdown",e=>{
     if(pointer!==null||e.button!==0)return;
@@ -2438,7 +2473,7 @@ function chDragRelease(vx=0, vy=0, refresh=()=>{}) {
 
 /* popover Messenger */
 function renderChatHUD() {
-  const hud = document.getElementById("mp-hud");
+  const hud = $("#mp-hud");
   if (!hud || !S) return;
   const trust = window.MomonEmotion ? MomonEmotion.getState().trustScore : 70;
   hud.innerHTML = `<span>Ví hôm nay<b>${fmt(S.wallet_allowance)}</b></span><span>Két sắt<b>${fmt(S.vault_locked)}</b></span><span>Tin cậy<b>${trust}%</b></span>`;
@@ -2461,10 +2496,10 @@ function chBuildPopover() {
       <div class="quick" id="mp-quick"></div>
       <div class="composer"><input id="mp-input" placeholder="Nhắn tin"><button class="like" id="mp-send" aria-label="Gửi"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></button></div>
     </div>`;
-  $("#phone").appendChild(pop);
+  (chatHost || $("#phone")).appendChild(pop);
   window.MomonChat?.mount({
-    state: () => S, mood: currentMood, open: () => CH.open, persist: persistLedger,
-    refresh: () => { persistLedger(); renderChat(); renderHome(); },
+    ui: chatHost || document, state: () => S, mood: currentMood, open: () => CH.open, persist: persistLedger,
+    refresh: () => { const incoming = JSON.parse(localStorage.getItem("momon_app_state") || "null"); if (incoming && window.__vmScreen === "s-home") { S = incoming; renderHome(); } renderChat(); },
     answerMerchant: (cat) => { if (answerMerchantCategory(cat)) { renderChat(); renderHome(); } },
     navigate: action => {
       // Mở màn "Tôi" + OAuth cho một app cụ thể (nút xác thực trong chat).
@@ -2512,7 +2547,11 @@ function chBuildPopover() {
   $("#mp-input").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); send($("#mp-input").value); } };
 }
 function chTogglePopover() { CH.open ? chClosePopover() : chOpenPopover(); }
-function chOpenPopover() {
+function chOpenPopover(host, context = "") {
+  if (parent !== window && document.documentElement.classList.contains("in-ios-shell")) {
+    if (!host || host !== parent.document.getElementById("messenger-chat-root")) return notifyShellChat("MOMON_OPEN_CHAT");
+    chatHost = host;
+  }
   clearTimeout(chatCloseTimer);
   chStopSpring(); CH.springing=false; chDragEnd();
   if (!S) { vmChatEmptyState(); return; }
@@ -2549,8 +2588,15 @@ function chOpenPopover() {
   $("#mp-quick").innerHTML = [`${ico("check")} Hạn mức hôm nay`, `${ico("plus")} Xin thêm 100k`, `${ico("receipt")} Kiểm tra giao dịch`]
     .map((q) => `<button data-q="${q.replace(/<[^>]+>/g, "")}">${q}</button>`).join("");
   $$("#mp-quick button").forEach((b) => (b.onclick = () => send(b.dataset.q)));
+  if (context) {
+    const chip = document.createElement("button");
+    chip.textContent = context;
+    chip.onclick = () => send(context);
+    $("#mp-quick").prepend(chip);
+  }
   renderChat();
   renderMomonSendError();
+  notifyShellChat();
 }
 function chClosePopover(instant) {
   CH.open = false; chatOpen = false;
@@ -2561,6 +2607,7 @@ function chClosePopover(instant) {
   head.style.width = head.style.height = "";
   chPlace(CH.restX ?? CH.x, CH.restY ?? CH.y, true);
   setChatHeadVisible(!CH.hidden);
+  notifyShellChat("MOMON_SHELL_CHAT_CLOSE");
 }
 window.MomonChatHeadState = {
   get() {
@@ -2574,7 +2621,7 @@ window.MomonChatHeadState = {
   },
   place(x, y) { if (Number.isFinite(x) && Number.isFinite(y) && !CH.open) chPlace(x, y, false); },
   dragStart: chDragStart, dragMove: chDragMove, dragEnd: chDragEnd, dragRelease: chDragRelease,
-  open: () => chOpenPopover(),
+  open: (host, context) => chOpenPopover(host, context),
   close: () => chClosePopover(true)
 };
 window.VaultMateChatHead = {
@@ -2650,15 +2697,40 @@ async function copyText(txt, label) {
 /* ---------- navigation stack for subpages ---------- */
 let navStack = [];
 function openSub(id) {
-  const cur = $(".screen:not(.hide)");
-  if (cur && cur.id !== id) navStack.push(cur.id);
+  const cur = window.__vmScreen;
+  if (cur && cur !== id) navStack.push(cur);
   show(id);
 }
-$$("[data-navback]").forEach((b) => (b.onclick = () => {
-  const prev = navStack.pop();
-  if (prev) { show(prev); if (prev === "s-home") renderHome(); if (prev === "s-history") renderHistory(); }
-  else show("s-home");
-}));
+let navBackAt = -Infinity;
+function closeNavOverlay() {
+  if (chatOpen) { chClosePopover(true); return true; }
+  if ($("#sheet:not(.hide)")) { closeSheet(); return true; }
+  const overlay = $("#s-daiary.open, #s-all-services.open");
+  if (!overlay) return false;
+  overlay.classList.remove("open");
+  overlay.classList.add("hide");
+  return true;
+}
+window.MomonNav = {
+  back(target) {
+    const now = performance.now();
+    if (now - navBackAt < 250) return;
+    navBackAt = now;
+    if (closeNavOverlay()) return;
+    if (target === "s-home") return this.goHome();
+    const previous = target || navStack.pop() || "s-home";
+    if (previous === "s-home") return this.goHome();
+    show(previous);
+  },
+  goHome() {
+    if (!S || S._fresh) return;
+    while (closeNavOverlay()) {}
+    navStack.length = 0;
+    show("s-home");
+    renderHome();
+  }
+};
+$$("[data-navback]").forEach((b) => (b.onclick = () => window.MomonNav.back()));
 
 /* ---------- QR pseudo-renderers (canvas, deterministic) ---------- */
 function drawQR(cv, seed, dark) {
@@ -2700,7 +2772,7 @@ const DEMO_QR = [
   { label: "Vượt hạn mức 300k", payee: "Mua laptop cũ", amount: 300000, bank: "tpbank", stk: "5544332211", icon: ico("alert-circle"), scam: false, over: true },
   { label: "Quán cơm 35k", payee: "Quán cơm Bình Minh", amount: 35000, bank: "vcb", stk: "0123456789", icon: ico("utensils"), scam: false },
   { label: "Shop uy tín 120k", payee: "Shop Uy Tín Official", amount: 120000, bank: "mbbank", stk: "0987654321", icon: ico("shopping-bag"), scam: false },
-  { label: "Tài khoản nghi lừa đảo 450k", payee: "Cong ty TNHH Vang Chanh", amount: 450000, bank: "acb", stk: "9988776655", icon: ico("alert-triangle"), scam: true },
+  { label: "Tài khoản nghi lừa đảo 450k", payee: "Cong ty TNHH Vang Chanh", amount: 450000, bank: "acb", stk: "9988776655", icon: ico("alert-triangle"), raw: "xác minh để nhận thưởng", scam: true },
   { label: "Cà phê 45k", payee: "Cà phê Muối", amount: 45000, bank: "vpbank", stk: "1122334455", icon: ico("utensils"), scam: false },
   { label: "Tạp hoá 210k", payee: "Tạp hoá Cô Ba", amount: 210000, bank: "bidv", stk: "5566778899", icon: ico("shopping-bag"), scam: false },
   { label: "Grab 58k", payee: "Grab VN", amount: 58000, bank: "techcombank", stk: "3344556677", icon: ico("car"), scam: false },
@@ -2728,10 +2800,21 @@ $$("[data-qrtab]").forEach((b) => (b.onclick = () => setQRTab(b.dataset.qrtab)))
 $("#qr-quick").onclick = () => {
   openSheetHTML(`<h3 style="margin:0 0 4px;font-size:16px">Quét thử nhanh</h3>
     <p class="muted" style="margin:0 0 14px">Chọn một mã QR mẫu để mô phỏng quét.</p>
+    <label for="qr-raw">Dán nội dung QR</label>
+    <textarea id="qr-raw" rows="2" maxlength="4096"></textarea>
+    <button type="button" class="btn primary" id="qr-raw-review">Kiểm tra QR</button>
     <div class="mini-menu">${DEMO_QR.slice(0, 3).map((q, i) => `
       <button data-qr="${i}" class="${q.scam ? "danger" : ""}">
         <span class="mm-ico">${q.icon}</span><span>${q.label}</span><span class="mm-amt">${fmt(q.amount)}</span>
       </button>`).join("")}</div>`);
+  $("#qr-raw-review").onclick = () => {
+    const raw = $("#qr-raw").value.trim();
+    if (!raw) return toast("Hãy dán nội dung QR trước");
+    closeSheet();
+    openBank();
+    bkState.qr = { raw };
+    $("#bk-hint").textContent = "Chưa có thông tin người nhận đã xác minh. Hãy chọn ngân hàng, nhập tài khoản và số tiền.";
+  };
   $$("#sheet-body [data-qr]").forEach((b) => (b.onclick = () => {
     closeSheet(); laserFlash(() => openBankFromQR(DEMO_QR[+b.dataset.qr]));
   }));
@@ -3198,7 +3281,10 @@ async function performMomonRequest(text, event) {
       const reply = window.MomonEmotion
         ? MomonEmotion.generateLocalReply(String(text || ""), vmEmotionCtx())
         : {text: "Mình đã ghi nhận. Bạn có thể kiểm tra số dư hoặc hạn mức trong ví nhé."};
-      return typeof reply === "string" ? {text: reply} : reply;
+      if (typeof reply === "string") return { text: reply };
+      // Adapt the local engine's decision to the same offer contract as the API.
+      const grant = Math.min(Number(S?.vault_locked) || 0, Math.max(0, Math.round(Number(reply.grantAllowance) || 0)));
+      return reply.isScam || !grant ? reply : { ...reply, approved_amount: grant, requested_amount: grant };
     }
     let excuse = null;
     try { excuse = window.MomonEmotion && MomonEmotion.trackExcuse ? MomonEmotion.trackExcuse(text) : null; } catch (_) {}
@@ -3254,11 +3340,9 @@ setInterval(() => {
 
 /* ---------- SAFE CONFIRM: typed commitment chặn giao dịch rủi ro ----------
    Chỉ chốt bằng câu cam kết gõ tay; mọi lối thoát đều huỷ payload, không trừ tiền. */
-const SAFE_COMMIT_PHRASE = "Tôi đã đọc CẢNH BÁO của Momon, nhưng KHÔNG MUỐN dừng lại. Tôi TỰ QUYẾT ĐỊNH giao dịch này, nếu có rủi ro tôi chấp nhận MẤT TOÀN BỘ SỐ TIỀN.";
 const SAFE_CONFIRM_KEY = "momon_pending_safe_confirm";
 const SAFE_LOG_KEY = "momon_safe_confirm_log";
 let pendingSafeConfirm = null;
-const safeNorm = (s) => String(s || "").trim().replace(/\s+/g, " ");
 function logSafeConfirm(decision) {
   try {
     const p = pendingSafeConfirm || {};
@@ -3275,35 +3359,16 @@ function clearSafeConfirm() {
 function openSafeConfirm(payload) {
   pendingSafeConfirm = payload || null;
   try { sessionStorage.setItem(SAFE_CONFIRM_KEY, JSON.stringify(payload)); } catch (_) {}
-  const input = $("#sc-input"), count = $("#sc-count"), error = $("#sc-error"), btn = $("#sc-continue");
-  if (!input || !btn) return false;
-  input.value = "";
-  count.textContent = "0/150";
-  error.classList.add("hide");
-  btn.disabled = true;
-  btn.style.background = "#E4E7EC";
-  btn.style.color = "#98A2B3";
-  btn.style.cursor = "not-allowed";
+  const reasons = $("#sc-reasons");
+  reasons.replaceChildren(...(payload?.receiver?.qrRisks || SCAM_REASONS).slice(0,3).map(text => {
+    const li = document.createElement("li"); li.textContent = text; return li;
+  }));
   openSub("s-safe-confirm");
-  setTimeout(() => { try { input.focus(); } catch (_) {} }, 60);
   return true;
 }
-function updateSafeConfirmInput() {
-  const input = $("#sc-input"), count = $("#sc-count"), error = $("#sc-error"), btn = $("#sc-continue");
-  if (!input || !btn) return;
-  count.textContent = input.value.length + "/150";
-  const matched = safeNorm(input.value) === safeNorm(SAFE_COMMIT_PHRASE);
-  btn.disabled = !matched;
-  btn.style.background = matched ? "#D82D8B" : "#E4E7EC";
-  btn.style.color = matched ? "#fff" : "#98A2B3";
-  btn.style.cursor = matched ? "pointer" : "not-allowed";
-  if (!matched && input.value.trim()) error.classList.remove("hide");
-  else error.classList.add("hide");
-}
 (function bindSafeConfirm() {
-  const input = $("#sc-input"), btn = $("#sc-continue");
-  if (!input || !btn) return;
-  input.addEventListener("input", updateSafeConfirmInput);
+  const btn = $("#sc-continue");
+  if (!btn) return;
   btn.onclick = () => {
     if (btn.disabled) return;
     let payload = pendingSafeConfirm;
@@ -3336,28 +3401,10 @@ async function moveMoney({ amount, payee, kind, receiver } = {}, opts = {}) {
   const st = ensureState();
   st.chat = st.chat || []; st.history = st.history || []; st.categories = st.categories || [];
   const info = receiver || {};
-  // Chốt chặn chống lừa đảo: chỉ các giao dịch có dấu hiệu rủi ro mới phải gõ
-  // lại câu cam kết. skipSafeConfirm chỉ được set sau khi đã gõ đúng ở màn chốt.
-  if (!opts.skipSafeConfirm) {
-    const payeeName = info.payee || payee || "";
-    const mKeyEarly = merchantKey(payeeName, info.stk);
-    const catEarly = info.category || knownCategory(payeeName, info.stk);
-    const allowanceEarly = Number((ensureState() || {}).wallet_allowance) || 0;
-    // STK mới hợp lệ, trong hạn mức → chỉ cần FaceID bình thường. Kích hoạt
-    // typed commitment chỉ khi CÓ dấu hiệu rủi ro thật (scam / vượt hạn mức /
-    // người lạ kèm dấu hiệu bất thường), không phải cứ chỗ lạ là phạt.
-    const stkRaw = String(info.stk || "");
-    const weirdStk = stkRaw.length >= 6 && /(0123456789|000000|111111|123456|987654)/.test(stkRaw);
-    const weirdName = /lạ|không rõ|unknown|shipper|lừa|scam/i.test(payeeName);
-    const needsSafeConfirm = !!(info.scam || amount > allowanceEarly ||
-      /blocked_scam/i.test(String(info.status || "")) ||
-      (weirdStk && (weirdName || !catEarly)));
-    if (needsSafeConfirm) {
-      const payload = { amount, payee: payeeName || payee, kind, receiver: { ...info } };
-      if (openSafeConfirm(payload)) return false;
-    }
+  if (!opts.skipSafeConfirm && (info.qr ? info.qrRisks?.length : info.scam || /blocked_scam/i.test(String(info.status || "")))) {
+    return openSafeConfirm({ amount, payee, kind, receiver: { ...info } }) && false;
   }
-  if (info.scam) {
+  if (info.scam && !info.qr) {
     if (window.MomonEmotion) {
       const vc = window.__vmCharacter;
       window.MomonEmotion.evaluateTransaction({ type: "qr", amount, payee: info.payee || payee, category: info.category, dailyCap: S.daily_cap, charId: (vc && vc.characterId) || S.persona, scam: true });
@@ -3652,8 +3699,8 @@ $("#bk-next").onclick = () => {
   const q = bkState.qr;
   openP2P({
     name: bkState.holder, nickname: bkState.holder, phone: `${bkState.bank.name} · ${maskSTK(bkState.stk)}`,
-    bank: bkState.bank.id, stk: bkState.stk, amount: bkState.amount, scam: !!(q && q.scam),
-    payee: q ? q.payee : bkState.holder, message: ($("#bk-msg").textContent || "").trim(),
+    bank: bkState.bank.id, stk: bkState.stk, amount: bkState.amount, scam: !!(q && q.scam), qr: q,
+    payee: q?.payee || bkState.holder, message: ($("#bk-msg").textContent || "").trim(),
   });
 };
 $("#bk-help").onclick = () => toast("Kiểm tra kỹ tên người nhận trước khi chuyển");
@@ -3663,7 +3710,17 @@ let p2p = null;
 function openP2P(info) {
   p2p = { amount: 0, scam: false, message: "", ...info };
   openSub("s-p2p");
+  if (p2p.qr) {
+    const text = noAccent(`${p2p.qr.raw || ""} ${p2p.message}`).toLowerCase().replace(/\s+/g," ");
+    p2p.qrRisks = ["nhận thưởng","trúng giải","công an","xác minh","chuyển gấp","hoàn tiền"]
+      .filter(word => new RegExp(`\\b${noAccent(word)}\\b`).test(text)).slice(0,3)
+      .map(word => `Nội dung có cụm từ “${word}”.`);
+    p2p.scam = p2p.qrRisks.length > 0;
+  }
   const scam = p2p.scam;
+  $("#p2p-card").dataset.qr = p2p.qr ? "1" : "0";
+  $("#p2p-next").textContent = p2p.qr ? (scam ? "Xem cảnh báo" : "Xác nhận chuyển") : "Chuyển tiền";
+  $("#p2p-next").disabled = false;
   const b = p2p.bank ? bankById(p2p.bank) : null;
   $("#p2p-card").className = "card p2p-card" + (scam ? " warn" : "");
   const av = b ? logoImg(b.file, b.name, "", b.color) : ico("user");
@@ -3679,13 +3736,14 @@ function openP2P(info) {
     <div class="pc-div"></div>
     <div class="pc-safe ${scam ? "bad" : ""}">${scam ? `${ico("x")} Tài khoản có dấu hiệu lừa đảo` : `${ico("check")} Chưa ghi nhận báo cáo lừa đảo`}
       <span class="pc-badge">${ico("sparkles")} Bảo mật bởi AI</span></div>
-    ${scam ? `<ul class="pc-reasons">${SCAM_REASONS.map((r) => `<li>${r}</li>`).join("")}</ul>` : ""}`;
+    ${scam ? `<ul class="pc-reasons">${(p2p.qrRisks || SCAM_REASONS).slice(0,3).map((r) => `<li>${r}</li>`).join("")}</ul>` : ""}`;
   $("#p2p-msg-chips").innerHTML = ["Ăn trưa", "Tiền nhà", "Mua đồ", "Quà tặng"].map((m) => `<button data-pm="${m}">${m}</button>`).join("");
   $$("#p2p-msg-chips [data-pm]").forEach((el) => (el.onclick = () => { p2p.message = el.dataset.pm; toast("Nội dung: " + p2p.message); }));
   $("#p2p-amt-chips").innerHTML = [50000, 100000, 200000, 500000].map((a) => `<button data-pa="${a}">${a / 1000}k</button>`).join("");
   $$("#p2p-amt-chips [data-pa]").forEach((el) => (el.onclick = () => setP2PAmount(+el.dataset.pa)));
   $("#p2p-note-text").textContent = scam
-    ? "Momon AI đã phát hiện rủi ro. Giao dịch này sẽ bị chặn để bảo vệ bạn."
+    ? (p2p.qr ? "Kiểm tra cảnh báo trước khi quyết định chuyển." : "Momon AI đã phát hiện rủi ro. Giao dịch này sẽ bị chặn để bảo vệ bạn.")
+    : p2p.qr ? "Người nhận mới • Kiểm tra đúng tên trước khi chuyển"
     : "Giao dịch được Momon kiểm tra theo thời gian thực. Nếu vượt hạn mức, bạn sẽ nhắn cho người giữ két để xin duyệt.";
   setP2PAmount(p2p.amount || 0);
 }
@@ -3697,12 +3755,14 @@ function setP2PAmount(a) {
 }
 $("#p2p-next").onclick = () => {
   const info = p2p;
-  moveMoney({
+  if (!(info?.amount > 0) || info.submitting) return;
+  info.submitting = true;
+  Promise.resolve(window.moveMoney({
     amount: info.amount, kind: "Chuyển tiền tới " + info.name,
     payee: info.payee || info.name,
-    receiver: { payee: info.payee || info.name, bank: info.bank, stk: info.stk, phone: info.phone, scam: info.scam,
+    receiver: { payee: info.payee || info.name, bank: info.bank, stk: info.stk, phone: info.phone, scam: info.scam, qr: !!info.qr, qrRisks: info.qrRisks,
       category: info.category || knownCategory(info.payee || info.name, info.stk) || undefined },
-  });
+  })).catch(() => toast("Không thể thực hiện giao dịch. Hãy thử lại.")).finally(() => { info.submitting = false; });
 };
 // Rửa Xe Minh Phát (STK 7788990011, Sacombank) và mọi merchant lạ khác:
 // KHÔNG hỏi danh mục trong luồng chuyển tiền — mặc định "other" để
@@ -4339,7 +4399,7 @@ api("/api/session", {}).catch(() => null).then((s) => {
 window.addEventListener("message", (ev) => {
   if (!ev || ev.data?.type !== "VAULTMATE_LOGIN_SUCCESS") return;
   const name = (ev.data.username || "").trim() || "Thiện Nhân";
-  try { localStorage.setItem("vm_display_name", name); } catch (e) {}
+  try { localStorage.setItem("vm_display_name", name); localStorage.setItem("momon_onboarded", "1"); } catch (e) {}
   const hn = $("#h-name"); if (hn) hn.textContent = name;
   const login = $("#s-login");
   if (login) login.classList.add("hide");
@@ -5009,7 +5069,15 @@ window.addEventListener("message", (ev) => {
 document.addEventListener("DOMContentLoaded", () => {
   let done = null;
   try { done = localStorage.getItem("momon_intro_done"); } catch (_) {}
-  if (done !== "1") show("s-intro");
+  if (done !== "1") { show("s-intro"); return; }
+  api("/api/session").then(saved => {
+    const selected = JSON.parse(localStorage.getItem("vaultmate_selected_character") || "null");
+    if (!saved?.session_id || !saved.user?.name || !saved.persona || !selected?.characterId ||
+        localStorage.getItem("momon_force_onboarding") === "1") return;
+    S = saved;
+    show("s-home");
+    renderHome();
+  }).catch(() => {});
 });
 document.addEventListener("DOMContentLoaded", fixNoChar);
 

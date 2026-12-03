@@ -1272,8 +1272,12 @@
 
     #app-momon.shell-chat-open { z-index: 125; opacity: 1; transform: none; pointer-events: auto; background: transparent; }
     #app-momon.shell-chat-open .momon-iframe { background: transparent; }
-    #global-chat-root { position:absolute; inset:0; z-index:120; pointer-events:none; }
-    #global-chat-root > .shell-chat { z-index: 126; pointer-events:auto; }
+    #messenger-chat-root { position:absolute; inset:0; z-index:126; pointer-events:none; }
+    #messenger-chat-root > .shell-chat { pointer-events:auto; }
+    #messenger-chat-root.chat-docked > .shell-chat { left:auto !important; right:10px; top:58px !important; transform:none !important; }
+    #ch-dismiss { position:absolute; left:50%; bottom:26px; translate:-50% 0; width:64px; height:64px; border-radius:50%; display:grid; place-items:center; color:white; background:#30223caa; opacity:0; pointer-events:none; transition:opacity .18s; font-size:26px; }
+    #ch-dismiss.show { opacity:1; }
+    #ch-dismiss.near { background:#b92352; }
     .shell-chat[hidden] { display: none; }
     /* Widget "Bóng chat" tắt: ẩn bong bóng nổi trên shell dù State.shellChat vẫn bật. */
     #app-momon.widget-chat-off ~ .shell-chat,
@@ -1516,11 +1520,25 @@
       animation-play-state: paused !important;
     }
   </style>
+<link rel="stylesheet" href="/momo/assets/momon-chat.css?v=portal1">
+<style>
+#messenger-chat-root .hide{display:none!important}
+#messenger-chat-root>#shell-chat{z-index:131}
+#messenger-chat-root #msgr-pop{height:calc(100% - 128px);inset:auto 12px 12px;color:#281b34}
+#messenger-chat-root .chat-head,#messenger-chat-root .composer{display:flex;align-items:center}
+#messenger-chat-root .chat-body{flex:1;min-height:0;overflow:auto;padding:12px}
+#messenger-chat-root .composer{gap:8px;padding:10px}
+#messenger-chat-root .composer input{flex:1;min-width:0;padding:10px;border-radius:12px;border:1px solid #ddd}
+#messenger-chat-root .quick{display:flex;gap:6px;overflow:auto;padding:6px}
+#messenger-chat-root .quick button{flex:none}
+#messenger-chat-root .ic{width:20px;height:20px}
+</style>
 </head>
 <body>
 
   <div class="ios-stage">
     <div class="iphone" id="iphone">
+      <div id="messenger-chat-root" style="display: none;"></div>
 
       <!-- Wallpaper Layer -->
       <div class="wallpaper" id="wallpaper" data-wp="aurora"></div>
@@ -1938,7 +1956,7 @@
 
       // Đổi đường dẫn này nếu bạn đặt file ios-shell.html cùng cấp với index.html
       const CONFIG = {
-        momonUrl: "/momo/app?ios_shell=1&v=20261201launch1",
+        momonUrl: "/momo/app.html?ios_shell=1&v=bubble-clean1",
         defaultSacombankBalance: 15500000
       };
 
@@ -2408,6 +2426,10 @@
       };
 
       function goHome() {
+        pendingMessengerOpen = false;
+        chatBridge()?.close();
+        document.getElementById("messenger-chat-root")?.classList.remove("chat-docked");
+        pendingChatContext = "";
         // Mỗi lần về Home = 1 lượt truy cập mới (tối đa 10).
         bumpVisitStage("home");
         // Đóng cả 3 app UI/UX (Shopee, TikTok Shop, Tin nhắn) trước khi về màn hình chính.
@@ -2680,40 +2702,65 @@
           open() {}, close() {}
         };
       }
-      function syncShellChat() {
+      const chatDismiss = (() => {
+        const node = document.createElement("div");
+        node.id = "ch-dismiss";
+        node.setAttribute("aria-hidden", "true");
+        node.innerHTML = "<span>✕</span>";
+        document.getElementById("messenger-chat-root").appendChild(node);
+        return node;
+      })();
+      let chatDismissArmed = false;
+      function setChatDismissTarget(armed) {
+        chatDismissArmed = armed;
+        chatDismiss.classList.toggle("show", armed);
+        chatDismiss.classList.toggle("near", armed && chatDismiss.dataset.near === "1");
+      }
+      function updateChatDismissTarget(x, y) {
+        const r = chatDismiss.getBoundingClientRect();
+        const near = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) < 96;
+        chatDismiss.dataset.near = near ? "1" : "0";
+        chatDismiss.classList.toggle("near", near);
+      }
+      let bubbleDismissed = false;
+      function dismissChatBubble() {
+        setChatDismissTarget(false);
+        bubbleDismissed = true;
+        syncMessengerBubbleState();
+      }
+      let pendingMessengerOpen = false, pendingChatContext = "";
+      function openMessengerPanel() {
+        syncMessengerBubbleState();
+        const root = document.getElementById("messenger-chat-root");
+        if (root.style.display === "none" || !chatBridge()?.get().ready) return;
+        pendingMessengerOpen = false;
+        chatBridge().open(root, pendingChatContext || chatContextChip());
+        pendingChatContext = "";
+        syncMessengerBubbleState();
+      }
+      function syncMessengerBubbleState() {
         const bridge = chatBridge(), b = document.getElementById("shell-chat");
         if (!b) return;
         const state = shellChatState();
         // Widget "Bóng chat" có thể tắt bong bóng nổi riêng (momon_chathead_enabled === '0').
         const chatheadOff = localStorage.getItem("momon_chathead_enabled") === "0";
-        const hasPersona = !!savedCharacter()?.characterId && localStorage.getItem("momon_intro_done") === "1" && localStorage.getItem("momon_chat_unlocked") === "1";
-        // App con (Zalo/Facebook/Notes/Shopee...) không set State.activeApp,
-        // nên chỉ ẩn bubble khi thực sự mở app Momon hoặc chat đang mở.
-        const childAppOpen = (window.IOSAppsPack && window.IOSAppsPack.isOpen()) || (window.MomonZalo && window.MomonZalo.isOpen()) || (window.MomonFacebook && window.MomonFacebook.isOpen()) || (window.MomonNotes && window.MomonNotes.isOpen());
-        // Wikipedia/Ghi chú mở trong #app-wikipedia/#app-notes (State.activeApp) —
-        // bong bóng vẫn phải hiện ở đó, chỉ ẩn khi mở chính Momon hoặc chat đang bung.
-        // Các app còn lại (photos/camera/maps/…) mở trong #remaining-iframe:
-        // bong bóng vẫn phải hiện để bấm mở chat trực tiếp.
-        const remainingAppOpen = !!(window.IOSAppsPack && window.IOSAppsPack.isOpen())
-          || !!document.getElementById("app-remaining")?.classList.contains("open");
-        const otherAppOpen = remainingAppOpen ? false : (!!State.activeApp && State.activeApp !== "momon"
-          && State.activeApp !== "wikipedia" && State.activeApp !== "notes"
-          && State.activeApp !== "sacombank");
-        const momonFront = (!!State.activeApp && State.activeApp === "momon")
-          || el.windows.momon.classList.contains("open")
-          || el.windows.momon.classList.contains("shell-chat-open");
-        // Bubble chỉ hiện ở Home và app con; khi Momon đang mở thì #chathead
-        // trong iframe đã đảm nhiệm, bong bóng shell phải ẩn hẳn (tránh 2 cái chồng nhau).
-        const blockedScreen = momonFront && (state.fallback || !state.screen || ["s-intro","s-login","s-onboard","s-deposit","s-persona","s-name","s-greet","s-safe-confirm"].includes(state.screen));
-        const hiddenNow = !hasPersona || blockedScreen || chatheadOff || !State.shellChat || state.open
-          || el.windows.momon.classList.contains("shell-chat-open");
-        b.hidden = hiddenNow;
+        const hasPersona = !!savedCharacter()?.characterId && localStorage.getItem("momon_onboarded") === "1" && localStorage.getItem("momon_home_entered") === "1";
+        const blocked = (State.activeApp === "momon" && (!state.screen || ["s-intro","s-login","s-onboard","s-deposit","s-persona","s-name","s-greet","s-safe-confirm"].includes(state.screen)));
+        const hiddenNow = !hasPersona || blocked || localStorage.getItem("momon_force_onboarding") === "1";
+        const root = document.getElementById("messenger-chat-root");
+        root.style.display = hiddenNow ? "none" : "block";
+        if (hiddenNow && state.open) bridge?.close();
+        b.hidden = hiddenNow || bubbleDismissed || chatheadOff || !State.shellChat;
+        b.setAttribute("aria-expanded", String(!!state.open));
+        b.classList.toggle("chat-docked", !!state.open);
+        root.classList.toggle("chat-docked", !!state.open);
+        if (state.open) b.classList.remove("shell-chat-dodge");
         // Chi phí thật của hàm này KHÔNG nằm ở việc set b.hidden, mà ở các bước sau:
         // đọc offsetLeft/offsetTop + gọi shellOverlayObscuresChat() (getComputedStyle
         // trên mọi overlay) → mỗi lần chạy là một lần ép reflow toàn trang.
         // Khi bong bóng đang ẩn (Momon đang mở, chưa chọn nhân vật, hoặc chat đang bung)
         // thì mọi phép đo layout đó là vô nghĩa → thoát sớm để không đốt khung hình.
-        if (hiddenNow) {
+        if (b.hidden) {
           b.classList.remove("shell-chat-dodge");
           return;
         }
@@ -2764,41 +2811,20 @@
         if (openOverlay(document)) return true;
         try { return openOverlay(el.momonIframe && el.momonIframe.contentDocument); } catch (_) { return false; }
       }
-      function installShellChatOverlayObserver() {
-        const observe = (doc) => {
-          if (!doc || doc.__shellChatOverlayObserver) return;
-          const root = doc.documentElement;
-          if (!root) return;
-          let pending = false;
-          const refresh = () => {
-            if (pending) return;
-            pending = true;
-            requestAnimationFrame(() => { pending = false; syncShellChat(); });
-          };
-          const observer = new MutationObserver(records => {
-            if (records.some(({target}) => !target.closest?.('#shell-chat'))) refresh();
-          });
-          observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "hidden", "style"] });
-          doc.__shellChatOverlayObserver = observer;
-          refresh();
-        };
-        observe(document);
-        try { observe(el.momonIframe && el.momonIframe.contentDocument); } catch (_) {}
-      }
-      el.momonIframe.addEventListener("load", installShellChatOverlayObserver);
-      installShellChatOverlayObserver();
       // P2: gợi ý ngữ cảnh theo app đang mở; gửi postMessage cho iframe Momon.
       function chatContextChip() {
         const zalo = window.MomonZalo && MomonZalo.isOpen() ? window.MomonZalo : null;
-        if (zalo && zalo.active) return "Hỏi Momon về tin nhắn " + (zalo.active.name || "Zalo") + " vừa xem";
+        if (zalo) return zalo.active ? "Hỏi Momon về tin nhắn " + (zalo.active.name || "Zalo") + " vừa xem" : "Hỏi Momon về Zalo";
         if (window.MomonFacebook && MomonFacebook.isOpen()) return "Hỏi Momon về bài Facebook vừa xem";
         if (State.activeApp === "sacombank") return "Hỏi Momon về số dư Sacombank vừa xem";
         if (State.activeApp === "wikipedia") return "Hỏi Momon về bài Wikipedia vừa đọc";
         if (State.activeApp === "notes") return "Hỏi Momon về ghi chú vừa mở";
+        if (State.activeApp === "grab") return "Hỏi Momon về chi phí chuyến Grab";
+        if (State.activeApp === "camera") return "Hỏi Momon về mã QR vừa xem trong Camera";
         return "";
       }
       function mountShellChat() {
-        if (document.getElementById("shell-chat")) { syncShellChat(); return; }
+        if (document.getElementById("shell-chat")) { syncMessengerBubbleState(); return; }
         const b = document.createElement("button");
         b.type = "button"; b.id = "shell-chat"; b.className = "shell-chat shell-chat-in";
         b.addEventListener("dragstart", e => e.preventDefault());
@@ -2809,62 +2835,22 @@
           }
         });
         b.innerHTML = '<span class="shell-chat-av"></span><span class="shell-chat-dot" hidden></span><span class="shell-chat-preview" hidden><span></span></span>';
-        const root = document.createElement("div");
-        root.id = "global-chat-root";
-        root.appendChild(b);
-        el.iphone.appendChild(root);
+        document.getElementById("messenger-chat-root").appendChild(b);
         let bridge = shellChatBridge();
         let sx=0,sy=0,ox=0,oy=0,lx=0,ly=0,last=0,vx=0,vy=0,moved=false,activePointer=null;
         // Open on click, not pointerup: the touch compatibility click must finish
         // on this button before the iframe is exposed underneath it.
         b.addEventListener("click", e => {
-          if (!moved) {
-            const chipText = chatContextChip();
-            if (chipText) {
-              try { window.postMessage({ type: "MOMON_SHELL_CHAT_OPENED", chip: chipText }, "*"); }
-              catch (_) {}
-            }
-          }
           e.preventDefault(); e.stopPropagation();
           if (moved) return;
-          // Đang ở app con (Shopee/TikTok/SMS/Zalo/Facebook/Notes): đóng hết trước khi mở chat,
-          // nếu không chúng nằm trên (z-index 44) và che mất bong bóng chat.
-          const fb = shellChatState().fallback;
-          if (fb) {
-            // Iframe chưa sẵn sàng: mở app Momon (lazy-load) rồi bơm ngữ cảnh khi load xong.
-            State.activeApp = "momon";
-            el.windows.momon.classList.add("open");
-            el.homescreen.classList.add("hidden-behind");
-            el.wallpaper.classList.add("app-active");
-            if (el.momonBadge) el.momonBadge.style.display = "none";
-            syncChromeTheme();
-            el.windows.momon.classList.remove("shell-chat-open");
-            if (!State.momonLoaded) {
-              try {
-                el.momonIframe.addEventListener("load", () => {
-                  requestAnimationFrame(() => requestAnimationFrame(() => {
-                    el.windows.momon.classList.add("ready");
-                    try {
-                      const w = el.momonIframe.contentWindow;
-                      if (w && w.chOpenPopover) w.chOpenPopover();
-                    } catch (_) {}
-                  }));
-                }, { once: true });
-                el.momonIframe.src = CONFIG.momonUrl;
-                State.momonLoaded = true;
-              } catch (_) {}
-            }
-            hideHomeButton();
-            return;
+          if (shellChatState().open) { chatBridge()?.close(); return; }
+          pendingChatContext = chatContextChip();
+          if (!shellChatState().fallback) { openMessengerPanel(); return; }
+          pendingMessengerOpen = true;
+          if (!State.momonLoaded) {
+            el.momonIframe.src = CONFIG.momonUrl;
+            State.momonLoaded = true;
           }
-          el.windows.momon.classList.add("shell-chat-open");
-          try {
-            if (el.momonIframe.contentDocument && el.momonIframe.contentDocument.documentElement)
-              el.momonIframe.contentDocument.documentElement.classList.add("shell-chat-mode");
-          } catch (_) {}
-          bridge = shellChatBridge();
-          bridge.open();
-          syncShellChat();
         });
         b.addEventListener("pointerdown", e => {
           if (activePointer !== null || e.button !== 0) return;
@@ -2878,63 +2864,56 @@
           if (e.pointerId !== activePointer) return;
           const scale = el.iphone.getBoundingClientRect().width / el.iphone.offsetWidth || 1;
           const dx = (e.clientX - sx) / scale, dy = (e.clientY - sy) / scale;
-          if (Math.hypot(dx, dy) > 6) moved = true;
+          if (Math.hypot(dx, dy) >= 6) moved = true;
           const now=performance.now(),dt=Math.max(8,now-last);
           vx=.65*vx+.35*(e.clientX-lx)/scale/dt*1000;vy=.65*vy+.35*(e.clientY-ly)/scale/dt*1000;
           lx=e.clientX;ly=e.clientY;last=now;
-          if (moved) { b.dataset.dragScale="1.06"; bridge.dragMove(ox+dx,oy+dy); syncShellChat(); }
+          if (moved) { b.dataset.dragScale="1.06"; bridge.dragMove(ox+dx,oy+dy); syncMessengerBubbleState(); setChatDismissTarget(true); updateChatDismissTarget(e.clientX, e.clientY); }
         });
         function finish(e, cancelled = false) {
           if (e.pointerId !== activePointer) return;
           activePointer = null; b.dataset.dragScale = "";
           if (moved) {
+            if (!cancelled && chatDismissArmed && chatDismiss.dataset.near === "1") { bridge.dragEnd(); dismissChatBubble(); return; }
             if (cancelled || performance.now()-last>90) vx=vy=0;
-            bridge.dragRelease(vx,vy,syncShellChat);
+            bridge.dragRelease(vx,vy,syncMessengerBubbleState);
+            setChatDismissTarget(false);
           } else bridge.dragEnd();
           if (cancelled) moved = true;
-          syncShellChat();
+          syncMessengerBubbleState();
         }
         b.addEventListener("pointercancel", e => finish(e,true));
         b.addEventListener("lostpointercapture", e => finish(e,true));
         b.addEventListener("pointerup", e => finish(e));
-        syncShellChat();
-      }
-      // Mirror the same live state (including persona/badge) even during proactive messages.
-      let lastBubble = false;
-      function mirrorChatFrame() {
-        if (document.hidden) return;
-        installShellChatOverlayObserver();
-        // Bong bóng phải còn khi đang ở app khác (Wikipedia, Ghi chú, Shopee, Zalo...);
-        // chỉ ẩn khi chính Momon đang mở hoặc khi chat đang bung toàn màn.
-        // QUAN TRỌNG: chưa chọn nhân vật giữ két (chưa onboard xong) thì TUYỆT ĐỐI không hiện bong bóng.
-        const hasPersona = !!savedCharacter()?.characterId && localStorage.getItem("momon_intro_done") === "1" && localStorage.getItem("momon_chat_unlocked") === "1";
-        if (hasPersona) {
-          const bridge = chatBridge();
-          const state = bridge && bridge.get();
-          // Có nhân vật là đủ điều kiện hiện; `ready` chỉ dùng để lấy tên/avatar.
-          // Trước đây chờ cả state.ready làm bong bóng không bao giờ mount ở app con.
-          const show = !!(hasPersona && State.shellChat && !(state && state.open));
-          if (show && !lastBubble) mountShellChat();
-          if (show) { const b = document.getElementById("shell-chat"); if (b) b.hidden = false; syncShellChat(); }
-          if (!show) { const b = document.getElementById("shell-chat"); if (b) b.hidden = true; }
-          lastBubble = show;
-        } else {
-          const b = document.getElementById("shell-chat"); if (b) b.hidden = true;
-          lastBubble = false;
-        }
+        syncMessengerBubbleState();
       }
       window.addEventListener("message", event => {
         if (event.origin !== location.origin || event.source !== el.momonIframe.contentWindow) return;
-        const d = event.data || {};
-        if (d.type === "MOMON_SHELL_CHAT_OPENED") {
-          const b = document.getElementById("shell-chat"); if (b) b.hidden = true;
-          if (!el.windows.momon.classList.contains("shell-chat-open")) el.windows.momon.classList.add("shell-chat-open");
-          mirrorChatFrame();
+        const type = event.data?.type;
+        if (type === "MOMON_OPEN_CHAT") {
+          bubbleDismissed = false;
+          syncMessengerBubbleState();
+          openMessengerPanel();
+          return;
         }
-        if (d.type === "MOMON_CHAT_UNLOCKED") mirrorChatFrame();
+        
+        if (type === "MOMON_STATE_SYNC" && event.data.state) {
+          try { localStorage.setItem("momon_app_state", JSON.stringify(event.data.state)); } catch (_) {}
+          chatBridge()?.refresh?.();
+        }
+        if (type === "MOMON_SHELL_CHAT_CLOSE") {
+          el.windows.momon.classList.remove("shell-chat-open");
+          el.momonIframe.contentDocument?.documentElement.classList.remove("shell-chat-mode");
+        }
+        if (["MOMON_CHAT_UNLOCKED", "MOMON_CHAT_STATE"].includes(type) && pendingMessengerOpen && chatBridge()?.get().screen === "s-home" && chatBridge()?.get().ready) {
+          openMessengerPanel();
+        }
+        if (["MOMON_SHELL_CHAT_OPENED", "MOMON_SHELL_CHAT_CLOSE", "MOMON_CHAT_UNLOCKED", "MOMON_CHAT_STATE"].includes(type)) syncMessengerBubbleState();
       });
-      mirrorChatFrame();
-      setInterval(mirrorChatFrame, 350);
+      el.momonIframe.addEventListener("load", syncMessengerBubbleState);
+      window.addEventListener("resize", syncMessengerBubbleState);
+      window.addEventListener("storage", syncMessengerBubbleState);
+      mountShellChat();
 
       window.addEventListener("message", (event) => {
         // P2: khi bấm bong bóng trong lúc app con mở, gửi gợi ý ngữ cảnh vào iframe
@@ -3006,31 +2985,11 @@
         if (event.data && event.data.type === "MOMON_CHATHEAD_TOGGLE") {
           const on = !!(event.data && event.data.enabled);
           el.windows.momon.classList.toggle("widget-chat-off", !on);
-          const b = document.getElementById("shell-chat");
-          if (b) b.hidden = !on || !State.shellChat;
-          try {
-            el.momonIframe.contentWindow.postMessage({ type: "MOMON_CHATHEAD_TOGGLE", enabled: on }, location.origin);
-          } catch (_) {}
-          if (on && !State.activeApp && State.shellChat) {
-            // Bật lại: bỏ cờ tắt và hiện ngay, không chờ vòng lặp 350ms
-            // (trước đây bong bóng kẹt ở trạng thái ẩn -> test/tay người thấy không hiện lại).
-            // Ghi luôn localStorage: nếu iframe Momon chưa load, nó không tự lưu cờ,
-            // và syncShellChat đọc lại cờ cũ sẽ ẩn bong bóng vừa bật.
-            try { localStorage.setItem("momon_chathead_enabled", "1"); } catch (_) {}
-            el.windows.momon.classList.remove("widget-chat-off");
-            const nb = document.getElementById("shell-chat");
-            if (nb) nb.hidden = false;
-            mountShellChat();
-            const nb2 = document.getElementById("shell-chat");
-            if (nb2) nb2.hidden = false;
-          }
+          localStorage.setItem("momon_chathead_enabled", on ? "1" : "0");
+          syncMessengerBubbleState();
         }
         if (event.data && event.data.type === "MOMON_WIDGET_SYNC_STATE" && event.data.snapshot) {
           try { window.MomonIOSWidget?.updateSnapshot(event.data.snapshot); } catch (_) {}
-        }
-        if (event.data && event.data.type === "MOMON_SHELL_CHAT_CLOSE") {
-          el.windows.momon.classList.remove("shell-chat-open");
-          if (!State.activeApp) mountShellChat();
         }
         // 3 tap trứng trong iframe Wikipedia: broadcastState() chạy trước khi
         // module mount IOSOverlay ở launcher, nên onChange local chưa tồn tại.
@@ -3199,7 +3158,7 @@
         bindSwitch("#sw-airplane", "airplane");
         bindSwitch("#sw-wifi", "wifi");
         bindSwitch("#sw-5g", "cell5g");
-        bindSwitch("#sw-chat", "shellChat", () => { const b=$("#shell-chat"); if(b) b.hidden=!State.shellChat; });
+        bindSwitch("#sw-chat", "shellChat", syncMessengerBubbleState);
         bindSwitch("#sw-haptics", "haptics", (v) => { if(v && navigator.vibrate) navigator.vibrate(12); });
         bindSwitch("#sw-outer-bg", "outerBg", (v) => {
           try { localStorage.setItem("momon_outer_bg", v ? "1" : "0"); } catch (_) {}
@@ -3268,8 +3227,12 @@
           syncSacombankState(defaultSacombankState(), false);
           lastDeductedTx = null;
           sheet.classList.remove("show");
+          pendingMessengerOpen = false;
+          bubbleDismissed = false;
+          syncMessengerBubbleState();
+          document.querySelector("#messenger-chat-root #msgr-popover")?.remove();
           State.momonLoaded = false;
-          el.windows.momon.classList.remove("ready");
+          el.windows.momon.classList.remove("ready", "shell-chat-open");
           el.momonIframe.src = "about:blank";
           openApp("momon");
           showBanner("Momon đã đặt lại", "Dữ liệu demo được xóa; hãy bắt đầu từ màn hình Đăng nhập.");

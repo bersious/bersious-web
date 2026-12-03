@@ -1137,7 +1137,7 @@
         if (!amount || amount <= 0) return orig.call(this, params);
 
         // 1. Run visual AI Anti-Scam Threat Radar
-        const scan = await self.scanRisk({ amount, payee: (receiver && receiver.payee) || payee, receiver });
+        const scan = receiver.qr ? { safe: true } : await self.scanRisk({ amount, payee: (receiver && receiver.payee) || payee, receiver });
         if (!scan.safe) {
           self.pushBanner({
             app: "Momon AI Shield • Cảnh báo khẩn",

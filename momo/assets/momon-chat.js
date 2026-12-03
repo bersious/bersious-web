@@ -16,7 +16,7 @@
   /* Gradient đỏ san hô → hổ phách chỉ cần một lần trong document: nhiều thẻ
      lá chắn dùng chung paint server, không nhân bản id. */
   function ensureGaugeDefs() {
-    if (document.getElementById('mc-gauge-grad')) return;
+    if (chatNode('mc-gauge-grad')) return;
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg');
     svg.setAttribute('width', '0'); svg.setAttribute('height', '0');
@@ -32,7 +32,7 @@
       grad.appendChild(stop);
     });
     defs.appendChild(grad); svg.appendChild(defs);
-    (document.getElementById('msgr-pop') || document.body).appendChild(svg);
+    (chatNode('msgr-pop') || document.body).appendChild(svg);
   }
 
   /* =======================================================================
@@ -381,7 +381,7 @@
      #mp-body (không phải ::after trôi ngoài). Hint chữ nằm ở aria-label. */
   const THINK_BUB = '<div class="bub ai typing" data-typing aria-label="Đang soạn tin"><i></i><i></i><i></i></div>';
   function showThinking(hint) {
-    const body = document.getElementById('mp-body');
+    const body = chatNode('mp-body');
     if (!body) return;
     let b = body.querySelector('.bub.typing');
     if (!b) { body.insertAdjacentHTML('beforeend', THINK_BUB); b = body.querySelector('.bub.typing'); }
@@ -389,7 +389,7 @@
     body.scrollTop = body.scrollHeight;
   }
   function clearThinking() {
-    const body = document.getElementById('mp-body');
+    const body = chatNode('mp-body');
     if (body) body.querySelectorAll('.bub.typing').forEach(el => el.remove());
   }
   /* Trả lời tại chỗ (không gọi LLM) nhưng giữ đúng nhịp typing + render. */
@@ -398,8 +398,8 @@
     // Mọi lượt gửi xong ô nhập phải rỗng — kể cả khi state lỗi / bị gate.
     clearChatInputs();
     if (!s) return false;
-    const b = document.getElementById('mp-send'); if (b) b.disabled = true;
-    const p = document.getElementById('msgr-pop');
+    const b = chatNode('mp-send'); if (b) b.disabled = true;
+    const p = chatNode('msgr-pop');
     if (p) { p.classList.add('mc-thinking'); p.dataset.typing = typingHint(s.persona); }
     showThinking(typingHint(s.persona));
     busy = true; feedback();
@@ -451,7 +451,7 @@
     return `<div class="mc-quick-reasons" aria-label="Chọn lý do chi tiêu">${QUICK_REASONS.map(reason => `<button type="button" data-quick-reason="${esc(reason)}">${esc(reason)}</button>`).join('')}</div>`;
   }
   function syncPendingHold(s) {
-    const body = document.getElementById('mp-body');
+    const body = chatNode('mp-body');
     if (!body) return;
     body.querySelectorAll('.mc-pending-hold').forEach(el => el.remove());
     const hold = s && s.pending_hold;
@@ -559,7 +559,7 @@
         head.classList.add('jiggle');
       }
     }
-    const panel = document.getElementById('msgr-pop'); if (!panel) return;
+    const panel = chatNode('msgr-pop'); if (!panel) return;
     syncPendingHold(s);
     const trust = Math.max(0,Math.min(100,window.MomonEmotion?.getState().trustScore ?? 70));
     const emotion = window.MomonEmotion?.getState();
@@ -600,8 +600,8 @@
     return providerNow() === 'bedrock' ? '☁️ AWS Bedrock' : '⚡ Momon Core';
   }
   function mountProviderBadge() {
-    const head = document.querySelector('#msgr-pop .chat-head');
-    if (!head || document.getElementById('mc-provider-badge')) return;
+    const head = chatNode('msgr-pop')?.querySelector('.chat-head');
+    if (!head || chatNode('mc-provider-badge')) return;
     const badge = document.createElement('button');
     badge.type = 'button'; badge.id = 'mc-provider-badge'; badge.className = 'mc-provider';
     const paint = () => { badge.textContent = badgeLabel(); badge.dataset.provider = providerNow(); };
@@ -613,7 +613,7 @@
     badge.__paint = paint;
   }
   function syncProviderBadge() {
-    const badge = document.getElementById('mc-provider-badge');
+    const badge = chatNode('mc-provider-badge');
     if (badge && typeof badge.__paint === 'function') badge.__paint();
   }
   /* Đổi provider ở iframe Hồ sơ Tôi → badge cập nhật ngay khi quay lại chat. */
@@ -622,9 +622,10 @@
       if (!e || e.key === 'momon_ai_provider' || e.key === 'momon_bedrock_endpoint' || e.key === null) syncProviderBadge();
     });
   }
+  function chatNode(id) { return bridge?.ui?.querySelector('#' + id) || document.getElementById(id); }
   function mount(adapter) {
     bridge=adapter;
-    document.getElementById('msgr-pop').setAttribute('role','dialog');
+    chatNode('msgr-pop').setAttribute('role','dialog');
     mountProviderBadge();
     ensureGaugeDefs();
     const exportButton=document.createElement('button');
@@ -640,7 +641,7 @@
       const a=document.createElement('a');a.href=url;a.download='momon-hoi-thoai-'+new Date().toISOString().slice(0,10)+'.md';a.click();
       setTimeout(()=>URL.revokeObjectURL(url),1000);
     });
-    document.querySelector('#msgr-pop .chat-head').appendChild(exportButton);
+    chatNode('msgr-pop')?.querySelector('.chat-head').appendChild(exportButton);
 
     // Nút nhỏ xoá lịch sử chat (chỉ xoá hội thoại, không đụng sổ tiền).
     const clearButton=document.createElement('button');
@@ -654,20 +655,20 @@
       if(!window.confirm('Xoá toàn bộ lịch sử trò chuyện? Sổ tiền và giao dịch vẫn được giữ nguyên.')) return;
       s.chat=[];
       bridge.persist();
-      document.getElementById('mp-body').innerHTML='<div class="bub ai">Đã xoá lịch sử trò chuyện. Sổ tiền và giao dịch vẫn giữ nguyên nha.</div>';
+      chatNode('mp-body').innerHTML='<div class="bub ai">Đã xoá lịch sử trò chuyện. Sổ tiền và giao dịch vẫn giữ nguyên nha.</div>';
       bridge.refresh();
       sync();
     });
-    document.querySelector('#msgr-pop .chat-head').appendChild(clearButton);
-    document.getElementById('mp-body').setAttribute('aria-label','Cuộc trò chuyện');
-    document.getElementById('mp-input').setAttribute('aria-label','Tin nhắn gửi người giữ két');
-    const root=document.getElementById('msgr-popover');
+    chatNode('msgr-pop')?.querySelector('.chat-head').appendChild(clearButton);
+    chatNode('mp-body').setAttribute('aria-label','Cuộc trò chuyện');
+    chatNode('mp-input').setAttribute('aria-label','Tin nhắn gửi người giữ két');
+    const root=chatNode('msgr-popover');
     root.addEventListener('input',e=>{if(e.target.matches('.mc-range'))updateOffer(e.target.closest('[data-offer]'),Number(e.target.value));});
     root.addEventListener('click',e=>{
       const b=e.target.closest('button');if(!b)return;
       if (b.dataset.quickReason) {
         const reason = b.dataset.quickReason;
-        const input = document.getElementById('mp-input');
+        const input = chatNode('mp-input');
         if (input) input.value = '';
         submit(`Mình cần mở thêm hạn mức để ${reason.toLowerCase()}.`, window.sendCore || (() => Promise.resolve()));
         feedback();
@@ -708,7 +709,7 @@
       }
       if(card && b.hasAttribute('data-confirm')){
         const m=bridge.state().chat.find(x=>x.id===card.dataset.offer);if(!m||m.done||m.expired)return;
-        if(!m.approved){const i=document.getElementById('mp-input');i.value='Khoản này cần thiết vì ';i.focus();return;}
+        if(!m.approved){const i=chatNode('mp-input');i.value='Khoản này cần thiết vì ';i.focus();return;}
         // Confirming an AI-approved offer is the compliant path: clear any
         // pending repeated-excuse flag so the unrelated next turn keeps trust.
         window.__momonLastExcuse = null;
@@ -719,7 +720,7 @@
             window.MomonEmotion.saveState(em0);
           }
         }
-        if(bridge.confirm(m.id)){feedback(true);document.getElementById('mp-body').querySelector(`[data-offer="${m.id}"]`)?.classList.add('mc-unlocked');}
+        if(bridge.confirm(m.id)){feedback(true);chatNode('mp-body').querySelector(`[data-offer="${m.id}"]`)?.classList.add('mc-unlocked');}
       }
       if(b.dataset.safe==='stop'){bridge.state().chat.push({from:'ai',kind:'text',text:'Đã dừng yêu cầu này. Không có tiền nào được chuyển.'});bridge.refresh();feedback();}
       if(b.dataset.safe==='verify'){bridge.state().chat.push({from:'ai',kind:'text',text:'Tự mở ứng dụng hoặc gọi số tổng đài trên website chính thức. Không dùng liên kết hay số điện thoại do người đang yêu cầu chuyển tiền cung cấp. Không tiết lộ OTP.'});bridge.refresh();}
@@ -767,8 +768,8 @@
         return;
       }
     }
-    busy=true; const b=document.getElementById('mp-send');if(b)b.disabled=true;
-    const p=document.getElementById('msgr-pop');
+    busy=true; const b=chatNode('mp-send');if(b)b.disabled=true;
+    const p=chatNode('msgr-pop');
     if(p){p.classList.add('mc-thinking');const role=bridge?.state()?.persona; p.dataset.typing=typingHint(role);}
     showThinking(typingHint(bridge?.state()?.persona));
     feedback();
