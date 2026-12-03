@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Heo Đất Momon — Tiết Kiệm Tiền Dư</title>
+
+  <!-- Google Fonts: Be Vietnam Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            surface: '#F6F7FA',
+            line: '#E8EBF0',
+            ink: {
+              900: '#181B25',
+              700: '#3D4457',
+              500: '#6E778C',
+              400: '#9AA3B5',
+            },
+            momo: {
+              primary: '#A50064',
+              magenta: '#D82D8B',
+              tint: '#FDF2F8',
+              border: '#F6D3E6',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =========================================================================
+     * HEO ĐẤT MOMON — MINIMALIST FINTECH DESIGN SYSTEM
+     * Surface: #F6F7FA | Cards: #FFFFFF | Borders: 1px #E8EBF0 | Accent: #A50064
+     * ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      color: #181B25;
+      background-color: #ECEEF3;
+      overscroll-behavior: none;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Desktop 390x844 Clean Mobile Frame */
+    .phone-frame {
+      position: relative;
+      width: 390px;
+      height: min(844px, 95dvh);
+      border-radius: 44px;
+      overflow: hidden;
+      background-color: #F6F7FA;
+      box-shadow:
+        0 32px 72px -20px rgba(24, 27, 37, 0.24),
+        0 0 0 9px #181B25,
+        0 0 0 11px #343A4A;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    /* Full Edge-to-Edge Clean Mode on Mobile (<= 540px) or Embedded Iframe (?embed=1) */
+    body.is-embedded,
+    body.is-mobile {
+      background-color: #F6F7FA;
+      display: block;
+    }
+    body.is-embedded .ios-chrome,
+    body.is-mobile .ios-chrome {
+      display: none !important;
+    }
+    body.is-embedded .phone-frame,
+    body.is-mobile .phone-frame {
+      width: 100vw;
+      height: 100dvh;
+      max-height: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    @media (max-width: 540px) {
+      body {
+        background-color: #F6F7FA;
+        display: block;
+      }
+      .ios-chrome {
+        display: none !important;
+      }
+      .phone-frame {
+        width: 100vw;
+        height: 100dvh;
+        max-height: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+
+    /* Smooth Hidden Scrollbar */
+    .scroll-body {
+      overflow-y: auto;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+    }
+    .scroll-body::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Crisp Fintech Card Surface */
+    .fintech-card {
+      background: #FFFFFF;
+      border: 1px solid #E8EBF0;
+      border-radius: 20px;
+      box-shadow: 0 2px 10px rgba(24, 27, 37, 0.03);
+    }
+
+    /* Primary MoMo Action Button */
+    .btn-momo-primary {
+      background: linear-gradient(180deg, #C81B7E 0%, #A50064 100%);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px -6px rgba(165, 0, 100, 0.45);
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease, opacity 0.16s ease;
+    }
+    .btn-momo-primary:hover:not(:disabled) {
+      filter: brightness(1.05);
+    }
+    .btn-momo-primary:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+    .btn-momo-primary:disabled {
+      opacity: 0.42;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* Quick Amount Chips */
+    .amt-chip {
+      background: #F6F7FA;
+      border: 1px solid #E8EBF0;
+      color: #3D4457;
+      transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .amt-chip:hover {
+      border-color: #D1D6E0;
+      background: #FFFFFF;
+    }
+    .amt-chip:active {
+      transform: scale(0.96);
+    }
+    .amt-chip.is-selected {
+      background: #FDF2F8;
+      border-color: #D82D8B;
+      color: #A50064;
+    }
+
+    /* ==================== STUDIO CERAMIC PIGGY ANIMATIONS ==================== */
+    @keyframes studioFloat {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(-4.5px); }
+    }
+    @keyframes shadowPulse {
+      0%, 100% { transform: scaleX(1); opacity: 0.22; }
+      50%      { transform: scaleX(0.93); opacity: 0.15; }
+    }
+    @keyframes ceramicBounce {
+      0%   { transform: scale(1, 1) translateY(0); }
+      20%  { transform: scale(1.08, 0.91) translateY(6px); }
+      52%  { transform: scale(0.95, 1.07) translateY(-10px); }
+      78%  { transform: scale(1.02, 0.98) translateY(1px); }
+      100% { transform: scale(1, 1) translateY(0); }
+    }
+    @keyframes ceramicShake {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      20%  { transform: translateX(-7px) rotate(-3.5deg); }
+      46%  { transform: translateX(7px) rotate(3.5deg); }
+      72%  { transform: translateX(-4px) rotate(-2deg); }
+      88%  { transform: translateX(3px) rotate(1deg); }
+    }
+    @keyframes coinDropIntoSlot {
+      0%   { opacity: 0; transform: translate(-28px, -78px) scale(0.85) rotate(-24deg); }
+      16%  { opacity: 1; transform: translate(-12px, -62px) scale(1.04) rotate(45deg); }
+      58%  { opacity: 1; transform: translate(0px, -18px) scale(1) rotate(220deg); }
+      100% { opacity: 1; transform: translate(0px, 28px) scale(0.94) rotate(360deg); }
+    }
+    @keyframes microToastRise {
+      0%   { opacity: 0; transform: translate(-50%, 6px) scale(0.92); }
+      22%  { opacity: 1; transform: translate(-50%, -10px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -44px) scale(0.98); }
+    }
+    @keyframes gentleSparkle {
+      0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(0deg); }
+      30%  { opacity: 1; transform: translate(calc(-50% + var(--sx) * 0.45), calc(-50% + var(--sy) * 0.45)) scale(1) rotate(45deg); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--sx)), calc(-50% + var(--sy))) scale(0.5) rotate(110deg); }
+    }
+    @keyframes malletStrike {
+      0%   { transform: rotate(24deg) translate(10px, -8px); }
+      34%  { transform: rotate(-42deg) translate(-16px, 14px); }
+      68%  { transform: rotate(-14deg) translate(-4px, 4px); }
+      100% { transform: rotate(24deg) translate(10px, -8px); }
+    }
+    @keyframes goldShower {
+      0%   { opacity: 1; transform: translate(0, 0) scale(0.55) rotate(0deg); }
+      34%  { opacity: 1; transform: translate(var(--bx), var(--by)) scale(1.05) rotate(var(--br)); }
+      100% { opacity: 0; transform: translate(calc(var(--bx) * 1.18), calc(var(--by) + 170px)) scale(0.8) rotate(calc(var(--br) * 2)); }
+    }
+    @keyframes sheetSlideUp {
+      from { opacity: 0; transform: translateY(36px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .piggy-float-loop {
+      animation: studioFloat 3.6s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+    .piggy-shadow-loop {
+      animation: shadowPulse 3.6s ease-in-out infinite;
+      transform-origin: 162px 228px;
+    }
+    .piggy-bounce-once {
+      animation: ceramicBounce 0.56s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .piggy-shake-once {
+      animation: ceramicShake 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .coin-drop-anim {
+      animation: coinDropIntoSlot 0.62s cubic-bezier(0.28, 0.82, 0.32, 1) forwards;
+    }
+    .micro-toast {
+      position: absolute;
+      left: 50%;
+      top: 12%;
+      z-index: 30;
+      pointer-events: none;
+      animation: microToastRise 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .sparkle-dot {
+      position: absolute;
+      left: 54%;
+      top: 28%;
+      z-index: 25;
+      pointer-events: none;
+      animation: gentleSparkle 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .mallet-rig {
+      transform-origin: 78% 82%;
+      transform: rotate(24deg) translate(10px, -8px);
+    }
+    .mallet-rig.is-striking {
+      animation: malletStrike 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .shower-coin {
+      position: absolute;
+      left: 50%;
+      top: 44%;
+      pointer-events: none;
+      z-index: 40;
+      animation: goldShower 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .bottom-sheet-panel {
+      animation: sheetSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Subtle Top Snackbar */
+    .snackbar {
+      position: absolute;
+      left: 50%;
+      top: 54px;
+      transform: translateX(-50%) translateY(-14px);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .snackbar.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== MAIN MOBILE FRAME ==================== -->
+  <div id="phone-frame" class="phone-frame">
+
+    <!-- iOS Status Bar (Desktop Showcase Only) -->
+    <div class="ios-chrome bg-white flex items-center justify-between px-6 pt-3 pb-1 text-ink-900 text-[12px] font-semibold shrink-0">
+      <span id="live-clock" class="tabular-nums">21:38</span>
+      <div class="w-[92px] h-[24px] bg-[#181B25] rounded-full flex items-center justify-end pr-2.5">
+        <div class="w-2.5 h-2.5 rounded-full bg-slate-800 border border-slate-700"></div>
+      </div>
+      <div class="flex items-center gap-1.5 text-ink-900">
+        <svg width="15" height="11" viewBox="0 0 17 11" fill="currentColor">
+          <rect x="0" y="7" width="3" height="4" rx="1"/>
+          <rect x="4.5" y="5" width="3" height="6" rx="1"/>
+          <rect x="9" y="2.5" width="3" height="8.5" rx="1"/>
+          <rect x="13.5" y="0" width="3" height="11" rx="1" opacity="0.32"/>
+        </svg>
+        <div class="w-5 h-2.5 rounded-[3px] border border-ink-900/60 p-[1.5px] flex items-center">
+          <div class="w-3.5 h-full bg-ink-900 rounded-[1px]"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 1. MINIMAL TOP BAR ==================== -->
+    <header class="bg-white border-b border-line/70 px-4 h-[54px] flex items-center justify-between gap-2 shrink-0 z-20">
+      <button id="btn-back" type="button" aria-label="Quay lại"
+              class="w-10 h-10 -ml-1.5 rounded-full hover:bg-surface active:bg-line/70 flex items-center justify-center text-ink-900 transition-colors cursor-pointer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>
+        </svg>
+      </button>
+
+      <h1 class="text-[16px] font-bold text-ink-900 tracking-tight leading-snug">Heo Đất</h1>
+
+      <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-surface border border-line text-[11px] font-semibold text-ink-700 tabular-nums shrink-0">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+        <span>Tổng: <strong id="val-total" class="font-bold text-ink-900">1.700.000đ</strong></span>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN SCROLLABLE CONTENT ==================== -->
+    <main class="scroll-body flex-1 min-h-0 pb-6">
+
+      <!-- ==================== 2. STUDIO MASCOT HERO SECTION ==================== -->
+      <section class="bg-gradient-to-b from-white via-white to-surface px-4 pt-3 pb-5 flex flex-col items-center text-center">
+
+        <!-- Studio-Lit Ceramic Piggy Bank Stage -->
+        <div id="hero-mascot-stage" class="relative w-[240px] h-[192px] flex items-center justify-center cursor-pointer" title="Chạm nhẹ vào Heo Đất">
+          <!-- Soft Studio Spotlight Halo -->
+          <div class="absolute w-[184px] h-[184px] rounded-full blur-2xl pointer-events-none"
+               style="background: radial-gradient(circle, rgba(236,72,153,0.11) 0%, rgba(253,242,248,0.6) 52%, transparent 74%);"></div>
+
+          <!-- Dynamic Sparkle & Micro-Toast FX Layer -->
+          <div id="hero-fx-layer" class="absolute inset-0 pointer-events-none overflow-visible"></div>
+
+          <!-- Ceramic Mascot Mount (Injected via JS with unique IDs) -->
+          <div id="hero-piggy-scale" class="relative z-10 w-[236px] h-[190px] transition-transform duration-500 ease-out">
+            <div id="hero-piggy-bounce" class="w-full h-full"></div>
+          </div>
+        </div>
+
+        <!-- Clean Prominent Balance Display -->
+        <div class="mt-0.5 space-y-1">
+          <p class="text-[12px] font-medium text-ink-500 leading-snug">Số dư trong Heo Đất</p>
+          <div id="val-piggy" class="text-[34px] font-extrabold text-ink-900 tracking-tight leading-[1.2] tabular-nums">0đ</div>
+        </div>
+
+        <!-- Refined Status Badge -->
+        <div id="hero-status-badge"
+             class="mt-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-line text-[11.5px] font-medium text-ink-700 shadow-2xs leading-snug">
+          <span id="hero-status-dot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+          <span id="hero-status-text" class="tabular-nums">Sẵn sàng đập • Tối đa 1 lần / 90 ngày</span>
+        </div>
+      </section>
+
+      <!-- Content Cards Stack -->
+      <div class="px-4 space-y-3.5">
+
+        <!-- ==================== 3. "BỎ ỐNG TIỀN DƯ" CARD ==================== -->
+        <section class="fintech-card p-4 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-[14.5px] font-bold text-ink-900 leading-snug">Bỏ ống tiền dư</h2>
+            <span class="text-[11px] font-medium text-ink-400">Chuyển nội bộ miễn phí</span>
+          </div>
+
+          <!-- Clean 2-Tab Segmented Source Selector -->
+          <div class="grid grid-cols-2 p-1 rounded-[14px] bg-surface border border-line/80 gap-1" role="tablist">
+            <button id="tab-src-daily" type="button" data-source="daily" role="tab" aria-selected="true"
+                    class="src-tab py-2 px-2 rounded-[10px] bg-white text-ink-900 shadow-2xs text-center transition-all cursor-pointer">
+              <div class="text-[11.5px] font-bold leading-snug truncate">Ví Hôm Nay</div>
+              <div id="val-daily" class="text-[11.5px] font-semibold text-momo-primary tabular-nums mt-0.5">200.000đ</div>
+            </button>
+
+            <button id="tab-src-safe" type="button" data-source="safe" role="tab" aria-selected="false"
+                    class="src-tab py-2 px-2 rounded-[10px] text-ink-500 text-center transition-all cursor-pointer">
+              <div class="text-[11.5px] font-semibold leading-snug truncate">Két Sắt</div>
+              <div id="val-safe" class="text-[11.5px] font-semibold text-ink-500 tabular-nums mt-0.5">1.500.000đ</div>
+            </button>
+          </div>
+
+          <!-- 4 Crisp Quick-Amount Chips -->
+          <div id="quick-chips" class="grid grid-cols-4 gap-1.5">
+            <button type="button" data-chip="10000" class="amt-chip h-9 rounded-[11px] text-[12px] font-semibold tabular-nums cursor-pointer">+10k</button>
+            <button type="button" data-chip="20000" class="amt-chip h-9 rounded-[11px] text-[12px] font-semibold tabular-nums cursor-pointer">+20k</button>
+            <button type="button" data-chip="50000" class="amt-chip h-9 rounded-[11px] text-[12px] font-semibold tabular-nums cursor-pointer">+50k</button>
+            <button type="button" data-chip="all" class="amt-chip h-9 rounded-[11px] text-[11px] font-semibold px-1 truncate cursor-pointer">Gom hết</button>
+          </div>
+
+          <!-- Clean Numeric Input with 'đ' Suffix -->
+          <div>
+            <div class="relative flex items-center">
+              <input id="feed-amount-input" type="text" inputmode="numeric" autocomplete="off"
+                     placeholder="Nhập số tiền"
+                     class="w-full h-12 pl-4 pr-11 rounded-[14px] bg-surface border border-line focus:bg-white focus:border-momo-magenta outline-none text-[16px] font-bold text-ink-900 placeholder:font-medium placeholder:text-ink-400 tabular-nums transition-colors" />
+              <span class="absolute right-4 text-[15px] font-bold text-ink-500 pointer-events-none">đ</span>
+            </div>
+            <p id="feed-error" class="hidden text-[11.5px] font-medium text-rose-600 mt-1.5 pl-0.5 leading-snug"></p>
+          </div>
+
+          <!-- Full-Width MoMo Magenta Primary CTA -->
+          <button id="btn-feed-submit" type="button"
+                  class="btn-momo-primary w-full h-12 rounded-[14px] text-[14px] font-bold flex items-center justify-center gap-2 cursor-pointer">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/><path d="M12 8v8"/><path d="M8 12h8"/>
+            </svg>
+            <span>Bỏ vào Heo Đất</span>
+          </button>
+        </section>
+
+        <!-- ==================== 4. "ĐẬP HEO ĐẤT" ACTION CARD ==================== -->
+        <section class="fintech-card p-4 space-y-3">
+          <div class="flex items-start justify-between gap-3">
+            <div class="space-y-1">
+              <h2 class="text-[14.5px] font-bold text-ink-900 leading-snug">Đập Heo Đất</h2>
+              <p class="text-[12px] font-normal text-ink-500 leading-relaxed">
+                Đập heo tối đa 1 lần mỗi 3 tháng (90 ngày) để bảo vệ quỹ tiết kiệm.
+              </p>
+            </div>
+            <div class="w-9 h-9 rounded-[12px] bg-momo-tint border border-momo-border/70 flex items-center justify-center text-momo-primary shrink-0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Eligible State -->
+          <div id="smash-eligible-wrap">
+            <button id="btn-open-smash" type="button"
+                    class="w-full h-11 rounded-[14px] bg-momo-tint hover:bg-[#FCE7F3] border border-momo-border text-momo-primary font-bold text-[13.5px] flex items-center justify-center gap-2 active:scale-[0.98] transition-all disabled:opacity-45 disabled:bg-surface disabled:border-line disabled:text-ink-400 disabled:cursor-not-allowed cursor-pointer">
+              <span>Đập Heo Đất ngay</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Locked 90-Day Cooldown State -->
+          <div id="smash-locked-wrap" class="hidden rounded-[14px] bg-surface border border-line p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="inline-flex items-center gap-1.5 text-[12px] font-bold text-ink-900">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-ink-500">
+                  <rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                <span>Đang trong thời gian khóa 90 ngày</span>
+              </div>
+              <span id="cooldown-pct" class="text-[11px] font-bold text-ink-500 tabular-nums">0%</span>
+            </div>
+
+            <div class="w-full h-1.5 rounded-full bg-line overflow-hidden">
+              <div id="cooldown-bar" class="h-full rounded-full bg-momo-primary transition-all duration-300" style="width: 2%;"></div>
+            </div>
+
+            <p id="cooldown-detail" class="text-[11.5px] font-medium text-ink-700 tabular-nums leading-snug">
+              Còn 90 ngày 0 giờ • Mở khóa ngày --/--/----
+            </p>
+
+            <div class="flex items-center justify-between gap-2 pt-1 border-t border-line/80">
+              <span class="text-[11px] font-normal text-ink-500">Vẫn có thể bỏ thêm tiền dư vào heo mới</span>
+              <button id="btn-fast-forward" type="button"
+                      class="text-[11px] font-semibold text-momo-primary hover:underline underline-offset-2 shrink-0 cursor-pointer">
+                Tua nhanh 90 ngày (Demo)
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 5. MINIMAL ACTIVITY HISTORY ==================== -->
+        <section class="fintech-card p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-[14.5px] font-bold text-ink-900 leading-snug">Lịch sử gần đây</h2>
+            <span id="history-count" class="text-[11.5px] font-medium text-ink-400 tabular-nums">0 giao dịch</span>
+          </div>
+          <div id="history-list" class="divide-y divide-line/80">
+            <!-- Rendered by JS -->
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- ==================== 6. CLEAN 5-TAB BOTTOM NAVIGATION BAR ==================== -->
+    <nav class="bg-white border-t border-line px-2 pt-1.5 pb-[max(12px,env(safe-area-inset-bottom))] shrink-0 z-20" aria-label="Điều hướng chính">
+      <div class="grid grid-cols-5 items-center">
+        <button type="button" data-nav="Trang chủ" class="nav-tab-btn min-h-[46px] flex flex-col items-center justify-center gap-1 text-ink-500 hover:text-ink-900 transition-colors cursor-pointer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>
+          </svg>
+          <span class="text-[10px] font-medium leading-tight">Trang chủ</span>
+        </button>
+
+        <button type="button" data-nav="Két Sắt" class="nav-tab-btn min-h-[46px] flex flex-col items-center justify-center gap-1 text-ink-500 hover:text-ink-900 transition-colors cursor-pointer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <span class="text-[10px] font-medium leading-tight">Két Sắt</span>
+        </button>
+
+        <!-- ACTIVE TAB: HEO ĐẤT -->
+        <button type="button" data-nav="Heo Đất" aria-current="page"
+                class="min-h-[46px] flex flex-col items-center justify-center gap-1 text-momo-primary cursor-pointer">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/>
+            <path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/>
+          </svg>
+          <span class="text-[10px] font-bold leading-tight">Heo Đất</span>
+        </button>
+
+        <button type="button" data-nav="dAIary" class="nav-tab-btn min-h-[46px] flex flex-col items-center justify-center gap-1 text-ink-500 hover:text-ink-900 transition-colors cursor-pointer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+          </svg>
+          <span class="text-[10px] font-medium leading-tight">dAIary</span>
+        </button>
+
+        <button type="button" data-nav="Tôi" class="nav-tab-btn min-h-[46px] flex flex-col items-center justify-center gap-1 text-ink-500 hover:text-ink-900 transition-colors cursor-pointer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/>
+          </svg>
+          <span class="text-[10px] font-medium leading-tight">Tôi</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- iOS Home Indicator (Desktop Showcase Only) -->
+    <div class="ios-chrome absolute bottom-1.5 left-1/2 -translate-x-1/2 w-[112px] h-[4px] rounded-full bg-ink-900/18 z-30 pointer-events-none"></div>
+
+    <!-- ==================== 7. SLEEK BOTTOM SHEET SMASH MODAL ==================== -->
+    <div id="smash-modal" class="hidden absolute inset-0 z-50 bg-[#181B25]/55 backdrop-blur-[3px] flex items-end justify-center">
+      <div class="bottom-sheet-panel relative w-full bg-white rounded-t-[28px] border-t border-line px-5 pt-2.5 pb-[max(22px,env(safe-area-inset-bottom))] shadow-2xl overflow-hidden">
+        <!-- Gold Coin Burst Layer -->
+        <div id="smash-shower-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+        <!-- Sheet Drag Handle -->
+        <div class="w-10 h-1 rounded-full bg-line mx-auto mb-3"></div>
+
+        <!-- Sheet Header -->
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-[16.5px] font-bold text-ink-900 leading-snug">Đập Heo Đất</h3>
+            <p class="text-[12px] font-medium text-ink-500 mt-0.5">Số dư thu hoạch: <strong id="modal-piggy-amount" class="text-ink-900 tabular-nums">0đ</strong></p>
+          </div>
+          <button id="btn-close-smash" type="button" aria-label="Đóng"
+                  class="w-9 h-9 rounded-full bg-surface hover:bg-line/70 flex items-center justify-center text-ink-700 transition-colors cursor-pointer">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Phase 1: Destination Selection + 3-Tap Interactive Stage -->
+        <div id="smash-phase-game" class="space-y-3.5">
+          <!-- Destination Wallet Choice -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" data-dest="safe"
+                    class="dest-card p-3 rounded-[14px] border-[1.5px] border-momo-primary bg-momo-tint/60 text-left transition-all cursor-pointer">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[12.5px] font-bold text-momo-primary leading-snug">Chuyển về Két Sắt</span>
+                <span class="dest-dot w-4 h-4 rounded-full border-[4.5px] border-momo-primary bg-white shrink-0"></span>
+              </div>
+              <div class="text-[11px] font-medium text-ink-500 mt-0.5">Khuyên dùng • An toàn</div>
+            </button>
+
+            <button type="button" data-dest="daily"
+                    class="dest-card p-3 rounded-[14px] border-[1.5px] border-line bg-white text-left transition-all cursor-pointer">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[12.5px] font-bold text-ink-900 leading-snug">Về Ví Hôm Nay</span>
+                <span class="dest-dot w-4 h-4 rounded-full border-[1.5px] border-ink-400 bg-white shrink-0"></span>
+              </div>
+              <div class="text-[11px] font-medium text-ink-500 mt-0.5">Dùng chi tiêu ngay</div>
+            </button>
+          </div>
+
+          <!-- 3-Tap Porcelain Crack Stage -->
+          <div id="smash-tap-stage" class="relative h-[204px] rounded-[20px] bg-surface border border-line flex flex-col items-center justify-center cursor-pointer select-none overflow-hidden">
+            <!-- Minimalist Refined Gold & Wood Mallet -->
+            <svg id="mallet-svg" class="mallet-rig absolute right-6 top-3 w-[74px] h-[74px] z-20 pointer-events-none" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="ml-wood" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#D9A066"/><stop offset="100%" stop-color="#9C6635"/>
+                </linearGradient>
+                <linearGradient id="ml-head" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FDE68A"/><stop offset="50%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#B45309"/>
+                </linearGradient>
+              </defs>
+              <rect x="46" y="40" width="10" height="50" rx="5" fill="url(#ml-wood)"/>
+              <rect x="18" y="16" width="66" height="28" rx="9" fill="url(#ml-head)"/>
+              <rect x="24" y="20" width="54" height="5" rx="2.5" fill="#FFFBEB" opacity="0.65"/>
+              <rect x="18" y="16" width="9" height="28" rx="4.5" fill="#B45309" opacity="0.55"/>
+              <rect x="75" y="16" width="9" height="28" rx="4.5" fill="#B45309" opacity="0.55"/>
+            </svg>
+
+            <!-- Detailed Ceramic Piggy Bank with Progressive Cracks -->
+            <div id="smash-piggy-wrap" class="relative w-[198px] h-[160px] z-10"></div>
+
+            <!-- Tap Progress Dots & Label -->
+            <div class="relative z-10 -mt-1 flex items-center gap-2.5">
+              <div class="flex items-center gap-1.5">
+                <span id="dot-1" class="w-2 h-2 rounded-full bg-line transition-colors"></span>
+                <span id="dot-2" class="w-2 h-2 rounded-full bg-line transition-colors"></span>
+                <span id="dot-3" class="w-2 h-2 rounded-full bg-line transition-colors"></span>
+              </div>
+              <span id="smash-tap-label" class="text-[12px] font-semibold text-ink-700 tabular-nums">Chạm vào Heo để đập (0/3)</span>
+            </div>
+          </div>
+
+          <p class="text-[11.5px] font-normal text-ink-500 text-center leading-snug">
+            Sau khi đập, chức năng đập heo sẽ tự động khóa trong <strong class="font-semibold text-ink-700">90 ngày</strong>.
+          </p>
+        </div>
+
+        <!-- Phase 2: Clean Success Summary -->
+        <div id="smash-phase-success" class="hidden text-center py-2 space-y-4">
+          <div class="w-14 h-14 mx-auto rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          </div>
+
+          <div>
+            <p class="text-[12px] font-semibold text-emerald-600">Đập Heo Đất thành công</p>
+            <div id="smash-success-amt" class="text-[30px] font-extrabold text-ink-900 tabular-nums mt-1">+0đ</div>
+            <p id="smash-success-dest" class="text-[13px] font-medium text-ink-700 mt-1">Đã chuyển vào Két Sắt</p>
+          </div>
+
+          <div class="rounded-[14px] bg-surface border border-line px-4 py-3 text-[12px] font-normal text-ink-500 leading-relaxed">
+            Chú Heo Đất mới đã sẵn sàng nhận tiền dư. Lần đập tiếp theo mở khóa vào ngày
+            <strong id="smash-unlock-date" class="font-bold text-ink-900 tabular-nums">--/--/----</strong>.
+          </div>
+
+          <button id="btn-done-smash" type="button"
+                  class="btn-momo-primary w-full h-12 rounded-[14px] text-[14px] font-bold cursor-pointer">
+            Hoàn tất
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtle Top Snackbar -->
+    <div id="snackbar" class="snackbar px-4 py-2.5 rounded-full bg-ink-900/95 text-white text-[12px] font-semibold shadow-lg whitespace-nowrap flex items-center gap-2">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+      <span id="snackbar-text">Đã bỏ vào Heo Đất</span>
+    </div>
+
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * HEO ĐẤT MOMON — STUDIO CERAMIC MASCOT & 3-WALLET CASHFLOW CONTROLLER
+     * Strict Invariant: daily + safe + piggyBalance === total (integer arithmetic)
+     * Hard Rule: Max 1 smash per 90 days (PIGGY_COOLDOWN_MS = 90 * 86400 * 1000)
+     * Host Integration: localStorage 'momon_piggy_bank_state_v1' + postMessage sync
+     * ============================================================================
+     */
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "momon_piggy_bank_state_v1";
+      const PIGGY_COOLDOWN_MS = 90 * 24 * 60 * 60 * 1000;
+
+      const createDefaultState = () => ({
+        daily: 200000,
+        safe: 1500000,
+        piggyBalance: 0,
+        lastSmashAt: null,
+        smashCount: 0,
+        history: []
+      });
+
+      const hosted = parent !== window;
+      let ready = !hosted;
+      let state = hosted ? createDefaultState() : loadState();
+      let selectedSource = "daily";      // 'daily' | 'safe'
+      let smashDestination = "safe";     // 'safe' | 'daily'
+      let feedLocked = false;
+      let smashTaps = 0;
+      let snackbarTimer = null;
+      let blinkTimeout = null;
+      let heroEyeOverride = null;        // null | 'happy'
+
+      /* ========================================================================
+       * 1. STUDIO-LIT GLAZED CERAMIC PIGGY BANK SVG BUILDER (viewBox 0 0 320 260)
+       * ======================================================================== */
+      function buildCeramicPiggySVG(uid, isSmashStage = false) {
+        return `
+          <svg id="${uid}-svg" viewBox="0 0 320 260" class="w-full h-full overflow-visible" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Heo Đất gốm Momon">
+            <defs>
+              <!-- Soft Ambient Floor Shadow -->
+              <radialGradient id="${uid}-floor" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#2D142C" stop-opacity="0.28"/>
+                <stop offset="60%" stop-color="#2D142C" stop-opacity="0.1"/>
+                <stop offset="100%" stop-color="#2D142C" stop-opacity="0"/>
+              </radialGradient>
+
+              <!-- Studio Multi-Stop Ceramic Body Lighting -->
+              <radialGradient id="${uid}-body" cx="35%" cy="24%" r="76%" fx="30%" fy="20%">
+                <stop offset="0%" stop-color="#FFF0F7"/>
+                <stop offset="22%" stop-color="#FFA3CE"/>
+                <stop offset="58%" stop-color="#EC4899"/>
+                <stop offset="88%" stop-color="#C91D72"/>
+                <stop offset="100%" stop-color="#A6145B"/>
+              </radialGradient>
+
+              <!-- Ceramic Specular Glaze Highlight -->
+              <linearGradient id="${uid}-glaze" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72"/>
+                <stop offset="55%" stop-color="#FFF0F7" stop-opacity="0.24"/>
+                <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+              </linearGradient>
+
+              <!-- Subtle Bottom Rim Bounce Light -->
+              <linearGradient id="${uid}-rim" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0%" stop-color="#FBCFE8" stop-opacity="0.46"/>
+                <stop offset="100%" stop-color="#FBCFE8" stop-opacity="0"/>
+              </linearGradient>
+
+              <!-- Front & Back Ceramic Legs -->
+              <linearGradient id="${uid}-leg-front" x1="0.2" y1="0" x2="0.8" y2="1">
+                <stop offset="0%" stop-color="#F466B0"/>
+                <stop offset="65%" stop-color="#CE1E76"/>
+                <stop offset="100%" stop-color="#9A1254"/>
+              </linearGradient>
+              <linearGradient id="${uid}-leg-back" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#B81B68"/>
+                <stop offset="100%" stop-color="#7E0F45"/>
+              </linearGradient>
+
+              <!-- Ear Ceramic & Shaded Inner Fold -->
+              <linearGradient id="${uid}-ear-outer" x1="0.2" y1="0" x2="0.8" y2="1">
+                <stop offset="0%" stop-color="#FFAED5"/>
+                <stop offset="52%" stop-color="#EC4899"/>
+                <stop offset="100%" stop-color="#B81A66"/>
+              </linearGradient>
+              <linearGradient id="${uid}-ear-inner" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#D9267D"/>
+                <stop offset="100%" stop-color="#8C124D"/>
+              </linearGradient>
+
+              <!-- Dimensional Oval Snout Lighting -->
+              <radialGradient id="${uid}-snout" cx="34%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="#FFF5FA"/>
+                <stop offset="38%" stop-color="#FBCFE8"/>
+                <stop offset="78%" stop-color="#F472B6"/>
+                <stop offset="100%" stop-color="#CF2278"/>
+              </radialGradient>
+
+              <!-- Cheek Blush -->
+              <radialGradient id="${uid}-blush" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FB7185" stop-opacity="0.48"/>
+                <stop offset="100%" stop-color="#FB7185" stop-opacity="0"/>
+              </radialGradient>
+
+              <!-- Recessed Metallic Brass/Gold Gradient -->
+              <linearGradient id="${uid}-gold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FEF9C3"/>
+                <stop offset="35%" stop-color="#FACC15"/>
+                <stop offset="72%" stop-color="#D97706"/>
+                <stop offset="100%" stop-color="#92400E"/>
+              </linearGradient>
+
+              <!-- Gold Coin Gradient -->
+              <radialGradient id="${uid}-coin" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#FFFBEB"/>
+                <stop offset="40%" stop-color="#FDE047"/>
+                <stop offset="82%" stop-color="#EAB308"/>
+                <stop offset="100%" stop-color="#B45309"/>
+              </radialGradient>
+
+              <!-- Soft Blur for Ambient Occlusion & Golden Crack Glow -->
+              <filter id="${uid}-soft-blur" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="3.2"/>
+              </filter>
+              <filter id="${uid}-crack-glow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="4" result="b"/>
+                <feMerge>
+                  <feMergeNode in="b"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+
+              <!-- Clip-Path so Dropping Gold Coin Disappears Cleanly INSIDE the Recessed Slot -->
+              <clipPath id="${uid}-slot-clip">
+                <path d="M 120 -60 H 240 V 64.5 Q 180 68 120 63.5 Z"/>
+              </clipPath>
+            </defs>
+
+            <!-- Soft Studio Floor Shadow -->
+            <ellipse class="${isSmashStage ? '' : 'piggy-shadow-loop'}" cx="164" cy="229" rx="94" ry="15" fill="url(#${uid}-floor)"/>
+
+            <!-- Breathing Floating Ceramic Mascot Group -->
+            <g class="${isSmashStage ? '' : 'piggy-float-loop'}">
+
+              <!-- 1. Curled Ceramic Tail on Back Right -->
+              <g>
+                <path d="M 252 130 C 274 125 282 106 269 101 C 258 97 254 111 267 115 C 279 119 289 109 286 95"
+                      fill="none" stroke="#C91D72" stroke-width="7.5" stroke-linecap="round"/>
+                <path d="M 254 128 C 273 123 280 107 269 102"
+                      fill="none" stroke="#FFAED5" stroke-width="2.2" stroke-linecap="round" opacity="0.72"/>
+              </g>
+
+              <!-- 2. Back Ceramic Legs (Shaded Deeper for 3D Depth) -->
+              <rect x="112" y="182" width="26" height="42" rx="13" fill="url(#${uid}-leg-back)"/>
+              <rect x="198" y="182" width="26" height="42" rx="13" fill="url(#${uid}-leg-back)"/>
+
+              <!-- 3. Far Sculpted Ear (Left-Top Behind Head) -->
+              <g>
+                <path d="M 88 84 C 72 52 94 38 118 62 C 110 72 100 80 88 84 Z" fill="url(#${uid}-ear-outer)"/>
+                <path d="M 90 77 C 81 58 94 50 110 64 C 103 71 96 75 90 77 Z" fill="url(#${uid}-ear-inner)" opacity="0.78"/>
+              </g>
+
+              <!-- 4. Plump Sculpted Ceramic Piggy Body -->
+              <path d="M 62 142 C 62 84, 106 58, 166 58 C 226 58, 260 88, 260 140 C 260 190, 224 214, 162 214 C 100 214, 62 188, 62 142 Z"
+                    fill="url(#${uid}-body)"/>
+
+              <!-- Subtle Bottom Studio Rim Bounce Light -->
+              <path d="M 94 198 C 128 212, 198 212, 232 192"
+                    fill="none" stroke="url(#${uid}-rim)" stroke-width="7" stroke-linecap="round"/>
+
+              <!-- Large Translucent Ceramic Top-Left Glaze Reflection -->
+              <path d="M 102 82 C 122 68, 152 64, 178 68 C 154 76, 128 86, 108 102 C 98 98, 96 88, 102 82 Z"
+                    fill="url(#${uid}-glaze)"/>
+              <ellipse cx="222" cy="96" rx="11" ry="5.5" transform="rotate(28 222 96)" fill="#FFFFFF" opacity="0.32"/>
+
+              <!-- Soft Ambient Occlusion Shadows Under Front Legs -->
+              <ellipse cx="107" cy="196" rx="18" ry="6" fill="#7E0F45" opacity="0.22" filter="url(#${uid}-soft-blur)"/>
+              <ellipse cx="192" cy="196" rx="18" ry="6" fill="#7E0F45" opacity="0.22" filter="url(#${uid}-soft-blur)"/>
+
+              <!-- 5. Front Ceramic Legs with Glossy Edge Highlight -->
+              <g>
+                <rect x="92" y="182" width="29" height="46" rx="14.5" fill="url(#${uid}-leg-front)"/>
+                <path d="M 99 190 V 214" stroke="#FFC2E0" stroke-width="2.6" stroke-linecap="round" opacity="0.45"/>
+                <rect x="178" y="182" width="29" height="46" rx="14.5" fill="url(#${uid}-leg-front)"/>
+                <path d="M 185 190 V 214" stroke="#FFC2E0" stroke-width="2.6" stroke-linecap="round" opacity="0.45"/>
+              </g>
+
+              <!-- 6. Recessed Metallic Brass/Gold Coin Slot on Top Back -->
+              <g transform="rotate(3.5 182 62)">
+                <!-- Subtle depression shadow -->
+                <ellipse cx="182" cy="64" rx="28" ry="7.5" fill="#8C124D" opacity="0.34"/>
+                <!-- Chamfered brass bezel -->
+                <rect x="156" y="55.5" width="52" height="12.5" rx="6.25" fill="url(#${uid}-gold)"/>
+                <path d="M 162 57.5 H 202" stroke="#FFFBEB" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>
+                <!-- Dark recessed inner cavity -->
+                <rect x="161" y="59" width="42" height="6" rx="3" fill="#3B1206"/>
+              </g>
+
+              <!-- 7. Clipped Animated Dropping Gold Coin (Enters Smoothly Into Slot!) -->
+              <g clip-path="url(#${uid}-slot-clip)">
+                <g id="${uid}-coin-slot-layer"></g>
+              </g>
+
+              <!-- 8. Minimalist Gold-Rimmed Belly Medallion ("M" Emblem) -->
+              <g transform="translate(206, 144) rotate(-4)">
+                <ellipse cx="2" cy="3" rx="21" ry="21" fill="#8C124D" opacity="0.22"/>
+                <circle cx="0" cy="0" r="20.5" fill="url(#${uid}-gold)"/>
+                <circle cx="0" cy="0" r="16.8" fill="#FFF7FB"/>
+                <circle cx="0" cy="0" r="16.8" fill="none" stroke="#FDE68A" stroke-width="1"/>
+                <path d="M -7 6 V -6 L 0 1.5 L 7 -6 V 6" fill="none" stroke="#A50064" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+
+              <!-- 9. Near Sculpted Ear with Shaded Inner Fold & Specular Ridge -->
+              <g>
+                <ellipse cx="144" cy="78" rx="16" ry="7" transform="rotate(-14 144 78)" fill="#9A1254" opacity="0.22" filter="url(#${uid}-soft-blur)"/>
+                <path d="M 134 74 C 134 42 164 40 166 72 C 156 80 144 80 134 74 Z" fill="url(#${uid}-ear-outer)"/>
+                <path d="M 140 70 C 141 52 157 50 160 69 C 152 74 145 74 140 70 Z" fill="url(#${uid}-ear-inner)"/>
+                <path d="M 139 54 C 146 46 156 47 161 55" fill="none" stroke="#FFF0F7" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>
+              </g>
+
+              <!-- 10. Delicate Cheek Blush -->
+              <ellipse cx="76" cy="140" rx="13" ry="7.5" fill="url(#${uid}-blush)"/>
+              <ellipse cx="144" cy="142" rx="15" ry="8.5" fill="url(#${uid}-blush)"/>
+
+              <!-- 11. Charming Glossy Eyes (Normal / Blink / Happy / Startled) -->
+              <g id="${uid}-eyes-normal" opacity="1">
+                <!-- Far Left Eye -->
+                <ellipse cx="89" cy="117" rx="7.6" ry="9" fill="#2D142C"/>
+                <circle cx="86.6" cy="113.5" r="2.6" fill="#FFFFFF"/>
+                <circle cx="91.2" cy="120.2" r="1.2" fill="#FFFFFF" opacity="0.85"/>
+                <!-- Near Right Eye -->
+                <ellipse cx="131" cy="118" rx="8.6" ry="9.8" fill="#2D142C"/>
+                <circle cx="128.2" cy="114.2" r="2.9" fill="#FFFFFF"/>
+                <circle cx="133.5" cy="121.6" r="1.3" fill="#FFFFFF" opacity="0.85"/>
+              </g>
+
+              <g id="${uid}-eyes-blink" opacity="0">
+                <path d="M 81 118 Q 89 123 97 118" fill="none" stroke="#2D142C" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M 122 119 Q 131 124 140 119" fill="none" stroke="#2D142C" stroke-width="3.2" stroke-linecap="round"/>
+              </g>
+
+              <g id="${uid}-eyes-happy" opacity="0">
+                <path d="M 81 119 C 83.5 110 94.5 110 97 119" fill="none" stroke="#2D142C" stroke-width="3.4" stroke-linecap="round"/>
+                <path d="M 122 120 C 125 110 137 110 140 120" fill="none" stroke="#2D142C" stroke-width="3.4" stroke-linecap="round"/>
+              </g>
+
+              <g id="${uid}-eyes-startled" opacity="0">
+                <circle cx="89" cy="117" r="10.2" fill="#FFFFFF"/>
+                <circle cx="89" cy="117" r="4.6" fill="#2D142C"/>
+                <circle cx="87.4" cy="115" r="1.5" fill="#FFFFFF"/>
+                <circle cx="131" cy="118" r="11.2" fill="#FFFFFF"/>
+                <circle cx="131" cy="118" r="5" fill="#2D142C"/>
+                <circle cx="129.2" cy="115.8" r="1.7" fill="#FFFFFF"/>
+                <path d="M 81 102 Q 89 97 96 101" fill="none" stroke="#6B1D57" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M 123 102 Q 131 97 139 102" fill="none" stroke="#6B1D57" stroke-width="2.4" stroke-linecap="round"/>
+              </g>
+
+              <!-- 12. Subtle Warm Smile Below Snout -->
+              <path d="M 97 171 Q 106 177 116 171" fill="none" stroke="#7A1246" stroke-width="2.6" stroke-linecap="round"/>
+
+              <!-- 13. Dimensional Oval Snout with Cast Shadow, Recessed Nostrils & Glaze Dot -->
+              <g>
+                <!-- Soft Cast Shadow on Face -->
+                <ellipse cx="110" cy="152" rx="25" ry="19" fill="#8C124D" opacity="0.24" filter="url(#${uid}-soft-blur)"/>
+                <!-- Sculpted Ceramic Snout -->
+                <ellipse cx="104" cy="147" rx="25" ry="18.5" fill="url(#${uid}-snout)"/>
+                <!-- Glossy Specular Highlight Dot -->
+                <ellipse cx="93" cy="138" rx="6.5" ry="3.2" transform="rotate(-22 93 138)" fill="#FFFFFF" opacity="0.72"/>
+                <!-- Two Recessed Nostrils with Warm Inner Shading -->
+                <ellipse cx="96" cy="148" rx="3.5" ry="6.2" fill="#7A0E40"/>
+                <path d="M 94 153 Q 96 155 98 153" fill="none" stroke="#FBCFE8" stroke-width="1" opacity="0.5"/>
+                <ellipse cx="111" cy="148" rx="3.5" ry="6.2" fill="#7A0E40"/>
+                <path d="M 109 153 Q 111 155 113 153" fill="none" stroke="#FBCFE8" stroke-width="1" opacity="0.5"/>
+              </g>
+
+              <!-- 14. Progressive Porcelain Crack Overlays (Smash Sequence) -->
+              <!-- Stage 1: Fine Hairline Crack from Coin Slot -->
+              <path id="${uid}-crack-1" opacity="0"
+                    d="M 178 67 L 171 86 L 182 104 L 173 122"
+                    fill="none" stroke="#590B32" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <!-- Stage 2: Branching Porcelain Cracks -->
+              <g id="${uid}-crack-2" opacity="0" fill="none" stroke="#590B32" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M 182 104 L 204 111 L 216 128"/>
+                <path d="M 171 86 L 148 96 L 154 114"/>
+                <path d="M 173 122 L 184 148 L 176 170"/>
+              </g>
+
+              <!-- Stage 3: Deep Golden Glow Peeking Through Porcelain Fissures -->
+              <g id="${uid}-crack-3" opacity="0" filter="url(#${uid}-crack-glow)">
+                <path d="M 178 67 L 171 86 L 182 104 L 173 122 L 184 148 L 176 170"
+                      fill="none" stroke="#FEF08A" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M 182 104 L 204 111 L 216 128 M 171 86 L 148 96 L 154 114"
+                      fill="none" stroke="#FDE047" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+            </g>
+          </svg>
+        `;
+      }
+
+      /* ========================================================================
+       * 2. STATE & STRICT 3-WALLET CASHFLOW INVARIANT
+       * ======================================================================== */
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const p = JSON.parse(raw);
+          const daily = Math.max(0, Math.round(Number(p.daily) || 0));
+          const safe = Math.max(0, Math.round(Number(p.safe) || 0));
+          const piggyBalance = Math.max(0, Math.round(Number(p.piggyBalance ?? p.piggy) || 0));
+          return {
+            daily,
+            safe,
+            piggyBalance,
+            lastSmashAt: p.lastSmashAt ? Number(p.lastSmashAt) : null,
+            smashCount: Math.max(0, Math.round(Number(p.smashCount) || 0)),
+            history: Array.isArray(p.history) ? p.history.slice(0, 30) : []
+          };
+        } catch (_) {
+          return createDefaultState();
+        }
+      }
+
+      function getTotal() {
+        return Math.round(state.daily) + Math.round(state.safe) + Math.round(state.piggyBalance);
+      }
+
+      function persistAndSync(demo = false) {
+        const nextSmashAt = state.lastSmashAt ? state.lastSmashAt + PIGGY_COOLDOWN_MS : null;
+        const payload = {
+          daily: state.daily,
+          safe: state.safe,
+          piggyBalance: state.piggyBalance,
+          piggy: state.piggyBalance,
+          total: getTotal(),
+          lastSmashAt: state.lastSmashAt,
+          nextSmashAt,
+          smashCount: state.smashCount,
+          history: state.history
+        };
+        try {
+          if (!hosted) localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (_) {}
+
+        try {
+          window.parent.postMessage({ type: "MOMON_PIGGY_SYNC", ...payload, demo }, location.origin);
+        } catch (_) {}
+      }
+
+      /* ========================================================================
+       * 3. FORMATTERS, AUDIO & SUBTLE FEEDBACK
+       * ======================================================================== */
+      let audioCtx = null;
+      function playTone(freq, dur = 0.12, type = "sine", vol = 0.05, delay = 0) {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+          gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + delay + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + delay);
+          osc.stop(audioCtx.currentTime + delay + dur);
+        } catch (_) {}
+      }
+
+      function fmtVnd(n) {
+        return Math.max(0, Math.round(Number(n) || 0)).toLocaleString("vi-VN") + "đ";
+      }
+
+      function fmtRaw(n) {
+        const v = Math.max(0, Math.round(Number(n) || 0));
+        return v > 0 ? v.toLocaleString("vi-VN") : "";
+      }
+
+      function parseVnd(str) {
+        const clean = String(str || "").replace(/[^\d]/g, "");
+        if (!clean) return 0;
+        const num = Math.round(Number(clean));
+        return Number.isFinite(num) ? num : 0;
+      }
+
+      function fmtDateVN(ts) {
+        const d = new Date(ts);
+        return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
+      }
+
+      function fmtTimeHM(ts) {
+        const d = new Date(ts);
+        return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+      }
+
+      function showSnackbar(text) {
+        const bar = document.getElementById("snackbar");
+        document.getElementById("snackbar-text").textContent = text;
+        bar.classList.add("is-visible");
+        clearTimeout(snackbarTimer);
+        snackbarTimer = setTimeout(() => bar.classList.remove("is-visible"), 2400);
+      }
+
+      /* Smooth tabular number interpolation */
+      const animCache = {
+        total: getTotal(),
+        daily: state.daily,
+        safe: state.safe,
+        piggy: state.piggyBalance
+      };
+
+      function animateValue(elId, cacheKey, target) {
+        const node = document.getElementById(elId);
+        const start = animCache[cacheKey];
+        if (start === target) {
+          node.textContent = fmtVnd(target);
+          return;
+        }
+        const t0 = performance.now();
+        const dur = 320;
+        function frame(now) {
+          const p = Math.min(1, (now - t0) / dur);
+          const eased = 1 - Math.pow(1 - p, 3);
+          node.textContent = fmtVnd(Math.round(start + (target - start) * eased));
+          if (p < 1) requestAnimationFrame(frame);
+          else animCache[cacheKey] = target;
+        }
+        requestAnimationFrame(frame);
+      }
+
+      /* ========================================================================
+       * 4. MASCOT EYE EXPRESSIONS, BLINKING & COIN DROP ANIMATION
+       * ======================================================================== */
+      function setMascotEyes(uid, mode) {
+        ["normal", "blink", "happy", "startled"].forEach((m) => {
+          const g = document.getElementById(`${uid}-eyes-${m}`);
+          if (g) g.setAttribute("opacity", m === mode ? "1" : "0");
+        });
+      }
+
+      function scheduleHeroBlink() {
+        clearTimeout(blinkTimeout);
+        blinkTimeout = setTimeout(() => {
+          if (!heroEyeOverride) {
+            setMascotEyes("hero", "blink");
+            setTimeout(() => {
+              if (!heroEyeOverride) setMascotEyes("hero", "normal");
+            }, 130);
+          }
+          scheduleHeroBlink();
+        }, 3200 + Math.random() * 2000);
+      }
+
+      function triggerHeroHappyEyes(durationMs = 1050) {
+        heroEyeOverride = "happy";
+        setMascotEyes("hero", "happy");
+        setTimeout(() => {
+          heroEyeOverride = null;
+          setMascotEyes("hero", "normal");
+        }, durationMs);
+      }
+
+      function playCoinIntoSlotAnimation(amount) {
+        const slotLayer = document.getElementById("hero-coin-slot-layer");
+        const fxLayer = document.getElementById("hero-fx-layer");
+        const bounceWrap = document.getElementById("hero-piggy-bounce");
+
+        // 1. Gleaming Gold Coin Arcing Directly Into Clipped Brass Slot
+        const coinGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        coinGroup.setAttribute("class", "coin-drop-anim");
+        coinGroup.innerHTML = `
+          <g transform="translate(182, 54)">
+            <circle cx="0" cy="0" r="13.5" fill="url(#hero-coin)" stroke="#B45309" stroke-width="1"/>
+            <circle cx="0" cy="0" r="9.8" fill="none" stroke="#FEF9C3" stroke-width="1.2" opacity="0.85"/>
+            <text x="0" y="4.2" text-anchor="middle" fill="#92400E" font-family="Be Vietnam Pro, sans-serif" font-size="11.5" font-weight="800">đ</text>
+          </g>
+        `;
+        slotLayer.appendChild(coinGroup);
+        setTimeout(() => coinGroup.remove(), 680);
+
+        // 2. Elastic Ceramic Squash-and-Stretch Synced With Coin Landing
+        setTimeout(() => {
+          bounceWrap.classList.remove("piggy-bounce-once");
+          void bounceWrap.offsetWidth;
+          bounceWrap.classList.add("piggy-bounce-once");
+          triggerHeroHappyEyes(1150);
+
+          playTone(1174, 0.11, "sine", 0.045, 0);
+          playTone(1568, 0.17, "sine", 0.045, 0.065);
+
+          // 3. Minimal Floating "+XX.000đ" Micro-Toast
+          const toast = document.createElement("div");
+          toast.className = "micro-toast px-3 py-1 rounded-full bg-white border border-momo-border text-momo-primary text-[12.5px] font-bold shadow-md tabular-nums whitespace-nowrap";
+          toast.textContent = `+${fmtVnd(amount)}`;
+          fxLayer.appendChild(toast);
+          setTimeout(() => toast.remove(), 1200);
+
+          // 4. Gentle Refined Sparkles
+          const vectors = [[-48, -26], [-26, -48], [26, -46], [52, -22], [38, 12], [-42, 8]];
+          vectors.forEach(([sx, sy], idx) => {
+            const sp = document.createElement("div");
+            sp.className = "sparkle-dot";
+            sp.style.setProperty("--sx", `${sx}px`);
+            sp.style.setProperty("--sy", `${sy}px`);
+            sp.style.animationDelay = `${idx * 25}ms`;
+            const color = idx % 2 === 0 ? "#F59E0B" : "#D82D8B";
+            sp.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="${color}"><path d="M12 0L14.8 9.2L24 12L14.8 14.8L12 24L9.2 14.8L0 12L9.2 9.2Z"/></svg>`;
+            fxLayer.appendChild(sp);
+            setTimeout(() => sp.remove(), 850);
+          });
+        }, 300);
+      }
+
+      function spawnGoldCoinShower() {
+        const layer = document.getElementById("smash-shower-layer");
+        layer.innerHTML = "";
+        for (let i = 0; i < 18; i++) {
+          const el = document.createElement("div");
+          el.className = "shower-coin";
+          const ang = (Math.PI * 2 * i) / 18 + (Math.random() - 0.5) * 0.22;
+          const dist = 54 + Math.random() * 98;
+          el.style.setProperty("--bx", `${Math.cos(ang) * dist}px`);
+          el.style.setProperty("--by", `${Math.sin(ang) * dist - 48}px`);
+          el.style.setProperty("--br", `${Math.round((Math.random() - 0.5) * 280)}deg`);
+          el.style.animationDelay = `${Math.random() * 110}ms`;
+          el.innerHTML = `
+            <svg width="22" height="22" viewBox="0 0 32 32">
+              <circle cx="16" cy="16" r="14" fill="#F59E0B"/>
+              <circle cx="16" cy="16" r="10.5" fill="#FDE047"/>
+              <text x="16" y="20" text-anchor="middle" fill="#92400E" font-family="Be Vietnam Pro, sans-serif" font-size="11.5" font-weight="800">đ</text>
+            </svg>
+          `;
+          layer.appendChild(el);
+          setTimeout(() => el.remove(), 1300);
+        }
+      }
+
+      /* ========================================================================
+       * 5. UI RENDERING & COOLDOWN TRACKING
+       * ======================================================================== */
+      function getCooldownRemainingMs() {
+        if (!state.lastSmashAt) return 0;
+        return Math.max(0, state.lastSmashAt + PIGGY_COOLDOWN_MS - Date.now());
+      }
+
+      function renderCooldownStatus() {
+        const remainMs = getCooldownRemainingMs();
+        const isLocked = remainMs > 0;
+        const heroDot = document.getElementById("hero-status-dot");
+        const heroText = document.getElementById("hero-status-text");
+        const eligibleWrap = document.getElementById("smash-eligible-wrap");
+        const lockedWrap = document.getElementById("smash-locked-wrap");
+        const smashBtn = document.getElementById("btn-open-smash");
+
+        if (isLocked) {
+          const days = Math.floor(remainMs / (24 * 60 * 60 * 1000));
+          const hours = Math.floor((remainMs % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000));
+          const unlockTs = state.lastSmashAt + PIGGY_COOLDOWN_MS;
+          const unlockStr = fmtDateVN(unlockTs);
+          const pct = Math.max(2, Math.min(100, Math.round(((PIGGY_COOLDOWN_MS - remainMs) / PIGGY_COOLDOWN_MS) * 100)));
+
+          heroDot.className = "w-2 h-2 rounded-full bg-amber-500 shrink-0";
+          heroText.textContent = `Đã khóa đập heo • Mở lại sau ${days} ngày (${unlockStr})`;
+
+          eligibleWrap.classList.add("hidden");
+          lockedWrap.classList.remove("hidden");
+          document.getElementById("cooldown-pct").textContent = `${pct}%`;
+          document.getElementById("cooldown-bar").style.width = `${pct}%`;
+          document.getElementById("cooldown-detail").textContent = `Còn ${days} ngày ${hours} giờ • Mở khóa ngày ${unlockStr}`;
+        } else {
+          heroDot.className = "w-2 h-2 rounded-full bg-emerald-500 shrink-0";
+          heroText.textContent = "Sẵn sàng đập • Tối đa 1 lần / 90 ngày";
+
+          lockedWrap.classList.add("hidden");
+          eligibleWrap.classList.remove("hidden");
+          smashBtn.disabled = state.piggyBalance <= 0;
+        }
+      }
+
+      function renderHistory() {
+        const listEl = document.getElementById("history-list");
+        document.getElementById("history-count").textContent = `${state.history.length} giao dịch`;
+
+        if (state.history.length === 0) {
+          listEl.innerHTML = `
+            <div class="py-5 text-center space-y-1">
+              <p class="text-[12.5px] font-medium text-ink-500">Chưa có giao dịch bỏ ống nào</p>
+              <p class="text-[11px] font-normal text-ink-400">Hãy chọn nguồn tiền phía trên để bắt đầu nuôi Heo Đất.</p>
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = state.history.map((tx) => {
+          const isSmash = tx.type === "smash";
+          const iconSvg = isSmash
+            ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>`
+            : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>`;
+          const iconWrapClass = isSmash
+            ? "bg-amber-50 text-amber-700 border-amber-200/70"
+            : "bg-momo-tint text-momo-primary border-momo-border/70";
+          const amtClass = isSmash ? "text-ink-900" : "text-emerald-600";
+          const amtSign = isSmash ? "-" : "+";
+
+          return `
+            <div class="py-3 first:pt-0.5 last:pb-0.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-full border flex items-center justify-center shrink-0 ${iconWrapClass}">
+                  ${iconSvg}
+                </div>
+                <div class="min-w-0">
+                  <div class="text-[13px] font-semibold text-ink-900 truncate leading-snug">${tx.title}</div>
+                  <div class="text-[11px] font-normal text-ink-400 truncate mt-0.5 tabular-nums">${fmtTimeHM(tx.ts)} • ${fmtDateVN(tx.ts)}</div>
+                </div>
+              </div>
+              <div class="text-[13px] font-bold tabular-nums shrink-0 ${amtClass}">${amtSign}${fmtVnd(tx.amount)}</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderAll() {
+        animateValue("val-total", "total", getTotal());
+        animateValue("val-daily", "daily", state.daily);
+        animateValue("val-safe", "safe", state.safe);
+        animateValue("val-piggy", "piggy", state.piggyBalance);
+
+        // Subtle studio growth as piggy fills (up to +7% around 500k)
+        const scale = 0.97 + Math.min(1, state.piggyBalance / 500000) * 0.08;
+        document.getElementById("hero-piggy-scale").style.transform = `scale(${scale.toFixed(3)})`;
+
+        renderCooldownStatus();
+        renderHistory();
+      }
+
+      /* ========================================================================
+       * 6. FEED LOGIC (STRICT INTEGER VALIDATION + 400MS ANTI-DOUBLE-CLICK)
+       * ======================================================================== */
+      function setFeedError(msg) {
+        const el = document.getElementById("feed-error");
+        if (!msg) {
+          el.textContent = "";
+          el.classList.add("hidden");
+        } else {
+          el.textContent = msg;
+          el.classList.remove("hidden");
+        }
+      }
+
+      function handleFeedSubmit() {
+        if (!ready || feedLocked) return;
+        const input = document.getElementById("feed-amount-input");
+        const amount = parseVnd(input.value);
+        const sourceBalance = selectedSource === "daily" ? state.daily : state.safe;
+        const sourceName = selectedSource === "daily" ? "Ví Hôm Nay" : "Két Sắt";
+
+        if (amount <= 0) {
+          setFeedError("Vui lòng nhập số tiền lớn hơn 0đ.");
+          return;
+        }
+        if (amount > sourceBalance) {
+          setFeedError(`Số dư ${sourceName} không đủ (còn ${fmtVnd(sourceBalance)}).`);
+          return;
+        }
+
+        feedLocked = true;
+        setFeedError("");
+
+        const beforeTotal = getTotal();
+        if (selectedSource === "daily") {
+          state.daily = Math.round(state.daily - amount);
+        } else {
+          state.safe = Math.round(state.safe - amount);
+        }
+        state.piggyBalance = Math.round(state.piggyBalance + amount);
+
+        // Enforce strict invariant: daily + safe + piggyBalance === beforeTotal
+        if (getTotal() !== beforeTotal) {
+          state.piggyBalance = beforeTotal - state.daily - state.safe;
+        }
+
+        state.history.unshift({
+          id: `feed-${Date.now()}`,
+          type: "feed",
+          amount,
+          title: `${sourceName} → Heo Đất`,
+          ts: Date.now()
+        });
+        if (state.history.length > 30) state.history.pop();
+
+        input.value = "";
+        document.querySelectorAll(".amt-chip").forEach((c) => c.classList.remove("is-selected"));
+
+        persistAndSync();
+        renderAll();
+        playCoinIntoSlotAnimation(amount);
+        showSnackbar(`Đã bỏ ${fmtVnd(amount)} vào Heo Đất`);
+
+        setTimeout(() => { feedLocked = false; }, 400);
+      }
+
+      /* ========================================================================
+       * 7. SMASH BOTTOM SHEET & 3-TAP PORCELAIN CRACK SEQUENCE
+       * ======================================================================== */
+      function updateSmashDestinationUI() {
+        document.querySelectorAll(".dest-card").forEach((card) => {
+          const active = card.dataset.dest === smashDestination;
+          const title = card.querySelector("span");
+          const dot = card.querySelector(".dest-dot");
+          card.classList.toggle("border-momo-primary", active);
+          card.classList.toggle("bg-momo-tint/60", active);
+          card.classList.toggle("border-line", !active);
+          card.classList.toggle("bg-white", !active);
+          title.classList.toggle("text-momo-primary", active);
+          title.classList.toggle("text-ink-900", !active);
+          dot.className = active
+            ? "dest-dot w-4 h-4 rounded-full border-[4.5px] border-momo-primary bg-white shrink-0"
+            : "dest-dot w-4 h-4 rounded-full border-[1.5px] border-ink-400 bg-white shrink-0";
+        });
+      }
+
+      function updateSmashProgressUI(taps) {
+        [1, 2, 3].forEach((n) => {
+          const dot = document.getElementById(`dot-${n}`);
+          dot.className = n <= taps
+            ? "w-2 h-2 rounded-full bg-momo-primary transition-colors"
+            : "w-2 h-2 rounded-full bg-line transition-colors";
+        });
+        const labels = [
+          "Chạm vào Heo để đập (0/3)",
+          "Đã xuất hiện vết nứt đầu tiên (1/3)",
+          "Sắp vỡ! Chạm thêm 1 lần nữa (2/3)",
+          "Đã thu hoạch (3/3)"
+        ];
+        document.getElementById("smash-tap-label").textContent = labels[taps] || labels[0];
+      }
+
+      function openSmashModal() {
+        // Hard logic guard for 90-day cooldown & non-zero balance
+        if (!ready || state.piggyBalance <= 0 || getCooldownRemainingMs() > 0) return;
+
+        smashTaps = 0;
+        smashDestination = "safe";
+        document.getElementById("modal-piggy-amount").textContent = fmtVnd(state.piggyBalance);
+        document.getElementById("smash-phase-game").classList.remove("hidden");
+        document.getElementById("smash-phase-success").classList.add("hidden");
+        document.getElementById("smash-shower-layer").innerHTML = "";
+
+        // Mount clean uncracked ceramic piggy bank in modal
+        document.getElementById("smash-piggy-wrap").innerHTML = buildCeramicPiggySVG("smash", true);
+        setMascotEyes("smash", "normal");
+        updateSmashDestinationUI();
+        updateSmashProgressUI(0);
+
+        document.getElementById("smash-modal").classList.remove("hidden");
+      }
+
+      function closeSmashModal() {
+        document.getElementById("smash-modal").classList.add("hidden");
+      }
+
+      function handleSmashTap() {
+        // Hard logic guard
+        if (smashTaps >= 3 || state.piggyBalance <= 0 || getCooldownRemainingMs() > 0) return;
+        smashTaps++;
+
+        const mallet = document.getElementById("mallet-svg");
+        const wrap = document.getElementById("smash-piggy-wrap");
+        mallet.classList.remove("is-striking");
+        wrap.classList.remove("piggy-shake-once");
+        void mallet.offsetWidth;
+        mallet.classList.add("is-striking");
+        wrap.classList.add("piggy-shake-once");
+
+        // Cute startled eyes reaction on ceramic tap
+        setMascotEyes("smash", "startled");
+        updateSmashProgressUI(smashTaps);
+
+        if (smashTaps === 1) {
+          playTone(300, 0.11, "triangle", 0.07, 0);
+          document.getElementById("smash-crack-1").setAttribute("opacity", "1");
+        } else if (smashTaps === 2) {
+          playTone(390, 0.12, "triangle", 0.08, 0);
+          document.getElementById("smash-crack-2").setAttribute("opacity", "1");
+        } else if (smashTaps === 3) {
+          playTone(540, 0.14, "triangle", 0.08, 0);
+          playTone(1046, 0.16, "sine", 0.06, 0.06);
+          playTone(1318, 0.2, "sine", 0.06, 0.12);
+          playTone(1568, 0.24, "sine", 0.06, 0.19);
+          document.getElementById("smash-crack-3").setAttribute("opacity", "1");
+
+          // Execute atomic transfer with strict 3-wallet invariant
+          const harvested = Math.round(state.piggyBalance);
+          const beforeTotal = getTotal();
+          const destName = smashDestination === "safe" ? "Két Sắt" : "Ví Hôm Nay";
+
+          state.piggyBalance = 0;
+          if (smashDestination === "safe") {
+            state.safe = Math.round(state.safe + harvested);
+          } else {
+            state.daily = Math.round(state.daily + harvested);
+          }
+          if (getTotal() !== beforeTotal) {
+            state.safe = beforeTotal - state.daily - state.piggyBalance;
+          }
+
+          state.lastSmashAt = Date.now();
+          state.smashCount += 1;
+          const unlockTs = state.lastSmashAt + PIGGY_COOLDOWN_MS;
+
+          state.history.unshift({
+            id: `smash-${Date.now()}`,
+            type: "smash",
+            amount: harvested,
+            title: `Đập Heo Đất → ${destName}`,
+            ts: state.lastSmashAt
+          });
+          if (state.history.length > 30) state.history.pop();
+
+          persistAndSync();
+          renderAll();
+          spawnGoldCoinShower();
+
+          setTimeout(() => {
+            document.getElementById("smash-phase-game").classList.add("hidden");
+            document.getElementById("smash-phase-success").classList.remove("hidden");
+            document.getElementById("smash-success-amt").textContent = `+${fmtVnd(harvested)}`;
+            document.getElementById("smash-success-dest").textContent = `Đã chuyển vào ${destName}`;
+            document.getElementById("smash-unlock-date").textContent = fmtDateVN(unlockTs);
+          }, 300);
+        }
+      }
+
+      /* ========================================================================
+       * 8. INITIALIZATION & HOST INTEGRATION
+       * ======================================================================== */
+      function syncViewportMode() {
+        const params = new URLSearchParams(window.location.search);
+        const isEmbedded = params.get("embed") === "1" || window.self !== window.top;
+        document.body.classList.toggle("is-embedded", isEmbedded);
+        document.body.classList.toggle("is-mobile", window.innerWidth <= 540);
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        syncViewportMode();
+        window.addEventListener("resize", syncViewportMode);
+
+        // Live clock for desktop showcase frame
+        const clk = document.getElementById("live-clock");
+        if (clk) clk.textContent = fmtTimeHM(Date.now());
+
+        // Mount Studio Ceramic Piggy Bank on Hero
+        document.getElementById("hero-piggy-bounce").innerHTML = buildCeramicPiggySVG("hero", false);
+        scheduleHeroBlink();
+        renderAll();
+        setInterval(renderCooldownStatus, 30000);
+
+        // Subtle interactive bounce on tapping hero mascot
+        document.getElementById("hero-mascot-stage").addEventListener("click", () => {
+          const wrap = document.getElementById("hero-piggy-bounce");
+          wrap.classList.remove("piggy-bounce-once");
+          void wrap.offsetWidth;
+          wrap.classList.add("piggy-bounce-once");
+          triggerHeroHappyEyes(700);
+          playTone(1046, 0.08, "sine", 0.035);
+        });
+
+        // Segmented Source Tabs
+        document.querySelectorAll(".src-tab").forEach((tab) => {
+          tab.addEventListener("click", () => {
+            selectedSource = tab.dataset.source;
+            document.querySelectorAll(".src-tab").forEach((t) => {
+              const active = t.dataset.source === selectedSource;
+              t.setAttribute("aria-selected", String(active));
+              t.className = active
+                ? "src-tab py-2 px-2 rounded-[10px] bg-white text-ink-900 shadow-2xs text-center transition-all cursor-pointer"
+                : "src-tab py-2 px-2 rounded-[10px] text-ink-500 text-center transition-all cursor-pointer";
+              const title = t.querySelector("div:first-child");
+              const amt = t.querySelector("div:last-child");
+              title.className = active
+                ? "text-[11.5px] font-bold leading-snug truncate"
+                : "text-[11.5px] font-semibold leading-snug truncate";
+              amt.className = active
+                ? "text-[11.5px] font-semibold text-momo-primary tabular-nums mt-0.5"
+                : "text-[11.5px] font-semibold text-ink-500 tabular-nums mt-0.5";
+            });
+            setFeedError("");
+            document.querySelectorAll(".amt-chip").forEach((c) => c.classList.remove("is-selected"));
+          });
+        });
+
+        // Quick-Amount Chips
+        const inputEl = document.getElementById("feed-amount-input");
+        document.getElementById("quick-chips").addEventListener("click", (e) => {
+          const chip = e.target.closest("[data-chip]");
+          if (!chip) return;
+          const avail = selectedSource === "daily" ? state.daily : state.safe;
+          const val = chip.dataset.chip === "all" ? avail : Number(chip.dataset.chip);
+
+          if (avail <= 0) {
+            setFeedError("Nguồn tiền đã hết số dư khả dụng.");
+            return;
+          }
+          inputEl.value = fmtRaw(Math.min(val, avail));
+          setFeedError("");
+          document.querySelectorAll(".amt-chip").forEach((c) => c.classList.toggle("is-selected", c === chip));
+        });
+
+        // Numeric Input Formatting
+        inputEl.addEventListener("input", () => {
+          inputEl.value = fmtRaw(parseVnd(inputEl.value));
+          setFeedError("");
+          document.querySelectorAll(".amt-chip").forEach((c) => c.classList.remove("is-selected"));
+        });
+        inputEl.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") handleFeedSubmit();
+        });
+
+        // Feed Submit CTA
+        document.getElementById("btn-feed-submit").addEventListener("click", handleFeedSubmit);
+
+        // Smash Modal Events
+        document.getElementById("btn-open-smash").addEventListener("click", openSmashModal);
+        document.getElementById("btn-close-smash").addEventListener("click", closeSmashModal);
+        document.getElementById("btn-done-smash").addEventListener("click", closeSmashModal);
+        document.getElementById("smash-modal").addEventListener("click", (e) => {
+          if (e.target.id === "smash-modal" && smashTaps === 0) closeSmashModal();
+        });
+        document.querySelectorAll(".dest-card").forEach((card) => {
+          card.addEventListener("click", () => {
+            if (smashTaps > 0) return;
+            smashDestination = card.dataset.dest;
+            updateSmashDestinationUI();
+          });
+        });
+        document.getElementById("smash-tap-stage").addEventListener("click", handleSmashTap);
+
+        // Discreet Demo Fast-Forward 90 Days
+        document.getElementById("btn-fast-forward").addEventListener("click", () => {
+          if (!ready || !getCooldownRemainingMs()) return;
+          state.lastSmashAt = Date.now() - PIGGY_COOLDOWN_MS - 60000;
+          persistAndSync(true);
+          renderAll();
+          showSnackbar("Đã tua nhanh 90 ngày — Đã mở khóa đập heo");
+        });
+
+        // Navigation & Host postMessage Integration
+        document.getElementById("btn-back").addEventListener("click", () => {
+          try { window.parent.postMessage({ type: "MOMON_NAV_BACK", from: "piggy" }, location.origin); } catch (_) {}
+          showSnackbar("Quay lại Trang chủ");
+        });
+        document.querySelectorAll(".nav-tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const tab = btn.dataset.nav;
+            try { window.parent.postMessage({ type: "MOMON_NAV_TAB", tab }, location.origin); } catch (_) {}
+            showSnackbar(`Chuyển sang mục ${tab}`);
+          });
+        });
+
+        // Receive Host State Sync (MOMON_STATE_SYNC)
+        window.addEventListener("message", (event) => {
+          if (!hosted || event.source !== parent || event.origin !== location.origin || event.data?.type !== "MOMON_STATE_SYNC") return;
+          const {daily,safe,piggyBalance,lastSmashAt,smashCount,history} = event.data;
+          if (![daily,safe,piggyBalance].every(x=>Number.isSafeInteger(x) && x>=0)) return;
+          state = {daily,safe,piggyBalance,lastSmashAt,smashCount,history:Array.isArray(history)?history:[]};
+          ready = true;
+          renderAll();
+        });
+        if (hosted) parent.postMessage({type:"MOMON_PIGGY_READY"},location.origin);
+      });
+    })();
+  </script>
+</body>
+</html>

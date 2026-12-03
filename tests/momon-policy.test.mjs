@@ -188,6 +188,11 @@ test('system prompt states simulation + no-execution + strict JSON schema', () =
   assert.match(prompt, /"decision": "approve"\|"partial"\|"deny"\|"clarify"\|"none"/);
   assert.match(prompt, /min\(requested_amount, két đang khóa\)/);
   assert.match(prompt, /tiếng Việt/);
+  const refusal = prompt.split('\n').find(line => line.includes('tôi không có ngu =))'));
+  assert.ok(refusal);
+  assert.match(refusal, /Trả đúng một câu ngắn/);
+  assert.match(refusal, /Không dùng câu này nếu chủ đang hỏi về giao dịch/);
+  assert.match(refusal, /approved_amount=0.*action="none"/);
   // The model is told to judge scams itself; no keyword script is promised.
   assert.match(prompt, /isScam=true, decision=deny, approved_amount=0/);
 });

@@ -81,7 +81,7 @@ function ensureState() {
   } catch (_) {}
   return {
     chat: [], history: [], categories: [], cat_spend: {},
-    wallet_allowance: 200000, vault_locked: 1500000, total_balance: 1700000,
+    wallet_allowance: 200000, vault_locked: 1500000, piggyBalance: 0, piggyLastSmashAt: null, piggySmashCount: 0, total_balance: 1700000,
     daily_cap: 200000, spent_today: 0, _fresh: true,
   };
 }
@@ -464,9 +464,12 @@ const SVG_EYE_OFF = '<svg class="ic" aria-hidden="true"><use href="#i-eye-off"/>
 function normalizeLedger(state) {
   const n = value => Number.isFinite(Number(value)) ? Math.max(0, Math.round(Number(value))) : 0;
   state.wallet_allowance = n(state.wallet_allowance);
+  state.piggyBalance = n(state.piggyBalance);
+  state.piggyLastSmashAt = n(state.piggyLastSmashAt) || null;
+  state.piggySmashCount = n(state.piggySmashCount);
   state.vault_locked = state.vault_locked == null
-    ? Math.max(0, n(state.total_balance) - state.wallet_allowance) : n(state.vault_locked);
-  state.total_balance = state.wallet_allowance + state.vault_locked;
+    ? Math.max(0, n(state.total_balance) - state.wallet_allowance - state.piggyBalance) : n(state.vault_locked);
+  state.total_balance = state.wallet_allowance + state.vault_locked + state.piggyBalance;
   state.daily_cap = n(state.daily_cap); state.spent_today = n(state.spent_today);
   state.user = state.user || {name: state.user_name || "Bạn", phone: ""};
   state.chat = Array.isArray(state.chat) ? state.chat : [];
@@ -524,7 +527,7 @@ function commitLedgerChange({ amount, mode = "internal", bucket = "vault", payee
   } else {
     return null;
   }
-  S.total_balance = Number(S.wallet_allowance) + Number(S.vault_locked);
+  S.total_balance = Number(S.wallet_allowance) + Number(S.vault_locked) + Number(S.piggyBalance || 0);
   S.__processedTxIds = [id].concat(seen).slice(0, 100);
   const entry = { id, txId: id, ts: new Date().toISOString(), payee: payee || "Điều phối nội bộ Ví ↔ Két",
     category, dir: mode === "internal" ? "internal" : dir, amount: value,
@@ -700,7 +703,7 @@ async function api(path, body = {}) {
     // Rút tiền cũng rời Ví nhưng không phải chi tiêu: không đưa vào các chỉ số/biểu đồ chi.
     const excludeSpend = body.excludeSpend === true || body.category === "withdraw";
     S.wallet_allowance -= amount;
-    S.total_balance = S.wallet_allowance + S.vault_locked;
+    S.total_balance = S.wallet_allowance + S.vault_locked + (S.piggyBalance || 0);
     if (!excludeSpend) {
       S.spent_today += amount;
       S.cat_spend[body.category || "other"] = (S.cat_spend[body.category || "other"] || 0) + amount;
@@ -1264,7 +1267,7 @@ $$("[data-back]").forEach((b) => (b.onclick = () => {
   if (target === "s-login" && S && !S._fresh) {
     if (window.confirm("Bạn có muốn đăng xuất không?")) {
       try {
-        [STORAGE_KEY,"momon_custom_categories","momon_coach_done","vaultmate_selected_character","vm_display_name","momon_emotion_state","momon_vault_sulking_until","momon_home_scene_cfg","momon_linked_apps","momon_user_profile","momon_sacombank_state","momon_visit_stage","momon_known_merchants"].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+        [STORAGE_KEY,"momon_custom_categories","momon_coach_done","vaultmate_selected_character","vm_display_name","momon_emotion_state","momon_vault_sulking_until","momon_home_scene_cfg","momon_linked_apps","momon_user_profile","momon_sacombank_state","momon_visit_stage","momon_known_merchants","momon_piggy_bank_state_v1"].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
       } catch (_) {}
       S = null; window.__vmCharacter = null;
       location.reload();
@@ -1431,7 +1434,7 @@ function syncHomeFrame(activeNav) {
     activeNav: nav === "s-home" ? "home" : nav === "s-history" ? ((S && S._t2) === "tx" ? "lich-su" : "chi-tieu") : nav === "s-qr" ? "quet-qr" : nav === "s-profile" ? "toi" : "home",
     state: fresh ? {
       daily_cap: 200000, spent_today: 0, wallet_allowance: 200000,
-      vault_locked: 1500000, total_balance: 1700000,
+      vault_locked: 1500000, piggyBalance: 0, total_balance: 1700000,
       persona: null, persona_name: null, user_name: null, characterId: null,
       history: [], categories: [],
     } : {
@@ -1441,6 +1444,7 @@ function syncHomeFrame(activeNav) {
       monthly_cap: Number(S.monthly_cap) > 0 ? Number(S.monthly_cap)
         : (Number(S.month_fund) > 0 ? Number(S.month_fund) : Math.round((Number(S.daily_cap) || 0) * 30)),
       wallet_allowance: S.wallet_allowance, vault_locked: S.vault_locked,
+      piggyBalance: Number(S.piggyBalance) || 0,
       total_balance: S.total_balance, persona: S.persona,
       persona_name: S.persona_name, user_name: S.user && S.user.name,
       characterId: (window.__vmCharacter && window.__vmCharacter.characterId) || null,
@@ -1454,6 +1458,23 @@ function syncHomeFrame(activeNav) {
     }
   }, "*");
 }
+
+/* Đẩy số dư 3 ngăn xuống iframe Heo Đất (nguồn: sổ chung của Momon). */
+function syncPiggyFrame() {
+  const f = $("#heo-dat-frame");
+  if (!f || !f.contentWindow) return;
+  const fresh = !S || S._fresh;
+  f.contentWindow.postMessage({
+    type: "MOMON_STATE_SYNC",
+    daily: fresh ? 200000 : Number(S.wallet_allowance) || 0,
+    safe: fresh ? 1500000 : Number(S.vault_locked) || 0,
+    piggyBalance: fresh ? 0 : Number(S.piggyBalance) || 0,
+    lastSmashAt: fresh ? null : (S.piggyLastSmashAt ?? null),
+    smashCount: fresh ? 0 : Number(S.piggySmashCount) || 0,
+    history: (S?.history || []).filter(tx=>tx.piggyType).slice(0,30).map(tx=>({id:tx.id,type:tx.piggyType,amount:tx.amount,title:tx.payee,ts:Date.parse(tx.ts)})),
+  }, location.origin);
+}
+window.syncPiggyFrame = syncPiggyFrame;
 
 function renderHome() {
   if (!S) return;
@@ -3456,7 +3477,7 @@ async function moveMoney({ amount, payee, kind, receiver } = {}, opts = {}) {
   if (_brk) {
     S.__vaultBroken = true; S.vault_locked = S.__brkVault ?? S.vault_locked;
     _brkHist.forEach(function(h){ if (!(S.history || []).some(function(x){ return x.id === h.id; })) S.history.unshift(h); });
-    S.total_balance = (S.wallet_allowance || 0) + (S.vault_locked || 0);
+    S.total_balance = (S.wallet_allowance || 0) + (S.vault_locked || 0) + (S.piggyBalance || 0);
   }
   // Dòng giao dịch vừa tạo: bổ sung stk/bank/note để receipt + Lịch sử QR
   // hiển thị đúng, nhưng KHÔNG thêm dòng mới (chống đếm đôi). Tìm đúng khoản
@@ -4534,6 +4555,46 @@ function openBreakVaultSheet() {
 /* ---------- iframe bridge: home-view.html -> parent navigation ---------- */
 window.addEventListener("message", (e) => {
   const f = $("#home-frame");
+  if (["MOMON_PIGGY_READY", "MOMON_NAV_BACK", "MOMON_NAV_TAB", "MOMON_PIGGY_SYNC"].includes(e.data?.type)) {
+    if (e.origin !== location.origin || e.source !== $("#heo-dat-frame")?.contentWindow) return;
+    const d = e.data;
+    if (d.type === "MOMON_PIGGY_READY") { syncPiggyFrame(); return; }
+    if (window.__vmScreen !== "s-heo-dat") return;
+    if (d.type === "MOMON_NAV_BACK") { MomonNav.goHome(); return; }
+    if (d.type === "MOMON_NAV_TAB") {
+      MomonNav.goHome();
+      if (d.tab === "Két Sắt") openSub("s-vault");
+      if (d.tab === "dAIary") momonOpenDaiary();
+      if (d.tab === "Tôi") { openSub("s-profile"); openProfileHub(); }
+      return;
+    }
+    if (!S || S._fresh) return;
+    normalizeLedger(S);
+    const before = [S.wallet_allowance, S.vault_locked, S.piggyBalance];
+    const next = [d.daily, d.safe, d.piggyBalance];
+    const reject = () => syncPiggyFrame();
+    if (!next.every(x => Number.isSafeInteger(x) && x >= 0) || next.reduce((a,b)=>a+b,0) !== S.total_balance) return reject();
+    const now = Date.now(), cooldown = 90 * 86400000;
+    const locked = S.piggyLastSmashAt && now < S.piggyLastSmashAt + cooldown;
+    if (d.demo === true && locked && next.every((x,i)=>x===before[i])) {
+      S.piggyLastSmashAt = now - cooldown;
+    } else {
+      const tx = d.history?.[0];
+      if (!tx || typeof tx.id !== "string" || S.history.some(h=>h.id === tx.id)) return reject();
+      const delta = next.map((x,i)=>x-before[i]);
+      const amount = Math.abs(delta[2]);
+      const feed = tx.type === "feed" && delta[2] > 0;
+      const smash = tx.type === "smash" && !locked && before[2] > 0 && next[2] === 0;
+      if ((!feed && !smash) || amount !== tx.amount || !((delta[0] === -delta[2] && delta[1] === 0) || (delta[1] === -delta[2] && delta[0] === 0))) return reject();
+      const bucket = delta[0] ? "Ví Hôm Nay" : "Két Sắt";
+      const payee = feed ? `${bucket} → Heo Đất` : `Đập Heo Đất → ${bucket}`;
+      [S.wallet_allowance, S.vault_locked, S.piggyBalance] = next;
+      if (smash) { S.piggyLastSmashAt = now; S.piggySmashCount++; }
+      S.history.unshift({id:tx.id, txId:tx.id, ts:new Date(now).toISOString(), amount, payee, category:"internal", dir:"internal", status:"internal", piggyType:tx.type});
+    }
+    persistLedger(); syncPiggyFrame(); syncMessengerLedger(); renderHome();
+    return;
+  }
   if (!f || e.source !== f.contentWindow) return;
   // Home iframe vừa boot xong -> đẩy state (history + categories + mood) sang ngay.
   if (e.data && e.data.type === "VM_HOME_READY") { syncHomeFrame(); return; }
@@ -4561,6 +4622,8 @@ window.addEventListener("message", (e) => {
       "xin-tien": () => openChat(),
       "pha-ket": () => openBreakVaultSheet(),
       "home": () => show("s-home"),
+      "daiary": () => momonOpenDaiary(),
+      "heo-dat": () => { openSub("s-heo-dat"); syncPiggyFrame(); syncHomeFrame("s-heo-dat"); },
       "chathead-show": () => { CH.hidden = false; setChatHeadVisible(true); toast("Đã bật lại bong bóng chat"); },
       "chathead-hide": () => { CH.hidden = true; setChatHeadVisible(false); },
     })[t]?.();
