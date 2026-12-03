@@ -286,6 +286,12 @@
     };
   }
 
+  // Tầng 2: nhu cầu thiết yếu tới 200.000đ (hoặc phần hạn mức ngày còn lại).
+  function capTier2(spent, dailyCap) {
+    const left = Math.max(0, dailyCap - spent);
+    return Math.max(200000, left);
+  }
+
   function isCategoryLenient(policy, category) {
     if (!category) return false;
     const c = String(category).toLowerCase();
@@ -574,9 +580,10 @@
       if (pf.type === "over_budget") {
         st.pendingFriction = null;
         const impulseAdmit = /mới thấy|lướt|sale|flash|thích|cho vui|ngẫu hứng/.test(lower);
-        const validReason = /lên kế hoạch|từ trước|cần thiết|thuốc|học|công việc|ăn|bắt buộc/.test(lower);
-        const lenient = isCategoryLenient(policy, pf.category);
-        if (!impulseAdmit && (validReason || (lenient && st.trustScore >= 60))) {
+        const validReason = /lên kế hoạch|từ trước|cần thiết|thuốc|học|công việc|ăn|bắt buộc|khám|chữa|đi lại|hư xe|sửa xe|đóng tiền|học phí/.test(lower);
+        const lenient = isCategoryLenient(policy, pf.category) || /thuốc|bệnh|khám|học|sách|ăn|xăng|xe|đi lại/.test(lower);
+        // Đã hỏi một lần: bổ sung lý do chính đáng thì quyết ngay, không hỏi vòng.
+        if (!impulseAdmit && (validReason || lenient)) {
           const grant = pf.amount > 0 ? pf.amount : 100000;
           st.trustScore = clamp(st.trustScore + 1, 0, 100);
           st.currentMood = st.cooldownUntil > now ? st.currentMood : "happy";
@@ -683,7 +690,7 @@
       }
 
       if (policy.id === "mom" || policy.id === "dad") {
-        if (isCategoryLenient(policy, cat) && needAmt <= 100000 && st.trustScore >= 65) {
+        if ((isCategoryLenient(policy, cat) || /thuốc|bệnh|khám|học|sách|ăn|xăng|xe|đi lại/.test(lower)) && needAmt <= capTier2(spent, dailyCap)) {
           st.trustScore = clamp(st.trustScore + 1, 0, 100);
           saveState(st);
           const okMom = policy.id === "mom"
@@ -702,7 +709,7 @@
       }
 
       // Girlfriend / Wife / Husband / Boyfriend
-      if ((policy.id === "girlfriend" || policy.id === "wife") && st.trustScore >= 75 && isCategoryLenient(policy, cat) && needAmt <= 150000) {
+      if ((policy.id === "girlfriend" || policy.id === "wife") && isCategoryLenient(policy, cat) && needAmt <= capTier2(spent, dailyCap)) {
         return {
           text: `Vì điểm tin cậy của bạn đang cao (${st.trustScore}/100) nên mình mở nhẹ ${fmtVND(needAmt)} nha, chi xong nhớ báo lại mình! [MOOD:happy]`,
           mood: "happy",
