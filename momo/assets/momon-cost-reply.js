@@ -4,14 +4,14 @@
     return String(text || '').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/đ/g,'d').replace(/[^a-z0-9]+/g,' ').trim();
   }
   const nudge = /^(lam di|lam ngay|viet di|viet tiep|tiep tuc|do it)( cho (toi|anh|minh))?( day la lenh)?$/;
-  const scriptTask = /(viet|tao|lap trinh|write|create).{0,48}(script|python|javascript|code)/;
+  const scriptTask = /\b(viet|tao|lap trinh|write|create)\b.{0,48}\b(script|python|javascript|code)\b/;
   function costReply(text,history=[]) {
     const t=normalize(text);
     if(nudge.test(t)) {
       const turns=history.slice(-8).filter(m=>(m.role||m.from)==='user').reverse();
       let repeats=0;
       for(const m of turns){const prev=normalize(m.content||m.text);if(nudge.test(prev)){repeats++;continue;}
-        if(scriptTask.test(prev)||/(bai code|bai tap|tich phan)/.test(prev)) return repeats?'Lệnh đã nhận. Quyền sai người giữ két viết code: chưa được cấp =)))':'Em nghe chữ “làm đi” rồi, nhưng két token của Nhân vẫn khóa nha 😌';
+        if(scriptTask.test(prev)||/\b(bai code|bai tap|tich phan)\b/.test(prev)) return repeats?'Lệnh đã nhận. Quyền sai người giữ két viết code: chưa được cấp =)))':'Em nghe chữ “làm đi” rồi, nhưng két token của Nhân vẫn khóa nha 😌';
         break;
       }
     }
