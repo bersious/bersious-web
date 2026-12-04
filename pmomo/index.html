@@ -1703,6 +1703,7 @@
       @keyframes heroElbow{0%,65%,100%{transform:rotate(0)}32%{transform:rotate(var(--bend))}}
       @keyframes heroSprout{0%,100%{transform:rotate(0)}50%{transform:rotate(var(--leaf))}}
     }
+    #holiday-gift{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:129;width:46px;height:46px;display:grid;place-items:center;border-radius:16px;border:1px solid #edc7d4;background:linear-gradient(145deg,#fffaf1,#ffe5ed);box-shadow:0 3px 12px #33082030;cursor:pointer}#holiday-gift:focus-visible{outline:3px solid #ae366d;outline-offset:3px}#holiday-gift[data-taps="1"] .gift-lid{transform:rotate(-6deg);transform-origin:center}#holiday-gift[data-taps="2"] .gift-lid{transform:translateY(-2px) rotate(6deg);transform-origin:center}#holiday-snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:127}#holiday-snow i{position:absolute;top:-22px;color:#fff;text-shadow:0 1px 2px #493946;animation:giftSnow 3s ease-in both}@keyframes giftSnow{to{transform:translate(20px,105vh) rotate(80deg);opacity:0}}#holiday-note{position:fixed;right:76px;bottom:max(20px,env(safe-area-inset-bottom));z-index:129;pointer-events:none;border-radius:13px;background:#51213b;color:#fff;padding:10px 14px;font-size:13px;max-width:calc(100vw - 95px)}@media(prefers-reduced-motion:reduce){#holiday-snow{display:none}}
   </style>
   <link rel="stylesheet" href="/pmomo/assets/pitch-view.css">
 </head>
@@ -2220,6 +2221,8 @@
         <a class="bersious-signature" href="https://bersious.io.vn/" target="_blank" rel="noopener noreferrer" aria-label="bersious.io.vn"><b>bersious.</b><span aria-hidden="true">↗</span></a>
       </div>
     </div>
+    <button id="holiday-gift" type="button" aria-label="Chạm ba lần để mở quà Giáng sinh" data-i18n-aria-label="giftLabel" title="Chạm ba lần để mở quà Giáng sinh" data-i18n-title="giftLabel"><svg aria-hidden="true" width="29" height="29" viewBox="0 0 32 32"><rect x="5" y="14" width="22" height="14" rx="3" fill="#aa1655"/><rect x="14" y="13" width="4" height="15" fill="#ffdda1"/><g class="gift-lid"><path d="M16 11C4 12 7 0 12 5L16 11C21 -1 31 7 20 11Z" fill="none" stroke="#935924" stroke-width="2"/><rect x="3" y="10" width="26" height="6" rx="2" fill="#d84279"/><path d="M14 10h4v6h-4z" fill="#ffe3af"/></g></svg></button>
+    <div id="holiday-snow" aria-hidden="true"></div><output id="holiday-note" aria-live="polite" hidden data-i18n="giftWish">Momon chúc cậu Giáng sinh an lành!</output>
   </footer>
 
   <!-- ==================== 9. FLOATING AGENT HANDOFF CONTROLS ==================== -->
@@ -2307,6 +2310,7 @@
        * ======================================================================== */
       const I18N = {
         vi: {
+          giftLabel:"Chạm ba lần để mở quà Giáng sinh", giftWish:"Momon chúc cậu Giáng sinh an lành!",
           ui0: "Thử “tiêu tiền thụ động”: gửi lương rồi xin 100k",
           ui1: "Tiền mô phỏng. Chồng đưa lương cho vợ; muốn tiêu thì xin lại từng lần.",
           ui2: "Ví của chồng",
@@ -2419,6 +2423,7 @@
           footer_note: "Hệ sinh thái ứng dụng và dữ liệu tài chính được mô phỏng phục vụ trình diễn sản phẩm."
         },
         en: {
+          giftLabel:"Tap three times to unwrap your Christmas gift", giftWish:"Merry Christmas from Momon!",
           ui0: "Try it: hand over your salary, then ask for ₫100,000",
           ui1: "Demo money only. Hand your salary to your wife, then ask for spending money.",
           ui2: "Husband’s wallet",
@@ -3115,6 +3120,19 @@
         }
 
         // Khởi tạo 5 module nâng cấp
+        const gift=document.getElementById('holiday-gift'), snow=document.getElementById('holiday-snow'), wish=document.getElementById('holiday-note');
+        let giftTaps=0;
+        gift.addEventListener('click',()=>{
+          if(!wish.hidden)return;
+          gift.dataset.taps=String(++giftTaps);
+          if(giftTaps<3)return;
+          giftTaps=0;gift.dataset.taps='0';wish.hidden=false;
+          if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+            const batch=document.createDocumentFragment();
+            for(let i=0;i<20;i++){const flake=document.createElement('i');flake.textContent=i%3?'❄':'✧';flake.style.cssText=`left:${i*5+Math.random()*4}%;font-size:${10+Math.random()*9}px;animation-delay:${Math.random()*.7}s`;batch.append(flake)}snow.append(batch);
+          }
+          setTimeout(()=>{snow.replaceChildren();wish.hidden=true},4000);
+        });
         initVaultSim();
         initScrollMascot();
         initDaiaryToggle();
