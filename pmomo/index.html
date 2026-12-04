@@ -1683,6 +1683,14 @@
     @media(max-width:900px){.chat-showcase{grid-template-columns:1fr;gap:28px}.chat-phone{max-width:360px}}
     @media(prefers-reduced-motion:no-preference){.chat-msg{animation:chatIn .4s both}.chat-msg:nth-child(2){animation-delay:.12s}.chat-msg:nth-child(3){animation-delay:.24s}.chat-msg:nth-child(4){animation-delay:.36s}@keyframes chatIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
 
+    /* Product detail gallery: the capture, not the handset, is the focal point. */
+    #stage{background:radial-gradient(ellipse at 78% 45%,#3b1730,transparent 65%),#190f18}
+    #stage .stage-beams,#stage .stage-floor,#stage .step-bar,#stage .stage-step-btn p{display:none}
+    #stage .stage-layout{grid-template-columns:minmax(195px,.7fr) minmax(0,1.5fr);align-items:center;gap:clamp(22px,5vw,70px);text-align:left}
+    #stage .stage-steps{gap:0}#stage .stage-step-btn{border:0;border-top:1px solid #ffffff2d;border-radius:0;align-items:center;padding:18px 8px;background:transparent}#stage .stage-step-btn h3{margin:0}#stage .stage-step-btn.active{background:linear-gradient(90deg,#fa72ac1e,transparent);transform:none}#stage .stage-step-btn:focus-visible{outline:2px solid #ffb6d6;outline-offset:-2px}
+    .scene-detail{margin:0;padding:clamp(16px,3vw,34px);border-radius:24px;background:#fff8fa;color:#301224;border:1px solid #eedee5;box-shadow:0 18px 46px -24px #000a}.scene-folio{display:flex;justify-content:space-between;align-items:center;letter-spacing:.17em;font:700 11px/1.4 'Space Grotesk',sans-serif;color:#863553}.scene-mat{margin:16px 0;display:grid;place-items:center;height:clamp(230px,26vw,365px);background:linear-gradient(150deg,#f3e8ee,#f9f1f4);border-radius:14px;padding:12px}.scene-mat img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;min-height:0;object-fit:contain;border-radius:8px}.scene-detail figcaption strong{font-size:clamp(20px,2.3vw,30px)}.scene-detail figcaption p{margin:6px 0 0;color:#634755;line-height:1.6}.scene-detail[hidden]{display:none}
+    @media(prefers-reduced-motion:no-preference){.scene-detail:not([hidden]) .scene-mat img{animation:sceneArrive .24s ease-out}@keyframes sceneArrive{from{opacity:.4;transform:translateY(4px)}}}
+    @media(max-width:760px){#stage .stage-layout{grid-template-columns:1fr;gap:14px}#stage .stage-steps{display:grid;grid-template-columns:1fr 1fr;gap:4px}#stage .stage-step-btn{padding:8px 4px;gap:6px;min-height:48px}#stage .stage-step-btn h3{font-size:14px}#stage .step-num{width:26px;height:26px;font-size:11px}.scene-mat{height:clamp(215px,65vw,300px)}}
   </style>
   <link rel="stylesheet" href="/pmomo/assets/pitch-view.css">
 </head>
@@ -1952,80 +1960,49 @@
 
       <div class="container">
         <p class="eyebrow" style="color:#FF7EB6;" data-i18n="s3_eye">02 · SÂN KHẤU TRẢI NGHIỆM</p>
-        <h2 class="wow-split" style="color:#FFFFFF;" data-split-vi="Bốn điểm chạm |cốt lõi của Momon" data-split-en="Four core |Momon touchpoints"></h2>
+        <h2 class="wow-split" style="color:#FFFFFF;" data-split-vi="Một ngày |cùng người giữ két" data-split-en="A day with |your vault keeper"></h2>
 
         <div class="stage-layout">
           <!-- Left: 4 Interactive Steps -->
           <div class="stage-steps" id="stage-steps">
-            <button type="button" class="stage-step-btn active" data-step="0">
+            <button type="button" aria-controls="scene-gallery" class="stage-step-btn active" data-step="0">
               <span class="step-num">01</span>
               <div>
-                <h3 data-i18n="st1_t">Ví Hôm Nay &amp; Két Sắt</h3>
-                <p data-i18n="st1_d">Chia tách ngân sách tiêu trong ngày và quỹ khóa an toàn; mọi giao dịch mở két giữ nguyên bất biến tổng số dư.</p>
+                <h3 data-i18n="st1_t">Ví hôm nay</h3>
+                <p data-i18n="st1_d">200.000đ là số tiền còn trong ví hôm nay. Hai thanh bên dưới cho thấy mức chi trong ngày và trong tháng.</p>
               </div>
               <span class="step-bar" aria-hidden="true"></span>
             </button>
 
-            <button type="button" class="stage-step-btn" data-step="1">
+            <button type="button" aria-controls="scene-gallery" class="stage-step-btn" data-step="1">
               <span class="step-num">02</span>
               <div>
-                <h3 data-i18n="st2_t">Bong bóng Chat xuyên app</h3>
-                <p data-i18n="st2_d">Cơ chế Chat Head chuẩn Messenger nổi xuyên suốt Grab, Zalo, Wikipedia, tự đổi gợi ý câu hỏi theo ngữ cảnh đang mở.</p>
+                <h3 data-i18n="st2_t">Người giữ két</h3>
+                <p data-i18n="st2_d">Trong hồ sơ, bạn có thể đổi người giữ két. Ở đây, Bạn Gái là nhân vật sẽ nghe lý do khi bạn xin tiền.</p>
               </div>
               <span class="step-bar" aria-hidden="true"></span>
             </button>
 
-            <button type="button" class="stage-step-btn" data-step="2">
+            <button type="button" aria-controls="scene-gallery" class="stage-step-btn" data-step="2">
               <span class="step-num">03</span>
               <div>
-                <h3 data-i18n="st3_t">Lá chắn AI Shield</h3>
-                <p data-i18n="st3_d">Soi rủi ro mã QR và tin nhắn giục chuyển gấp theo thời gian thực; cảnh báo sắc gọn, thao tác xác nhận 1 chạm.</p>
+                <h3 data-i18n="st3_t">Lá chắn AI</h3>
+                <p data-i18n="st3_d">Ở đầu màn hình Tiện ích, bảng Lá chắn gom ba việc vào một chỗ: theo dõi hai ví, soi mã QR và phân loại giao dịch.</p>
               </div>
               <span class="step-bar" aria-hidden="true"></span>
             </button>
 
-            <button type="button" class="stage-step-btn" data-step="3">
+            <button type="button" aria-controls="scene-gallery" class="stage-step-btn" data-step="3">
               <span class="step-num">04</span>
               <div>
-                <h3 data-i18n="st4_t">Nhật ký dAIary</h3>
-                <p data-i18n="st4_d">Agent tự tổng kết thói quen cuối ngày thành trang nhật ký cảm xúc và lưu trữ bộ nhớ dài hạn xuất được ra Markdown.</p>
+                <h3 data-i18n="st4_t">Nhật ký của Vợ</h3>
+                <p data-i18n="st4_d">Bảy ngày chưa mở két và một bữa cơm 38.000đ. Vợ kể lại thói quen chi tiêu bằng những khoản tiền cụ thể.</p>
               </div>
               <span class="step-bar" aria-hidden="true"></span>
             </button>
           </div>
 
-          <!-- Right: iPhone 15 Pro Bezel + 4 Agent Drop-In Media Slots + Gliding Spotlight -->
-          <div class="phone-stage-col">
-            <div class="phone-rings" aria-hidden="true"><span></span><span></span></div>
-
-            <div class="iphone-bezel">
-              <div class="iphone-island" aria-hidden="true"></div>
-              <div class="iphone-viewport">
-                <!-- Animated Spotlight Target Box (glides to each step's coordinates) -->
-                <div class="guide-spot" id="guide-spot" aria-hidden="true"></div>
-
-                <!-- AGENT_SLOT: phone-screen-1 | Replace inner markup with <img src="..." alt="Ví Hôm Nay & Két Sắt"> (393x852) -->
-                <div class="phone-slide active" data-phone-slide="0">
-                  <img src="/pmomo/assets/screen-1-home.webp" alt="Màn hình Ví Hôm Nay và Két Sắt" data-i18n-alt="label8" />
-                </div>
-
-                <!-- AGENT_SLOT: phone-screen-2 | Replace inner markup with <img src="..." alt="Bong bóng Chat Messenger xuyên app"> (393x852) -->
-                <div class="phone-slide" data-phone-slide="1">
-                  <img src="/pmomo/assets/screen-2-chat.webp" alt="Cửa sổ Agent Momon tư vấn" data-i18n-alt="label9" />
-                </div>
-
-                <!-- AGENT_SLOT: phone-screen-3 | Replace inner markup with <img src="..." alt="Cảnh báo AI Shield khi quét QR"> (393x852) -->
-                <div class="phone-slide" data-phone-slide="2">
-                  <img src="/pmomo/assets/screen-3-shield.webp" alt="Lá chắn AI Shield quét QR" data-i18n-alt="label10" />
-                </div>
-
-                <!-- AGENT_SLOT: phone-screen-4 | Replace inner markup with <img src="..." alt="Nhật ký phản tư dAIary"> (393x852) -->
-                <div class="phone-slide" data-phone-slide="3">
-                  <img src="/pmomo/assets/screen-4-daiary.webp" alt="Nhật ký dAIary" data-i18n-alt="label11" />
-                </div>
-              </div>
-            </div>
-          </div>
+          <div id="scene-gallery" aria-live="polite"><figure class="scene-detail" data-phone-slide="0"><div class="scene-folio"><b>MOMON</b><span>01 / 04</span></div><div class="scene-mat"><img src="/pmomo/assets/stage/home.webp" width="768" height="536" alt="" /></div><figcaption><strong data-i18n="st1_t">Ví hôm nay</strong><p data-i18n="st1_d">200.000đ là số tiền còn trong ví hôm nay. Hai thanh bên dưới cho thấy mức chi trong ngày và trong tháng.</p></figcaption></figure><figure class="scene-detail" data-phone-slide="1" hidden><div class="scene-folio"><b>MOMON</b><span>02 / 04</span></div><div class="scene-mat"><img src="/pmomo/assets/stage/chat.webp" width="766" height="252" alt="" /></div><figcaption><strong data-i18n="st2_t">Người giữ két</strong><p data-i18n="st2_d">Trong hồ sơ, bạn có thể đổi người giữ két. Ở đây, Bạn Gái là nhân vật sẽ nghe lý do khi bạn xin tiền.</p></figcaption></figure><figure class="scene-detail" data-phone-slide="2" hidden><div class="scene-folio"><b>MOMON</b><span>03 / 04</span></div><div class="scene-mat"><img src="/pmomo/assets/stage/shield.webp" width="770" height="307" alt="" /></div><figcaption><strong data-i18n="st3_t">Lá chắn AI</strong><p data-i18n="st3_d">Ở đầu màn hình Tiện ích, bảng Lá chắn gom ba việc vào một chỗ: theo dõi hai ví, soi mã QR và phân loại giao dịch.</p></figcaption></figure><figure class="scene-detail" data-phone-slide="3" hidden><div class="scene-folio"><b>MOMON</b><span>04 / 04</span></div><div class="scene-mat"><img src="/pmomo/assets/stage/daiary.webp" width="623" height="693" alt="" /></div><figcaption><strong data-i18n="st4_t">Nhật ký của Vợ</strong><p data-i18n="st4_d">Bảy ngày chưa mở két và một bữa cơm 38.000đ. Vợ kể lại thói quen chi tiêu bằng những khoản tiền cụ thể.</p></figcaption></figure></div>
         </div>
       </div>
     </section>
@@ -2407,10 +2384,10 @@
           p2_t: "Nhật ký dAIary", p2_d: "Cuối ngày nhân vật tự viết nhật ký phản tư về thói quen chi tiêu, mở khóa tâm sự khi Uy tín ≥ 80% và cho phép xuất bộ nhớ Agent ra tệp Markdown.",
           p3_t: "Lá chắn AI Shield", p3_d: "Phân tầng rủi ro khi quét QR và chuyển tiền. Quán mới bình thường xác nhận 1 chạm; chỉ bật khiên đỏ 3 gạch đầu dòng khi phát hiện dấu hiệu lừa đảo.",
           s3_eye: "02 · SÂN KHẤU TRẢI NGHIỆM",
-          st1_t: "Ví Hôm Nay & Két Sắt", st1_d: "Chia tách ngân sách tiêu trong ngày và quỹ khóa an toàn; mọi giao dịch mở két giữ nguyên bất biến tổng số dư.",
-          st2_t: "Bong bóng Chat xuyên app", st2_d: "Cơ chế Chat Head chuẩn Messenger nổi xuyên suốt Grab, Zalo, Wikipedia, tự đổi gợi ý câu hỏi theo ngữ cảnh đang mở.",
-          st3_t: "Lá chắn AI Shield", st3_d: "Soi rủi ro mã QR và tin nhắn giục chuyển gấp theo thời gian thực; cảnh báo sắc gọn, thao tác xác nhận 1 chạm.",
-          st4_t: "Nhật ký dAIary", st4_d: "Agent tự tổng kết thói quen cuối ngày thành trang nhật ký cảm xúc và lưu trữ bộ nhớ dài hạn xuất được ra Markdown.",
+          st1_t: "Ví hôm nay", st1_d: "200.000đ là số tiền còn trong ví hôm nay. Hai thanh bên dưới cho thấy mức chi trong ngày và trong tháng.",
+          st2_t: "Người giữ két", st2_d: "Trong hồ sơ, bạn có thể đổi người giữ két. Ở đây, Bạn Gái là nhân vật sẽ nghe lý do khi bạn xin tiền.",
+          st3_t: "Lá chắn AI", st3_d: "Ở đầu màn hình Tiện ích, bảng Lá chắn gom ba việc vào một chỗ: theo dõi hai ví, soi mã QR và phân loại giao dịch.",
+          st4_t: "Nhật ký của Vợ", st4_d: "Bảy ngày chưa mở két và một bữa cơm 38.000đ. Vợ kể lại thói quen chi tiêu bằng những khoản tiền cụ thể.",
           s4_eye: "03 · KIẾN TRÚC & TÍNH NĂNG NỔI BẬT",
           b1_t: "Heo Đất — ngăn tiết kiệm thứ ba của cùng một quỹ", b1_d: "Bỏ tiền lẻ từ Ví Hôm Nay vào heo, đập heo là tiền chảy về Két Sắt. Khoá 90 ngày để giữ kỷ luật, hoặc mở sớm khi thật cần.",
           b2_t: "Bong bóng chat nổi, gọi Momon ở bất kỳ đâu", b2_d: "Kéo thả bong bóng quanh màn hình, hít mép điện thoại, mở ra là nhắn được ngay — không cần thoát app đang dùng.",
@@ -2549,10 +2526,10 @@
           p2_t: "Reflective dAIary", p2_d: "Your companion writes an evening diary on your spending habits, unlocks secret notes at Trust ≥ 80%, and exports Agent memory to Markdown.",
           p3_t: "AI Shield", p3_d: "Tiered QR and transfer protection. Normal new merchants pass in 1 tap; red 3-bullet shield triggers only on real scam signals.",
           s3_eye: "02 · INTERACTIVE STAGE",
-          st1_t: "Daily Wallet & Vault", st1_d: "Separate daily allowance from locked savings while preserving an exact total balance invariant.",
-          st2_t: "Cross-App Chat Bubble", st2_d: "Messenger-style Chat Head floating across Grab, Zalo, and Wikipedia with context-aware quick replies.",
-          st3_t: "AI Shield Protection", st3_d: "Real-time scam detection for urgent transfer traps and suspicious QR codes with 1-tap actions.",
-          st4_t: "dAIary Journal", st4_d: "Automated daily behavioral reflection paired with long-term Markdown Agent memory.",
+          st1_t: "Today’s wallet", st1_d: "The wallet has ₫200,000 left today. The two bars below track daily and monthly spending.",
+          st2_t: "Vault keeper", st2_d: "Choose a vault keeper in your profile. Here, Girlfriend is the character who hears your spending requests.",
+          st3_t: "AI Shield", st3_d: "The Shield panel in Utilities brings wallet checks, QR screening and transaction categories together.",
+          st4_t: "Wife’s journal", st4_d: "Seven days without opening the vault, and a ₫38,000 lunch. Your keeper tells the story behind the numbers.",
           s4_eye: "03 · ARCHITECTURE & HIGHLIGHTS",
           b1_t: "Piggy Bank — a third pocket of the same fund", b1_d: "Drop spare change from Today Wallet into the piggy; smash it and the money flows to the Vault. Lock it for 90 days, or open early when you really need it.",
           b2_t: "A floating chat bubble, reachable anywhere", b2_d: "Drag the bubble around the screen, snap it to the edge, and start chatting without leaving the app you are in.",
@@ -2764,37 +2741,12 @@
       /* ========================================================================
        * 4. ADVANCED FX ENGINE (SCROLL, STAGE SPOTLIGHT, 3D TILT, MAGNETIC, CAROUSEL)
        * ======================================================================== */
-      const SPOTLIGHT_COORDS = [
-        { sx: "8%",  sy: "16%", sw: "84%", sh: "24%" }, // 01: Daily Wallet & Safe top balance card
-        { sx: "66%", sy: "48%", sw: "28%", sh: "14%" }, // 02: Floating Messenger Bubble right edge
-        { sx: "8%",  sy: "28%", sw: "84%", sh: "36%" }, // 03: AI Shield red warning card center
-        { sx: "12%", sy: "62.1%", sw: "75.8%", sh: "11.3%" }  // 04: dAIary unlocked note & export action
-      ];
-
-      let activeStageStep = 0;
-      let stageAutoTimer = null;
-
-      function setStageStep(idx, manual = false) {
-        activeStageStep = idx % 4;
-        const stepsWrap = document.getElementById("stage-steps");
-        if (manual) {
-          stepsWrap.classList.add("is-paused");
-          clearInterval(stageAutoTimer);
-        }
-
-        document.querySelectorAll(".stage-step-btn").forEach((b) => {
-          b.classList.toggle("active", Number(b.dataset.step) === activeStageStep);
+      function setStageStep(idx) {
+        document.querySelectorAll('#stage [data-step]').forEach(b=>{
+          const active=Number(b.dataset.step)===idx;
+          b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));
         });
-        document.querySelectorAll("[data-phone-slide]").forEach((s) => {
-          s.classList.toggle("active", Number(s.dataset.phoneSlide) === activeStageStep);
-        });
-
-        const spot = document.getElementById("guide-spot");
-        const c = SPOTLIGHT_COORDS[activeStageStep];
-        spot.style.setProperty("--sx", c.sx);
-        spot.style.setProperty("--sy", c.sy);
-        spot.style.setProperty("--sw", c.sw);
-        spot.style.setProperty("--sh", c.sh);
+        document.querySelectorAll('#scene-gallery figure').forEach(f=>{f.hidden=Number(f.dataset.phoneSlide)!==idx});
       }
 
       /* Scroll Physics Loop (rAF throttled) */
@@ -3170,7 +3122,6 @@
 
         // Stage Step Selection + Auto-Advance
         setStageStep(0, false);
-        stageAutoTimer = setInterval(() => setStageStep(activeStageStep + 1, false), 5500);
         document.getElementById("stage-steps").addEventListener("click", (e) => {
           const btn = e.target.closest("[data-step]");
           if (btn) setStageStep(Number(btn.dataset.step), true);
