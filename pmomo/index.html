@@ -1015,7 +1015,7 @@
       opacity: 0;
       transform: scale(1.03);
       pointer-events: none;
-      transition: opacity 0.45s var(--ease-out), transform 0.45s var(--ease-out);
+      transition: opacity 0.42s var(--ease-out), transform 0.42s var(--ease-out);
       display: flex;
     }
     .phone-slide.active {
@@ -1037,7 +1037,7 @@
       background: rgba(216, 45, 139, 0.12);
       box-shadow: 0 0 0 5px rgba(255, 94, 168, 0.2), 0 0 28px rgba(216, 45, 139, 0.45);
       pointer-events: none;
-      transition: left 0.55s var(--ease-out), top 0.55s var(--ease-out), width 0.55s var(--ease-out), height 0.55s var(--ease-out);
+      transition: left 0.42s var(--ease-out), top 0.42s var(--ease-out), width 0.42s var(--ease-out), height 0.42s var(--ease-out);
     }
     .guide-spot::after {
       content: "";
@@ -1636,6 +1636,8 @@
     @media(prefers-reduced-motion:no-preference){#hero-mascot-mount .rig-root{animation:productIdle 3s ease-in-out infinite}#hero-mascot-mount .rig-accessory{transform-box:fill-box;transform-origin:center bottom;animation:productSway 2.5s ease-in-out infinite alternate}.hero-workbench .jn-link{transition:background .2s,transform .2s}.hero-workbench .jn-link:is(:hover,:focus-visible){transform:translateY(-3px)}@keyframes productIdle{50%{transform:translateY(-3px)}}@keyframes productSway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}}
   #features .ecosystem-card{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(20px,5vw,72px)}#features .ecosystem-card .bento-media{height:auto;aspect-ratio:706/538;border-radius:16px;overflow:hidden}#features .ecosystem-card .bento-media img{display:block;width:100%!important;height:auto!important;border-radius:0}#features .ecosystem-card .bento-media::before{content:none}@media(max-width:720px){#features .ecosystem-card{grid-template-columns:1fr}}
   #vault-sim .vault-bals{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:8px}#vault-sim .vault-bal{min-width:0;padding:10px}#vault-sim .vault-bal b{font-size:clamp(17px,3vw,24px)}#vault-sim .total{grid-column:1/-1;display:flex;align-items:center;gap:8px}.vault-token{position:absolute;z-index:2;pointer-events:none;padding:3px 8px;border-radius:99px;background:#9b1058;color:white;font-size:12px;font-weight:800}.vault-btn:disabled{opacity:.5;cursor:default}
+  @media(prefers-reduced-motion:reduce){.vault-token{display:none!important}#hero-mascot-mount .rig-root,#hero-mascot-mount .rig-accessory,.momon-body-float{animation:none!important}}
+    .stage-step-btn .jn-dot{transition:background .18s,box-shadow .18s}.stage-step-btn.active .jn-dot{box-shadow:0 0 0 5px rgba(216,45,139,.16)}.stage-steps.is-paused .step-bar{fill:#999}
   </style>
   <link rel="stylesheet" href="/pmomo/assets/pitch-view.css">
 </head>
@@ -2376,9 +2378,13 @@
        * 3. HERO MASCOT INTERACTION & PUBLIC window.MomonFX API
        * ======================================================================== */
       function updateMascotSpeech() {
+        const el = document.getElementById("mascot-speech");
         const list = MASCOT_LINES[curLang][curMood] || MASCOT_LINES[curLang].joy;
         const text = list[speechCycleIdx % list.length];
-        document.getElementById("mascot-speech").textContent = text;
+        if (el.textContent === text) return;
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches && el.animate) {
+          el.animate([{opacity:1},{opacity:0,offset:.5},{opacity:1}],{duration:180,easing:"ease-in-out"}).onfinish = () => { el.textContent=text; };
+        } else el.textContent=text;
       }
 
       function spawnMascotSparkleBurst() {
@@ -2399,11 +2405,9 @@
 
       function triggerMascotBounce() {
         if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        const wrap = document.getElementById("hero-mascot-mount");
-        wrap.classList.remove("is-boing");
-        void wrap.offsetWidth;
-        wrap.classList.add("is-boing");
-        spawnMascotSparkleBurst();
+        const head = document.querySelector("#hero-mascot-mount .rig-head");
+        if (!head) return;
+        head.animate([{transform:"rotate(-2deg)"},{transform:"rotate(2deg)",offset:.5},{transform:"rotate(0deg)"}],{duration:220,easing:"ease-out"});
       }
 
       function setMascotMood(mood) {
@@ -2520,8 +2524,8 @@
             const r = card.getBoundingClientRect();
             const px = (e.clientX - r.left) / r.width;
             const py = (e.clientY - r.top) / r.height;
-            const rx = (0.5 - py) * 7;
-            const ry = (px - 0.5) * 7;
+            const rx = (0.5 - py) * 4;
+            const ry = (px - 0.5) * 4;
             card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
             card.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
             card.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
@@ -2582,7 +2586,7 @@
             if (details.open) {
               const anim = content.animate(
                 [{ height: `${content.offsetHeight}px`, opacity: 1 }, { height: "0px", opacity: 0 }],
-                { duration: 240, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+                { duration: 220, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
               );
               anim.onfinish = () => { details.open = false; };
             } else {
@@ -2590,7 +2594,7 @@
               const targetH = content.offsetHeight;
               content.animate(
                 [{ height: "0px", opacity: 0 }, { height: `${targetH}px`, opacity: 1 }],
-                { duration: 280, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+                { duration: 220, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
               );
             }
           });
@@ -2667,11 +2671,12 @@
                 const token = document.createElement('span'); token.className='vault-token';token.textContent='50.000đ';token.setAttribute('aria-hidden','true');tray.append(token);
                 token.style.left = (start.left-box.left+(start.width-token.offsetWidth)/2)+'px';token.style.top=(start.top-box.top-token.offsetHeight/2)+'px';
                 const dx=end.left-start.left+(end.width-start.width)/2;
-                try { await token.animate([{transform:'translate(0,0)'},{transform:`translate(${dx/2}px,-8px)`},{transform:`translate(${dx}px,0)`}],{duration:350,easing:'ease-in-out'}).finished; } finally {token.remove();}
+                const ease = t => t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
+                try { await token.animate([{transform:'translate(0,0)'},{transform:`translate(${dx}px,-10px)`},{transform:`translate(${dx}px,2px)`,offset:.78},{transform:`translate(${dx}px,0)`}],{duration:350,easing:'ease-in-out'}).finished; } finally {token.remove();}
               }
               balance += saving ? -amount : amount;
               wallet.textContent=balance.toLocaleString('vi-VN')+'đ';safe.textContent=(total-balance).toLocaleString('vi-VN')+'đ';
-              sim.querySelector('#vault-reply').textContent=saving?'Đã cất 50.000đ vào két. Tổng tiền của cậu vẫn vậy.':'Đã chuyển lại 50.000đ về Ví. Tổng tiền của cậu vẫn vậy.';
+              const reply=sim.querySelector('#vault-reply');reply.textContent=saving?'Đã cất 50.000đ vào két. Tổng tiền của cậu vẫn vậy.':'Đã chuyển lại 50.000đ về Ví. Tổng tiền của cậu vẫn vậy.';if(safe.animate)safe.animate([{transform:'scale(1)'},{transform:'scale(1.018)'},{transform:'scale(1)'}],{duration:160});
               undo.disabled=balance===initial;save.disabled=balance<amount;
             } finally {busy=false;}
           });
@@ -2822,8 +2827,8 @@
             const to = Number(node.dataset.wowTo) || 0;
             const start = performance.now();
             function tick(now) {
-              const p = Math.min(1, (now - start) / 1000);
-              node.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
+              const p = Math.min(1, (now - start) / 400);
+              if (node.textContent !== String(to)) { node.style.opacity=String(.4+p*.6); node.style.transform=`translateY(${(1-p)*6}px)`; node.textContent=String(to); }
               if (p < 1) requestAnimationFrame(tick);
             }
             requestAnimationFrame(tick);
