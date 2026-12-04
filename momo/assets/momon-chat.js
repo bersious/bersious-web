@@ -75,12 +75,6 @@
     }
     return `${p.head}May mà ${p.you} hỏi ${p.i} trước khi chuyển! Đưa ${p.i} xem, ${p.i} soi từng dấu hiệu cho ${p.you} nhé — chưa có đồng nào rời ví đâu.`;
   }
-  function clearChatInputs() {
-    ['mp-input', 'm-input'].forEach(id => {
-      const i = document.getElementById(id);
-      if (i && i.value) { i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); }
-    });
-  }
   /* Khen + cộng trước lượt LLM; floor chặn mọi phụ trừ (deny -1, lặp lý do -4). */
   function rewardScamCheck(persona, floor) {
     const em = window.MomonEmotion;
@@ -396,7 +390,6 @@
   async function localTurn(text, build) {
     const s = bridge && bridge.state();
     // Mọi lượt gửi xong ô nhập phải rỗng — kể cả khi state lỗi / bị gate.
-    clearChatInputs();
     if (!s) return false;
     const b = chatNode('mp-send'); if (b) b.disabled = true;
     const p = chatNode('msgr-pop');
@@ -668,8 +661,6 @@
       const b=e.target.closest('button');if(!b)return;
       if (b.dataset.quickReason) {
         const reason = b.dataset.quickReason;
-        const input = chatNode('mp-input');
-        if (input) input.value = '';
         submit(`Mình cần mở thêm hạn mức để ${reason.toLowerCase()}.`, window.sendCore || (() => Promise.resolve()));
         feedback();
         return;
@@ -731,11 +722,11 @@
     const t = normSentence(text).normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/g,'d');
     return /\b(code cho|viet code|viet ham|bai code|lap trinh ho|giai bai tap (?:python|lap trinh))\b/.test(t) && !/\b(qr|otp|cod|shopee|shipper|lua dao|chuyen tien|giam gia|xac thuc)\b/.test(t);
   }
-  async function submit(text, run) {
+  async function submit(text, run, accepted) {
     // Ô nhập được xoá ngay khi gửi, cho MỌI nhánh (gate, mã đơn, local, LLM,
     // lỗi). Không phụ thuộc nhánh nào chạy tới.
-    clearChatInputs();
     if(busy || !text.trim())return;
+    accepted?.();
     const scamCheck = isScamCheckQuestion(text);
     const scamFloor = (window.MomonEmotion?.getState().trustScore ?? 70);
     // Chặn TRƯỚC khi gọi LLM / đọc bất kỳ dữ liệu đơn nào.
@@ -750,8 +741,7 @@
       const s = bridge && bridge.state();
       const priv = privacyReply(gate.appId, s && s.persona_name);
       // Bị gate → xoá sạch ô nhập ngay (không bắt người dùng xoá tay).
-      clearChatInputs();
-      if (s) {
+        if (s) {
         s.chat.push({from:'user',kind:'text',text,ts:new Date().toISOString()});
         s.chat.push({from:'ai',kind:'text',text:priv.text,ts:new Date().toISOString()});
         s.chat.push({from:'ai',kind:'permission',appId:gate.appId,ts:new Date().toISOString()});

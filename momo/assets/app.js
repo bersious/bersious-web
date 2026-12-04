@@ -1889,15 +1889,22 @@ function vmApplyEmotionReply(text, replyObj) {
   if (!chatOpen) window.VaultMateChatHead?.notify(parsed.cleanText,targetMood);
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch (e) {}
 }
-async function send(text) {
+function takeDraft(input) {
+  if (!input) return;
+  input.value = "";
+  input.dispatchEvent(new input.ownerDocument.defaultView.Event("input", { bubbles:true }));
+}
+async function send(text, input = null) {
   // Câu trả lời cho câu hỏi "chỗ lạ" được xử lý tại chỗ, không gọi LLM.
   if (S && S.pendingMerchantInquiry && answerMerchantCategory(text)) {
-    const ai = vmActiveInput(); if (ai) ai.value = "";
+    takeDraft(input);
     renderChat();
     return true;
   }
-  if (window.MomonChat) return MomonChat.submit(text, sendCore);
-  return sendCore(text);
+  if (!text.trim() || !S) return;
+  if (window.MomonChat) return MomonChat.submit(text, t => sendCore(t, input), () => takeDraft(input));
+  takeDraft(input);
+  return sendCore(text, input);
 }
 let momonSendError = null;
 function renderMomonSendError() {
@@ -1912,7 +1919,7 @@ function renderMomonSendError() {
   retry.onclick = () => send(momonSendError.text);
   alert.append(message, retry); body.appendChild(alert); body.scrollTop = body.scrollHeight;
 }
-async function sendCore(text) {
+async function sendCore(text, input = null) {
   if (!text.trim() || !S) return;
   momonSendError = null; renderMomonSendError();
   const body = (typeof CH!=="undefined" && CH.open && $("#mp-body")) ? $("#mp-body") : $("#m-body");
@@ -1927,8 +1934,7 @@ async function sendCore(text) {
   }
   body.append(outgoing, pending);
   body.scrollTop = body.scrollHeight;
-  const ai = vmActiveInput(); if (ai) ai.value = "";
-  const mi = $("#m-input"); if (mi && ai !== mi) mi.value = "";
+
   try {
     const reply = await requestMomonReply(text);
     // Guard duplicate_need_after_confirmed_partial: sau khi đã duyệt một phần,
@@ -1957,15 +1963,15 @@ async function sendCore(text) {
     persistLedger();
   } catch (err) {
     momonSendError = {text, message:err.message || "Không kết nối được người giữ két. Chưa có tiền nào được chuyển."};
-    if (ai) ai.value = text;
+    if (input && !input.value) input.value = text;
   } finally {
     pending.remove();
   }
   renderChat(); renderHome(); renderMomonSendError();
 }
 function vmActiveInput(){ return (typeof CH!=="undefined" && CH.open) ? $("#mp-input") : $("#m-input"); }
-$("#m-send").onclick = () => { const i=vmActiveInput(); if(i) send(i.value); };
-$("#m-input").onkeydown = (e) => { if (e.key === "Enter") send($("#m-input").value); };
+$("#m-send").onclick = () => { const i=vmActiveInput(); if(i) send(i.value, i); };
+$("#m-input").onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); send($("#m-input").value, $("#m-input")); } };
 
 /* ---------------- chat preview, one geometry owner ---------------- */
 function scheduleChatIntroduction() {
@@ -2574,8 +2580,8 @@ function chBuildPopover() {
   });
   $("#mp-scrim").onclick = () => chClosePopover();
   $("#mp-close").onclick = () => chClosePopover();
-  $("#mp-send").onclick = () => send($("#mp-input").value);
-  $("#mp-input").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); send($("#mp-input").value); } };
+  $("#mp-send").onclick = () => send($("#mp-input").value, $("#mp-input"));
+  $("#mp-input").onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); send($("#mp-input").value, $("#mp-input")); } };
 }
 function chTogglePopover() { CH.open ? chClosePopover() : chOpenPopover(); }
 function inlineChatIcons(root) {
