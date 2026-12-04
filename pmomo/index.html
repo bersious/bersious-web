@@ -1638,6 +1638,13 @@
   #vault-sim .vault-bals{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:8px}#vault-sim .vault-bal{min-width:0;padding:10px}#vault-sim .vault-bal b{font-size:clamp(17px,3vw,24px)}#vault-sim .total{grid-column:1/-1;display:flex;align-items:center;gap:8px}.vault-token{position:absolute;z-index:2;pointer-events:none;padding:3px 8px;border-radius:99px;background:#9b1058;color:white;font-size:12px;font-weight:800}.vault-btn:disabled{opacity:.5;cursor:default}
   @media(prefers-reduced-motion:reduce){.vault-token{display:none!important}#hero-mascot-mount .rig-root,#hero-mascot-mount .rig-accessory,.momon-body-float{animation:none!important}}
     .stage-step-btn .jn-dot{transition:background .18s,box-shadow .18s}.stage-step-btn.active .jn-dot{box-shadow:0 0 0 5px rgba(216,45,139,.16)}.stage-steps.is-paused .step-bar{fill:#999}
+  /* One slow, restrained loop between hero and story. */
+    .promise-ribbon{position:relative;z-index:3;overflow:hidden;border-block:1px solid #ffffff26;border-radius:999px;background:linear-gradient(90deg,#ff519b,#a50064 48%,#421233);margin:0 auto;max-width:calc(100% - 40px);width:min(1180px,100%)}
+    .promise-track{display:flex;width:max-content;animation:promiseSlide 30s linear infinite}
+    .promise-ribbon span{white-space:nowrap;padding:12px 0;font:700 12px/1.2 "Space Grotesk","Be Vietnam Pro",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#fff}
+    .promise-ribbon b{color:#ffd0e7;padding:0 22px}@keyframes promiseSlide{to{transform:translateX(-50%)}}
+    @media(prefers-reduced-motion:reduce){.promise-track{animation:none;transform:none;width:100%;justify-content:center}.promise-ribbon span:first-child{display:none}.promise-ribbon span{padding:12px 8px}}
+    @media(max-width:560px){.promise-ribbon{max-width:calc(100% - 24px)}.promise-ribbon span{font-size:10.5px;letter-spacing:.08em}.promise-ribbon b{padding:0 12px}}
   </style>
   <link rel="stylesheet" href="/pmomo/assets/pitch-view.css">
 </head>
@@ -1811,6 +1818,12 @@
         </div>
       </div>
     </section>
+
+    <!-- Quiet loop: the product promise repeats without competing with the hero. -->
+    <div class="promise-ribbon" aria-hidden="true"><div class="promise-track">
+      <span>Con người giữ ví <b>•</b> Tinh túy chi tiêu <b>•</b> Human centered, AI powered <b>•</b> Tiền vẫn là của bạn <b>•</b></span>
+      <span>Con người giữ ví <b>•</b> Tinh túy chi tiêu <b>•</b> Human centered, AI powered <b>•</b> Tiền vẫn là của bạn <b>•</b></span>
+    </div></div>
 
     <!-- ==================== 3. SCROLL-SCRUBBED MANIFESTO & 3 PILLAR CARDS ==================== -->
     <section class="section section-white" id="challenge" data-section="challenge">
