@@ -175,7 +175,7 @@ html.shell-chat-mode #msgr-popover .msgr-pop-scrim{background:rgba(15,23,42,.35)
           if (!w) return;
           if (typeof w.__vmReplayLogin === 'function') { try { w.__vmReplayLogin(); return; } catch (_) {} }
           // iframe chưa nạp xong (hoặc là bản cache cũ) -> tải lại để animation chạy từ đầu.
-          try { fr.src = base + '&t=' + Date.now(); } catch (_) {}
+          // The loaded login frame announces readiness itself; do not restart its navigation.
         };
         new MutationObserver(replay).observe(scr, {attributes:true, attributeFilter:['class']});
         // login.js bắn sự kiện này khi __vmReplayLogin đã sẵn sàng.

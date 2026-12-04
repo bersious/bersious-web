@@ -1328,7 +1328,13 @@ html.is-embedded .vm-phone-frame,body.embedded .vm-phone-frame{
         const autoDemoBtn = document.getElementById('vm-auto-demo-btn');
 
         let isPasswordVisible = false;
-        let isSubmitting = false;
+        let isSubmitting = false, confirmedName = '';
+        function deliverConfirmedLogin() {
+          if (confirmedName && parent !== window) parent.postMessage({type:'VAULTMATE_LOGIN_SUCCESS', username:confirmedName},location.origin);
+        }
+        window.addEventListener('message',ev=>{
+          if(ev.origin===location.origin && ev.source===parent && ev.data?.type==='MOMON_LOGIN_RECEIVER_READY') deliverConfirmedLogin();
+        });
         let demoTimers = [];
 
         // --- Smooth Entrance Choreography ---
@@ -1505,10 +1511,8 @@ html.is-embedded .vm-phone-frame,body.embedded .vm-phone-frame{
           const t1 = setTimeout(() => {
             ctaLoading.classList.add('hidden');
             ctaSuccess.classList.remove('hidden');
-            window.parent.postMessage({
-              type: 'VAULTMATE_LOGIN_SUCCESS',
-              username: document.getElementById('vm-username')?.value?.trim() || 'Thiện Nhân'
-            }, '*');
+            confirmedName = username;
+            deliverConfirmedLogin();
 
             gsap.to(submitBtn, {
               background: 'linear-gradient(112deg, #059669 0%, #10B981 100%)',
@@ -1537,6 +1541,7 @@ html.is-embedded .vm-phone-frame,body.embedded .vm-phone-frame{
 
         // --- Reset & Replay ---
         function resetLoginScreen() {
+          confirmedName = '';
           clearDemoTimers();
           isSubmitting = false;
           submitBtn.disabled = false;
@@ -1566,10 +1571,7 @@ html.is-embedded .vm-phone-frame,body.embedded .vm-phone-frame{
 
         replayBtn.addEventListener('click', () => {
           // Bước vào app: bắn postMessage lần nữa (đảm bảo) rồi ẩn overlay
-          window.parent.postMessage({
-            type: 'VAULTMATE_LOGIN_SUCCESS',
-            username: document.getElementById('vm-username')?.value?.trim() || 'Thiện Nhân'
-          }, '*');
+          deliverConfirmedLogin();
           const ov = document.getElementById('vm-success-overlay');
           if (ov) ov.classList.add('hidden');
         });

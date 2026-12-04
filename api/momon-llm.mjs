@@ -7,7 +7,7 @@
    - Upstash REST EVAL: atomic per-IP minute limit + global daily cap
    - production fails closed when Redis is unavailable
    - fixed upstream URL, server-selected model
-   - 45s timeout, strict JSON validation with hard amount bounds
+   - 55s timeout, strict JSON validation with hard amount bounds
    - no scripted persona fallback on model failure (fail closed)
    - upstream errors are redacted; nothing bank-like is executed here. */
 
@@ -23,7 +23,7 @@ import {
 
 const UPSTREAM_URL = 'https://api.vilao.ai/v1/chat/completions';
 export const DEFAULT_MODEL = 'fast';
-export const TIMEOUT_MS = 45_000;
+export const TIMEOUT_MS = 55_000;
 export const MAX_TOKENS = 1400;
 export const MAX_BODY_BYTES = 32_000;
 export const MAX_MINUTE_PER_IP = 12;

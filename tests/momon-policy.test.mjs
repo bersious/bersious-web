@@ -807,8 +807,8 @@ test('upstream 500, garbage content and missing key fail closed (no persona scri
   }
 });
 
-test('Vilao call uses a 45s timeout and never leaks the abort reason', async () => {
-  assert.equal(TIMEOUT_MS, 45_000);
+test('Vilao call uses a 55s timeout and never leaks the abort reason', async () => {
+  assert.equal(TIMEOUT_MS, 55_000);
   assert.equal(MAX_TOKENS, 1400);
   const prevKey = process.env.MOMON_VILAO_API_KEY;
   process.env.MOMON_VILAO_API_KEY = 'test-key';
@@ -1002,5 +1002,14 @@ test('proactive turns are rate-limited too (no security bypass)', async () => {
     else process.env.dailys_KV_REST_API_URL = prevUrl;
     if (prevToken === undefined) delete process.env.dailys_KV_REST_API_TOKEN;
     else process.env.dailys_KV_REST_API_TOKEN = prevToken;
+  }
+});
+test('calculus homework is local but financial and safety questions remain in scope', () => {
+  for (const text of ['Giải giúp mình bài giải tích', 'Tính đạo hàm của sin(x)', 'integrate x squared', '∫ x² dx']) {
+    const reply = deterministicDecision(valid({text,context:context()}));
+    assert.equal(reply?.decision, 'none'); assert.equal(reply.approved_amount, 0);
+  }
+  for (const text of ['Xin 100k mua sách giải tích', 'Tính lãi kép', 'Kiểm tra QR này có lừa đảo không?']) {
+    assert.equal(deterministicDecision(valid({text,context:context()})),null);
   }
 });

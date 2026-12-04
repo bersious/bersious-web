@@ -2368,13 +2368,6 @@
         if (appId === "momon") {
           el.momonBadge.style.display = "none";
           if (!State.momonLoaded) {
-            el.momonIframe.addEventListener("load", () => {
-              if (el.momonIframe.getAttribute("src") !== CONFIG.momonUrl) return;
-              // The outer load waits for nested frames; reveal only after layout has painted.
-              requestAnimationFrame(() => requestAnimationFrame(() => {
-                el.windows.momon.classList.add("ready");
-              }));
-            }, { once: true });
             el.momonIframe.src = CONFIG.momonUrl;
             State.momonLoaded = true;
           }
@@ -2911,6 +2904,9 @@
           openMessengerPanel();
         }
         if (["MOMON_SHELL_CHAT_OPENED", "MOMON_SHELL_CHAT_CLOSE", "MOMON_CHAT_UNLOCKED", "MOMON_CHAT_STATE"].includes(type)) syncMessengerBubbleState();
+      });
+      window.addEventListener('message', event => {
+        if (event.origin === location.origin && event.source === el.momonIframe.contentWindow && event.data?.type === 'MOMON_VIEW_READY' && State.momonLoaded) el.windows.momon.classList.add('ready');
       });
       el.momonIframe.addEventListener("load", syncMessengerBubbleState);
       window.addEventListener("resize", syncMessengerBubbleState);

@@ -3327,7 +3327,7 @@ async function performMomonRequest(text, event) {
     const todayStr = new Date().toDateString();
     const unlocksToday = (S.chat || []).filter(m => m.kind === "negotiation" && m.done && m.ts && new Date(m.ts).toDateString() === todayStr);
     const response = await fetch("/api/momon-llm", {
-      signal: AbortSignal.timeout(55000),
+      signal: AbortSignal.timeout(70000),
       method: "POST", headers: {"Content-Type":"application/json"},
       body: JSON.stringify({text, event, context: {...vmEmotionCtx(),
         vault_locked:S.vault_locked, total_balance:S.total_balance,
@@ -4331,18 +4331,6 @@ function tickClock() {
 }
 tickClock(); setInterval(tickClock, 20000);
 
-api("/api/session", {}).catch(() => null).then((s) => {
-  if (s) { S = s; renderHome(); }
-  // Màn login là màn mặc định. Không tự nhảy sang onboard ở đây: server tĩnh
-  // không có API nên nhánh lỗi sẽ không bao giờ chạy, để lại #s-onboard bị show
-  // mà không màn nào được ẩn -> chồng màn hình / đứng hình.
-  const login = $("#s-login");
-  if (login && !login.classList.contains("hide")) return;
-  if (s && !s._fresh) show("s-home");
-}).catch(() => {
-  // local static server has no API; keep the login screen visible
-});
-
 /* ---------- New home: arc menu + bottom nav5 + eye + chat pill ---------- */
 (function homeChrome(){
   const ARC_ITEMS = [
@@ -4432,7 +4420,8 @@ api("/api/session", {}).catch(() => null).then((s) => {
 
 /* ---- login iframe bridge ---- */
 window.addEventListener("message", (ev) => {
-  if (!ev || ev.data?.type !== "VAULTMATE_LOGIN_SUCCESS") return;
+  if (ev.origin !== location.origin || ev.source !== document.getElementById('login-frame')?.contentWindow || ev.data?.type !== "VAULTMATE_LOGIN_SUCCESS") return;
+  if (document.getElementById('s-login').classList.contains('hide')) return;
   const name = (ev.data.username || "").trim() || "Thiện Nhân";
   try { localStorage.setItem("vm_display_name", name); localStorage.setItem("momon_onboarded", "1"); } catch (e) {}
   const hn = $("#h-name"); if (hn) hn.textContent = name;
@@ -4452,6 +4441,8 @@ window.addEventListener("message", (ev) => {
   // Chathead: ẩn ở login/onboarding/persona/name; hiện lại TỪ #s-greet trở đi.
   setChatHeadVisible(!chatOpen && !["s-login","s-onboard","s-persona","s-name"].includes(dest));
 });
+
+document.getElementById('login-frame')?.contentWindow?.postMessage({type:'MOMON_LOGIN_RECEIVER_READY'}, location.origin);
 
 /* ---------------- Phá két khẩn cấp ---------------- */
 let breakCooldown = null;
@@ -5132,7 +5123,7 @@ try {
   /* ---- intro bridge: first-run cinematic before login ---- */
 window.addEventListener("message", (ev) => {
   if (!ev || ev.origin !== location.origin) return;
-  if (ev.data && ev.data.type === "MOMON_INTRO_DONE") {
+  if (ev.data && ev.data.type === "MOMON_INTRO_DONE" && window.__vmScreen === "s-intro" && ev.source === document.getElementById("intro-frame")?.contentWindow) {
     try { localStorage.setItem("momon_intro_done", "1"); } catch (_) {}
     show("s-login");
   }
@@ -5146,14 +5137,14 @@ window.addEventListener("message", (ev) => {
 document.addEventListener("DOMContentLoaded", () => {
   let done = null;
   try { done = localStorage.getItem("momon_intro_done"); } catch (_) {}
-  if (done !== "1") { show("s-intro"); return; }
-  api("/api/session").then(saved => {
-    const selected = JSON.parse(localStorage.getItem("vaultmate_selected_character") || "null");
-    if (!saved?.session_id || !saved.user?.name || !saved.persona || !selected?.characterId ||
-        localStorage.getItem("momon_force_onboarding") === "1") return;
-    S = saved;
-    show("s-home");
-    renderHome();
+  if (!window.__vmScreen) show(done === '1' ? 's-login' : 's-intro');
+  if (parent !== window) parent.postMessage({type:'MOMON_VIEW_READY'}, location.origin);
+  if (done !== '1' || window.__vmScreen !== 's-login') return;
+  api('/api/session').then(saved => {
+    if (window.__vmScreen !== 's-login') return;
+    const selected = JSON.parse(localStorage.getItem('vaultmate_selected_character') || 'null');
+    if (!saved?.session_id || !saved.user?.name || !saved.persona || !selected?.characterId || localStorage.getItem('momon_force_onboarding') === '1') return;
+    S = saved; show('s-home'); renderHome();
   }).catch(() => {});
 });
 document.addEventListener("DOMContentLoaded", fixNoChar);
