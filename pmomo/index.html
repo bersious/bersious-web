@@ -1635,6 +1635,7 @@
     @media(max-width:900px){.hero-workbench{grid-template-columns:1fr}.hero-grid{gap:24px}.mascot-parallax-stage{max-width:min(310px,100%)}.mascot-aura-disc,.mascot-orbit-ring{max-width:94%;height:auto;aspect-ratio:1}.mascot-speech{max-width:min(320px,100%)}}
     @media(prefers-reduced-motion:no-preference){#hero-mascot-mount .rig-root{animation:productIdle 3s ease-in-out infinite}#hero-mascot-mount .rig-accessory{transform-box:fill-box;transform-origin:center bottom;animation:productSway 2.5s ease-in-out infinite alternate}.hero-workbench .jn-link{transition:background .2s,transform .2s}.hero-workbench .jn-link:is(:hover,:focus-visible){transform:translateY(-3px)}@keyframes productIdle{50%{transform:translateY(-3px)}}@keyframes productSway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}}
   #features .ecosystem-card{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(20px,5vw,72px)}#features .ecosystem-card .bento-media{height:auto;aspect-ratio:706/538;border-radius:16px;overflow:hidden}#features .ecosystem-card .bento-media img{display:block;width:100%!important;height:auto!important;border-radius:0}#features .ecosystem-card .bento-media::before{content:none}@media(max-width:720px){#features .ecosystem-card{grid-template-columns:1fr}}
+  #vault-sim .vault-bals{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:8px}#vault-sim .vault-bal{min-width:0;padding:10px}#vault-sim .vault-bal b{font-size:clamp(17px,3vw,24px)}#vault-sim .total{grid-column:1/-1;display:flex;align-items:center;gap:8px}.vault-token{position:absolute;z-index:2;pointer-events:none;padding:3px 8px;border-radius:99px;background:#9b1058;color:white;font-size:12px;font-weight:800}.vault-btn:disabled{opacity:.5;cursor:default}
   </style>
   <link rel="stylesheet" href="/pmomo/assets/pitch-view.css">
 </head>
@@ -1790,20 +1791,20 @@
               <div class="vault-sim-head">
                 <div>
                   <p class="vault-sim-title">Thử nghiệm Két Sắt tương tác</p>
-                  <p class="vault-sim-sub">Tổng số dư luôn giữ nguyên 1.700.000đ — chỉ chuyển giữa 2 ngăn.</p>
+                  <p class="vault-sim-sub">Đây là tiền mô phỏng. Không có giao dịch tiền thật.</p>
                 </div>
-                <span class="pillar-num" aria-hidden="true">LIVE</span>
+                <span class="pillar-num" aria-hidden="true">DEMO</span>
               </div>
               <div class="vault-bals">
                 <div class="vault-bal"><small>Ví Hôm Nay</small><b class="tabular" id="v-bal-daily">200.000đ</b></div>
                 <div class="vault-bal"><small>Két Sắt</small><b class="tabular" id="v-bal-vault">1.500.000đ</b></div>
-                <div class="vault-bal total"><small>Tổng (bất biến)</small><b class="tabular" id="v-bal-total">1.700.000đ</b></div>
+                <div class="vault-bal total"><small>Tổng của bạn:</small><b class="tabular" id="v-bal-total">1.700.000đ</b></div>
               </div>
               <div class="vault-actions">
-                <button type="button" class="vault-btn" data-vault="100000" data-mood="wink">Xin 100k đổ xăng</button>
-                <button type="button" class="vault-btn alt" data-vault="350000" data-mood="sulk">Xin 350k săn sale đêm</button>
+                <button type="button" class="vault-btn" data-vault="save">Thử cất 50.000đ</button>
+                <button type="button" class="vault-btn alt" data-vault="return" disabled>Chuyển lại về Ví</button>
               </div>
-              <p class="vault-reply" id="vault-reply" aria-live="polite">Momon đang giữ két cho bạn… thử bấm một nút ở trên nhé!</p>
+              <p class="vault-reply" id="vault-reply" aria-live="polite"></p>
             </div>
         </div>
       </div>
@@ -2444,7 +2445,7 @@
         { sx: "8%",  sy: "16%", sw: "84%", sh: "24%" }, // 01: Daily Wallet & Safe top balance card
         { sx: "66%", sy: "48%", sw: "28%", sh: "14%" }, // 02: Floating Messenger Bubble right edge
         { sx: "8%",  sy: "28%", sw: "84%", sh: "36%" }, // 03: AI Shield red warning card center
-        { sx: "8%",  sy: "64%", sw: "84%", sh: "22%" }  // 04: dAIary unlocked note & export action
+        { sx: "12%", sy: "62.1%", sw: "75.8%", sh: "11.3%" }  // 04: dAIary unlocked note & export action
       ];
 
       let activeStageStep = 0;
@@ -2647,37 +2648,33 @@
          * ==================================================================== */
 
         /* ---- 1) Vault Mini-Simulator (giữ tổng 1.700.000đ) ---- */
-        const VAULT_TOTAL = 1700000;
-        let vaultDaily = 200000;
-        const fmtV = n => n.toLocaleString('vi-VN') + 'đ';
-        function paintVault() {
-          document.getElementById('v-bal-daily').textContent = fmtV(vaultDaily);
-          document.getElementById('v-bal-vault').textContent = fmtV(VAULT_TOTAL - vaultDaily);
-          document.getElementById('v-bal-total').textContent = fmtV(VAULT_TOTAL);
-        }
-        function vaultReply(msg) {
-          const el = document.getElementById('vault-reply');
-          el.textContent = msg;
-          el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
-        }
         function initVaultSim() {
-          document.querySelectorAll('[data-vault]').forEach(btn => {
-            btn.addEventListener('click', () => {
-              const amt = Number(btn.dataset.vault) || 0;
-              const mood = btn.dataset.mood || 'joy';
-              if (vaultDaily + amt > VAULT_TOTAL) { vaultReply('Két Sắt không đủ để chuyển — tổng phải giữ nguyên 1.700.000đ nhé!'); setMascotMood('sulk'); return; }
-              vaultDaily += amt;
-              paintVault();
-              if (mood === 'sulk') {
-                setMascotMood('sulk');
-                vaultReply('350k săn sale đêm? Momon dỗi 30 ngày thật đó nha! Đã khóa két…');
-              } else {
-                setMascotMood('wink');
-                vaultReply('100k đổ xăng — lý do chính đáng, Momon duyệt liền! Đã chuyển sang Ví Hôm Nay.');
+          const sim = document.getElementById('vault-sim'), tray = sim.querySelector('.vault-bals');
+          const wallet = sim.querySelector('#v-bal-daily'), safe = sim.querySelector('#v-bal-vault');
+          const save = sim.querySelector('[data-vault="save"]'), undo = sim.querySelector('[data-vault="return"]');
+          const amount = 50000, initial = 200000, total = 1700000;
+          let balance = initial, busy = false;
+          sim.querySelector('.vault-actions').addEventListener('click', async event => {
+            const button = event.target.closest('[data-vault]');
+            if (!button || button.disabled || busy) return;
+            const saving = button === save;
+            if (saving ? balance < amount : balance >= initial) return;
+            busy = true;
+            try {
+              if (!matchMedia('(prefers-reduced-motion: reduce)').matches && Element.prototype.animate) {
+                const box = tray.getBoundingClientRect();
+                const [start,end] = (saving ? [wallet,safe] : [safe,wallet]).map(el=>el.getBoundingClientRect());
+                const token = document.createElement('span'); token.className='vault-token';token.textContent='50.000đ';token.setAttribute('aria-hidden','true');tray.append(token);
+                token.style.left = (start.left-box.left+(start.width-token.offsetWidth)/2)+'px';token.style.top=(start.top-box.top-token.offsetHeight/2)+'px';
+                const dx=end.left-start.left+(end.width-start.width)/2;
+                try { await token.animate([{transform:'translate(0,0)'},{transform:`translate(${dx/2}px,-8px)`},{transform:`translate(${dx}px,0)`}],{duration:350,easing:'ease-in-out'}).finished; } finally {token.remove();}
               }
-            });
+              balance += saving ? -amount : amount;
+              wallet.textContent=balance.toLocaleString('vi-VN')+'đ';safe.textContent=(total-balance).toLocaleString('vi-VN')+'đ';
+              sim.querySelector('#vault-reply').textContent=saving?'Đã cất 50.000đ vào két. Tổng tiền của cậu vẫn vậy.':'Đã chuyển lại 50.000đ về Ví. Tổng tiền của cậu vẫn vậy.';
+              undo.disabled=balance===initial;save.disabled=balance<amount;
+            } finally {busy=false;}
           });
-          paintVault();
         }
 
         /* ---- 2) Scroll-reactive mini mascot ---- */
