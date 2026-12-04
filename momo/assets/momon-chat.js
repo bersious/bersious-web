@@ -152,7 +152,7 @@
   const ZALO = /\bzalo\b|tin nhắn zalo|nhóm zalo/i;
   const FACEBOOK = /facebook|fb\b|bài viết|fanpage|bài đăng/i;
   const SMS = /\bsms\b|tin nhắn (?:của )?shipper|shipper (?:gửi|nhắn)|số lạ nhắn|tin nhắn lạ/i;
-  const ORDERISH = /đơn|vận đơn|mã đơn|cod|giao hàng|shipper|kiểm tra đơn|soi đơn/i;
+  const ORDERISH = /đơn|vận đơn|mã đơn|\bcod\b|giao hàng|shipper|kiểm tra đơn|soi đơn/i;
   function detectDataApp(text) {
     const t = String(text || '');
     if (SPXVN.test(t)) return 'shopee';
@@ -727,6 +727,10 @@
     });
     sync();
   }
+  function codingErrand(text) {
+    const t = normSentence(text).normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/g,'d');
+    return /\b(code cho|viet code|viet ham|bai code|lap trinh ho|giai bai tap (?:python|lap trinh))\b/.test(t) && !/\b(qr|otp|cod|shopee|shipper|lua dao|chuyen tien|giam gia|xac thuc)\b/.test(t);
+  }
   async function submit(text, run) {
     // Ô nhập được xoá ngay khi gửi, cho MỌI nhánh (gate, mã đơn, local, LLM,
     // lỗi). Không phụ thuộc nhánh nào chạy tới.
@@ -736,6 +740,12 @@
     const scamFloor = (window.MomonEmotion?.getState().trustScore ?? 70);
     // Chặn TRƯỚC khi gọi LLM / đọc bất kỳ dữ liệu đơn nào.
     const gate = permissionGate(text);
+    if (!gate && !scamCheck && codingErrand(text)) {
+      const previous = (bridge?.state()?.chat || []).filter(m => m.from === 'user').at(-1);
+      return localTurn(text, () => ({text: previous && codingErrand(previous.text)
+        ? 'Bro, bạn thực sự nghĩ rằng có thể bào token của tôi sao 😔'
+        : 'Mình giữ két chứ không làm bài lập trình hộ đâu nha. Muốn xem hôm nay còn bao nhiêu tiền thì hỏi mình nhé!'}));
+    }
     if (gate) {
       const s = bridge && bridge.state();
       const priv = privacyReply(gate.appId, s && s.persona_name);
