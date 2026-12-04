@@ -1788,20 +1788,7 @@ function closeChat() { chClosePopover(); }
 // homeChrome); guard so a cached index.html without it can't throw at load.
 { const ask = $("#ask-open"); if (ask) ask.onclick = openChat; }
 
-function streamLastBubble() {
-  const body = $("#mp-body");
-  if (!body) return;
-  const last = [...body.querySelectorAll(".bub.ai:not(.typing)")].pop();
-  if (!last || last.dataset.streamed === "1") return;
-  last.dataset.streamed = "1";
-  const node = [...last.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
-  if (!node || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const full = node.textContent;
-  if (full.length < 12) return;
-  let i = 0; node.textContent = "";
-  const step = () => { node.textContent = full.slice(0, ++i); body.scrollTop = body.scrollHeight; if (i < full.length && last.isConnected) requestAnimationFrame(step); };
-  requestAnimationFrame(step);
-}
+function chatAtTail(body) { return !body.childElementCount || body.scrollHeight - body.clientHeight - body.scrollTop <= 32; }
 function renderChat() {
   const st = ensureState();
   renderChatHUD();
@@ -1831,8 +1818,8 @@ function renderChat() {
     }
     return `<div class="bub ${m.from === "ai" ? "ai" : "me"}">${window.MomonChat ? MomonChat.escape(m.text) : m.text}</div>`;
   }).join("");
-  ["#m-body", "#mp-body"].forEach(sel => { const b = $(sel); if (b) { b.className = "chat-body"; b.innerHTML = html; b.scrollTop = b.scrollHeight; } });
-  streamLastBubble();
+  ["#m-body", "#mp-body"].forEach(sel => { const b = $(sel); if (b) { const top = b.scrollTop, follow = chatAtTail(b);
+    b.className = "chat-body"; b.innerHTML = html; b.scrollTop = follow ? b.scrollHeight : top; } });
   // Merchant inquiry là hỏi ĐƯƠNG SỐ, phải mở ngay phòng chat để 6 chip hiện ra
   // (nếu không chathead chỉ nháy đỏ, user không thấy gì khi đang ở #s-receipt).
   if (st.pendingMerchantInquiry && typeof CH !== "undefined" && !CH.open && !chatOpen) {
@@ -1917,7 +1904,8 @@ function renderMomonSendError() {
   const message = document.createElement("p"); message.textContent = momonSendError.message;
   const retry = document.createElement("button"); retry.type = "button"; retry.dataset.chatRetry = ""; retry.textContent = "Thử gửi lại";
   retry.onclick = () => send(momonSendError.text);
-  alert.append(message, retry); body.appendChild(alert); body.scrollTop = body.scrollHeight;
+  const follow = chatAtTail(body);
+  alert.append(message, retry); body.appendChild(alert); if (follow) body.scrollTop = body.scrollHeight;
 }
 async function sendCore(text, input = null) {
   if (!text.trim() || !S) return;
@@ -1932,8 +1920,9 @@ async function sendCore(text, input = null) {
     pending.setAttribute("aria-label", "Đang soạn tin");
     pending.append(...Array.from({ length: 3 }, () => document.createElement("i")));
   }
+  const follow = chatAtTail(body);
   body.append(outgoing, pending);
-  body.scrollTop = body.scrollHeight;
+  if (follow) body.scrollTop = body.scrollHeight;
 
   try {
     const reply = await requestMomonReply(text);
