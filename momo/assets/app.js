@@ -1882,6 +1882,9 @@ function takeDraft(input) {
   input.dispatchEvent(new input.ownerDocument.defaultView.Event("input", { bubbles:true }));
 }
 async function send(text, input = null) {
+  // Câu trả lại tiền cho người giữ két ("a trả e 200k nhé") được chặn tại đây,
+  // trước cả costReply/LLM: mở sheet xác nhận dùng chung với màn Chuyển tiền.
+  if (maybeInterceptKeeperReturn(text)) { takeDraft(input); return true; }
   // Câu trả lời cho câu hỏi "chỗ lạ" được xử lý tại chỗ, không gọi LLM.
   if (S && S.pendingMerchantInquiry && answerMerchantCategory(text)) {
     takeDraft(input);
@@ -3555,6 +3558,175 @@ function openScamSheet(payee, amount) {
   $("#scam-chat").onclick = () => { closeSheet(); if (!chatOpen) openChat(); send(`Có tài khoản nghi lừa đảo ${payee} vừa bị chặn, anh xem giúp em nhé.`); };
 }
 
+/* ---------- TRẢ LẠI NHÂN VẬT GIỮ KÉT (chat + Chuyển tiền) ----------
+   Tiền đi từ VÍ chi tiêu sang Két của nhân vật đang giữ két. Dùng chung
+   commitLedgerChange(mode:"internal", dir:"out"): ví giảm, két tăng,
+   total_balance và spent_today KHÔNG đổi, không đụng cat_spend/chi tiêu. */
+const KEEPER_RETURN_KEY = "momon_keeper_return_v1";
+function keeperIdentity() {
+  const vc = window.__vmCharacter;
+  let name = (vc && vc.name) || (S && S.persona_name) || "";
+  let role = (vc && (vc.characterId || vc.id)) || (S && S.persona) || "";
+  if (!name || !role) {
+    try {
+      const saved = JSON.parse(localStorage.getItem("vaultmate_selected_character") || "null");
+      if (saved) { name = name || saved.name || ""; role = role || saved.characterId || saved.id || ""; }
+    } catch (_) {}
+  }
+  return { id: role || "keeper", name: String(name || "người giữ két").trim() || "người giữ két" };
+}
+/* "a trả e 200k nhé" và biến thể: nhận diện cả chữ có dấu và không dấu. */
+function parseKeeperReturn(text) {
+  const raw = String(text || "");
+  const t = noAccent(raw).toLowerCase().replace(/\s+/g, " ").trim();
+  if (!t || !/(^|\s)(tra|hoan|pay|chuyen lai|chuyen ve)(\s|$)/.test(t)) return null;
+  // Phải nhắm vào người giữ két (e/em/anh/cô/chị/bạn/Mẹ...) chứ không phải "trả tiền nhà".
+  if (!/(tra|hoan|pay|chuyen lai|chuyen ve)\s+(?:(?:lai|cho|ve|ve lai|cho lai|lai cho)\s+)*(e|em|anh|chi|co|ba|me|ban|vo|chong|nguoi giu ket)\b/.test(t)) return null;
+  if (/(xin|them han|mo han|vuot han|tra no|tra gop|chuyen tien|chuyen khoan)/.test(t)) return null;
+  let m = t.match(/(\d+(?:[.,]\d+)?)\s*(k\b|nghin|ngan|tr\b|trieu|d\b|vnd|dong)/);
+  let amount = 0;
+  if (m) {
+    const n = Number(String(m[1]).replace(",", "."));
+    const unit = m[2];
+    amount = /^tr/.test(unit) ? Math.round(n * 1000000) : /^(d|vnd|dong)/.test(unit) ? Math.round(n) : Math.round(n * 1000);
+  } else {
+    m = t.match(/\b(\d[\d.,]{3,})\b/);
+    if (m) amount = Math.round(Number(String(m[1]).replace(/[.,]/g, "")));
+  }
+  if (!amount || amount <= 0) return null;
+  return { amount, raw: raw.trim() };
+}
+/* Sổ dùng chung cho hai cửa vào; chống bấm đôi bằng txId + cờ submitting
+   gắn trên chính payload (không dùng biến module dùng chung). */
+const keeperReturnPending = { busy: false, data: null };
+function openKeeperReturnConfirm(amount, source) {
+  const st = ensureState();
+  const who = keeperIdentity();
+  const amt = Math.max(0, Math.round(Number(amount) || 0));
+  const wallet = Number(st.wallet_allowance) || 0;
+  if (!amt || st._fresh) { toast("Chưa có khoản nào để trả"); return false; }
+  if (amt > wallet) {
+    toast(`Ví chỉ còn ${fmt(wallet)}, chưa đủ trả ${fmt(amt)} cho ${who.name}`);
+    return false;
+  }
+  keeperReturnPending.data = { amount: amt, who, source: source || "chat",
+    txId: KEEPER_RETURN_KEY + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) };
+  const p = keeperReturnPending.data;
+  openSheetHTML(`<h3 style="margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:7px">${ico("wallet")} Trả lại ${who.name}</h3>
+    <p class="muted" style="margin:0 0 12px">Chuyển từ Ví chi tiêu vào Két của ${who.name}. Đây là điều phối nội bộ: tổng quỹ không đổi, không tính chi tiêu hôm nay.</p>
+    <div class="sh-bal"><span>Số tiền trả</span><b>${fmt(p.amount)}</b></div>
+    <div class="sh-bal"><span>Số dư ví hiện tại</span><b>${fmt(wallet)}</b></div>
+    <div class="sh-bal"><span>Ví còn lại sau trả</span><b>${fmt(Math.max(0, wallet - p.amount))}</b></div>
+    <button class="btn primary" id="kr-go" style="margin-top:14px">${ico("check")} Xác nhận trả ${who.name}</button>
+    <button class="btn ghost" id="kr-cancel" style="margin-top:8px">Để sau</button>`);
+  const btn = $("#kr-go");
+  btn.onclick = () => {
+    // Double-tap guard: khoá ngay trước khi chạm sổ; tap sau bị bỏ qua.
+    if (keeperReturnPending.busy || keeperReturnPending.data !== p) return;
+    keeperReturnPending.busy = true;
+    btn.disabled = true;
+    try {
+      const entry = commitLedgerChange({ amount: p.amount, mode: "internal", dir: "out",
+        bucket: "vault", payee: "Trả lại " + p.who.name, category: "internal",
+        txId: p.txId, note: "Trả lại tiền cho " + p.who.name + " • " + p.source });
+      closeSheet(); renderChat(); renderHome(); syncHomeFrame();
+      if (!entry) { toast("Khoản này đã được trả rồi"); return; }
+      toast(`Đã trả ${fmt(p.amount)} cho ${p.who.name}`);
+      return showReceipt({ title: "Trả lại " + p.who.name, amount: p.amount,
+        payee: p.who.name, id: entry.id, ts: entry.ts, category: "internal" });
+    } finally {
+      keeperReturnPending.busy = false;
+      keeperReturnPending.data = null;
+    }
+  };
+  const cancel = $("#kr-cancel"); if (cancel) cancel.onclick = () => { keeperReturnPending.data = null; closeSheet(); };
+  return true;
+}
+window.keeperReturnParse = parseKeeperReturn;
+window.openKeeperReturnConfirm = openKeeperReturnConfirm;
+/* Hook đặt tại app.js send(): KHÔNG sửa momon-chat.js (costReply thuộc về nó). */
+function maybeInterceptKeeperReturn(text) {
+  const parsed = parseKeeperReturn(text);
+  if (!parsed || !S || S._fresh) return false;
+  return openKeeperReturnConfirm(parsed.amount, "chat");
+}
+/* Cửa vào thứ hai: người nhận "Két" trong màn Chuyển tiền. */
+function openKeeperReturnSheet() {
+  const st = ensureState();
+  const who = keeperIdentity();
+  const wallet = Number(st.wallet_allowance) || 0;
+  const avatar = window.getCharacterAvatarSVG
+    ? (window.getCharacterAvatarSVG(who.id === "keeper" ? "ban_gai" : who.id) || "")
+    : "";
+  openSheetHTML(`<h3 style="margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:7px">${ico("lock")} Trả lại ${who.name}</h3>
+    <p class="muted" style="margin:0 0 12px">Trả tiền cho người giữ két. Tiền đi từ Ví chi tiêu vào Két — nội bộ, không tính chi tiêu.</p>
+    <div class="sh-bal"><span>Người nhận</span><b style="display:flex;align-items:center;gap:8px">${avatar ? `<span style="width:26px;height:26px;border-radius:50%;overflow:hidden;background:#FCE7F3;display:inline-grid;place-items:center">${avatar}</span>` : ""}Két của ${who.name}</b></div>
+    <div class="sh-bal"><span>Số dư ví hiện tại</span><b>${fmt(wallet)}</b></div>
+    <label class="fld">Số tiền trả (đ)<input id="krs-amt" inputmode="numeric" placeholder="0"></label>
+    <div class="sh-chips">${[50000, 100000, 200000, 500000].map((a) => `<button data-krsa="${a}">${a / 1000}k</button>`).join("")}</div>
+    <p class="muted" id="krs-hint" style="margin:4px 0 0">Tối đa ${fmt(wallet)} theo số dư ví.</p>
+    <button class="btn primary" id="krs-go" style="margin-top:12px">${ico("arrow-right")} Tiếp tục</button>`);
+  const inp = $("#krs-amt");
+  const hint = $("#krs-hint");
+  if (inp) inp.oninput = () => {
+    inp.value = groupThousand(digitsOnly(inp.value).slice(0, 9));
+    const a = parseAmount(inp.value);
+    if (hint) {
+      const over = a > wallet;
+      hint.classList.toggle("over", over);
+      hint.textContent = over
+        ? `Ví chỉ còn ${fmt(wallet)} — chưa đủ ${fmt(a)}.`
+        : `Tối đa ${fmt(wallet)} theo số dư ví.`;
+    }
+  };
+  $$("#sheet-body [data-krsa]").forEach((b) => (b.onclick = () => {
+    inp.value = groupThousand(b.dataset.krsa);
+    inp.dispatchEvent(new Event("input"));
+  }));
+  const go = $("#krs-go");
+  if (go) go.onclick = () => {
+    if (go.disabled) return;
+    const a = parseAmount(inp.value);
+    if (!a) return toast("Nhập số tiền muốn trả trước nhé");
+    go.disabled = true;
+    // Kiểm tra số dư + xác nhận dùng chung với cửa chat.
+    if (!openKeeperReturnConfirm(a, "transfer")) go.disabled = false;
+  };
+}
+window.openKeeperReturnSheet = openKeeperReturnSheet;
+function renderKeeperRecipient(q) {
+  const screen = $("#s-transfer");
+  if (!screen) return;
+  const scroll = screen.querySelector(".scroll");
+  if (!scroll) return;
+  let host = scroll.querySelector("#tf-keeper");
+  if (!host) {
+    host = document.createElement("div");
+    host.id = "tf-keeper";
+    const head = scroll.querySelector(".sec-head");
+    if (head) scroll.insertBefore(host, head); else scroll.appendChild(host);
+  }
+  const who = keeperIdentity();
+  const st = ensureState();
+  const needle = noAccent(String(q || "")).toLowerCase();
+  const hay = noAccent(`${who.name} két keeper người giữ két`).toLowerCase();
+  host.innerHTML = `
+    <div class="sec-head"><h4>Người giữ két</h4><small>Trả lại tiền cho ${who.name}</small></div>
+    ${!needle || hay.includes(needle) ? `
+    <div class="card list" style="margin-bottom:4px">
+      <div class="rc-row" data-keeper="1" role="button" tabindex="0" aria-label="Trả lại tiền cho ${who.name}">
+        <span class="rr-av" style="width:38px;height:38px;border-radius:50%;background:#FCE7F3;display:grid;place-items:center">${ico("lock")}</span>
+        <div class="m"><b>Két của ${who.name}</b><small>Nội bộ Momon · không phí · không tính chi tiêu</small></div>
+        <div class="amt">Ví ${fmt(Number(st.wallet_allowance) || 0)}</div></div>
+    </div>` : ""}`;
+  const row = host.querySelector("[data-keeper]");
+  if (row) {
+    const open = () => openKeeperReturnSheet();
+    row.onclick = open;
+    row.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } };
+  }
+}
+
 /* ---------- B) transfer list ---------- */
 let tfFilter = "all";
 function openTransfer() { openSub("s-transfer"); renderTransfer(); }
@@ -3566,6 +3738,8 @@ function renderTransfer() {
         ${logoImg(b.file, b.name, "", b.color)}<span>${b.name}</span></div>`).join("")
     || `<p class="muted" style="grid-column:1/-1;text-align:center;padding:12px">Không tìm thấy ngân hàng.</p>`;
   $$("#bank-grid [data-bank]").forEach((el) => (el.onclick = () => openBank(bankById(el.dataset.bank))));
+  // Người nhận Két: nhân vật đang giữ két — cùng cửa xác nhận với chat.
+  renderKeeperRecipient(q);
   $("#tf-templates").innerHTML = [
     { n: "Mẹ", s: "Vietcombank · ***6602", a: 500000, i: ico("heart") },
     { n: "Tiền nhà tháng", s: "MB Bank · ***1180", a: 3500000, i: ico("home") },

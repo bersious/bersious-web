@@ -73,6 +73,23 @@
 #s-transfer #tf-recent .rc-row .m b{line-height:1.35}
 #s-transfer #tf-recent .rc-row .m small{line-height:1.45;margin-top:2px}
 
+/* Người giữ két — người nhận nội bộ, cùng nhịp với danh sách người nhận. */
+#s-transfer #tf-keeper .rc-row{
+  display:flex;align-items:center;gap:10px;padding:12px 0 10px;
+  cursor:pointer;border-radius:12px;min-width:0;
+}
+#s-transfer #tf-keeper .rc-row:hover{background:#FAFBFC}
+#s-transfer #tf-keeper .rc-row:focus-visible{outline:2px solid #A50064;outline-offset:2px}
+#s-transfer #tf-keeper .rc-row .rr-av{flex:0 0 auto}
+#s-transfer #tf-keeper .rc-row .m{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+#s-transfer #tf-keeper .rc-row .m b{font-size:13.5px;line-height:1.35;display:block;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#s-transfer #tf-keeper .rc-row .m small{font-size:11px;line-height:1.4;margin-top:2px;color:#667085;
+  display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#s-transfer #tf-keeper .rc-row .amt{flex:0 0 auto;font-size:12px;font-weight:700;color:#475467;
+  text-align:right;white-space:nowrap}
+#s-transfer #tf-keeper .card.list{padding:0 14px}
+
 /* ============================================================
    2. #s-bank
    ============================================================ */
