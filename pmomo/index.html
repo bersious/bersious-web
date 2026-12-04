@@ -2217,7 +2217,24 @@
         if (host.id === "hero-mascot-mount") {
           const productMood = {joy:"happy", wink:"happy", sulk:"angry", shield:"warning"}[mood] || "happy";
           host.innerHTML = window.VaultMateCharacters.renderSVG("ban_gai", {instanceKey:"heroMomon", mood:productMood});
-          return host.firstElementChild;
+          const svg = host.firstElementChild;
+          // The shared rig only animates one arm group; split each arm into a
+          // shoulder and a forearm pivot on the landing page for gentler joints.
+          for (const [sel, joint] of [[".rig-arm-l",["82 152","54 166"]],[".rig-arm-r",["138 152","166 166"]]]) {
+            const group = svg.querySelector(sel);
+            if (!group) continue;
+            group.innerHTML = `<g class="arm-upper">${group.innerHTML}</g>`;
+            const upper = group.querySelector(".arm-upper");
+            const hand = upper.querySelector("circle");
+            if (hand) {
+              hand.remove();
+              hand.setAttribute("class", "hand-joint");
+              group.appendChild(hand);
+            }
+            upper.querySelectorAll("circle").forEach(n => n.remove());
+            group.dataset.joints = joint.join("|");
+          }
+          return svg;
         }
         let img = host.querySelector("img");
         if (!img) {
@@ -2430,7 +2447,16 @@
         curMood = mood;
         speechCycleIdx = 0;
         window.renderMomonMascot("#hero-mascot-mount", { mood });
-        if (heroRig) { heroRig.mood = {joy:"happy", wink:"happy", sulk:"angry", shield:"warning"}[mood] || "happy"; heroRig.tapReaction(); }
+        const rig = heroRig;
+        if (rig) {
+          rig.destroy();
+          const next = {joy:"happy", wink:"happy", sulk:"angry", shield:"warning"}[mood] || "happy";
+          const svg = document.querySelector("#hero-mascot-mount svg");
+          rig.svg = svg; rig.el = { root:svg.querySelector(".rig-root"),body:svg.querySelector(".rig-body"),head:svg.querySelector(".rig-head"),accessory:svg.querySelector(".rig-accessory"),armL:svg.querySelector(".rig-arm-l"),armR:svg.querySelector(".rig-arm-r"),legL:svg.querySelector(".leg-l"),legR:svg.querySelector(".leg-r"),shadow:svg.querySelector(".rig-shadow"),eyesNormal:svg.querySelector(".eyes-normal"),eyesHappy:svg.querySelector(".eyes-happy"),eyesSurprised:svg.querySelector(".eyes-surprised"),eyesCrying:svg.querySelector(".eyes-crying"),mouthWrap:svg.querySelector(".rig-mouth"),mouths:{smile:svg.querySelector(".mouth-smile"),happy:svg.querySelector(".mouth-happy"),warning:svg.querySelector(".mouth-warning"),angry:svg.querySelector(".mouth-angry"),crying:svg.querySelector(".mouth-crying"),surprised:svg.querySelector(".mouth-surprised"),talk1:svg.querySelector(".mouth-talk1"),talk2:svg.querySelector(".mouth-talk2")},pupilL:svg.querySelector(".pupil-l"),pupilR:svg.querySelector(".pupil-r"),eyelidL:svg.querySelector(".eyelid-l"),eyelidR:svg.querySelector(".eyelid-r"),blush:svg.querySelector(".rig-blush"),angryFlush:svg.querySelector(".rig-angry-flush"),sadShade:svg.querySelector(".rig-sad-shade"),browsWarning:svg.querySelector(".brows-warning"),browsAngry:svg.querySelector(".brows-angry"),browsCrying:svg.querySelector(".brows-crying"),fxHappy:svg.querySelector(".fx-happy"),fxWarning:svg.querySelector(".fx-warning"),fxAngry:svg.querySelector(".fx-angry"),fxCrying:svg.querySelector(".fx-crying"),fxBonus:svg.querySelector(".fx-float-bonus"),fxSweat:svg.querySelector(".fx-sweat"),fxQmark:svg.querySelector(".fx-qmark"),fxVein:svg.querySelector(".fx-vein"),fxGloom:svg.querySelector(".fx-gloom") };
+          if (rig.el && svg) { rig.el.eyesNormal=svg.querySelector(".eyes-normal");rig.el.eyesHappy=svg.querySelector(".eyes-happy");rig.el.eyesSurprised=svg.querySelector(".eyes-surprised");rig.el.eyesCrying=svg.querySelector(".eyes-crying"); }
+          rig.setMood(next);
+          requestAnimationFrame(() => rig.tapReaction());
+        }
         updateMascotSpeech();
         triggerMascotBounce();
       }
@@ -2456,6 +2482,7 @@
           speechCycleIdx++;
           updateMascotSpeech();
           triggerMascotBounce();
+          if (heroRig && !matchMedia("(prefers-reduced-motion: reduce)").matches) heroRig.tapReaction();
         });
       }
 
@@ -2675,6 +2702,7 @@
         window.renderMomonMascot("#carousel-momon-slot", { mood: "joy" });
         if (window.MomonCharacterRig) {
           heroRig = new MomonCharacterRig(document.querySelector("#hero-mascot-mount svg"));
+          heroRig.setMood("happy");
           window.heroRig = heroRig;
           heroRig.playEntrancePop();
           setInterval(() => { if (!document.hidden) heroRig.scheduleBlink(); }, 6200);
