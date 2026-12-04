@@ -1916,8 +1916,16 @@ async function sendCore(text) {
   if (!text.trim() || !S) return;
   momonSendError = null; renderMomonSendError();
   const body = (typeof CH!=="undefined" && CH.open && $("#mp-body")) ? $("#mp-body") : $("#m-body");
-  body.insertAdjacentHTML("beforeend",
-    `<div class="bub me">${text.replace(/</g, "&lt;")}</div><div class="bub typing"><i></i><i></i><i></i></div>`);
+  const outgoing = document.createElement("div");
+  outgoing.className = "bub me";
+  outgoing.textContent = text;
+  const pending = body.querySelector(".bub.typing") || document.createElement("div");
+  if (!pending.parentNode) {
+    pending.className = "bub ai typing";
+    pending.setAttribute("aria-label", "Đang soạn tin");
+    pending.append(...Array.from({ length: 3 }, () => document.createElement("i")));
+  }
+  body.append(outgoing, pending);
   body.scrollTop = body.scrollHeight;
   const ai = vmActiveInput(); if (ai) ai.value = "";
   const mi = $("#m-input"); if (mi && ai !== mi) mi.value = "";
@@ -1951,7 +1959,7 @@ async function sendCore(text) {
     momonSendError = {text, message:err.message || "Không kết nối được người giữ két. Chưa có tiền nào được chuyển."};
     if (ai) ai.value = text;
   } finally {
-    const t = body.querySelector(".typing"); if (t) t.remove();
+    pending.remove();
   }
   renderChat(); renderHome(); renderMomonSendError();
 }
