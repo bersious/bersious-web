@@ -1691,6 +1691,18 @@
     .scene-detail{margin:0;padding:clamp(16px,3vw,34px);border-radius:24px;background:#fff8fa;color:#301224;border:1px solid #eedee5;box-shadow:0 18px 46px -24px #000a}.scene-folio{display:flex;justify-content:space-between;align-items:center;letter-spacing:.17em;font:700 11px/1.4 'Space Grotesk',sans-serif;color:#863553}.scene-mat{margin:16px 0;display:grid;place-items:center;height:clamp(230px,26vw,365px);background:linear-gradient(150deg,#f3e8ee,#f9f1f4);border-radius:14px;padding:12px}.scene-mat img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;min-height:0;object-fit:contain;border-radius:8px}.scene-detail figcaption strong{font-size:clamp(20px,2.3vw,30px)}.scene-detail figcaption p{margin:6px 0 0;color:#634755;line-height:1.6}.scene-detail[hidden]{display:none}
     @media(prefers-reduced-motion:no-preference){.scene-detail:not([hidden]) .scene-mat img{animation:sceneArrive .24s ease-out}@keyframes sceneArrive{from{opacity:.4;transform:translateY(4px)}}}
     @media(max-width:760px){#stage .stage-layout{grid-template-columns:1fr;gap:14px}#stage .stage-steps{display:grid;grid-template-columns:1fr 1fr;gap:4px}#stage .stage-step-btn{padding:8px 4px;gap:6px;min-height:48px}#stage .stage-step-btn h3{font-size:14px}#stage .step-num{width:26px;height:26px;font-size:11px}.scene-mat{height:clamp(215px,65vw,300px)}}
+    /* The small portrait has no blink controller: its opaque lid rectangles
+       must not cover the painted irises when the scroll mood changes. */
+    #scroll-mascot :is(.eyelid-l,.eyelid-r,.eyelid-low-l,.eyelid-low-r){display:none}
+    @media(prefers-reduced-motion:no-preference){
+      #hero-mascot-mount .hero-forearm{--bend:9deg;transform-box:view-box;animation:heroElbow 2.4s ease-in-out infinite}
+      #hero-mascot-mount .rig-arm-r .hero-forearm{--bend:-13deg;animation-delay:-.32s}
+      #hero-mascot-mount[data-momon-mood="sulk"] .hero-forearm{animation-duration:3.2s}
+      #hero-mascot-mount .rig-accessory>path{transform-box:view-box;transform-origin:110px 40px;animation:heroSprout 3.2s ease-in-out infinite;--leaf:4deg}
+      #hero-mascot-mount .rig-accessory>path+path{--leaf:-5deg;animation-delay:-.18s}
+      @keyframes heroElbow{0%,65%,100%{transform:rotate(0)}32%{transform:rotate(var(--bend))}}
+      @keyframes heroSprout{0%,100%{transform:rotate(0)}50%{transform:rotate(var(--leaf))}}
+    }
   </style>
   <link rel="stylesheet" href="/pmomo/assets/pitch-view.css">
 </head>
@@ -2266,21 +2278,16 @@
           // every non-happy mood, so force them open before the rig takes over.
           svg.querySelectorAll(".eyelid-l, .eyelid-r").forEach((lid) => lid.setAttribute("transform", "matrix(1,0,0,0,0,88)"));
           svg.querySelectorAll(".eyelid-low-l, .eyelid-low-r").forEach((lid) => lid.setAttribute("transform", "matrix(1,0,0,0,0,0)"));
-          // The shared rig only animates one arm group; split each arm into a
-          // shoulder and a forearm pivot on the landing page for gentler joints.
-          for (const [sel, joint] of [[".rig-arm-l",["82 152","54 166"]],[".rig-arm-r",["138 152","166 166"]]]) {
-            const group = svg.querySelector(sel);
-            if (!group) continue;
-            group.innerHTML = `<g class="arm-upper">${group.innerHTML}</g>`;
-            const upper = group.querySelector(".arm-upper");
-            const hand = upper.querySelector("circle");
-            if (hand) {
-              hand.remove();
-              hand.setAttribute("class", "hand-joint");
-              group.appendChild(hand);
-            }
-            upper.querySelectorAll("circle").forEach(n => n.remove());
-            group.dataset.joints = joint.join("|");
+          // Keep the original sleeve and hand; hinge its outer half at the elbow.
+          for (const side of ['l','r']) {
+            const arm=svg.querySelector('.rig-arm-'+side), sleeve=arm?.querySelector('path'), hand=arm?.querySelector('circle');
+            if (!sleeve || !hand) continue;
+            const length=sleeve.getTotalLength(), start=sleeve.getPointAtLength(0), elbow=sleeve.getPointAtLength(length/2), end=sleeve.getPointAtLength(length);
+            const forearm=document.createElementNS(svg.namespaceURI,'g'), cuff=sleeve.cloneNode(false);
+            sleeve.setAttribute('d',`M${start.x} ${start.y}L${elbow.x} ${elbow.y}`);
+            cuff.setAttribute('d',`M${elbow.x} ${elbow.y}L${end.x} ${end.y}`);
+            forearm.classList.add('hero-forearm'); forearm.style.transformOrigin=`${elbow.x}px ${elbow.y}px`;
+            forearm.append(cuff,hand); arm.append(forearm);
           }
           return svg;
         }
@@ -2734,7 +2741,10 @@
           speechCycleIdx++;
           updateMascotSpeech();
           triggerMascotBounce();
-          if (heroRig && !matchMedia("(prefers-reduced-motion: reduce)").matches) heroRig.tapReaction();
+          const wave=mount.querySelector('.rig-arm-r .hero-forearm');
+          if(wave && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+            wave._wave?.cancel();wave._wave=wave.animate([0,-27,-10,-24,0].map(n=>({transform:`rotate(${n}deg)`})),{duration:640,easing:'ease-in-out'});
+          }
         });
       }
 
