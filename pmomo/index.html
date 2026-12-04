@@ -1645,6 +1645,7 @@
     .promise-ribbon b{color:#ffd0e7;padding:0 22px}@keyframes promiseSlide{to{transform:translateX(-50%)}}
     @media(prefers-reduced-motion:reduce){.promise-track{animation:none;transform:none;width:100%;justify-content:center}.promise-ribbon span:first-child{display:none}.promise-ribbon span{padding:12px 8px}}
     @media(max-width:560px){.promise-ribbon{max-width:calc(100% - 24px)}.promise-ribbon span{font-size:10.5px;letter-spacing:.08em}.promise-ribbon b{padding:0 12px}}
+  #vault-sim .vault-count{display:inline-block;margin-left:5px;padding:2px 7px;border-radius:999px;background:#ffe5f1;color:#a50064;font:800 11px/1.2 "Space Grotesk",sans-serif}#vault-sim .vault-btn:disabled{cursor:not-allowed;opacity:.58}#vault-sim .vault-btn.is-spent{background:#fff;color:#a50064;border-color:#f3c7dc;box-shadow:none}#vault-sim .vault-token{box-shadow:0 5px 15px #a5006430}@media(prefers-reduced-motion:reduce){#vault-sim .vault-token{display:none}}
   </style>
   <link rel="stylesheet" href="/pmomo/assets/pitch-view.css">
 </head>
@@ -1799,8 +1800,8 @@
             <div class="vault-sim" id="vault-sim">
               <div class="vault-sim-head">
                 <div>
-                  <p class="vault-sim-title">Thử nghiệm Két Sắt tương tác</p>
-                  <p class="vault-sim-sub">Đây là tiền mô phỏng. Không có giao dịch tiền thật.</p>
+                  <p class="vault-sim-title">Momon giữ tiền cho hai người</p>
+                  <p class="vault-sim-sub">Tiền mô phỏng. Lương chuyển vào Két; mỗi lần xin tối đa 100.000đ.</p>
                 </div>
                 <span class="pillar-num" aria-hidden="true">DEMO</span>
               </div>
@@ -1810,8 +1811,8 @@
                 <div class="vault-bal total"><small>Tổng của bạn:</small><b class="tabular" id="v-bal-total">1.700.000đ</b></div>
               </div>
               <div class="vault-actions">
-                <button type="button" class="vault-btn" data-vault="save">Thử cất 50.000đ</button>
-                <button type="button" class="vault-btn alt" data-vault="return" disabled>Chuyển lại về Ví</button>
+                <button type="button" class="vault-btn" data-vault="salary">Chuyển hết lương cho vợ</button>
+                <button type="button" class="vault-btn alt" data-vault="ask">Xin 100k <span class="vault-count" id="vault-count">0/4</span></button>
               </div>
               <p class="vault-reply" id="vault-reply" aria-live="polite"></p>
             </div>
@@ -2671,35 +2672,53 @@
          * NÂNG CẤP UI/UX — 5 tính năng tương tác
          * ==================================================================== */
 
-        /* ---- 1) Vault Mini-Simulator (giữ tổng 1.700.000đ) ---- */
+        /* ---- 1) Salary and allowance: the money moves between two pockets, it is never duplicated. ---- */
         function initVaultSim() {
-          const sim = document.getElementById('vault-sim'), tray = sim.querySelector('.vault-bals');
-          const wallet = sim.querySelector('#v-bal-daily'), safe = sim.querySelector('#v-bal-vault');
-          const save = sim.querySelector('[data-vault="save"]'), undo = sim.querySelector('[data-vault="return"]');
-          const amount = 50000, initial = 200000, total = 1700000;
-          let balance = initial, busy = false;
-          sim.querySelector('.vault-actions').addEventListener('click', async event => {
-            const button = event.target.closest('[data-vault]');
-            if (!button || button.disabled || busy) return;
-            const saving = button === save;
-            if (saving ? balance < amount : balance >= initial) return;
-            busy = true;
-            try {
-              if (!matchMedia('(prefers-reduced-motion: reduce)').matches && Element.prototype.animate) {
-                const box = tray.getBoundingClientRect();
-                const [start,end] = (saving ? [wallet,safe] : [safe,wallet]).map(el=>el.getBoundingClientRect());
-                const token = document.createElement('span'); token.className='vault-token';token.textContent='50.000đ';token.setAttribute('aria-hidden','true');tray.append(token);
-                token.style.left = (start.left-box.left+(start.width-token.offsetWidth)/2)+'px';token.style.top=(start.top-box.top-token.offsetHeight/2)+'px';
-                const dx=end.left-start.left+(end.width-start.width)/2;
-                const ease = t => t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
-                try { await token.animate([{transform:'translate(0,0)'},{transform:`translate(${dx}px,-10px)`},{transform:`translate(${dx}px,2px)`,offset:.78},{transform:`translate(${dx}px,0)`}],{duration:350,easing:'ease-in-out'}).finished; } finally {token.remove();}
-              }
-              balance += saving ? -amount : amount;
-              wallet.textContent=balance.toLocaleString('vi-VN')+'đ';safe.textContent=(total-balance).toLocaleString('vi-VN')+'đ';
-              const reply=sim.querySelector('#vault-reply');reply.textContent=saving?'Đã cất 50.000đ vào két. Tổng tiền của cậu vẫn vậy.':'Đã chuyển lại 50.000đ về Ví. Tổng tiền của cậu vẫn vậy.';if(safe.animate)safe.animate([{transform:'scale(1)'},{transform:'scale(1.018)'},{transform:'scale(1)'}],{duration:160});
-              undo.disabled=balance===initial;save.disabled=balance<amount;
-            } finally {busy=false;}
-          });
+          const sim=document.getElementById('vault-sim'),tray=sim.querySelector('.vault-bals');
+          const wallet=sim.querySelector('#v-bal-daily'),safe=sim.querySelector('#v-bal-vault');
+          const salary=sim.querySelector('[data-vault="salary"]'),ask=sim.querySelector('[data-vault="ask"]');
+          const count=sim.querySelector('#vault-count'),reply=sim.querySelector('#vault-reply');
+          const LIMIT=4,SLICE=100000,TOTAL=1700000,START=200000;
+          let inWallet=START,sent=false,requests=0,busy=false;
+          const vnd=n=>n.toLocaleString('vi-VN')+'đ';
+          function paint(){
+            wallet.textContent=vnd(inWallet);
+            safe.textContent=vnd(TOTAL-inWallet);
+            count.textContent=requests+'/'+LIMIT;
+            salary.disabled=sent||busy;
+            const spent=requests>=LIMIT;
+            ask.classList.toggle('is-spent',spent);
+            ask.firstChild.textContent=spent?'Hết lượt xin hôm nay ':'Xin 100k ';
+          }
+          function refuse(){
+            reply.textContent='Vợ từ chối: hôm nay đã xin đủ 4 lần. Mai xin lại nhé.';
+            if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&ask.animate)ask.animate([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}],{duration:220});
+          }
+          async function move(from,to,label){
+            if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&Element.prototype.animate){
+              const box=tray.getBoundingClientRect(),s1=from.getBoundingClientRect(),s2=to.getBoundingClientRect();
+              const token=document.createElement('span');token.className='vault-token';token.textContent=label;token.setAttribute('aria-hidden','true');tray.append(token);
+              token.style.left=(s1.left-box.left+(s1.width-token.offsetWidth)/2)+'px';token.style.top=(s1.top-box.top-token.offsetHeight/2)+'px';
+              const dx=s2.left-s1.left+(s2.width-s1.width)/2;
+              try{await token.animate([{transform:'translate(0,0) scale(.92)',opacity:0},{transform:'translate(0,0) scale(1)',opacity:1,offset:.14},{transform:`translate(${dx}px,0) scale(1)`,offset:.84},{transform:`translate(${dx}px,0) scale(.97)`,opacity:0}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'}).finished;}finally{token.remove();}
+            }
+          }
+          async function act(kind){
+            if(busy)return;
+            if(kind==='salary'&&(sent||inWallet===0))return;
+            if(kind==='ask'){
+              if(requests>=LIMIT){refuse();return;}
+              if(TOTAL-inWallet<SLICE){reply.textContent='Két Sắt không đủ tiền để chuyển thêm.';return;}
+            }
+            busy=true;paint();
+            try{
+              if(kind==='salary'){await move(wallet,safe,'Lương');inWallet=0;sent=true;reply.textContent='Đã chuyển '+vnd(TOTAL)+' vào Két. Ví Hôm Nay còn 0đ; muốn chi tiêu thì xin vợ.';}
+              else{await move(safe,wallet,vnd(SLICE));inWallet+=SLICE;requests++;reply.textContent=requests<LIMIT?'Vợ duyệt 100.000đ. Còn '+(LIMIT-requests)+' lượt xin hôm nay.':'Vợ duyệt 100.000đ. Đã hết 4 lượt xin hôm nay.';}
+              const target=kind==='salary'?safe:wallet;if(target.animate)target.animate([{opacity:.6},{opacity:1}],{duration:180});
+            }finally{busy=false;paint();}
+          }
+          sim.querySelector('.vault-actions').addEventListener('click',e=>{const b=e.target.closest('[data-vault]');if(b)act(b.dataset.vault);});
+          paint();
         }
 
         /* ---- 2) Scroll-reactive mini mascot ---- */
