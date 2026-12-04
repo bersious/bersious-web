@@ -1645,7 +1645,41 @@
     .promise-ribbon b{color:#ffd0e7;padding:0 22px}@keyframes promiseSlide{to{transform:translateX(-50%)}}
     @media(prefers-reduced-motion:reduce){.promise-track{animation:none;transform:none;width:100%;justify-content:center}.promise-ribbon span:first-child{display:none}.promise-ribbon span{padding:12px 8px}}
     @media(max-width:560px){.promise-ribbon{max-width:calc(100% - 24px)}.promise-ribbon span{font-size:10.5px;letter-spacing:.08em}.promise-ribbon b{padding:0 12px}}
-  #vault-sim .vault-count{display:inline-block;margin-left:5px;padding:2px 7px;border-radius:999px;background:#ffe5f1;color:#a50064;font:800 11px/1.2 "Space Grotesk",sans-serif}#vault-sim .vault-btn:disabled{cursor:not-allowed;opacity:.58}#vault-sim .vault-btn.is-spent{background:#fff;color:#a50064;border-color:#f3c7dc;box-shadow:none}#vault-sim .vault-token{box-shadow:0 5px 15px #a5006430}@media(prefers-reduced-motion:reduce){#vault-sim .vault-token{display:none}}
+  #vault-sim .vault-thread{display:flex;flex-direction:column;gap:8px;margin-top:12px;max-height:230px;overflow-y:auto;scrollbar-width:none}#vault-sim .vault-thread::-webkit-scrollbar{display:none}
+#vault-sim .vault-line{display:flex;align-items:flex-end;gap:8px;max-width:94%}#vault-sim .vault-line.him{align-self:flex-start}#vault-sim .vault-line.her{align-self:flex-end;flex-direction:row-reverse}
+#vault-sim .vault-av{flex:0 0 24px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:800 10px/1 "Space Grotesk",sans-serif;color:#fff}#vault-sim .him .vault-av{background:linear-gradient(140deg,#2563EB,#1D4ED8)}#vault-sim .her .vault-av{background:linear-gradient(140deg,#F43F8E,#A50064)}
+#vault-sim .vault-bubble{margin:0;padding:9px 13px;border-radius:15px;font-size:12.5px;line-height:1.45;color:#2C0A20}#vault-sim .him .vault-bubble{background:#E8F1FF;border:1px solid #CFE0FF;border-bottom-left-radius:5px}#vault-sim .her .vault-bubble{background:#FFE7F2;border:1px solid #FFC9E1;border-bottom-right-radius:5px}#vault-sim .vault-btn:disabled{cursor:not-allowed;opacity:.58}#vault-sim .vault-token{box-shadow:0 5px 15px #a5006430}@media(prefers-reduced-motion:reduce){#vault-sim .vault-token{display:none}}
+    /* ---- Role-play AI chat core section ---- */
+    .section-chat{position:relative;overflow:hidden;background:linear-gradient(160deg,#1A0714,#3C0D2C 52%,#170713);color:#fff}
+    .section-chat::before{content:"";position:absolute;inset:0;background:radial-gradient(580px circle at 78% 24%,#c2185b33,transparent 68%);pointer-events:none}
+    .section-chat .container{position:relative;z-index:1}
+    .chat-intro{max-width:760px;margin-bottom:38px}
+    .chat-intro .eyebrow{color:#FF7EB6}
+    .chat-intro .wow-split{color:#fff;line-height:1.14}
+    .chat-lead{font-size:16px;line-height:1.7;color:#ffffffbf;max-width:640px}
+    .chat-showcase{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:48px;align-items:center}
+    .chat-phone{position:relative;max-width:420px;width:100%;margin:auto;border-radius:34px;border:1px solid #ffffff2e;background:#fff;color:#25101f;padding:16px;box-shadow:0 36px 80px -32px #000a,0 0 0 8px #ffffff08}
+    .chat-phone-top{display:flex;align-items:center;gap:6px;padding:2px 4px 12px;font-size:12px;color:#9C8397}
+    .chat-phone-top b{margin-left:auto;color:#3A0A2A}
+    .chat-dot{width:7px;height:7px;border-radius:50%;background:#f3c7dc}
+    .chat-thread{display:flex;flex-direction:column;gap:12px;padding:16px 4px;min-height:310px}
+    .chat-msg{display:flex;align-items:flex-end;gap:8px;max-width:92%}
+    .chat-msg.me{align-self:flex-end}
+    .chat-face{flex:0 0 26px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(140deg,#2563EB,#1D4ED8);color:#fff;font:800 10px/1 "Space Grotesk",sans-serif}
+    .chat-msg p{margin:0;padding:11px 14px;border-radius:16px;font-size:13px;line-height:1.5}
+    .chat-msg.them p{background:#EEF3FF;border-bottom-left-radius:5px}
+    .chat-msg.me p{background:#FFE7F2;border-bottom-right-radius:5px}
+    .chat-input{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-radius:14px;background:#faf6f8;color:#9C8397;font-size:12.5px}
+    .chat-input b{color:#D82D8B;font-size:17px}
+    .chat-notes{display:flex;flex-direction:column;gap:14px}
+    .chat-note{position:relative;padding:18px 20px 18px 52px;border-radius:18px;background:#ffffff0a;border:1px solid #ffffff1c}
+    .chat-note-num{position:absolute;left:18px;top:20px;color:#FF7EB6;font:800 13px/1 "Space Grotesk",sans-serif}
+    .chat-note h3{margin:0 0 5px;font-size:15px;color:#fff}
+    .chat-note p{margin:0;font-size:13px;line-height:1.6;color:#ffffffb3}
+    .chat-cta{display:inline-flex;align-items:center;justify-content:center;min-height:46px;margin-top:4px;padding:0 22px;border-radius:999px;background:linear-gradient(90deg,#ff519b,#a50064);color:#fff;text-decoration:none;font-weight:800;font-size:13px}
+    @media(max-width:900px){.chat-showcase{grid-template-columns:1fr;gap:28px}.chat-phone{max-width:360px}}
+    @media(prefers-reduced-motion:no-preference){.chat-msg{animation:chatIn .4s both}.chat-msg:nth-child(2){animation-delay:.12s}.chat-msg:nth-child(3){animation-delay:.24s}.chat-msg:nth-child(4){animation-delay:.36s}@keyframes chatIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
+
   </style>
   <link rel="stylesheet" href="/pmomo/assets/pitch-view.css">
 </head>
@@ -1801,19 +1835,20 @@
               <div class="vault-sim-head">
                 <div>
                   <p class="vault-sim-title">Momon giữ tiền cho hai người</p>
-                  <p class="vault-sim-sub">Tiền mô phỏng. Lương chuyển vào Két; mỗi lần xin tối đa 100.000đ.</p>
+                  <p class="vault-sim-sub">Tiền mô phỏng. Chồng đưa lương cho vợ; muốn tiêu thì xin lại từng lần.</p>
                 </div>
                 <span class="pillar-num" aria-hidden="true">DEMO</span>
               </div>
               <div class="vault-bals">
-                <div class="vault-bal"><small>Ví Hôm Nay</small><b class="tabular" id="v-bal-daily">200.000đ</b></div>
-                <div class="vault-bal"><small>Két Sắt</small><b class="tabular" id="v-bal-vault">1.500.000đ</b></div>
-                <div class="vault-bal total"><small>Tổng của bạn:</small><b class="tabular" id="v-bal-total">1.700.000đ</b></div>
+                <div class="vault-bal"><small>Ví của chồng</small><b class="tabular" id="v-bal-daily">15.000.000đ</b></div>
+                <div class="vault-bal"><small>Két của vợ</small><b class="tabular" id="v-bal-vault">1.500.000đ</b></div>
+                <div class="vault-bal total"><small>Tổng của hai người:</small><b class="tabular" id="v-bal-total">16.500.000đ</b></div>
               </div>
               <div class="vault-actions">
-                <button type="button" class="vault-btn" data-vault="salary">Chuyển hết lương cho vợ</button>
-                <button type="button" class="vault-btn alt" data-vault="ask">Xin 100k <span class="vault-count" id="vault-count">0/4</span></button>
+                <button type="button" class="vault-btn" data-vault="salary">Chuyển lương cho vợ</button>
+                <button type="button" class="vault-btn alt" data-vault="ask">Xin 100k</button>
               </div>
+              <div class="vault-thread" id="vault-thread" aria-live="polite"></div>
               <p class="vault-reply" id="vault-reply" aria-live="polite"></p>
             </div>
         </div>
@@ -1875,6 +1910,37 @@
             <p data-i18n="p3_d">Phân tầng rủi ro khi quét QR và chuyển tiền. Quán mới bình thường xác nhận 1 chạm; chỉ bật khiên đỏ 3 gạch đầu dòng khi phát hiện dấu hiệu lừa đảo.</p>
           </li>
         </ol>
+      </div>
+    </section>
+
+    <!-- ==================== 3b. ROLE-PLAY AI CHAT — THE CORE ==================== -->
+    <section class="section section-chat" id="ai-chat" data-section="ai-chat">
+      <div class="container">
+        <div class="chat-intro">
+          <p class="eyebrow" data-i18n="chat_eye">LÕI SẢN PHẨM · TRÒ CHUYỆN CÓ NHÂN VẬT</p>
+          <h2 class="wow-split" data-split-vi="Không phải chatbot |— là người nhà giữ ví" data-split-en="Not a chatbot |— a household voice in your wallet"></h2>
+          <p class="chat-lead" data-i18n="chat_lead">Momon nói chuyện bằng vai nhân vật thật, nhớ câu chuyện hôm trước và phản ứng bằng cảm xúc — chứ không chỉ trả lời câu hỏi số dư.</p>
+        </div>
+
+        <div class="chat-showcase">
+          <div class="chat-phone">
+            <div class="chat-phone-top"><span class="chat-dot"></span><span class="chat-dot"></span><span class="chat-dot"></span><b data-i18n="chat_app">Momon · Bạn Trai</b></div>
+            <div class="chat-thread">
+              <div class="chat-msg them"><span class="chat-face">C</span><p data-i18n="chat_m1">Em ơi, hôm nay anh định ăn cơm tấm lại chỗ cũ. Két vẫn ổn chứ?</p></div>
+              <div class="chat-msg me"><p data-i18n="chat_m2">Ổn nha anh. Nhưng tuần này anh đi ăn năm bữa rồi, để tớ nhắc nhẹ thôi.</p></div>
+              <div class="chat-msg them"><span class="chat-face">C</span><p data-i18n="chat_m3">Thôi được, anh về nấu mì với em. Cậu đừng dỗi nữa nha 😅</p></div>
+              <div class="chat-msg me"><p data-i18n="chat_m4">Hết dỗi rồi. Tớ ghi vào nhật ký: hôm nay anh biết quay về bếp. Thưởng một chạm cho cậu.</p></div>
+            </div>
+            <div class="chat-input"><span data-i18n="chat_type">Nhắn cho Momon…</span><b>↑</b></div>
+          </div>
+
+          <aside class="chat-notes">
+            <article class="chat-note"><span class="chat-note-num">01</span><h3 data-i18n="chat_n1_t">Nhập vai có tính cách</h3><p data-i18n="chat_n1_d">Mười nhân vật, giọng nói riêng. Chọn “Bạn Trai” thì anh ấy cà khịa nhẹ, chọn “Mẹ” thì bà nhắc ăn uống.</p></article>
+            <article class="chat-note"><span class="chat-note-num">02</span><h3 data-i18n="chat_n2_t">Nhớ chuyện cũ</h3><p data-i18n="chat_n2_d">Bộ nhớ Agent giữ ngữ cảnh các cuộc nói chuyện, nên sáng hôm sau Momon vẫn nhớ cậu hứa bớt trà sữa.</p></article>
+            <article class="chat-note"><span class="chat-note-num">03</span><h3 data-i18n="chat_n3_t">Cảm xúc đi cùng lời</h3><p data-i18n="chat_n3_d">Mặt và giọng đổi theo nội dung: vui, nháy mắt, dỗi hoặc bật lá chắn khi nghi ngờ link lạ.</p></article>
+            <a class="chat-cta" href="https://bersious.io.vn/momo" target="_blank" rel="noopener noreferrer" data-magnetic data-i18n="chat_cta">Mở app, thử nhắn chuyện ↓</a>
+          </aside>
+        </div>
       </div>
     </section>
 
@@ -2252,6 +2318,12 @@
        * ======================================================================== */
       const I18N = {
         vi: {
+          chat_eye: "LÕI SẢN PHẨM · TRÒ CHUYỆN CÓ NHÂN VẬT", chat_app: "Momon · Bạn Trai", chat_type: "Nhắn cho Momon…", chat_cta: "Mở app, thử nhắn chuyện ↓",
+          chat_lead: "Momon nói chuyện bằng vai nhân vật thật, nhớ câu chuyện hôm trước và phản ứng bằng cảm xúc — chứ không chỉ trả lời câu hỏi số dư.",
+          chat_m1: "Em ơi, hôm nay anh định ăn cơm tấm lại chỗ cũ. Két vẫn ổn chứ?", chat_m2: "Ổn nha anh. Nhưng tuần này anh đi ăn năm bữa rồi, để tớ nhắc nhẹ thôi.", chat_m3: "Thôi được, anh về nấu mì với em. Cậu đừng dỗi nữa nha 😅", chat_m4: "Hết dỗi rồi. Tớ ghi vào nhật ký: hôm nay anh biết quay về bếp.",
+          chat_n1_t: "Nhập vai có tính cách", chat_n1_d: "Mười nhân vật, giọng nói riêng. Chọn “Bạn Trai” thì anh ấy cà khịa nhẹ, chọn “Mẹ” thì bà nhắc ăn uống.",
+          chat_n2_t: "Nhớ chuyện cũ", chat_n2_d: "Bộ nhớ Agent giữ ngữ cảnh các cuộc nói chuyện, nên sáng hôm sau Momon vẫn nhớ cậu hứa bớt trà sữa.",
+          chat_n3_t: "Cảm xúc đi cùng lời", chat_n3_d: "Mặt và giọng đổi theo nội dung: vui, nháy mắt, dỗi hoặc bật lá chắn khi nghi ngờ link lạ.",
           backTop: "↑ Đầu trang", gemTeam: "Đội thực hiện", pitchTitle: "Momon qua 10 trang slide", pitchLead: "Từ ý tưởng “người thân giữ ví” đến cách Momon đồng hành trong từng quyết định chi tiêu.", pitchPrev: "Lùi", pitchNext: "Tiếp", pitchOpen: "⛶ Phóng to", pitchClose: "× Thu nhỏ", pitchPdf: "Mở bản PDF gốc ↗", pitchLink: "Xem slide ↓",
           nav_story: "Câu chuyện", nav_stage: "Trải nghiệm", nav_bento: "Tính năng", nav_cast: "Nhân vật", nav_metrics: "Chỉ số", nav_faq: "Hỏi đáp",
           nav_cta: "Mở App Dùng Thử",
@@ -2294,6 +2366,12 @@
           footer_note: "Hệ sinh thái ứng dụng và dữ liệu tài chính được mô phỏng phục vụ trình diễn sản phẩm."
         },
         en: {
+          chat_eye: "THE CORE · ROLE-PLAY CONVERSATION", chat_app: "Momon · Boyfriend", chat_type: "Message Momon…", chat_cta: "Open the app and try a chat ↓",
+          chat_lead: "Momon speaks as a real character, remembers yesterday and reacts with emotion — not just balance replies.",
+          chat_m1: "Honey, I am grabbing the usual rice plate today. Is the vault still safe?", chat_m2: "It is. But that is five meals out this week — just a gentle nudge.", chat_m3: "Fine, I will cook noodles at home. Stop sulking, okay?", chat_m4: "Not sulking anymore. Logging it: tonight he came back to the kitchen.",
+          chat_n1_t: "Real personas", chat_n1_d: "Ten characters, ten voices. The boyfriend teases; mom reminds you to eat.",
+          chat_n2_t: "Remembers context", chat_n2_d: "Agent memory keeps yesterday in view, so Momon still remembers your promise to cut back on milk tea.",
+          chat_n3_t: "Emotion with words", chat_n3_d: "Face and tone change with the story: joy, wink, sulk, or shield up on a suspicious link.",
           backTop: "↑ Top", gemTeam: "Created by", pitchTitle: "Momon in 10 slides", pitchLead: "From the idea of a family vault keeper to everyday spending decisions.", pitchPrev: "Back", pitchNext: "Next", pitchOpen: "⛶ Expand", pitchClose: "× Close", pitchPdf: "Open original PDF ↗", pitchLink: "View slides ↓",
           nav_story: "Story", nav_stage: "Showcase", nav_bento: "Features", nav_cast: "Personas", nav_metrics: "Metrics", nav_faq: "FAQ",
           nav_cta: "Launch Demo",
@@ -2453,7 +2531,8 @@
           const next = {joy:"happy", wink:"happy", sulk:"angry", shield:"warning"}[mood] || "happy";
           const svg = document.querySelector("#hero-mascot-mount svg");
           rig.svg = svg; rig.el = { root:svg.querySelector(".rig-root"),body:svg.querySelector(".rig-body"),head:svg.querySelector(".rig-head"),accessory:svg.querySelector(".rig-accessory"),armL:svg.querySelector(".rig-arm-l"),armR:svg.querySelector(".rig-arm-r"),legL:svg.querySelector(".leg-l"),legR:svg.querySelector(".leg-r"),shadow:svg.querySelector(".rig-shadow"),eyesNormal:svg.querySelector(".eyes-normal"),eyesHappy:svg.querySelector(".eyes-happy"),eyesSurprised:svg.querySelector(".eyes-surprised"),eyesCrying:svg.querySelector(".eyes-crying"),mouthWrap:svg.querySelector(".rig-mouth"),mouths:{smile:svg.querySelector(".mouth-smile"),happy:svg.querySelector(".mouth-happy"),warning:svg.querySelector(".mouth-warning"),angry:svg.querySelector(".mouth-angry"),crying:svg.querySelector(".mouth-crying"),surprised:svg.querySelector(".mouth-surprised"),talk1:svg.querySelector(".mouth-talk1"),talk2:svg.querySelector(".mouth-talk2")},pupilL:svg.querySelector(".pupil-l"),pupilR:svg.querySelector(".pupil-r"),eyelidL:svg.querySelector(".eyelid-l"),eyelidR:svg.querySelector(".eyelid-r"),blush:svg.querySelector(".rig-blush"),angryFlush:svg.querySelector(".rig-angry-flush"),sadShade:svg.querySelector(".rig-sad-shade"),browsWarning:svg.querySelector(".brows-warning"),browsAngry:svg.querySelector(".brows-angry"),browsCrying:svg.querySelector(".brows-crying"),fxHappy:svg.querySelector(".fx-happy"),fxWarning:svg.querySelector(".fx-warning"),fxAngry:svg.querySelector(".fx-angry"),fxCrying:svg.querySelector(".fx-crying"),fxBonus:svg.querySelector(".fx-float-bonus"),fxSweat:svg.querySelector(".fx-sweat"),fxQmark:svg.querySelector(".fx-qmark"),fxVein:svg.querySelector(".fx-vein"),fxGloom:svg.querySelector(".fx-gloom") };
-          if (rig.el && svg) { rig.el.eyesNormal=svg.querySelector(".eyes-normal");rig.el.eyesHappy=svg.querySelector(".eyes-happy");rig.el.eyesSurprised=svg.querySelector(".eyes-surprised");rig.el.eyesCrying=svg.querySelector(".eyes-crying"); }
+          if (rig.el && svg) {
+          rig.el.tears1=[];rig.el.tears2=[];rig.el.tears3=[];rig.el.steams=[];rig.el.cyberScans=[]; rig.el.eyesNormal=svg.querySelector(".eyes-normal");rig.el.eyesHappy=svg.querySelector(".eyes-happy");rig.el.eyesSurprised=svg.querySelector(".eyes-surprised");rig.el.eyesCrying=svg.querySelector(".eyes-crying"); }
           rig.setMood(next);
           requestAnimationFrame(() => rig.tapReaction());
         }
@@ -2722,50 +2801,83 @@
          * NÂNG CẤP UI/UX — 5 tính năng tương tác
          * ==================================================================== */
 
-        /* ---- 1) Salary and allowance: the money moves between two pockets, it is never duplicated. ---- */
+        /* ---- 1) Salary to the wife, then small requests: money moves, it never appears. ---- */
         function initVaultSim() {
           const sim=document.getElementById('vault-sim'),tray=sim.querySelector('.vault-bals');
           const wallet=sim.querySelector('#v-bal-daily'),safe=sim.querySelector('#v-bal-vault');
           const salary=sim.querySelector('[data-vault="salary"]'),ask=sim.querySelector('[data-vault="ask"]');
-          const count=sim.querySelector('#vault-count'),reply=sim.querySelector('#vault-reply');
-          const LIMIT=4,SLICE=100000,TOTAL=1700000,START=200000;
-          let inWallet=START,sent=false,requests=0,busy=false;
+          const reply=sim.querySelector('#vault-reply'),thread=sim.querySelector('#vault-thread');
+          const SLICE=100000,START=15000000,VSTART=1500000,LIMIT=4;
+          let inWallet=START,inSafe=VSTART,sent=false,asks=0,busy=false;
           const vnd=n=>n.toLocaleString('vi-VN')+'đ';
+          const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const ASKS=[
+            {him:'Anh đi uống cà phê với anh em xíu nha em.',her:'Ừ đi đi, nhưng 100k thôi đó. Cà phê chứ không phải nhậu.'},
+            {him:'Anh mua tã cho con, loại đang giảm giá.',her:'Cái này thì duyệt. Mua thêm hộp sữa luôn đi anh.'},
+            {him:'Anh nạp card điện thoại, hết tiền rồi em.',her:'Tháng này anh xài dữ quá. 100k, lần sau bớt gọi linh tinh.'},
+            {him:'Anh với thằng bạn đi ăn bún bò, chia đôi.',her:'Ăn thì được, mà đừng có rủ rê thêm ai nữa nha.'}
+          ];
+          const DENY=[
+            {him:'Anh xin thêm 100k, hết tiền thật rồi.',her:'Hết lượt rồi anh. Mai đi làm về sớm rồi tính.'},
+            {him:'Thôi 50k cũng được em.',her:'Không. Hôm nay em đã đưa đủ bốn lần rồi nha.'}
+          ];
           function paint(){
             wallet.textContent=vnd(inWallet);
-            safe.textContent=vnd(TOTAL-inWallet);
-            count.textContent=requests+'/'+LIMIT;
+            safe.textContent=vnd(inSafe);
             salary.disabled=sent||busy;
-            const spent=requests>=LIMIT;
-            ask.classList.toggle('is-spent',spent);
-            ask.firstChild.textContent=spent?'Hết lượt xin hôm nay ':'Xin 100k ';
+            ask.disabled=!sent||busy;
           }
-          function refuse(){
-            reply.textContent='Vợ từ chối: hôm nay đã xin đủ 4 lần. Mai xin lại nhé.';
-            if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&ask.animate)ask.animate([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}],{duration:220});
+          async function bubble(who,text){
+            const row=document.createElement('div');
+            row.className='vault-line '+(who==='him'?'him':'her');
+            const av=document.createElement('span');av.className='vault-av';av.textContent=who==='him'?'C':'V';
+            const b=document.createElement('p');b.className='vault-bubble';b.textContent=text;
+            row.append(av,b);thread.append(row);
+            if(!reduced()&&b.animate)b.animate([{opacity:0,transform:'translateY(6px) scale(.97)'},{opacity:1,transform:'none'}],{duration:300,easing:'cubic-bezier(.22,1,.36,1)'});
+            thread.scrollTo({top:thread.scrollHeight,behavior:reduced()?'auto':'smooth'});
+            return new Promise(r=>setTimeout(r,reduced()?80:860));
+          }
+          function clearThread(){
+            clearTimeout(thread._t);
+            if(reduced()){thread.replaceChildren();return;}
+            if(thread.animate)thread.animate([{opacity:1},{opacity:0}],{duration:180}).onfinish=()=>thread.replaceChildren();
+            else thread.replaceChildren();
           }
           async function move(from,to,label){
-            if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&Element.prototype.animate){
-              const box=tray.getBoundingClientRect(),s1=from.getBoundingClientRect(),s2=to.getBoundingClientRect();
-              const token=document.createElement('span');token.className='vault-token';token.textContent=label;token.setAttribute('aria-hidden','true');tray.append(token);
-              token.style.left=(s1.left-box.left+(s1.width-token.offsetWidth)/2)+'px';token.style.top=(s1.top-box.top-token.offsetHeight/2)+'px';
-              const dx=s2.left-s1.left+(s2.width-s1.width)/2;
-              try{await token.animate([{transform:'translate(0,0) scale(.92)',opacity:0},{transform:'translate(0,0) scale(1)',opacity:1,offset:.14},{transform:`translate(${dx}px,0) scale(1)`,offset:.84},{transform:`translate(${dx}px,0) scale(.97)`,opacity:0}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'}).finished;}finally{token.remove();}
-            }
+            if(reduced()||!Element.prototype.animate)return;
+            const box=tray.getBoundingClientRect(),s1=from.getBoundingClientRect(),s2=to.getBoundingClientRect();
+            const token=document.createElement('span');token.className='vault-token';token.textContent=label;token.setAttribute('aria-hidden','true');tray.append(token);
+            token.style.left=(s1.left-box.left+(s1.width-token.offsetWidth)/2)+'px';token.style.top=(s1.top-box.top-token.offsetHeight/2)+'px';
+            const dx=s2.left-s1.left+(s2.width-s1.width)/2;
+            try{await token.animate([{transform:'translate(0,0) scale(.92)',opacity:0},{transform:'translate(0,0) scale(1)',opacity:1,offset:.14},{transform:'translate('+dx+'px,0) scale(1)',offset:.84},{transform:'translate('+dx+'px,0) scale(.97)',opacity:0}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'}).finished;}finally{token.remove();}
           }
           async function act(kind){
             if(busy)return;
-            if(kind==='salary'&&(sent||inWallet===0))return;
-            if(kind==='ask'){
-              if(requests>=LIMIT){refuse();return;}
-              if(TOTAL-inWallet<SLICE){reply.textContent='Két Sắt không đủ tiền để chuyển thêm.';return;}
-            }
-            busy=true;paint();
+            if(kind==='salary'&&sent)return;
+            if(kind==='ask'&&!sent){reply.textContent='Ví của chồng chưa có tiền mà xin. Chuyển lương cho vợ trước đã.';return;}
+            busy=true;paint();clearThread();
             try{
-              if(kind==='salary'){await move(wallet,safe,'Lương');inWallet=0;sent=true;reply.textContent='Đã chuyển '+vnd(TOTAL)+' vào Két. Ví Hôm Nay còn 0đ; muốn chi tiêu thì xin vợ.';}
-              else{await move(safe,wallet,vnd(SLICE));inWallet+=SLICE;requests++;reply.textContent=requests<LIMIT?'Vợ duyệt 100.000đ. Còn '+(LIMIT-requests)+' lượt xin hôm nay.':'Vợ duyệt 100.000đ. Đã hết 4 lượt xin hôm nay.';}
-              const target=kind==='salary'?safe:wallet;if(target.animate)target.animate([{opacity:.6},{opacity:1}],{duration:180});
-            }finally{busy=false;paint();}
+              if(kind==='salary'){
+                await move(wallet,safe,'Lương');
+                inSafe+=inWallet;inWallet=0;sent=true;
+                reply.textContent='Chồng đưa cả tháng lương cho vợ giữ. Ví còn 0đ.';
+                await bubble('him','Em ơi, lương tháng này anh đưa hết cho em giữ nha.');
+                await bubble('her','Ừ, để em giữ. Anh cần gì thì xin, đừng tự tiêu.');
+              } else if(asks<LIMIT&&inSafe>=SLICE){
+                const line=ASKS[asks];
+                await bubble('him',line.him);
+                await bubble('her',line.her);
+                await move(safe,wallet,'100.000đ');
+                inSafe-=SLICE;inWallet+=SLICE;asks++;
+                reply.textContent=asks===LIMIT?'Đã đưa đủ 4 lần hôm nay. Lần sau vợ sẽ từ chối.':'Vợ đưa 100.000đ.';
+              } else {
+                const line=DENY[Math.min(asks-LIMIT,DENY.length-1)];
+                await bubble('him',line.him);
+                await bubble('her',line.her);
+                reply.textContent='Vợ từ chối. Hôm nay đã xin đủ 4 lần.';
+                if(!reduced()&&ask.animate)ask.animate([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}],{duration:220});
+              }
+            }finally{busy=false;paint();if(!reduced()){clearTimeout(thread._t);thread._t=setTimeout(clearThread,7000);}}
           }
           sim.querySelector('.vault-actions').addEventListener('click',e=>{const b=e.target.closest('[data-vault]');if(b)act(b.dataset.vault);});
           paint();
