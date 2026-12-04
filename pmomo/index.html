@@ -2445,6 +2445,7 @@
           const nx = (e.clientX - r.left) / r.width - 0.5;
           const ny = (e.clientY - r.top) / r.height - 0.5;
           mount.style.transform = `rotateY(${nx * 14}deg) rotateX(${-ny * 12}deg)`;
+          if (window.heroRig) window.heroRig.lookAt(nx * 5.5, ny * 3.5);
         });
 
         stage.addEventListener("pointerleave", () => {
@@ -2552,6 +2553,25 @@
         });
       }
 
+      /* Cursor ink: one follower for the whole page; hot over actionable items. */
+      function initCursorInk() {
+        if (matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse)').matches) return;
+        const ink = document.createElement('span');
+        ink.className = 'cursor-ink'; ink.setAttribute('aria-hidden', 'true');
+        document.body.append(ink);
+        let tx = innerWidth / 2, ty = innerHeight / 2, x = tx, y = ty;
+        addEventListener('pointermove', (e) => {
+          tx = e.clientX; ty = e.clientY; ink.classList.add('is-live');
+          ink.classList.toggle('is-hot', !!e.target.closest('a,button,[data-tilt],.persona-card'));
+        }, { passive: true });
+        addEventListener('pointerleave', () => ink.classList.remove('is-live'));
+        (function loop() {
+          x += (tx - x) * 0.16; y += (ty - y) * 0.16;
+          ink.style.transform = `translate3d(${x - ink.offsetWidth / 2}px,${y - ink.offsetHeight / 2}px,0)`;
+          requestAnimationFrame(loop);
+        })();
+      }
+
       /* Magnetic Primary CTA Buttons ([data-magnetic]) */
       function initMagneticButtons() {
         document.querySelectorAll("[data-magnetic]").forEach((btn) => {
@@ -2560,8 +2580,9 @@
             const dx = (e.clientX - (r.left + r.width / 2)) * 0.16;
             const dy = (e.clientY - (r.top + r.height / 2)) * 0.16;
             btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+            btn.style.setProperty('--sx', `${50 + Math.sign(dx) * 12}%`);
           });
-          btn.addEventListener("pointerleave", () => { btn.style.transform = ""; });
+          btn.addEventListener("pointerleave", () => { btn.style.transform = ""; btn.style.removeProperty("--sx"); });
         });
       }
 
@@ -2654,6 +2675,7 @@
         window.renderMomonMascot("#carousel-momon-slot", { mood: "joy" });
         if (window.MomonCharacterRig) {
           heroRig = new MomonCharacterRig(document.querySelector("#hero-mascot-mount svg"));
+          window.heroRig = heroRig;
           heroRig.playEntrancePop();
           setInterval(() => { if (!document.hidden) heroRig.scheduleBlink(); }, 6200);
         }
@@ -2805,6 +2827,7 @@
         initMascotParallaxAndClick();
         initTiltCards();
         initMagneticButtons();
+        initCursorInk();
         initCarousel();
         initSmoothFAQ();
         initCTATwinkles();
