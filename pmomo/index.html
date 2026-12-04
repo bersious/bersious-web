@@ -171,10 +171,12 @@
       gap: 4px;
     }
     .site-nav a {
-      padding: 8px 13px;
+      padding: 8px 11px;
       border-radius: 999px;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 600;
+      line-height: 1.25;
+      white-space: nowrap;
       color: rgba(255, 255, 255, 0.78);
       transition: color 0.18s ease, background 0.18s ease;
     }
@@ -254,8 +256,27 @@
       0%,100% { box-shadow: 0 18px 36px -12px rgba(165,0,100,.78), 0 0 0 4px rgba(255,255,255,.10); }
       50% { box-shadow: 0 22px 44px -10px rgba(216,45,139,.9), 0 0 0 7px rgba(255,92,180,.14); }
     }
+    @media (max-width: 860px) {
+      .header-inner { gap: 8px; }
+      .header-actions { gap: 6px; min-width: 0; }
+      .header-actions .try-momo-cta {
+        min-height: 40px !important;
+        padding: 9px 14px !important;
+        font-size: 13px !important;
+        gap: 6px;
+        border-radius: 12px !important;
+        letter-spacing: 0;
+      }
+      .header-actions .try-momo-cta::before { inset: -3px; border-radius: 15px; }
+      .header-actions .try-momo-cta svg { width: 15px; height: 15px; }
+      .header-actions .lang-switch { padding: 6px 9px; font-size: 11px; }
+    }
     @media (max-width: 560px) {
       .try-momo-cta { width: 100%; min-height: 58px; font-size: 16px !important; }
+      .header-actions .try-momo-cta { width: auto; min-height: 40px !important; font-size: 13px !important; }
+    }
+    @media (max-width: 380px) {
+      .header-actions .try-momo-cta .cta-label-long { display: none; }
     }
     @media (prefers-reduced-motion: reduce) { .try-momo-cta { animation: none; } }
     .btn-primary {
@@ -1607,7 +1628,9 @@
       .stats-grid { grid-template-columns: repeat(2, 1fr); }
     }
     @media (max-width: 768px) {
-      .site-nav, .header-cta-desktop, .brand-sep, .brand-sub { display: none; }
+      .site-nav, .brand-sep, .brand-sub { display: none; }
+      /* .try-momo-cta carries display:inline-flex !important, so hide it explicitly */
+      .header-actions .header-cta-desktop { display: none !important; }
       .nav-toggle { display: flex; }
       .pillar-grid { grid-template-columns: 1fr; }
       .hero-journey { grid-template-columns: 1fr; text-align: left; }
@@ -1704,6 +1727,48 @@
       @keyframes heroSprout{0%,100%{transform:rotate(0)}50%{transform:rotate(var(--leaf))}}
     }
     #holiday-gift{position:relative;right:auto;bottom:auto;z-index:2;width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:16px;border:1px solid #edc7d4;background:linear-gradient(145deg,#fffaf1,#ffe5ed);box-shadow:0 3px 12px #33082030;cursor:pointer}#holiday-gift:focus-visible{outline:3px solid #ae366d;outline-offset:3px}#holiday-gift[data-taps="1"] .gift-lid{transform:rotate(-6deg);transform-origin:center}#holiday-gift[data-taps="2"] .gift-lid{transform:translateY(-2px) rotate(6deg);transform-origin:center}#holiday-snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:127}#holiday-snow i{position:absolute;top:-22px;color:#fff;text-shadow:0 1px 2px #493946;animation:giftSnow 3s ease-in both}@keyframes giftSnow{to{transform:translate(20px,105vh) rotate(80deg);opacity:0}}#holiday-note{position:absolute;right:0;bottom:calc(100% + 10px);z-index:129;pointer-events:none;border-radius:13px;background:#51213b;color:#fff;padding:10px 14px;font-size:13px;width:max-content;max-width:min(310px,86vw)}.credit-links{position:relative}@media(prefers-reduced-motion:reduce){#holiday-snow{display:none}#holiday-gift[data-taps] .gift-lid{transform:none}}
+
+    /* Reading rhythm: figures first, then a quieter question index. */
+    #metrics{background:linear-gradient(160deg,#fffbfd,#f8eef3)}
+    #metrics .stats-grid{gap:1px;overflow:hidden;border:1px solid #e7d6df;border-radius:22px;background:#e7d6df}
+    #metrics .stat-card{border:0;border-radius:0;padding:clamp(18px,2.4vw,32px);background:#fffafc}
+    #metrics .stat-card:first-child{background:linear-gradient(145deg,#471331,#70224e)}
+    #metrics .stat-card:first-child :is(.stat-val,.stat-desc){color:#fff}
+    #metrics .stat-val{letter-spacing:-.045em;font-variant-numeric:tabular-nums;margin-bottom:14px}
+    #metrics .stat-desc{line-height:1.6;margin:0}
+    #faq .container{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:clamp(24px,5vw,72px);align-items:start}
+    #faq .faq-heading{position:sticky;top:calc(var(--header-h) + 24px);border-top:3px solid #842050;padding-top:18px}
+    #faq .faq-lead{margin:14px 0 0;max-width:34ch;font-size:14.5px;line-height:1.65;color:#5d3a4a}
+    #faq .faq-aside{margin-top:clamp(24px,3vw,40px);padding:20px 22px;border:1px solid #ecd9e3;border-radius:18px;background:linear-gradient(160deg,#fffafd,#fdf1f6);width:100%;box-sizing:border-box}
+    #faq .faq-aside-kicker{margin:0;font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#8b2a58}
+    #faq .faq-aside-text{margin:9px 0 0;font-size:13.5px;line-height:1.62;color:#5d3a4a}
+    #faq .faq-aside-cta{display:inline-flex;align-items:center;gap:7px;margin-top:14px;padding:9px 16px;border-radius:999px;background:#a50064;color:#fff;font-size:13px;font-weight:700;text-decoration:none;transition:transform .2s var(--ease-out),background .2s ease}
+    #faq .faq-aside-cta::after{content:"→";font-size:14px;line-height:1}
+    #faq .faq-aside-cta:hover{background:#8b0054;transform:translateY(-1px)}
+    #faq .faq-aside-cta:focus-visible{outline:2px solid #a50064;outline-offset:3px}
+    #faq .faq-heading h2{line-height:1.16;text-wrap:balance;margin-top:10px}
+    #faq .faq-list{counter-reset:question;gap:0;margin:0;max-width:none;min-width:0;border-top:1px solid #ddced6}
+    #faq details{counter-increment:question;border:0;border-bottom:1px solid #ddced6;border-radius:0;background:transparent}
+    #faq details[open]{background:#fff7fa}
+    #faq summary{display:grid;grid-template-columns:2.6ch minmax(0,1fr) 32px;gap:14px;min-height:56px;padding:16px 14px 16px 8px;line-height:1.5;align-items:center;padding-right:max(14px,env(safe-area-inset-right))}
+    #faq summary>span:first-of-type{padding-right:6px}
+    #faq summary::before{content:counter(question,decimal-leading-zero);font:700 13px/1.4 'Space Grotesk',sans-serif;color:#75204a;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+    #faq summary:focus-visible{outline:2px solid #a50064;outline-offset:-3px}
+    #faq .faq-content{padding:0 20px 20px 46px;max-width:66ch;line-height:1.7}
+    #faq .faq-plus{width:32px;height:32px;border:1px solid rgba(165,0,100,.2);background:#fff;color:#8b2a58;box-shadow:0 1px 2px rgba(90,18,64,.08)}
+    #faq details[open] .faq-plus{border-color:transparent}
+    @media(max-width:800px){
+      #faq .container{grid-template-columns:1fr;gap:18px}
+      #faq .faq-heading{position:static;top:auto}
+      /* A fixed portrait always covers a full-width row on phones, so it stays off small screens. */
+      .scroll-mascot{display:none}
+      #faq .faq-lead{max-width:52ch}
+      #faq .faq-heading{padding-top:12px}
+      #faq .faq-heading h2{margin-bottom:0}
+      #faq summary{font-size:15px}
+      #metrics .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    }
+    @media(max-width:360px){#metrics .stats-grid{grid-template-columns:1fr}#faq .faq-content{padding-left:16px}}
 </style>
   <link rel="stylesheet" href="/pmomo/assets/pitch-view.css">
 </head>
@@ -2112,7 +2177,7 @@
             <p class="stat-desc" data-i18n="m2">Ví Hôm Nay, Két Sắt và Heo Đất — ba ngăn của cùng một quỹ, tổng không đổi.</p>
           </div>
           <div class="stat-card reveal" style="--i:2;">
-            <div class="stat-val"><span data-wow-to="10">0</span>+</div>
+            <div class="stat-val"><span data-wow-to="10">0</span>+ <span style="font-size:22px;" data-i18n="m_apps">Ứng dụng</span></div>
             <p class="stat-desc" data-i18n="m3">Ứng dụng iOS mô phỏng liên thông cùng Bong bóng Chat toàn cục.</p>
           </div>
           <div class="stat-card reveal" style="--i:3;">
@@ -2125,9 +2190,14 @@
 
     <section class="section section-white" id="faq" data-section="faq">
       <div class="container">
-        <p class="eyebrow" style="text-align:center;" data-i18n="s7_eye">06 · HỎI ĐÁP NHANH</p>
-        <h2 class="wow-split" style="text-align:center;" data-split-vi="Câu hỏi |thường gặp" data-split-en="Frequently |asked questions"></h2>
-
+        <header class="faq-heading"><p class="eyebrow" data-i18n="s7_eye">06 · HỎI ĐÁP NHANH</p>
+        <h2 class="wow-split" data-split-vi="Câu hỏi |thường gặp" data-split-en="Frequently |asked questions"></h2>  <p class="faq-lead" data-i18n="faq_lead">Tám câu hỏi hay gặp nhất khi mở Momon lần đầu. Chạm vào từng dòng để xem câu trả lời.</p>
+          <div class="faq-aside">
+            <p class="faq-aside-kicker" data-i18n="faq_aside_k">Vẫn còn điều chưa rõ?</p>
+            <p class="faq-aside-text" data-i18n="faq_aside_t">Mở bản dùng thử rồi thử xin một khoản từ Két — cách nhanh nhất để hiểu cơ chế.</p>
+            <a class="faq-aside-cta" href="https://bersious.io.vn/momo" target="_blank" rel="noopener noreferrer" data-i18n="faq_aside_cta">Mở app dùng thử</a>
+          </div>
+        </header>
         <div class="faq-list">
           <details class="faq-item" open><summary><span data-i18n="f1_q">Tiền có bị chuyển cho AI giữ không?</span><span class="faq-plus" aria-hidden="true">+</span></summary><div class="faq-content" data-i18n="f1_a">Không. Tiền vẫn là của bạn. Ví Hôm Nay + Két Sắt = Tổng Quỹ trên cùng một sổ cái. Khi đưa tiền vào Két, bạn chỉ tách khoản muốn giữ khỏi khoản có thể tiêu ngay.</div></details>
 <details class="faq-item"><summary><span data-i18n="f2_q">Cần tiền gấp giữa đêm hoặc ngại cảm giác phải “xin xỏ” thì sao?</span><span class="faq-plus" aria-hidden="true">+</span></summary><div class="faq-content" data-i18n="f2_a">Bạn quyết định cách dùng Két. Hãy chọn Thư ký hoặc Cố vấn AI nếu muốn trao đổi theo kiểu duyệt chi thay vì năn nỉ người thân. Khi cần tiền gấp, mở Phá két khẩn cấp và làm theo bước xác nhận trên màn hình.</div></details>
@@ -2396,10 +2466,14 @@
           pr5: "Khó tính nhưng cà khịa cực duyên mỗi khi bạn định phá két.",
           s6_eye: "05 · CHỈ SỐ CỐT LÕI",
           m1: "Tiền chính chủ nằm trọn trong ví người dùng với bất biến Ví + Két.",
-          m2: "Ví Hôm Nay, Két Sắt và Heo Đất — ba ngăn của cùng một quỹ, tổng không đổi.", m_units: "Ngăn",
+          m2: "Ví Hôm Nay, Két Sắt và Heo Đất — ba ngăn của cùng một quỹ, tổng không đổi.", m_units: "Ngăn", m_apps: "Ứng dụng",
           m3: "Ứng dụng iOS mô phỏng liên thông cùng Bong bóng Chat toàn cục.",
           m_days: "Ngày", m4: "Hiệu ứng Dỗi kỷ luật khi phá két vô cớ — lực cản tâm lý thực thụ.",
           s7_eye: "06 · HỎI ĐÁP NHANH",
+          faq_lead: "Tám câu hỏi hay gặp nhất khi mở Momon lần đầu. Chạm vào từng dòng để xem câu trả lời.",
+          faq_aside_k: "Vẫn còn điều chưa rõ?",
+          faq_aside_t: "Mở bản dùng thử rồi thử xin một khoản từ Két — cách nhanh nhất để hiểu cơ chế.",
+          faq_aside_cta: "Mở app dùng thử",
           f1_q: "Tiền có bị chuyển cho AI giữ không?", f1_a: "Không. Tiền vẫn là của bạn. Ví Hôm Nay + Két Sắt = Tổng Quỹ trên cùng một sổ cái. Khi đưa tiền vào Két, bạn chỉ tách khoản muốn giữ khỏi khoản có thể tiêu ngay.",
           f2_q: "Cần tiền gấp giữa đêm hoặc ngại cảm giác phải “xin xỏ” thì sao?", f2_a: "Bạn quyết định cách dùng Két. Hãy chọn Thư ký hoặc Cố vấn AI nếu muốn trao đổi theo kiểu duyệt chi thay vì năn nỉ người thân. Khi cần tiền gấp, mở Phá két khẩn cấp và làm theo bước xác nhận trên màn hình.",
           f3_q: "Momon khác gì các ứng dụng quản lý chi tiêu thông thường?", f3_a: "Báo cáo giúp bạn nhìn lại tiền đã tiêu. Momon đặt một “cú phanh cảm xúc” trước khoản chi vượt hạn mức: bạn nói lý do với người giữ két rồi mới quyết định có rút tiền hay không. Nhật ký dAIary kể lại những lựa chọn ấy mỗi ngày.",
@@ -2544,10 +2618,14 @@
           pr5: "Grumpy yet hilariously witty whenever you try to break the vault.",
           s6_eye: "05 · CORE METRICS",
           m1: "Self-custody inside your wallet with strict Daily + Vault ledger invariant.",
-          m2: "Today Wallet, Vault and Piggy Bank — three pockets of one fund; the total never changes.", m_units: "Pockets",
+          m2: "Today Wallet, Vault and Piggy Bank — three pockets of one fund; the total never changes.", m_units: "Pockets", m_apps: "Apps",
           m3: "Simulated iOS apps synced with the persistent Global Chat Bubble.",
           m_days: "Days", m4: "Discipline sulk effect when breaking the vault unnecessarily.",
           s7_eye: "06 · QUICK FAQ",
+          faq_lead: "The eight questions people ask first. Tap any line to read the answer.",
+          faq_aside_k: "Still unsure about something?",
+          faq_aside_t: "Open the demo and ask the Vault for an allowance — the fastest way to feel how it works.",
+          faq_aside_cta: "Open the demo app",
           f1_q: "Does the AI take custody of my money?", f1_a: "No. The money stays yours. The Daily Wallet and Vault add up to the total on one ledger. Moving money into the Vault separates what you want to keep from what you can spend today.",
           f2_q: "What if I need money late at night or dislike asking for permission?", f2_a: "Choose the Secretary or AI Adviser for a professional budget review instead of a family conversation. In an emergency, choose Emergency Unlock and follow the confirmation steps.",
           f3_q: "How is Momon different from a spending tracker?", f3_a: "A spending report looks back. Momon adds a pause before you spend beyond your allowance: tell your keeper why you need the money, then decide whether to withdraw it. The dAIary journal tells the story of those choices.",
@@ -2879,25 +2957,45 @@
 
       /* Smooth Height-Animated FAQ Accordion */
       function initSmoothFAQ() {
-        document.querySelectorAll(".faq-item").forEach((details) => {
-          const summary = details.querySelector("summary");
-          const content = details.querySelector(".faq-content");
-          summary.addEventListener("click", (e) => {
-            e.preventDefault();
-            if (details.open) {
-              const anim = content.animate(
-                [{ height: `${content.offsetHeight}px`, opacity: 1 }, { height: "0px", opacity: 0 }],
-                { duration: 220, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
-              );
-              anim.onfinish = () => { details.open = false; };
-            } else {
-              details.open = true;
-              const targetH = content.offsetHeight;
-              content.animate(
-                [{ height: "0px", opacity: 0 }, { height: `${targetH}px`, opacity: 1 }],
-                { duration: 220, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
-              );
-            }
+        const items = Array.from(document.querySelectorAll('.faq-item'));
+        const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        const close = (details) => {
+          const content = details.querySelector('.faq-content');
+          content.getAnimations().forEach(a => a.cancel());
+          const height = content.offsetHeight;
+          details.open = false;
+          if (reduced()) return;
+          content.animate(
+            [{ height: height + 'px', opacity: 1 }, { height: '0px', opacity: 0 }],
+            { duration: 220, easing: 'cubic-bezier(.22,1,.36,1)' }
+          );
+        };
+
+        const open = (details) => {
+          const content = details.querySelector('.faq-content');
+          content.getAnimations().forEach(a => a.cancel());
+          details.open = true;
+          if (reduced()) return;
+          content.animate(
+            [{ height: '0px', opacity: 0 }, { height: content.offsetHeight + 'px', opacity: 1 }],
+            { duration: 220, easing: 'cubic-bezier(.22,1,.36,1)' }
+          );
+        };
+
+        items.forEach(details => {
+          const summary = details.querySelector('summary');
+          summary.addEventListener('click', event => {
+            event.preventDefault();
+            const willOpen = !details.open;
+            items.forEach(other => { if (other !== details && other.open) close(other); });
+            if (willOpen) open(details); else close(details);
+          });
+          summary.addEventListener('keydown', event => {
+            if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+            event.preventDefault();
+            const step = event.key === 'ArrowDown' ? 1 : items.length - 1;
+            items[(items.indexOf(details) + step) % items.length].querySelector('summary').focus();
           });
         });
       }
