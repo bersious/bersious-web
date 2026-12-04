@@ -537,6 +537,17 @@
     const dailyCap = Number(ctx.daily_cap) || 200000;
     const allowance = Number(ctx.wallet_allowance) || 0;
     const spent = Number(ctx.spent_today) || 0;
+    // 0 is a real balance, not "missing": an empty vault can never grant money.
+    const vault = ctx.vault_locked != null ? Math.max(0, Number(ctx.vault_locked) || 0) : null;
+    const emptyVaultReply = () => ({
+      text: 'Két đang trống rồi, hiện không còn đồng nào để mình duyệt thêm. Bạn cứ dùng phần Ví đang có, hoặc mình bàn lại hạn mức sau nhé. [MOOD:warning]',
+      mood: 'warning', grantAllowance: 0,
+    });
+
+    // 0. No vault, no grant — this beats every local "Socratic" branch.
+    if (vault === 0 && /xin|thêm|mở|mua|shopping|shopee|chuyển|rút|trả|đóng|\d/.test(lower)) {
+      return emptyVaultReply();
+    }
 
     // 1. Scam check always takes highest priority
     const scam = detectScamKeywords(msg);
@@ -584,7 +595,8 @@
         const lenient = isCategoryLenient(policy, pf.category) || /thuốc|bệnh|khám|học|sách|ăn|xăng|xe|đi lại/.test(lower);
         // Đã hỏi một lần: bổ sung lý do chính đáng thì quyết ngay, không hỏi vòng.
         if (!impulseAdmit && (validReason || lenient)) {
-          const grant = pf.amount > 0 ? pf.amount : 100000;
+          const grant = Math.min(pf.amount > 0 ? pf.amount : 100000, vault == null ? Infinity : vault);
+          if (grant <= 0) return emptyVaultReply();
           st.trustScore = clamp(st.trustScore + 1, 0, 100);
           st.currentMood = st.cooldownUntil > now ? st.currentMood : "happy";
           saveState(st);

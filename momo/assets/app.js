@@ -1845,9 +1845,66 @@ function vmEmotionCtx() {
     persona_name: (S && S.persona_name) || (vc && vc.name) || "?",
     user_name: (S && S.user && S.user.name) || "bạn",
     wallet_allowance: (S && S.wallet_allowance) || 0,
+    // Without this the local reply engine cannot tell an empty vault from an
+    // unknown one, and would keep promising grants it cannot honour.
+    vault_locked: (S && S.vault_locked) || 0,
     daily_cap: (S && S.daily_cap) || 200000,
-    spent_today: (S && S.spent_today) || 0
+    spent_today: (S && S.spent_today) || 0,
+    piggy_balance: (S && S.piggyBalance) || 0,
+    trust: trustScoreNow(),
+    linked_apps: linkedAppsSnapshot(),
+    orders: linkedOrdersSnapshot(),
+    today_spending: todaySpendingSnapshot()
   };
+}
+
+/* ---- Trạng thái thật gửi kèm mỗi lượt chat: chỉ đọc, chỉ dữ liệu đã được cấp quyền. */
+function trustScoreNow() {
+  try {
+    const t = window.MomonEmotion && MomonEmotion.getState
+      ? Number(MomonEmotion.getState().trustScore) : 70;
+    return Number.isFinite(t) ? Math.max(0, Math.min(100, Math.round(t))) : 70;
+  } catch (_) { return 70; }
+}
+function linkedAppsSnapshot() {
+  const raw = (typeof loadLinkedApps === "function") ? loadLinkedApps() : {};
+  const out = {};
+  ["shopee", "tiktok", "sms", "zalo", "facebook"].forEach(id => { out[id] = raw[id] === true; });
+  return out;
+}
+/* Đơn hàng chỉ được gửi lên khi app tương ứng đã được liên kết. */
+function linkedOrdersSnapshot() {
+  const perms = linkedAppsSnapshot();
+  let list = [];
+  try {
+    if (window.IOSAppsPack && typeof window.IOSAppsPack.getOrders === "function") list = window.IOSAppsPack.getOrders() || [];
+    else list = JSON.parse(localStorage.getItem("momon_real_orders") || "[]") || [];
+  } catch (_) { list = []; }
+  if (!Array.isArray(list)) return [];
+  return list
+    .filter(o => o && perms[o.platform === "tiktok" ? "tiktok" : "shopee"])
+    .slice(0, 6)
+    .map(o => ({
+      app: o.platform === "tiktok" ? "tiktok" : "shopee",
+      code: String(o.trackingCode || "").slice(0, 40),
+      status: String(o.statusText || o.status || "").slice(0, 40),
+      cod: Math.max(0, Math.round(Number(o.codAmount) || 0)),
+      paid: (Number(o.codAmount) || 0) === 0 || o.paid === true,
+      merchant: String(o.shopName || o.productName || "").slice(0, 60)
+    }))
+    .filter(o => o.code);
+}
+/* Chi tiêu hôm nay: chỉ các dòng thật sự rời ví (dir:"out"), không tính nạp Két. */
+function todaySpendingSnapshot() {
+  const today = new Date().toDateString();
+  return ((S && S.history) || [])
+    .filter(tx => tx && tx.dir === "out" && tx.ts && new Date(tx.ts).toDateString() === today)
+    .slice(0, 8)
+    .map(tx => ({
+      payee: String(tx.payee || "").slice(0, 60),
+      amount: Math.max(0, Math.round(Number(tx.amount) || 0)),
+      category: String(tx.category || "").slice(0, 30)
+    }));
 }
 function vmApplyEmotionReply(text, replyObj) {
   if (!S) S = { chat: [], history: [], wallet_allowance: 200000, vault_locked: 1500000, total_balance: 1700000, daily_cap: 200000, spent_today: 0 };
