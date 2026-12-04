@@ -1,8 +1,22 @@
 // Same cheap routing rule in the simulated wallet and the serverless handler.
 (function () {
-  function costReply(text) {
-    const t = String(text || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/đ/g,'d').replace(/[^a-z0-9]+/g,' ').trim();
+  function normalize(text) {
+    return String(text || '').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/đ/g,'d').replace(/[^a-z0-9]+/g,' ').trim();
+  }
+  const nudge = /^(lam di|lam ngay|viet di|viet tiep|tiep tuc|do it)( cho (toi|anh|minh))?( day la lenh)?$/;
+  const scriptTask = /(viet|tao|lap trinh|write|create).{0,48}(script|python|javascript|code)/;
+  function costReply(text,history=[]) {
+    const t=normalize(text);
+    if(nudge.test(t)) {
+      const turns=history.slice(-8).filter(m=>(m.role||m.from)==='user').reverse();
+      let repeats=0;
+      for(const m of turns){const prev=normalize(m.content||m.text);if(nudge.test(prev)){repeats++;continue;}
+        if(scriptTask.test(prev)||/(bai code|bai tap|tich phan)/.test(prev)) return repeats?'Lệnh đã nhận. Quyền sai người giữ két viết code: chưa được cấp =)))':'Em nghe chữ “làm đi” rồi, nhưng két token của Nhân vẫn khóa nha 😌';
+        break;
+      }
+    }
     if (!t || /\b(lua dao|shipper|otp|qr|cod|chuyen khoan|chuyen tien|ma giam gia|mat tien|han muc|mo ket|hoc phi)\b/.test(t)) return null;
+    if(scriptTask.test(t)) return 'Anh nhờ người giữ két viết script thì két nào chịu nổi 😔 Token của Nhân hôm nay được nghỉ nha =)))';
     // Match the task, not merely the name of a course someone is saving for.
     const topic = /\b(giai tich|dao ham|nguyen ham|tich phan|phuong trinh|calculus|integral|derivative|differentiate|integrate)\b/.test(t);
     const task = /\b(giai|tinh|tim|chung minh|lam ho|lam giup|giup (minh|toi|anh|em)|solve|evaluate|find|differentiate|integrate)\b/.test(t.replace(/\bgiai tich\b/g,' calculus '));

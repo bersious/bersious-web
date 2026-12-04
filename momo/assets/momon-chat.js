@@ -728,7 +728,7 @@
     const scamFloor = (window.MomonEmotion?.getState().trustScore ?? 70);
     // Chặn TRƯỚC khi gọi LLM / đọc bất kỳ dữ liệu đơn nào.
     const gate = permissionGate(text);
-    const local = !gate && !scamCheck && window.MomonCostReply?.(text);
+    const local = !gate && !scamCheck && window.MomonCostReply?.(text, bridge?.state()?.chat);
     if (local) return localTurn(text, () => ({text:local}));
     if (gate) {
       const s = bridge && bridge.state();
