@@ -1646,9 +1646,9 @@
     @media(prefers-reduced-motion:reduce){.promise-track{animation:none;transform:none;width:100%;justify-content:center}.promise-ribbon span:first-child{display:none}.promise-ribbon span{padding:12px 8px}}
     @media(max-width:560px){.promise-ribbon{max-width:calc(100% - 24px)}.promise-ribbon span{font-size:10.5px;letter-spacing:.08em}.promise-ribbon b{padding:0 12px}}
   #vault-sim .vault-thread{display:flex;flex-direction:column;gap:8px;margin-top:12px;max-height:230px;overflow-y:auto;scrollbar-width:none}#vault-sim .vault-thread::-webkit-scrollbar{display:none}
-#vault-sim .vault-line{display:flex;align-items:flex-end;gap:8px;max-width:94%}#vault-sim .vault-line.him{align-self:flex-start}#vault-sim .vault-line.her{align-self:flex-end;flex-direction:row-reverse}
+#vault-sim .vault-line{display:flex;align-items:flex-end;gap:8px;max-width:94%}#vault-sim .vault-line.her{align-self:flex-start}#vault-sim .vault-line.him{align-self:flex-end;flex-direction:row-reverse}
 #vault-sim .vault-av{flex:0 0 24px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:800 10px/1 "Space Grotesk",sans-serif;color:#fff}#vault-sim .him .vault-av{background:linear-gradient(140deg,#2563EB,#1D4ED8)}#vault-sim .her .vault-av{background:linear-gradient(140deg,#F43F8E,#A50064)}
-#vault-sim .vault-bubble{margin:0;padding:9px 13px;border-radius:15px;font-size:12.5px;line-height:1.45;color:#2C0A20}#vault-sim .him .vault-bubble{background:#E8F1FF;border:1px solid #CFE0FF;border-bottom-left-radius:5px}#vault-sim .her .vault-bubble{background:#FFE7F2;border:1px solid #FFC9E1;border-bottom-right-radius:5px}#vault-sim .vault-btn:disabled{cursor:not-allowed;opacity:.58}#vault-sim .vault-token{box-shadow:0 5px 15px #a5006430}@media(prefers-reduced-motion:reduce){#vault-sim .vault-token{display:none}}
+#vault-sim .vault-bubble{margin:0;padding:9px 13px;border-radius:15px;font-size:12.5px;line-height:1.45;color:#2C0A20}#vault-sim .him .vault-bubble{background:#E8F1FF;border:1px solid #CFE0FF;border-bottom-right-radius:5px}#vault-sim .her .vault-bubble{background:#FFE7F2;border:1px solid #FFC9E1;border-bottom-left-radius:5px}#vault-sim .vault-btn:disabled{cursor:not-allowed;opacity:.58}#vault-sim .vault-token{box-shadow:0 5px 15px #a5006430}@media(prefers-reduced-motion:reduce){#vault-sim .vault-token{display:none}}
     /* ---- Role-play AI chat core section ---- */
     .section-chat{position:relative;overflow:hidden;background:linear-gradient(160deg,#1A0714,#3C0D2C 52%,#170713);color:#fff}
     .section-chat::before{content:"";position:absolute;inset:0;background:radial-gradient(580px circle at 78% 24%,#c2185b33,transparent 68%);pointer-events:none}
@@ -1664,11 +1664,14 @@
     .chat-dot{width:7px;height:7px;border-radius:50%;background:#f3c7dc}
     .chat-thread{display:flex;flex-direction:column;gap:12px;padding:16px 4px;min-height:310px}
     .chat-msg{display:flex;align-items:flex-end;gap:8px;max-width:92%}
-    .chat-msg.me{align-self:flex-end}
-    .chat-face{flex:0 0 26px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(140deg,#2563EB,#1D4ED8);color:#fff;font:800 10px/1 "Space Grotesk",sans-serif}
+    .chat-msg.her{align-self:flex-start}
+    .chat-msg.him{align-self:flex-end;flex-direction:row-reverse}
+    .chat-face{flex:0 0 26px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 10px/1 "Space Grotesk",sans-serif}
+    .chat-face.her{background:linear-gradient(140deg,#F43F8E,#A50064)}
+    .chat-face.him{background:linear-gradient(140deg,#2563EB,#1D4ED8)}
     .chat-msg p{margin:0;padding:11px 14px;border-radius:16px;font-size:13px;line-height:1.5}
-    .chat-msg.them p{background:#EEF3FF;border-bottom-left-radius:5px}
-    .chat-msg.me p{background:#FFE7F2;border-bottom-right-radius:5px}
+    .chat-msg.her p{background:#FFE7F2;border-bottom-left-radius:5px;color:#5A1233}
+    .chat-msg.him p{background:#EDF3FF;border-bottom-right-radius:5px;color:#12294F}
     .chat-input{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-radius:14px;background:#faf6f8;color:#9C8397;font-size:12.5px}
     .chat-input b{color:#D82D8B;font-size:17px}
     .chat-notes{display:flex;flex-direction:column;gap:14px}
@@ -1926,10 +1929,10 @@
           <div class="chat-phone">
             <div class="chat-phone-top"><span class="chat-dot"></span><span class="chat-dot"></span><span class="chat-dot"></span><b data-i18n="chat_app">Momon · Bạn Trai</b></div>
             <div class="chat-thread">
-              <div class="chat-msg them"><span class="chat-face">C</span><p data-i18n="chat_m1">Em ơi, hôm nay anh định ăn cơm tấm lại chỗ cũ. Két vẫn ổn chứ?</p></div>
-              <div class="chat-msg me"><p data-i18n="chat_m2">Ổn nha anh. Nhưng tuần này anh đi ăn năm bữa rồi, để tớ nhắc nhẹ thôi.</p></div>
-              <div class="chat-msg them"><span class="chat-face">C</span><p data-i18n="chat_m3">Thôi được, anh về nấu mì với em. Cậu đừng dỗi nữa nha 😅</p></div>
-              <div class="chat-msg me"><p data-i18n="chat_m4">Hết dỗi rồi. Tớ ghi vào nhật ký: hôm nay anh biết quay về bếp. Thưởng một chạm cho cậu.</p></div>
+              <div class="chat-msg her"><span class="chat-face her">V</span><p data-i18n="chat_m1">Anh ơi, hôm nay mình ăn cơm nhà nha. Két vẫn ổn, nhưng tuần này anh ra ngoài hơi nhiều.</p></div>
+              <div class="chat-msg him"><p data-i18n="chat_m2">Ừ, anh biết rồi. Tối nay anh về nấu mì, khỏi đi đâu.</p><span class="chat-face him">C</span></div>
+              <div class="chat-msg her"><span class="chat-face her">V</span><p data-i18n="chat_m3">Vậy thì được. Em ghi lại, mai anh vẫn phải giữ đúng lời đó nha.</p></div>
+              <div class="chat-msg him"><p data-i18n="chat_m4">Giữ chứ. Ghi vào nhật ký luôn đi, anh không cãi.</p><span class="chat-face him">C</span></div>
             </div>
             <div class="chat-input"><span data-i18n="chat_type">Nhắn cho Momon…</span><b>↑</b></div>
           </div>
@@ -2284,6 +2287,10 @@
           const productMood = {joy:"happy", wink:"happy", sulk:"angry", shield:"warning"}[mood] || "happy";
           host.innerHTML = window.VaultMateCharacters.renderSVG("ban_gai", {instanceKey:"heroMomon", mood:productMood});
           const svg = host.firstElementChild;
+          // Rebuilt SVGs arrive with closed eyelids and would hide the pupils in
+          // every non-happy mood, so force them open before the rig takes over.
+          svg.querySelectorAll(".eyelid-l, .eyelid-r").forEach((lid) => lid.setAttribute("transform", "matrix(1,0,0,0,0,88)"));
+          svg.querySelectorAll(".eyelid-low-l, .eyelid-low-r").forEach((lid) => lid.setAttribute("transform", "matrix(1,0,0,0,0,0)"));
           // The shared rig only animates one arm group; split each arm into a
           // shoulder and a forearm pivot on the landing page for gentler joints.
           for (const [sel, joint] of [[".rig-arm-l",["82 152","54 166"]],[".rig-arm-r",["138 152","166 166"]]]) {
@@ -2532,7 +2539,12 @@
           const svg = document.querySelector("#hero-mascot-mount svg");
           rig.svg = svg; rig.el = { root:svg.querySelector(".rig-root"),body:svg.querySelector(".rig-body"),head:svg.querySelector(".rig-head"),accessory:svg.querySelector(".rig-accessory"),armL:svg.querySelector(".rig-arm-l"),armR:svg.querySelector(".rig-arm-r"),legL:svg.querySelector(".leg-l"),legR:svg.querySelector(".leg-r"),shadow:svg.querySelector(".rig-shadow"),eyesNormal:svg.querySelector(".eyes-normal"),eyesHappy:svg.querySelector(".eyes-happy"),eyesSurprised:svg.querySelector(".eyes-surprised"),eyesCrying:svg.querySelector(".eyes-crying"),mouthWrap:svg.querySelector(".rig-mouth"),mouths:{smile:svg.querySelector(".mouth-smile"),happy:svg.querySelector(".mouth-happy"),warning:svg.querySelector(".mouth-warning"),angry:svg.querySelector(".mouth-angry"),crying:svg.querySelector(".mouth-crying"),surprised:svg.querySelector(".mouth-surprised"),talk1:svg.querySelector(".mouth-talk1"),talk2:svg.querySelector(".mouth-talk2")},pupilL:svg.querySelector(".pupil-l"),pupilR:svg.querySelector(".pupil-r"),eyelidL:svg.querySelector(".eyelid-l"),eyelidR:svg.querySelector(".eyelid-r"),blush:svg.querySelector(".rig-blush"),angryFlush:svg.querySelector(".rig-angry-flush"),sadShade:svg.querySelector(".rig-sad-shade"),browsWarning:svg.querySelector(".brows-warning"),browsAngry:svg.querySelector(".brows-angry"),browsCrying:svg.querySelector(".brows-crying"),fxHappy:svg.querySelector(".fx-happy"),fxWarning:svg.querySelector(".fx-warning"),fxAngry:svg.querySelector(".fx-angry"),fxCrying:svg.querySelector(".fx-crying"),fxBonus:svg.querySelector(".fx-float-bonus"),fxSweat:svg.querySelector(".fx-sweat"),fxQmark:svg.querySelector(".fx-qmark"),fxVein:svg.querySelector(".fx-vein"),fxGloom:svg.querySelector(".fx-gloom") };
           if (rig.el && svg) {
-          rig.el.tears1=[];rig.el.tears2=[];rig.el.tears3=[];rig.el.steams=[];rig.el.cyberScans=[]; rig.el.eyesNormal=svg.querySelector(".eyes-normal");rig.el.eyesHappy=svg.querySelector(".eyes-happy");rig.el.eyesSurprised=svg.querySelector(".eyes-surprised");rig.el.eyesCrying=svg.querySelector(".eyes-crying"); }
+          rig.el.tears1=[];rig.el.tears2=[];rig.el.tears3=[];rig.el.steams=[];rig.el.cyberScans=[];
+          const lidT=svg.querySelector('.eyelid-l'),lidR=svg.querySelector('.eyelid-r');
+          if(lidT&&lidR){window.gsap.set([lidT,lidR],{scaleY:0,svgOrigin:'110 88'});}
+          const lowT=svg.querySelector('.eyelid-low-l'),lowR=svg.querySelector('.eyelid-low-r');
+          if(lowT&&lowR){window.gsap.set([lowT,lowR],{scaleY:0,svgOrigin:'110 132'});}
+          rig.el.eyesNormal=svg.querySelector(".eyes-normal");rig.el.eyesHappy=svg.querySelector(".eyes-happy");rig.el.eyesSurprised=svg.querySelector(".eyes-surprised");rig.el.eyesCrying=svg.querySelector(".eyes-crying"); }
           rig.setMood(next);
           requestAnimationFrame(() => rig.tapReaction());
         }
@@ -2543,6 +2555,28 @@
       function initMascotParallaxAndClick() {
         const stage = document.getElementById("hero-mascot-stage");
         const mount = document.getElementById("hero-mascot-mount");
+
+        // One gaze controller for the whole page: pupils follow the cursor;
+        // hovering the stage adds the existing 3D parallax tilt.
+        if (!matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)").matches) {
+          let gazeRaf = 0;
+          addEventListener("pointermove", (e) => {
+            if (!window.heroRig || !window.gsap) return;
+            const svg = document.querySelector("#hero-mascot-mount svg");
+            if (!svg) return;
+            const r = svg.getBoundingClientRect();
+            if (!r.width || !r.height) return;
+            const nx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (innerWidth / 2)));
+            const ny = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (innerHeight / 2)));
+            if (gazeRaf) return;
+            gazeRaf = requestAnimationFrame(() => {
+              gazeRaf = 0;
+              window.heroRig.lookAt(nx * 5.5, ny * 4);
+              const p = [svg.querySelector(".pupil-l"), svg.querySelector(".pupil-r")].filter(Boolean);
+              if (p.length) window.gsap.to(p, { x: nx * 5.5, y: ny * 4, duration: 0.24, ease: "power2.out", overwrite: "auto" });
+            });
+          }, { passive: true });
+        }
 
         stage.addEventListener("pointermove", (e) => {
           if (matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)").matches) return;
