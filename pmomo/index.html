@@ -1559,7 +1559,9 @@
       pointer-events:none;
     }
     .scroll-mascot.show { opacity:1; transform:scale(1) translateY(0); pointer-events:auto; }
-    .scroll-mascot .momon-mascot-svg { width:100%; height:100%; transform:scale(1.28) translateY(8%); }
+    .scroll-mascot { padding:0; visibility:hidden; }
+    .scroll-mascot.show { visibility:visible; }
+    .scroll-mascot svg { display:block;width:100%;height:100%;pointer-events:none; }
     .scroll-mascot::after { content:attr(data-mood-label); position:absolute; bottom:-20px; left:50%; transform:translateX(-50%); font-size:10px; font-weight:800; color:var(--momo-primary); white-space:nowrap; }
 
     /* --- 3) dAIary emotion ↔ technical toggle --- */
@@ -1625,6 +1627,14 @@
     }
   #team-gem{display:flex;align-items:center;gap:9px;min-height:44px;width:fit-content;padding:3px 14px 3px 5px;margin:0 0 14px;background:linear-gradient(110deg,#56243f,#341328);border:1px solid #a05d84;border-radius:12px;color:#fff4fa;text-align:left;cursor:pointer}#team-gem small,#team-gem strong{display:block}#team-gem small{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#ffc3e0}#team-gem strong{font-size:15px;line-height:1.25;letter-spacing:.015em}#team-gem:hover,#team-gem:focus-visible{border-color:#ffd1e9}#team-gem .gem-star{transform-box:fill-box;transform-origin:center}@media(max-width:760px){#team-gem{margin-inline:auto}}
   .credit-links{display:flex;align-items:center;gap:clamp(10px,2vw,24px);flex-wrap:wrap}.credit-links>a{display:inline-flex;align-items:center;min-height:44px;color:#fff}.credit-links .bersious-signature{gap:10px;padding:0 16px;border:1px solid #464352;border-radius:999px;background:#141318;text-decoration:none;color:#b6b4bf}.bersious-signature b{font:700 16px/1.1 ui-monospace,monospace;color:#d8b6ed;background:linear-gradient(105deg,#7db9ff,#c79cf4 55%,#ffa4cf);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}.bersious-signature:hover,.bersious-signature:focus-visible{border-color:#c49ad6}@media(max-width:640px){.footer-inner{align-items:flex-start;flex-direction:column}.credit-links{width:100%}.credit-links .bersious-signature{margin-left:auto}}@media(forced-colors:active){.bersious-signature b{-webkit-text-fill-color:LinkText}}
+  /* Product artwork comes from the same registry as the in-app picker. */
+    #hero-mascot-stage{border:0;background:transparent;padding:0}
+    #hero-mascot-mount{display:block;max-width:92%;height:auto;aspect-ratio:1}#hero-mascot-mount svg{display:block;width:100%;height:100%}
+    .hero-mascot-col{min-width:0}.mascot-speech{min-height:4em;display:grid;place-items:center;text-wrap:balance}
+    .hero-workbench{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:clamp(20px,4vw,54px);margin-top:clamp(24px,4vw,56px);padding-top:24px;border-top:1px solid #ffffff30}.hero-workbench .hero-journey,.hero-workbench .vault-sim{margin:0;width:100%;max-width:none}
+    @media(max-width:900px){.hero-workbench{grid-template-columns:1fr}.hero-grid{gap:24px}.mascot-parallax-stage{max-width:min(310px,100%)}.mascot-aura-disc,.mascot-orbit-ring{max-width:94%;height:auto;aspect-ratio:1}.mascot-speech{max-width:min(320px,100%)}}
+    @media(prefers-reduced-motion:no-preference){#hero-mascot-mount .rig-root{animation:productIdle 3s ease-in-out infinite}#hero-mascot-mount .rig-accessory{transform-box:fill-box;transform-origin:center bottom;animation:productSway 2.5s ease-in-out infinite alternate}.hero-workbench .jn-link{transition:background .2s,transform .2s}.hero-workbench .jn-link:is(:hover,:focus-visible){transform:translateY(-3px)}@keyframes productIdle{50%{transform:translateY(-3px)}}@keyframes productSway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}}
+  #features .ecosystem-card{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(20px,5vw,72px)}#features .ecosystem-card .bento-media{height:auto;aspect-ratio:706/538;border-radius:16px;overflow:hidden}#features .ecosystem-card .bento-media img{display:block;width:100%!important;height:auto!important;border-radius:0}#features .ecosystem-card .bento-media::before{content:none}@media(max-width:720px){#features .ecosystem-card{grid-template-columns:1fr}}
   </style>
   <link rel="stylesheet" href="/pmomo/assets/pitch-view.css">
 </head>
@@ -1735,6 +1745,22 @@
               <a class="deck-shortcut" href="#slides" data-i18n="pitchLink">Xem slide ↓</a>
             </div>
 
+          </div>
+          <!-- Right Official Momon Mascot 3D Parallax Stage -->
+          <div class="hero-mascot-col">
+            <div class="mascot-speech" id="mascot-speech">Chào bạn! Hôm nay để Momon giữ két hộ nha!</div>
+
+            <button type="button" aria-label="Momon · Chạm để trò chuyện" class="mascot-parallax-stage" id="hero-mascot-stage" title="Bấm vào Momon để tương tác">
+              <span class="mascot-aura-disc"></span>
+              <span class="mascot-orbit-ring"></span>
+              <!-- Official Momon Mascot injected by window.renderMomonMascot() -->
+              <span class="momon-mascot-wrap" id="hero-mascot-mount"></span>
+            </button>
+
+
+          </div>
+        </div>
+        <div class="hero-workbench">
             <ol class="hero-journey" aria-label="Hành trình tính năng Momon">
               <li>
                 <a class="jn-link" href="#stage" data-jump-step="0">
@@ -1779,21 +1805,6 @@
               </div>
               <p class="vault-reply" id="vault-reply" aria-live="polite">Momon đang giữ két cho bạn… thử bấm một nút ở trên nhé!</p>
             </div>
-          </div>
-
-          <!-- Right Official Momon Mascot 3D Parallax Stage -->
-          <div class="hero-mascot-col">
-            <div class="mascot-speech" id="mascot-speech">Chào bạn! Hôm nay để Momon giữ két hộ nha!</div>
-
-            <div class="mascot-parallax-stage" id="hero-mascot-stage" title="Bấm vào Momon để tương tác">
-              <div class="mascot-aura-disc"></div>
-              <div class="mascot-orbit-ring"></div>
-              <!-- Official Momon Mascot injected by window.renderMomonMascot() -->
-              <div class="momon-mascot-wrap" id="hero-mascot-mount"></div>
-            </div>
-
-
-          </div>
         </div>
       </div>
     </section>
@@ -1969,15 +1980,15 @@
           </article>
 
           <!-- Card 3 (6-col) — iOS ecosystem -->
-          <article class="bento-card span-6 reveal" data-tilt style="--i:2;">
+          <article class="bento-card span-6 reveal ecosystem-card" data-tilt style="--i:2;">
             <span class="tilt-glow" aria-hidden="true"></span>
             <div class="bento-head">
               <div class="bento-tag">HỆ SINH THÁI IOS</div>
               <h3 data-i18n="b3_t">Hệ sinh thái 10+ ứng dụng liên thông</h3>
               <p data-i18n="b3_d">Zalo, Sacombank, Grab, Wikipedia, Ghi chú, Camera hoạt động đồng bộ cùng Momon.</p>
             </div>
-            <div class="bento-media" style="--shot:url('/pmomo/assets/feature-ios-sandbox.webp')">
-              <img src="/pmomo/assets/feature-ios-sandbox.webp" alt="Màn hình iOS 10+ ứng dụng" />
+            <div class="bento-media" style="--shot:url('/pmomo/assets/ios-launcher-grid.webp')">
+              <img src="/pmomo/assets/ios-launcher-grid.webp" width="706" height="538" loading="lazy" alt="Lưới 12 ứng dụng trong Momon, gồm Zalo, Grab, Ghi chú và Wikipedia" />
             </div>
           </article>
 
@@ -2180,195 +2191,13 @@
       /* ========================================================================
        * 1. OFFICIAL MOMON MASCOT RIG (ZERO BLACK OUTLINES — EXACT FLAT VECTOR)
        * ======================================================================== */
-      function buildOfficialMomonSVG(uid, mood = "joy") {
-        // Exact color tokens from the official Momon reference character
-        const hairGrad = `${uid}_hair`;
-        const bangGrad = `${uid}_bang`;
-        const overallGrad = `${uid}_ovr`;
-
-        // Eye expressions (default 'joy' = exact thick dark-purple ^ ^ arches)
-        let eyesMarkup = "";
-        if (mood === "wink") {
-          eyesMarkup = `
-            <path d="M 103 136 C 107 118, 129 118, 133 136" fill="none" stroke="#3C165C" stroke-width="7.5" stroke-linecap="round"/>
-            <ellipse cx="162" cy="129" rx="10.5" ry="12" fill="#3C165C"/>
-            <circle cx="158.5" cy="124.5" r="3.6" fill="#FFFFFF"/>
-            <circle cx="165" cy="133" r="1.8" fill="#FFFFFF"/>
-          `;
-        } else if (mood === "sulk") {
-          eyesMarkup = `
-            <ellipse cx="118" cy="130" rx="10" ry="10.5" fill="#3C165C"/>
-            <circle cx="115" cy="126.5" r="3.2" fill="#FFFFFF"/>
-            <ellipse cx="162" cy="130" rx="10" ry="10.5" fill="#3C165C"/>
-            <circle cx="159" cy="126.5" r="3.2" fill="#FFFFFF"/>
-            <path d="M 104 114 L 131 121" fill="none" stroke="#3C165C" stroke-width="5.5" stroke-linecap="round"/>
-            <path d="M 176 114 L 149 121" fill="none" stroke="#3C165C" stroke-width="5.5" stroke-linecap="round"/>
-          `;
-        } else {
-          // Official 'joy' & 'shield' joyful ^ ^ arches
-          eyesMarkup = `
-            <path d="M 103 136 C 107 118, 129 118, 133 136" fill="none" stroke="#3C165C" stroke-width="7.5" stroke-linecap="round"/>
-            <path d="M 147 136 C 151 118, 173 118, 177 136" fill="none" stroke="#3C165C" stroke-width="7.5" stroke-linecap="round"/>
-          `;
-        }
-
-        // Mouth expressions (default 'joy' = exact D-shaped laugh + 1 centered white tooth + coral tongue)
-        let mouthMarkup = "";
-        if (mood === "sulk") {
-          mouthMarkup = `
-            <path d="M 131 159 Q 140 151 149 159" fill="none" stroke="#3C165C" stroke-width="5.5" stroke-linecap="round"/>
-          `;
-        } else {
-          mouthMarkup = `
-            <path d="M 121 146 H 159 C 159 169, 150 175, 140 175 C 130 175, 121 169, 121 146 Z" fill="#3C165C"/>
-            <rect x="133.5" y="146" width="13" height="8.5" rx="2.6" fill="#FFFFFF"/>
-            <ellipse cx="140" cy="168.5" rx="11.5" ry="5.5" fill="#F25E7C"/>
-          `;
-        }
-
-        // Optional clean AI Shield prop floating beside character in 'shield' mood
-        const shieldProp = mood === "shield" ? `
-          <g transform="translate(188, 158)">
-            <path d="M 28 0 L 54 10 V 34 C 54 53 42 64 28 72 C 14 64 2 53 2 34 V 10 Z" fill="#D82D8B"/>
-            <path d="M 28 7 L 47 14.5 V 33 C 47 48 38 57 28 63 C 18 57 9 48 9 33 V 14.5 Z" fill="#FF7EB6" opacity="0.34"/>
-            <path d="M 19 35 L 25.5 41.5 L 38 28" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-          </g>
-        ` : "";
-
-        // Optional cute lock badge in 'sulk' mood
-        const sulkProp = mood === "sulk" ? `
-          <g transform="translate(194, 158)">
-            <path d="M 14 18 V 11 C 14 3 34 3 34 11 V 18" fill="none" stroke="#F8FAFC" stroke-width="5" stroke-linecap="round"/>
-            <rect x="5" y="17" width="38" height="30" rx="9" fill="#EF4444"/>
-            <text x="24" y="37" text-anchor="middle" fill="#FFFFFF" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">30d</text>
-          </g>
-        ` : "";
-
-        return `
-          <svg class="momon-mascot-svg" viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Linh vật Momon chính thức">
-            <defs>
-              <linearGradient id="${hairGrad}" x1="0.3" y1="0" x2="0.6" y2="1">
-                <stop offset="0%" stop-color="#F254A0"/>
-                <stop offset="56%" stop-color="#D61F7A"/>
-                <stop offset="100%" stop-color="#B0105D"/>
-              </linearGradient>
-              <linearGradient id="${bangGrad}" x1="0.2" y1="0" x2="0.5" y2="1">
-                <stop offset="0%" stop-color="#EB3D93"/>
-                <stop offset="100%" stop-color="#BC1263"/>
-              </linearGradient>
-              <linearGradient id="${overallGrad}" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#834BFF"/>
-                <stop offset="100%" stop-color="#6735E6"/>
-              </linearGradient>
-            </defs>
-
-            <!-- Soft Lavender-Grey Ground Shadow (synced with hover float) -->
-            <ellipse class="momon-ground-shadow" cx="140" cy="256" rx="44" ry="8" fill="#D9C7DF"/>
-
-            <!-- Floating Character Body Group -->
-            <g class="momon-body-float">
-
-              <!-- 1. Arms Stretched Wide Outward (White Long Sleeves + Round Peach Hands) -->
-              <g>
-                <path d="M 108 192 L 64 176" stroke="#FFFFFF" stroke-width="19" stroke-linecap="round"/>
-                <circle cx="58" cy="174" r="12.5" fill="#FCC0C2"/>
-                <path d="M 172 192 L 216 176" stroke="#FFFFFF" stroke-width="19" stroke-linecap="round"/>
-                <circle cx="222" cy="174" r="12.5" fill="#FCC0C2"/>
-              </g>
-
-              <!-- 2. Legs, White Socks & Pill Dark-Purple Shoes -->
-              <g>
-                <rect x="120" y="224" width="12" height="10" rx="4" fill="#FCC0C2"/>
-                <rect x="148" y="224" width="12" height="10" rx="4" fill="#FCC0C2"/>
-                <rect x="120" y="229" width="12" height="10" fill="#FFFFFF"/>
-                <rect x="148" y="229" width="12" height="10" fill="#FFFFFF"/>
-                <rect x="111" y="237" width="25" height="11" rx="5.5" fill="#492185"/>
-                <rect x="144" y="237" width="25" height="11" rx="5.5" fill="#492185"/>
-              </g>
-
-              <!-- 3. White Shirt Torso + Violet-Purple Bib Overalls -->
-              <g>
-                <rect x="104" y="176" width="72" height="40" rx="12" fill="#FFFFFF"/>
-                <!-- Bib Overall Main Body -->
-                <path d="M 102 198 H 178 V 214 C 178 226 168 232 154 232 H 126 C 112 232 102 226 102 214 Z" fill="url(#${overallGrad})"/>
-                <!-- Vertical Straps -->
-                <rect x="112" y="177" width="13" height="26" rx="2" fill="url(#${overallGrad})"/>
-                <rect x="155" y="177" width="13" height="26" rx="2" fill="url(#${overallGrad})"/>
-                <!-- Two Pale-Lavender Round Buttons -->
-                <circle cx="118.5" cy="203" r="5" fill="#E6DCFF"/>
-                <circle cx="161.5" cy="203" r="5" fill="#E6DCFF"/>
-                <!-- Small Front Pocket -->
-                <rect x="130" y="208" width="20" height="16" rx="5.5" fill="#6632E0"/>
-                <path d="M 133 211 H 147" stroke="#9B72FF" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
-              </g>
-
-              <!-- 4. Head Group (Interactive Pointer Parallax Target) -->
-              <g class="momon-head-track">
-                <!-- Diagonal Thin Magenta Hairpin Sticks -->
-                <line x1="76" y1="74" x2="54" y2="59" stroke="#DB2777" stroke-width="4.5" stroke-linecap="round"/>
-                <line x1="204" y1="79" x2="227" y2="69" stroke="#DB2777" stroke-width="4.5" stroke-linecap="round"/>
-
-                <!-- Two Lower Side Buns/Puffs (Deep Magenta) -->
-                <circle cx="67" cy="156" r="24" fill="#B3105B"/>
-                <circle cx="213" cy="156" r="24" fill="#B3105B"/>
-
-                <!-- Wide Squircle Bob Hair (Rich Vertical MoMo Magenta Gradient) -->
-                <path d="M 67 98 C 67 56, 94 42, 140 42 C 186 42, 213 56, 213 98 L 214 152 C 214 174, 198 183, 174 183 L 106 183 C 82 183, 66 174, 66 152 Z" fill="url(#${hairGrad})"/>
-
-                <!-- Glossy Top-Left Pastel-Pink Highlight Arc -->
-                <path d="M 96 63 C 102 55, 114 52, 126 52" fill="none" stroke="#F9B4D5" stroke-width="4.5" stroke-linecap="round" opacity="0.68"/>
-
-                <!-- Top Bright Mint-Teal Sprout Leaves & Oval Knot -->
-                <g class="momon-sprout-group">
-                  <path d="M 139 45 C 122 45, 108 30, 111 12 C 128 11, 140 24, 140 42 Z" fill="#22E59E"/>
-                  <path d="M 141 45 C 158 45, 172 32, 171 15 C 154 14, 141 26, 140 42 Z" fill="#14B88E"/>
-                  <ellipse cx="140" cy="40" rx="9.5" ry="6" fill="#99F6D8"/>
-                </g>
-
-                <!-- Side Semicircular Ears + Inner Curve -->
-                <circle cx="88" cy="138" r="13" fill="#FCC0C2"/>
-                <path d="M 88 133 C 83 135, 83 141, 88 143" fill="none" stroke="#EA979D" stroke-width="3" stroke-linecap="round"/>
-                <circle cx="192" cy="138" r="13" fill="#FCC0C2"/>
-                <path d="M 192 133 C 197 135, 197 141, 192 143" fill="none" stroke="#EA979D" stroke-width="3" stroke-linecap="round"/>
-
-                <!-- Warm Peach-Pink Rounded-Square Face -->
-                <rect x="88" y="88" width="104" height="88" rx="28" fill="#FCC0C2"/>
-
-                <!-- Straight Bangs with Iconic Right-Side Triangular V-Notch (~72% across) -->
-                <path d="M 86 96 L 86 72 C 86 52, 106 44, 140 44 C 174 44, 194 52, 194 72 L 194 99 L 179 99 L 171 83 L 162 98 Z" fill="url(#${bangGrad})"/>
-
-                <!-- Inner Face Features (Parallax shifts slightly more for 3D depth) -->
-                <g class="momon-face-track">
-                  <!-- Soft Coral-Pink Horizontal Blush Ovals -->
-                  <ellipse cx="105" cy="149" rx="12" ry="6.5" fill="#F68295" opacity="0.8"/>
-                  <ellipse cx="175" cy="149" rx="12" ry="6.5" fill="#F68295" opacity="0.8"/>
-
-                  <!-- Eyes & Mouth -->
-                  ${eyesMarkup}
-                  ${mouthMarkup}
-                </g>
-
-                <!-- Tiny Soft-Pink Heart Near Right Hairpin -->
-                <path transform="translate(205, 86) scale(0.55) rotate(12)" d="M 0 3 C 0 -4 -10 -5 -10 2 C -10 8 0 14 0 14 C 0 14 10 8 10 2 C 10 -5 0 -4 0 3 Z" fill="#F472B6" opacity="0.85"/>
-
-                <!-- Left 4-Point Pink Sparkle & Right 4-Point Golden-Yellow Sparkle -->
-                <path class="momon-sparkle-l" d="M 62 108 Q 62 118 71 118 Q 62 118 62 128 Q 62 118 53 118 Q 62 118 62 108 Z" fill="#F43F8E"/>
-                <path class="momon-sparkle-r" d="M 218 105 Q 218 118 230 118 Q 218 118 218 131 Q 218 118 206 118 Q 218 118 218 105 Z" fill="#F59E0B"/>
-              </g>
-
-              ${shieldProp}
-              ${sulkProp}
-            </g>
-          </svg>
-        `;
-      }
-
       window.renderMomonMascot = function renderMomonMascot(container, { mood = "joy" } = {}) {
         const host = typeof container === "string" ? document.querySelector(container) : container;
         if (!host) return null;
         host.dataset.momonMood = mood;
         if (host.id === "hero-mascot-mount") {
-          host.innerHTML = buildOfficialMomonSVG("heroMomon", mood);
+          const productMood = {joy:"happy", wink:"happy", sulk:"angry", shield:"warning"}[mood] || "happy";
+          host.innerHTML = window.VaultMateCharacters.renderSVG("ban_gai", {instanceKey:"heroMomon", mood:productMood});
           return host.firstElementChild;
         }
         let img = host.querySelector("img");
@@ -2568,6 +2397,7 @@
       }
 
       function triggerMascotBounce() {
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         const wrap = document.getElementById("hero-mascot-mount");
         wrap.classList.remove("is-boing");
         void wrap.offsetWidth;
@@ -2589,22 +2419,15 @@
         const mount = document.getElementById("hero-mascot-mount");
 
         stage.addEventListener("pointermove", (e) => {
+          if (matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)").matches) return;
           const r = stage.getBoundingClientRect();
           const nx = (e.clientX - r.left) / r.width - 0.5;
           const ny = (e.clientY - r.top) / r.height - 0.5;
           mount.style.transform = `rotateY(${nx * 14}deg) rotateX(${-ny * 12}deg)`;
-          const head = mount.querySelector(".momon-head-track");
-          const face = mount.querySelector(".momon-face-track");
-          if (head) head.setAttribute("transform", `translate(${(nx * 7).toFixed(1)}, ${(ny * 6).toFixed(1)})`);
-          if (face) face.setAttribute("transform", `translate(${(nx * 5).toFixed(1)}, ${(ny * 4).toFixed(1)})`);
         });
 
         stage.addEventListener("pointerleave", () => {
           mount.style.transform = "";
-          const head = mount.querySelector(".momon-head-track");
-          const face = mount.querySelector(".momon-face-track");
-          if (head) head.removeAttribute("transform");
-          if (face) face.removeAttribute("transform");
         });
 
         stage.addEventListener("click", () => {
@@ -2867,7 +2690,7 @@
         let lastScrollMood = '';
         function initScrollMascot() {
           const mini = document.getElementById('scroll-mascot');
-          window.renderMomonMascot(mini, { mood: 'joy' });
+
           mini.addEventListener('click', () => { window.scrollTo({ top: 0, behavior: 'smooth' }); });
           const onScrollMini = () => {
             const y = window.scrollY;
@@ -2877,7 +2700,8 @@
             const seg = SCROLL_MOODS.find(s => p < s.until) || SCROLL_MOODS[SCROLL_MOODS.length - 1];
             if (seg.mood !== lastScrollMood) {
               lastScrollMood = seg.mood;
-              window.renderMomonMascot(mini, { mood: seg.mood });
+              const mood = {sulk:'angry', shield:'warning'}[seg.mood] || 'happy';
+              mini.innerHTML = window.VaultMateCharacters.getAvatarSVG('ban_gai', mood, 'scrollHead');
               mini.dataset.moodLabel = seg.label;
               mini.setAttribute('data-mood-label', seg.label);
             }
@@ -3018,7 +2842,7 @@
   </script>
 
   <!-- Nâng cấp: scroll mascot, QR modal -->
-  <div class="scroll-mascot" id="scroll-mascot" role="img" aria-label="Momon theo dõi cuộn trang"></div>
+  <button type="button" class="scroll-mascot" id="scroll-mascot" aria-label="Về đầu trang" title="Về đầu trang"></button>
   <div class="qr-modal" id="qr-modal" role="dialog" aria-modal="true" aria-label="Mã QR mở Momon App">
     <div class="qr-card">
       <h3>Quét QR mở Momon App</h3>
