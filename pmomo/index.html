@@ -48,6 +48,7 @@
       --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
       --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
       --container: 1200px;
+      --header-h: 74px;
       --hp: 0;
     }
 
@@ -410,18 +411,19 @@
 
     /* Masked Word-by-Word Reveal Headline (h1.words) */
     h1.words {
-      font-size: clamp(38px, 5vw, 64px);
+      font-size: clamp(32px, 3.85vw, 50px);
       font-weight: 800;
-      line-height: 1.28;
+      line-height: 1.18;
       letter-spacing: -0.028em;
       margin: 0 0 18px;
+      text-wrap: balance;
     }
     h1.words .hl {
       display: inline-block;
       overflow: hidden;
       vertical-align: bottom;
-      padding: 2px 0 6px;
-      margin-bottom: -6px;
+      padding: 0.03em 0 0.14em;
+      margin-bottom: -0.14em;
     }
     h1.words .wi {
       display: inline-block;
@@ -722,7 +724,7 @@
     .wow-split {
       font-size: clamp(30px, 3.8vw, 46px);
       font-weight: 800;
-      line-height: 1.28;
+      line-height: 1.22;
       letter-spacing: -0.024em;
       margin: 0 0 20px;
     }
@@ -730,8 +732,8 @@
       display: inline-block;
       overflow: hidden;
       vertical-align: bottom;
-      padding: 2px 0 5px;
-      margin-bottom: -5px;
+      padding: 0.03em 0 0.14em;
+      margin-bottom: -0.14em;
     }
     .wow-split .w > span {
       display: inline-block;
@@ -1656,7 +1658,7 @@
     .hero-mascot-col{min-width:0}.mascot-speech{min-height:4em;display:grid;place-items:center;text-wrap:balance}
     .hero-workbench{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:clamp(20px,4vw,54px);margin-top:clamp(24px,4vw,56px);padding-top:24px;border-top:1px solid #ffffff30}.hero-workbench .hero-journey,.hero-workbench .vault-sim{margin:0;width:100%;max-width:none}
     @media(max-width:900px){.hero-workbench{grid-template-columns:1fr}.hero-grid{gap:24px}.mascot-parallax-stage{max-width:min(310px,100%)}.mascot-aura-disc,.mascot-orbit-ring{max-width:94%;height:auto;aspect-ratio:1}.mascot-speech{max-width:min(320px,100%)}}
-    @media(prefers-reduced-motion:no-preference){.hero-mascot-col .mascot-speech{transition:transform .2s}}#hero-mascot-mount .rig-accessory{transform-box:fill-box;transform-origin:center bottom;animation:productSway 2.5s ease-in-out infinite alternate}.hero-workbench .jn-link{transition:background .2s,transform .2s}.hero-workbench .jn-link:is(:hover,:focus-visible){transform:translateY(-3px)}@keyframes productIdle{50%{transform:translateY(-3px)}}@keyframes productSway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}}
+    @media(prefers-reduced-motion:no-preference){.hero-mascot-col .mascot-speech{transition:transform .2s}}#hero-mascot-mount .rig-accessory{transform-box:fill-box;transform-origin:center bottom;animation:productSway 2.5s ease-in-out infinite alternate}.hero-workbench .jn-link{transition:background .2s,transform .2s}.hero-workbench .jn-link:is(:hover,:focus-visible){transform:translateY(-3px)}@keyframes productIdle{50%{transform:translateY(-3px)}}@keyframes productSway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
   #features .ecosystem-card{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(20px,5vw,72px)}#features .ecosystem-card .bento-media{height:auto;aspect-ratio:706/538;border-radius:16px;overflow:hidden}#features .ecosystem-card .bento-media img{display:block;width:100%!important;height:auto!important;border-radius:0}#features .ecosystem-card .bento-media::before{content:none}@media(max-width:720px){#features .ecosystem-card{grid-template-columns:1fr}}
   #vault-sim .vault-bals{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:8px}#vault-sim .vault-bal{min-width:0;padding:10px}#vault-sim .vault-bal b{font-size:clamp(17px,3vw,24px)}#vault-sim .total{grid-column:1/-1;display:flex;align-items:center;gap:8px}.vault-token{position:absolute;z-index:2;pointer-events:none;padding:3px 8px;border-radius:99px;background:#9b1058;color:white;font-size:12px;font-weight:800}.vault-btn:disabled{opacity:.5;cursor:default}
   @media(prefers-reduced-motion:reduce){.vault-token{display:none!important}#hero-mascot-mount .rig-root,#hero-mascot-mount .rig-accessory,.momon-body-float{animation:none!important}}
@@ -1769,6 +1771,270 @@
       #metrics .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
     }
     @media(max-width:360px){#metrics .stats-grid{grid-template-columns:1fr}#faq .faq-content{padding-left:16px}}
+
+    /* =========================================================================
+     * 14. LIVING LEDGER THREAD — VISUAL & MOTION LAYER (/pmomo UPGRADE)
+     * ========================================================================= */
+    @media (max-width: 860px) {
+      :root { --header-h: 64px; }
+    }
+    @media (max-width: 600px) {
+      .dot { display: none; }
+      .site-header.scrolled {
+        background: #150612;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+    }
+    #vault-sim { scroll-margin-top: calc(var(--header-h, 74px) + 12px); }
+
+    /* Hero Rule Seal & Clean CTA Arrow */
+    .hero { padding-bottom: 84px; }
+    #hero .hero-actions .try-momo-cta svg { display: none; }
+    .hero .brand-slogan {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 15px 7px 11px;
+      margin: 0 0 16px;
+      border-radius: 999px;
+      background: linear-gradient(95deg, rgba(165, 0, 100, 0.42), rgba(255, 126, 182, 0.12));
+      border: 1px solid rgba(255, 126, 182, 0.42);
+      box-shadow: 0 10px 26px -14px rgba(216, 45, 139, 0.65);
+      color: #FFF2F8;
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.38;
+      letter-spacing: -0.005em;
+    }
+    .hero .brand-slogan::before {
+      content: "";
+      flex: 0 0 8px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #FF7EB6;
+      box-shadow: 0 0 0 4px rgba(255, 126, 182, 0.24);
+      animation: ruleSealPulse 3.6s ease-in-out infinite;
+    }
+    @media (max-width: 560px) {
+      .hero .brand-slogan {
+        font-size: 12.5px;
+        padding: 6px 12px 6px 10px;
+        gap: 8px;
+      }
+    }
+    @keyframes ruleSealPulse {
+      0%, 100% { transform: scale(0.92); box-shadow: 0 0 0 3px rgba(255, 126, 182, 0.2); }
+      50% { transform: scale(1.12); box-shadow: 0 0 0 6px rgba(255, 126, 182, 0.34); }
+    }
+
+    /* Hero Workbench Living Rule Thread (removes duplicate orphan border) */
+    .hero-workbench {
+      position: relative;
+      border-top-color: rgba(255, 255, 255, 0.14);
+    }
+    .hero-workbench::before {
+      content: "";
+      position: absolute;
+      top: -1px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 126, 182, 0.78) 28%, #A50064 62%, transparent 100%);
+      background-size: 160% 100%;
+      animation: ledgerThreadBreath 6.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes ledgerThreadBreath {
+      0%, 100% { background-position: 0% 50%; opacity: 0.72; }
+      50% { background-position: 100% 50%; opacity: 1; }
+    }
+    .hero-workbench .hero-journey {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    /* Live Invariant Ledger Rail inside #vault-sim */
+    .vault-ledger-rail {
+      margin-top: 12px;
+      padding: 10px 12px 9px;
+      border-radius: 14px;
+      background: rgba(165, 0, 100, 0.045);
+      border: 1px solid rgba(165, 0, 100, 0.12);
+      transition: border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+    .vault-ledger-rail.is-locked {
+      border-color: rgba(165, 0, 100, 0.55);
+      box-shadow: 0 0 0 4px rgba(165, 0, 100, 0.12);
+    }
+    .vault-rail-track {
+      position: relative;
+      height: 9px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #A50064 0%, #6E0644 100%);
+      overflow: hidden;
+      display: flex;
+    }
+    .vault-rail-wallet {
+      display: block;
+      height: 100%;
+      width: calc(var(--wallet-ratio, 0.9091) * 100%);
+      background: linear-gradient(90deg, #FF99C8 0%, #FF5CA8 100%);
+      border-radius: 999px 0 0 999px;
+      transition: width 0.52s var(--ease-out);
+    }
+    .vault-rail-safe {
+      flex: 1 1 auto;
+      height: 100%;
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.12) 0 4px,
+        transparent 4px 9px
+      );
+    }
+    .vault-rail-knot {
+      position: absolute;
+      top: 50%;
+      left: calc(var(--wallet-ratio, 0.9091) * 100%);
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2.5px solid var(--momo-primary);
+      transform: translate(-50%, -50%);
+      box-shadow: 0 1px 6px rgba(31, 10, 27, 0.35);
+      transition: left 0.52s var(--ease-out);
+    }
+    .vault-rail-note {
+      margin: 7px 0 0;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--ink-600);
+    }
+
+    /* Horizon Sash & Alternating Weight/Tint Rhythm on .promise-ribbon */
+    .promise-ribbon {
+      margin-top: -22px;
+      margin-bottom: -22px;
+      box-shadow: 0 18px 38px -16px rgba(21, 6, 18, 0.5), 0 0 0 4px rgba(255, 255, 255, 0.94);
+    }
+    .promise-ribbon span em:nth-of-type(even) {
+      color: #FFD4E8;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+    }
+
+    /* Purposeful Radial Cursor Halo (.cursor-ink — zero blur filter) */
+    .cursor-ink {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 115;
+      opacity: 0;
+      background: radial-gradient(circle, rgba(216, 45, 139, 0.10) 0%, rgba(255, 126, 182, 0.035) 44%, transparent 70%);
+      transition: opacity 0.32s ease;
+      will-change: transform;
+    }
+    .cursor-ink.is-live { opacity: 1; }
+    .cursor-ink.is-hot {
+      background: radial-gradient(circle, rgba(165, 0, 100, 0.16) 0%, rgba(255, 126, 182, 0.055) 40%, transparent 66%);
+    }
+    @media (max-width: 800px), (pointer: coarse) {
+      .cursor-ink { display: none !important; }
+    }
+
+    /* Stage 4-Touchpoint Gliding Thread (#stage) */
+    @media (min-width: 761px) {
+      #stage .stage-steps {
+        position: relative;
+        padding-left: 16px;
+      }
+      #stage .stage-steps::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 6px;
+        bottom: 6px;
+        width: 2px;
+        border-radius: 99px;
+        background: rgba(255, 255, 255, 0.13);
+      }
+      #stage .stage-steps::after {
+        content: "";
+        position: absolute;
+        left: -0.5px;
+        top: 6px;
+        width: 3px;
+        height: calc((100% - 12px) / 4);
+        border-radius: 99px;
+        background: linear-gradient(180deg, #FF7EB6 0%, #A50064 100%);
+        box-shadow: 0 0 12px rgba(255, 126, 182, 0.55);
+        transform: translateY(calc(var(--stage-idx, 0) * 100%));
+        transition: transform 0.36s var(--ease-out);
+      }
+    }
+    .scene-detail {
+      position: relative;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .scene-detail::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 26px;
+      right: 26px;
+      height: 3px;
+      border-radius: 0 0 99px 99px;
+      background: linear-gradient(90deg, var(--momo-primary), var(--momo-pink));
+      opacity: 0.85;
+    }
+
+    /* FAQ Gliding Active Editorial Rail (#faq) */
+    #faq details {
+      position: relative;
+      transition: background 0.22s ease;
+    }
+    #faq details::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 10px;
+      bottom: 10px;
+      width: 3px;
+      border-radius: 99px;
+      background: var(--momo-primary);
+      transform: scaleY(0);
+      transform-origin: center top;
+      transition: transform 0.26s var(--ease-out);
+    }
+    #faq details[open]::before {
+      transform: scaleY(1);
+    }
+    #faq details[open] summary {
+      padding-left: 14px;
+    }
+    #faq summary {
+      transition: padding-left 0.22s var(--ease-out);
+    }
+    #faq details[open] summary::before {
+      color: var(--momo-primary);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cursor-ink { display: none !important; }
+      .hero .brand-slogan::before,
+      .hero-workbench::before { animation: none !important; }
+      .vault-rail-wallet,
+      .vault-rail-knot,
+      #stage .stage-steps::after,
+      #faq details::before,
+      #faq summary { transition: none !important; }
+    }
 </style>
   <link rel="stylesheet" href="/pmomo/assets/pitch-view.css">
 </head>
@@ -1931,6 +2197,14 @@
                 <div class="vault-bal"><small data-i18n="ui3">Két của vợ</small><b class="tabular" id="v-bal-vault">1.500.000đ</b></div>
                 <div class="vault-bal total"><small data-i18n="ui4">Tổng của hai người:</small><b class="tabular" id="v-bal-total">16.500.000đ</b></div>
               </div>
+              <div class="vault-ledger-rail" id="vault-ledger-rail" style="--wallet-ratio:0.9091;">
+                <div class="vault-rail-track" aria-hidden="true">
+                  <span class="vault-rail-wallet"></span>
+                  <span class="vault-rail-safe"></span>
+                  <span class="vault-rail-knot"></span>
+                </div>
+                <p class="vault-rail-note" data-i18n="ui_rail">Bất biến sổ cái: tiền chỉ dịch chuyển giữa Ví và Két, tổng 16.500.000đ không đổi.</p>
+              </div>
               <div class="vault-actions">
                 <button type="button" class="vault-btn" data-vault="salary" data-i18n="ui5">Chuyển lương cho vợ</button>
                 <button type="button" class="vault-btn alt" data-vault="ask" data-i18n="ui6">Xin 100k</button>
@@ -2005,13 +2279,13 @@
       <div class="container">
         <div class="chat-intro">
           <p class="eyebrow" data-i18n="chat_eye">LÕI SẢN PHẨM · TRÒ CHUYỆN CÓ NHÂN VẬT</p>
-          <h2 class="wow-split" data-split-vi="Không phải chatbot |— là người nhà giữ ví" data-split-en="Not a chatbot |— a household voice in your wallet"></h2>
+          <h2 class="wow-split" data-split-vi="Chuyện tiền nong, |nói cùng người nhà giữ ví" data-split-en="Every spending choice, |talked through with family"></h2>
           <p class="chat-lead" data-i18n="chat_lead">Với Momon, câu hỏi không chỉ là “Tháng này mình đã tiêu bao nhiêu?” mà còn là “Mình có cần khoản này ngay không?”. Khung chat là nơi bạn nói lý do muốn mở két với nhân vật mình đã chọn.</p>
         </div>
 
         <div class="chat-showcase">
           <div class="chat-phone">
-            <div class="chat-phone-top"><span class="chat-dot"></span><span class="chat-dot"></span><span class="chat-dot"></span><b data-i18n="chat_app">Momon · Bạn Trai</b></div>
+            <div class="chat-phone-top"><span class="chat-dot"></span><span class="chat-dot"></span><span class="chat-dot"></span><b data-i18n="chat_app">Momon · Vợ giữ két</b></div>
             <div class="chat-thread">
               <div class="chat-msg her"><span class="chat-face her">V</span><p data-i18n="chat_m1">Anh ơi, hôm nay mình ăn cơm nhà nha. Két vẫn ổn, nhưng tuần này anh ra ngoài hơi nhiều.</p></div>
               <div class="chat-msg him"><p data-i18n="chat_m2">Ừ, anh biết rồi. Tối nay anh về nấu mì, khỏi đi đâu.</p><span class="chat-face him">C</span></div>
@@ -2240,7 +2514,7 @@
             </a>
             <button type="button" class="btn btn-outline-light btn-lg" id="qr-open">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 19h2v2h-2z"/></svg>
-              Quét QR mở trên điện thoại
+              <span data-i18n="qr_btn">Quét QR mở trên điện thoại</span>
             </button>
           </div>
         </div>
@@ -2429,10 +2703,12 @@
           firstSalary: "Ví của chồng chưa có tiền mà xin. Chuyển lương cho vợ trước đã.",
           payToken: "Lương",
           askToken: "100.000đ",
+          ui_rail: "Bất biến sổ cái: tiền chỉ dịch chuyển giữa Ví và Két, tổng 16.500.000đ không đổi.",
+          qr_btn: "Quét QR mở trên điện thoại",
 
-          chat_eye: "LÕI SẢN PHẨM · TRÒ CHUYỆN CÓ NHÂN VẬT", chat_app: "Momon · Bạn Trai", chat_type: "Nhắn cho Momon…", chat_cta: "Mở app, thử nhắn chuyện ↓",
+          chat_eye: "LÕI SẢN PHẨM · TRÒ CHUYỆN CÓ NHÂN VẬT", chat_app: "Momon · Vợ giữ két", chat_type: "Nhắn cho Momon…", chat_cta: "Mở app, thử nhắn chuyện ↓",
           chat_lead: "Với Momon, câu hỏi không chỉ là “Tháng này mình đã tiêu bao nhiêu?” mà còn là “Mình có cần khoản này ngay không?”. Khung chat là nơi bạn nói lý do muốn mở két với nhân vật mình đã chọn.",
-          chat_m1: "Em ơi, hôm nay anh định ăn cơm tấm lại chỗ cũ. Két vẫn ổn chứ?", chat_m2: "Ổn nha anh. Nhưng tuần này anh đi ăn năm bữa rồi, để tớ nhắc nhẹ thôi.", chat_m3: "Thôi được, anh về nấu mì với em. Cậu đừng dỗi nữa nha 😅", chat_m4: "Hết dỗi rồi. Tớ ghi vào nhật ký: hôm nay anh biết quay về bếp.",
+          chat_m1: "Anh ơi, hôm nay mình ăn cơm nhà nha. Két vẫn ổn, nhưng tuần này anh ra ngoài hơi nhiều.", chat_m2: "Ừ, anh biết rồi. Tối nay anh về nấu mì, khỏi đi đâu.", chat_m3: "Vậy thì được. Em ghi lại, mai anh vẫn phải giữ đúng lời đó nha.", chat_m4: "Giữ chứ. Ghi vào nhật ký luôn đi, anh không cãi.",
           chat_n1_t: "Nhập vai có tính cách", chat_n1_d: "Mười nhân vật, giọng nói riêng. Chọn “Bạn Trai” thì anh ấy cà khịa nhẹ, chọn “Mẹ” thì bà nhắc ăn uống.",
           chat_n2_t: "Nhớ chuyện cũ", chat_n2_d: "Bộ nhớ Agent giữ ngữ cảnh các cuộc nói chuyện, nên sáng hôm sau Momon vẫn nhớ cậu hứa bớt trà sữa.",
           chat_n3_t: "Cảm xúc đi cùng lời", chat_n3_d: "Mặt và giọng đổi theo nội dung: vui, nháy mắt, dỗi hoặc bật lá chắn khi nghi ngờ link lạ.",
@@ -2551,6 +2827,8 @@
           firstSalary: "Hand over the salary before requesting an allowance.",
           payToken: "Salary",
           askToken: "₫100,000",
+          ui_rail: "Ledger invariant: funds only shift between Wallet and Vault; the ₫16,500,000 total never changes.",
+          qr_btn: "Scan QR on your phone",
           cast_ban_gai_name: "Girlfriend",
           cast_ban_gai_desc: "Gently talks you out of an impulse buy.",
           cast_ban_gai_quote: "Nice spending today! Keep it up!",
@@ -2582,9 +2860,9 @@
           cast_meo_than_tai_desc: "Waves in good fortune and guards your savings.",
           cast_meo_than_tai_quote: "Meow! More coming in than going out. Lucky vault!",
 
-          chat_eye: "THE CORE · ROLE-PLAY CONVERSATION", chat_app: "Momon · Boyfriend", chat_type: "Message Momon…", chat_cta: "Open the app and try a chat ↓",
+          chat_eye: "THE CORE · ROLE-PLAY CONVERSATION", chat_app: "Momon · Wife (Vault Keeper)", chat_type: "Message Momon…", chat_cta: "Open the app and try a chat ↓",
           chat_lead: "Momon asks more than “How much did I spend this month?” It asks “Do I need this now?” In chat, you tell the character you chose why you want money from the vault.",
-          chat_m1: "Honey, I am grabbing the usual rice plate today. Is the vault still safe?", chat_m2: "It is. But that is five meals out this week — just a gentle nudge.", chat_m3: "Fine, I will cook noodles at home. Stop sulking, okay?", chat_m4: "Not sulking anymore. Logging it: tonight he came back to the kitchen.",
+          chat_m1: "Honey, let’s eat at home tonight. The vault is fine, just a few too many meals out this week.", chat_m2: "Got it. Heading home to cook noodles tonight—no going out.", chat_m3: "Deal. Writing that down—make sure you keep your word tomorrow too.", chat_m4: "Promise. Put it straight in the journal, no complaints.",
           chat_n1_t: "Real personas", chat_n1_d: "Ten characters, ten voices. The boyfriend teases; mom reminds you to eat.",
           chat_n2_t: "Remembers context", chat_n2_d: "Agent memory keeps yesterday in view, so Momon still remembers your promise to cut back on milk tea.",
           chat_n3_t: "Emotion with words", chat_n3_d: "Face and tone change with the story: joy, wink, sulk, or shield up on a suspicious link.",
@@ -2830,11 +3108,14 @@
        * 4. ADVANCED FX ENGINE (SCROLL, STAGE SPOTLIGHT, 3D TILT, MAGNETIC, CAROUSEL)
        * ======================================================================== */
       function setStageStep(idx) {
+        const cleanIdx = ((idx % 4) + 4) % 4;
+        const stepsHost = document.getElementById('stage-steps');
+        if (stepsHost) stepsHost.style.setProperty('--stage-idx', String(cleanIdx));
         document.querySelectorAll('#stage [data-step]').forEach(b=>{
-          const active=Number(b.dataset.step)===idx;
+          const active=Number(b.dataset.step)===cleanIdx;
           b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));
         });
-        document.querySelectorAll('#scene-gallery figure').forEach(f=>{f.hidden=Number(f.dataset.phoneSlide)!==idx});
+        document.querySelectorAll('#scene-gallery figure').forEach(f=>{f.hidden=Number(f.dataset.phoneSlide)!==cleanIdx});
       }
 
       /* Scroll Physics Loop (rAF throttled) */
@@ -2895,23 +3176,25 @@
         });
       }
 
-      /* Cursor ink: one follower for the whole page; hot over actionable items. */
+      /* Cursor ink: one follower for the whole page; hot over actionable items; sleeps when idle. */
       function initCursorInk() {
         if (matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse)').matches) return;
         const ink = document.createElement('span');
         ink.className = 'cursor-ink'; ink.setAttribute('aria-hidden', 'true');
         document.body.append(ink);
-        let tx = innerWidth / 2, ty = innerHeight / 2, x = tx, y = ty;
+        let tx = innerWidth / 2, ty = innerHeight / 2, x = tx, y = ty, rafId = 0;
+        function loop() {
+          x += (tx - x) * 0.16; y += (ty - y) * 0.16;
+          ink.style.transform = `translate3d(${(x - 130).toFixed(1)}px,${(y - 130).toFixed(1)}px,0)`;
+          if (Math.hypot(tx - x, ty - y) > 0.25) rafId = requestAnimationFrame(loop);
+          else rafId = 0;
+        }
         addEventListener('pointermove', (e) => {
           tx = e.clientX; ty = e.clientY; ink.classList.add('is-live');
           ink.classList.toggle('is-hot', !!e.target.closest('a,button,[data-tilt],.persona-card'));
+          if (!rafId) rafId = requestAnimationFrame(loop);
         }, { passive: true });
         addEventListener('pointerleave', () => ink.classList.remove('is-live'));
-        (function loop() {
-          x += (tx - x) * 0.16; y += (ty - y) * 0.16;
-          ink.style.transform = `translate3d(${x - ink.offsetWidth / 2}px,${y - ink.offsetHeight / 2}px,0)`;
-          requestAnimationFrame(loop);
-        })();
       }
 
       /* Magnetic Primary CTA Buttons ([data-magnetic]) */
@@ -3062,8 +3345,8 @@
           const sim=document.getElementById('vault-sim'),tray=sim.querySelector('.vault-bals');
           const wallet=sim.querySelector('#v-bal-daily'),safe=sim.querySelector('#v-bal-vault');
           const salary=sim.querySelector('[data-vault="salary"]'),ask=sim.querySelector('[data-vault="ask"]');
-          const reply=sim.querySelector('#vault-reply'),thread=sim.querySelector('#vault-thread');
-          const SLICE=100000,START=15000000,VSTART=1500000,LIMIT=4;
+          const reply=sim.querySelector('#vault-reply'),thread=sim.querySelector('#vault-thread'),rail=sim.querySelector('#vault-ledger-rail');
+          const SLICE=100000,START=15000000,VSTART=1500000,TOTAL=START+VSTART,LIMIT=4;
           let inWallet=START,inSafe=VSTART,sent=false,asks=0,busy=false;
           const vnd=n=>n.toLocaleString('vi-VN')+'đ';
           const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3080,6 +3363,7 @@
           function paint(){
             wallet.textContent=vnd(inWallet);
             safe.textContent=vnd(inSafe);
+            if(rail)rail.style.setProperty('--wallet-ratio',(inWallet/TOTAL).toFixed(4));
             salary.disabled=sent||busy;
             ask.disabled=!sent||busy;
           }
@@ -3131,6 +3415,7 @@
                 await bubble('him',line.him);
                 await bubble('her',line.her);
                 putCopy(reply,'refused');
+                if(rail){rail.classList.add('is-locked');clearTimeout(rail._lt);rail._lt=setTimeout(()=>rail.classList.remove('is-locked'),900);}
                 if(!reduced()&&ask.animate)ask.animate([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}],{duration:220});
               }
             }finally{busy=false;paint();if(!reduced()){clearTimeout(thread._t);thread._t=setTimeout(clearThread,7000);}}
@@ -3241,11 +3526,22 @@
         initSmoothFAQ();
         initCTATwinkles();
 
-        // Stage Step Selection + Auto-Advance
+        // Stage Step Selection + Keyboard Navigation
         setStageStep(0, false);
-        document.getElementById("stage-steps").addEventListener("click", (e) => {
+        const stageStepsEl = document.getElementById("stage-steps");
+        stageStepsEl.addEventListener("click", (e) => {
           const btn = e.target.closest("[data-step]");
           if (btn) setStageStep(Number(btn.dataset.step), true);
+        });
+        stageStepsEl.addEventListener("keydown", (e) => {
+          const btn = e.target.closest("[data-step]");
+          if (!btn || !["ArrowDown", "ArrowUp", "ArrowRight", "ArrowLeft"].includes(e.key)) return;
+          e.preventDefault();
+          const dir = (e.key === "ArrowDown" || e.key === "ArrowRight") ? 1 : -1;
+          const nextIdx = ((Number(btn.dataset.step) + dir) % 4 + 4) % 4;
+          setStageStep(nextIdx, true);
+          const targetBtn = stageStepsEl.querySelector(`[data-step="${nextIdx}"]`);
+          if (targetBtn) targetBtn.focus();
         });
         document.querySelectorAll("[data-jump-step]").forEach((link) => {
           link.addEventListener("click", () => setStageStep(Number(link.dataset.jumpStep), true));
@@ -3295,14 +3591,24 @@
             if (!entry.isIntersecting) return;
             const node = entry.target;
             const to = Number(node.dataset.wowTo) || 0;
+            countObs.unobserve(node);
+            if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+              node.textContent = String(to);
+              node.style.opacity = "";
+              node.style.transform = "";
+              return;
+            }
             const start = performance.now();
             function tick(now) {
-              const p = Math.min(1, (now - start) / 400);
-              if (node.textContent !== String(to)) { node.style.opacity=String(.4+p*.6); node.style.transform=`translateY(${(1-p)*6}px)`; node.textContent=String(to); }
+              const p = Math.min(1, (now - start) / 620);
+              const eased = 1 - Math.pow(1 - p, 3);
+              node.textContent = String(Math.round(eased * to));
+              node.style.opacity = String((0.4 + eased * 0.6).toFixed(3));
+              node.style.transform = `translateY(${((1 - eased) * 6).toFixed(2)}px)`;
               if (p < 1) requestAnimationFrame(tick);
+              else { node.textContent = String(to); node.style.opacity = ""; node.style.transform = ""; }
             }
             requestAnimationFrame(tick);
-            countObs.unobserve(node);
           });
         }, { threshold: 0.4 });
         document.querySelectorAll("[data-wow-to]").forEach((node) => countObs.observe(node));
